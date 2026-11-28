@@ -11,9 +11,9 @@ const description =
 const jsonLd = webApplicationLd('SizeTune', '/', description);
 ---
 <Base pageType="home" width="wide" title={title} description={description} path="/" jsonLd={[jsonLd, websiteLd]}>
-  <Hero compact title="Resize an image to a size in KB" lead="Pick your form’s limit, add the photo, download. You see the real before and after sizes." />
+  <Hero title="Resize an image to a size in KB" lead="Pick your form’s limit, add the photo, download. You see the real before and after sizes." />
 
-  <ImageTool client:load compact defaultMaxKb={50} />
+  <ImageTool client:load defaultMaxKb={50} />
   <noscript>
     <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
       SizeTune needs JavaScript, because the resizing happens inside your browser and not on a server. Turn JavaScript on
@@ -57,7 +57,7 @@ const jsonLd = webApplicationLd('SizeTune', '/', description);
     </div>
   </section>
 
-  <Prose firstOpen>
+  <Prose>
     <h2>What the tool does</h2>
     <p>
       Many upload forms refuse a file that is even slightly over a limit written in kilobytes. A modern phone photo is

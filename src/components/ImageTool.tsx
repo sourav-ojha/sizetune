@@ -31,13 +31,11 @@ export interface ImageToolProps {
   label?: string;
   /** A picture to load as if the visitor had chosen it (used by tools that make an image on the same page). */
   initialFile?: File | null;
-  /** Tool-first layout used on the home page: one centred column, the picture and result first, the settings as one quiet block below. */
-  compact?: boolean;
 }
 
 const ADVANCED_FIELDS = ['minKb', 'width', 'height', 'maxWidth', 'maxHeight', 'dpi'] as const;
 
-export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoLimit = false, label, initialFile = null, compact = true }: ImageToolProps) {
+export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoLimit = false, label, initialFile = null }: ImageToolProps) {
   const { session, state } = useToolSession();
   const [form, setForm] = useForm({ maxKb: String(defaultMaxKb), noLimit: defaultNoLimit });
   const webp = useWebpSupport();
@@ -177,12 +175,12 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
   };
 
   return (
-    <section ref={anchor.ref} data-testid="tool" aria-label={label ?? 'Image resizer'} className={compact ? `${panelCls} mx-auto max-w-4xl lg:p-6` : `${panelCls} lg:p-8`}>
+    <section ref={anchor.ref} data-testid="tool" aria-label={label ?? 'Image resizer'} className={`${panelCls} mx-auto max-w-4xl lg:p-6`}>
       <h2 className="sr-only">{label ?? 'Resize your image'}</h2>
       <div role="status" aria-live="polite" data-testid="status" className="sr-only">{statusText(state, true)}</div>
 
-      {/* One column on a phone, two from lg: picture and result on the left, settings on the right. DOM order is the reading and tab order. */}
-      <div className={compact ? 'space-y-5' : 'space-y-5 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-start lg:gap-x-8 lg:space-y-0'}>
+      {/* One centred column: picture and result first, settings as one quiet block below. DOM order is the reading and tab order. */}
+      <div className="space-y-5">
         <div className="space-y-5">
           {inBatch && (
             <BatchPanel
@@ -198,7 +196,7 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
               onStartOver={() => { batch.reset(); setBatchNote(null); setZipError(null); setRanKey(null); requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true })); }}
             />
           )}
-          {!inBatch && <Dropzone tall={compact} inputRef={inputRef} hasFile={!!state.file} capText={cap ? `Up to ${formatCap(cap)}.` : null} supportedText="Supported: JPEG, PNG and WebP. Choose several files to process them together." onPick={onPick} onPickMany={onPickMany} />}
+          {!inBatch && <Dropzone tall inputRef={inputRef} hasFile={!!state.file} capText={cap ? `Up to ${formatCap(cap)}.` : null} supportedText="Supported: JPEG, PNG and WebP. Choose several files to process them together." onPick={onPick} onPickMany={onPickMany} />}
 
           {state.notice && <p className="text-sm text-slate-800" data-testid="notice">{state.notice}</p>}
           {state.error && !state.file && (
@@ -248,14 +246,14 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
               onTryJpeg={() => { setUserFormat('jpeg'); session.clearResult(); }}
               original={state.originalUrl ? { url: state.originalUrl, name: state.file?.name ?? 'original' } : null}
               gps={state.gps}
-              compact={compact}
+              compact
             />
           )}
         </div>
 
-        <div className={compact ? 'space-y-4 border-t border-slate-200 pt-5' : 'space-y-5 max-lg:mt-5 lg:sticky lg:top-4'}>
-          <SizePicker form={effective} errors={errors} update={update} sourceKind={state.sniff?.kind ?? null} compact={compact} />
-          <FormatPicker compact={compact} form={effective} errors={errors} update={update} formats={['auto', 'jpeg', 'png', 'webp']} webp={webp} hasAlpha={hasAlpha} hasFile={!!state.file} defaultNote={autoJpeg ? 'Your PNG will be saved as a JPEG: smaller files keep more detail. Choose PNG to keep the format.' : undefined} />
+        <div className="space-y-4 border-t border-slate-200 pt-5">
+          <SizePicker form={effective} errors={errors} update={update} sourceKind={state.sniff?.kind ?? null} compact />
+          <FormatPicker compact form={effective} errors={errors} update={update} formats={['auto', 'jpeg', 'png', 'webp']} webp={webp} hasAlpha={hasAlpha} hasFile={!!state.file} defaultNote={autoJpeg ? 'Your PNG will be saved as a JPEG: smaller files keep more detail. Choose PNG to keep the format.' : undefined} />
 
           <AdvancedBlock forceOpen={advancedError || linkedMin}>
             <MinimumField form={effective} errors={errors} update={update} />

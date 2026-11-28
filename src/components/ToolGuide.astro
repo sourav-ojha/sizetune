@@ -11,7 +11,7 @@ interface Props {
 const { howTitle = 'How it works', steps, faq, privacy } = Astro.props;
 ---
 <div data-testid="tool-guide">
-  <Prose firstOpen>
+  <Prose>
     <h2>{howTitle}</h2>
     <ol>{steps.map((s) => <li>{s}</li>)}</ol>
     <h2>Frequently asked questions</h2>

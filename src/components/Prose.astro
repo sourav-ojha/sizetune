@@ -1,27 +1,24 @@
 ---
-// Long-form copy as quiet accordions (Home v2): each <h2> becomes a closed-by-default <details> whose summary holds the real heading,
-// so the outline and the text stay in the HTML for search engines and readers without JavaScript. Copy before the first <h2> stays visible.
+// Long-form copy as quiet accordions (Home v2): each <h2> becomes a <details> whose summary holds the real heading,
+// so the outline and the text stay in the HTML for search engines and readers without JavaScript.
+// Copy before the first <h2> stays visible, and the first section opens by default so the page never lands on a wall of closed headings.
+// Attributes on the source <h2> are not carried over; give the section its own wrapper if it needs an anchor.
 import { proseClass } from '../pages/_seo';
-interface Props { /** Open the first section on load. */ firstOpen?: boolean; class?: string }
-const { firstOpen = false, class: extra = '' } = Astro.props;
-const html = await Astro.slots.render('default');
-const chunks = html.split(/(?=<h2[\s>])/);
-const intro = chunks[0].trim().startsWith('<h2') ? '' : chunks.shift()!;
-const sections = chunks.map((c) => {
-  const m = c.match(/^<h2([^>]*)>([\s\S]*?)<\/h2>([\s\S]*)$/);
-  return m ? { attrs: m[1], title: m[2], body: m[3] } : { attrs: '', title: '', body: c };
-});
+import { splitProse } from '../lib/prose';
+interface Props { /** Open the first section on load (default). */ firstOpen?: boolean; class?: string }
+const { firstOpen = true, class: extra = '' } = Astro.props;
+const { intro, sections } = splitProse(await Astro.slots.render('default'));
 ---
 <div class={`mx-auto mt-10 max-w-3xl ${extra}`}>
-  {intro.trim() && <div class={proseClass} set:html={intro} />}
-  <div class:list={[intro.trim() ? 'mt-6' : '', 'border-b border-slate-300']}>
+  {intro && <div class={proseClass} set:html={intro} />}
+  <div class:list={[intro ? 'mt-6' : '', 'border-b border-slate-300']}>
     {sections.map((s, i) => (
       <details class="group border-t border-slate-300" open={firstOpen && i === 0}>
         <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 [&::-webkit-details-marker]:hidden">
           <h2 class="text-[1.0625rem] font-semibold text-slate-950" set:html={s.title} />
           <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 shrink-0 text-slate-700 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
         </summary>
-        <div class={`pb-5 ${proseClass} [&_h2]:hidden`} set:html={s.body} />
+        <div class={`pb-5 ${proseClass}`} set:html={s.body} />
       </details>
     ))}
   </div>

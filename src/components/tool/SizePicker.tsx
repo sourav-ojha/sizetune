@@ -19,6 +19,11 @@ export default function SizePicker({ form, errors, update, showQuality = true, s
   const active = form.noLimit ? null : activePreset(form.maxKb);
   const errId = `${id}-err`;
   const qualityVisible = showQuality && form.noLimit && form.minKb.trim() === '' && !outputIsLossless(form.format, sourceKind);
+  const maxHint = errors.maxKb ? <p id={errId} className={errCls}>{errors.maxKb}</p> : (
+    <p id={`${id}-hint`} className={hintCls}>
+      The file is aimed to be under the number × 1,000 bytes, so it also passes a form that counts 1 KB as 1,024 bytes.
+    </p>
+  );
   return (
     <fieldset className={fieldsetCls} data-testid="size-picker">
       <legend className={compact ? 'sr-only' : legendCls}>Maximum file size</legend>
@@ -64,13 +69,10 @@ export default function SizePicker({ form, errors, update, showQuality = true, s
           onChange={(e) => update({ maxKb: e.currentTarget.value, noLimit: false })}
         />
         {compact && <span aria-hidden="true" className="flex-none text-[0.9375rem] font-semibold text-slate-700">KB</span>}
+        {!compact && maxHint}
       </div>
       </div>
-      {errors.maxKb ? <p id={errId} className={compact ? errCls : `${errCls} -mt-2`}>{errors.maxKb}</p> : (
-        <p id={`${id}-hint`} className={compact ? hintCls : `${hintCls} -mt-2`}>
-          The file is aimed to be under the number × 1,000 bytes, so it also passes a form that counts 1 KB as 1,024 bytes.
-        </p>
-      )}
+      {compact && maxHint}
       {form.noLimit && (
         <p className={hintCls} data-testid="nolimit-note">
           No limit keeps the original pixel size, except for very large photos (above about 12 megapixels, for example 4000 × 3000): those are still reduced to fit your browser's memory.
