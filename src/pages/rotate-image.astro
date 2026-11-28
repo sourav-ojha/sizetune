@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import RotateTool from '../components/RotateTool.tsx';
 import Hero from '../components/Hero.astro';
-import { webApplicationLd, proseClass } from './_seo';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
 const title = 'Rotate or Flip an Image Online | SizeTune';
 const description =
   'Turn a sideways photo upright or mirror it in your browser, with no upload. Fix a picture that looks rotated on a form, then resize it to the KB limit you need.';
@@ -21,7 +22,7 @@ const jsonLd = webApplicationLd('SizeTune: rotate or flip an image', '/rotate-im
     </p>
   </noscript>
 
-  <div class={`mx-auto max-w-3xl mt-10 ${proseClass}`}>
+  <Prose>
     <h2>Why a picture can look sideways on a form</h2>
     <p>
       A phone camera records pixels in the orientation of its sensor, which is usually landscape. When you hold the
@@ -101,6 +102,6 @@ const jsonLd = webApplicationLd('SizeTune: rotate or flip an image', '/rotate-im
     <p>
       No. The turning happens in your browser. Read the <a href="/privacy/">privacy page</a> for details.
     </p>
-  </div>
+  </Prose>
   <RelatedTools path="/rotate-image/" />
 </Base>

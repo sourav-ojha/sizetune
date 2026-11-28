@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import AvifTool from '../components/AvifTool.tsx';
 import Hero from '../components/Hero.astro';
-import { webApplicationLd, proseClass } from './_seo';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
 const title = 'AVIF and JFIF to JPG Converter, No Upload | SizeTune';
 const description =
   'Turn an AVIF or JFIF picture into a JPG or PNG in your browser, with no upload and no sign-up. See what changes and what to do if your browser cannot read AVIF.';
@@ -23,7 +24,7 @@ const jsonLd = webApplicationLd('SizeTune: AVIF and JFIF to JPG converter', '/av
     Need the JPG under a size limit for a form? <a data-testid="to-resizer" class="font-medium text-teal-800 underline underline-offset-4" href="/">Open the KB resizer</a>.
   </p>
 
-  <div class={`mx-auto max-w-3xl mt-10 ${proseClass}`}>
+  <Prose>
     <h2>What AVIF is, and why a form may refuse it</h2>
     <p>
       AVIF is a newer picture format that keeps files small. Some websites and phones now save pictures this way, so a
@@ -65,6 +66,6 @@ const jsonLd = webApplicationLd('SizeTune: AVIF and JFIF to JPG converter', '/av
       AVIF compresses better than JPG, so the same picture usually takes more space as a JPG. Set a size limit in the tool
       to bring it down.
     </p>
-  </div>
+  </Prose>
   <RelatedTools path="/avif-jfif-to-jpg/" />
 </Base>

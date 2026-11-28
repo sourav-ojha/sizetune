@@ -10,24 +10,28 @@ interface Props {
   showQuality?: boolean;
   /** Real format of the selected file (from its header); Auto keeps a PNG source as PNG, where quality does not apply. */
   sourceKind?: 'jpeg' | 'png' | 'webp' | null;
+  /** One quiet row (label, chips, own number) instead of a stacked block. */
+  compact?: boolean;
 }
 
-export default function SizePicker({ form, errors, update, showQuality = true, sourceKind = null }: Props) {
+export default function SizePicker({ form, errors, update, showQuality = true, sourceKind = null, compact = false }: Props) {
   const id = useId();
   const active = form.noLimit ? null : activePreset(form.maxKb);
   const errId = `${id}-err`;
   const qualityVisible = showQuality && form.noLimit && form.minKb.trim() === '' && !outputIsLossless(form.format, sourceKind);
   return (
     <fieldset className={fieldsetCls} data-testid="size-picker">
-      <legend className={legendCls}>Maximum file size</legend>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+      <legend className={compact ? 'sr-only' : legendCls}>Maximum file size</legend>
+      <div className={compact ? 'flex flex-wrap items-center gap-x-2.5 gap-y-2' : 'space-y-3'}>
+      {compact && <span aria-hidden="true" className="flex-none text-[0.9375rem] font-semibold text-slate-900">Limit</span>}
+      <div className={compact ? 'flex flex-wrap gap-1.5' : 'grid grid-cols-3 gap-2 sm:grid-cols-4'}>
         {PRESETS_KB.map((kb) => (
           <button
             key={kb}
             type="button"
             data-testid={`preset-${kb}`}
             aria-pressed={active === kb}
-            className={active === kb ? btnToggleOn : btnToggleOff}
+            className={`${active === kb ? btnToggleOn : btnToggleOff}${compact ? ' !px-3.5' : ''}`}
             onClick={() => update({ maxKb: String(kb), noLimit: false })}
           >
             {kb} KB
@@ -37,33 +41,36 @@ export default function SizePicker({ form, errors, update, showQuality = true, s
           type="button"
           data-testid="preset-none"
           aria-pressed={form.noLimit}
-          className={form.noLimit ? btnToggleOn : btnToggleOff}
+          className={`${form.noLimit ? btnToggleOn : btnToggleOff}${compact ? ' !px-3.5' : ''}`}
           onClick={() => update({ noLimit: true })}
         >
           No limit
         </button>
       </div>
-      <div>
-        <label htmlFor={`${id}-max`} className={labelCls}>Or type your own maximum, in KB</label>
+      <div className={compact ? 'flex items-center gap-2.5' : undefined}>
+        <label htmlFor={`${id}-max`} className={compact ? 'sr-only' : labelCls}>Or type your own maximum, in KB</label>
+        {compact && <span aria-hidden="true" className="flex-none text-[0.9375rem] text-slate-700">or</span>}
         <input
           id={`${id}-max`}
           data-testid="target"
           type="text"
           inputMode="decimal"
           autoComplete="off"
-          className={`${inputCls} mt-1 sm:max-w-48`}
+          className={compact ? `${inputCls} w-24` : `${inputCls} mt-1 sm:max-w-48`}
           placeholder={form.noLimit ? 'No limit' : 'e.g. 35'}
           value={form.noLimit ? '' : form.maxKb}
           aria-invalid={errors.maxKb ? true : undefined}
           aria-describedby={errors.maxKb ? errId : `${id}-hint`}
           onChange={(e) => update({ maxKb: e.currentTarget.value, noLimit: false })}
         />
-        {errors.maxKb ? <p id={errId} className={errCls}>{errors.maxKb}</p> : (
-          <p id={`${id}-hint`} className={hintCls}>
-            The file is aimed to be under the number × 1,000 bytes, so it also passes a form that counts 1 KB as 1,024 bytes.
-          </p>
-        )}
+        {compact && <span aria-hidden="true" className="flex-none text-[0.9375rem] font-semibold text-slate-700">KB</span>}
       </div>
+      </div>
+      {errors.maxKb ? <p id={errId} className={compact ? errCls : `${errCls} -mt-2`}>{errors.maxKb}</p> : (
+        <p id={`${id}-hint`} className={compact ? hintCls : `${hintCls} -mt-2`}>
+          The file is aimed to be under the number × 1,000 bytes, so it also passes a form that counts 1 KB as 1,024 bytes.
+        </p>
+      )}
       {form.noLimit && (
         <p className={hintCls} data-testid="nolimit-note">
           No limit keeps the original pixel size, except for very large photos (above about 12 megapixels, for example 4000 × 3000): those are still reduced to fit your browser's memory.

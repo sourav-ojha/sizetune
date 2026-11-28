@@ -44,9 +44,11 @@ interface Props {
   gps?: boolean;
   /** Focus the heading when this panel appears. */
   autoFocus?: boolean;
+  /** Tool-first layout: the picture comes first and the download button carries the saving. */
+  compact?: boolean;
 }
 
-export default function ResultPanel({ view, originalName, original, preview, onReset, onTryJpeg, resetLabel = 'Process another image', autoFocus = true, hints, gps = false }: Props) {
+export default function ResultPanel({ view, originalName, original, preview, onReset, onTryJpeg, resetLabel = 'Process another image', autoFocus = true, hints, gps = false, compact = false }: Props) {
   const { data, options } = view;
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -74,6 +76,8 @@ export default function ResultPanel({ view, originalName, original, preview, onR
   if (dimsMissed) {
     notes.push(`${options.lockAspect ? 'Aspect lock kept the shape' : 'The size was adjusted'}: the result is ${formatDims(data.width, data.height)}, not the ${formatDims(typedW, typedH)} you typed.`);
   }
+  const savedPct = Math.round((1 - data.bytes / data.source.bytes) * 100);
+  const showSaved = compact && good && savedPct >= 1;
   const dlLabel = !ok ? 'Download anyway' : larger ? 'Download the larger result anyway' : 'Download';
   const hint = hints?.[data.status] ?? HINT[data.status];
   // Lossless PNG can only reach a small size by shrinking the pixels; for a picture without transparency JPEG usually keeps more detail.
@@ -90,6 +94,8 @@ export default function ResultPanel({ view, originalName, original, preview, onR
       <h3 id="sizetune-result-heading" ref={headingRef} tabIndex={-1} className="text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700" data-testid="result-heading">
         <span aria-hidden="true">{good ? '✓ ' : '⚠ '}</span>{larger && ok ? 'The result is larger than your original' : ok && dimsMissed ? 'Resized, but not to the exact dimensions you typed' : HEADING[data.status]}
       </h3>
+
+      {compact && preview}
 
       {data.message && !plainOk && <p data-testid="result-message">{data.message}</p>}
       {hint && <p data-testid="result-hint">{hint}</p>}
@@ -152,9 +158,12 @@ export default function ResultPanel({ view, originalName, original, preview, onR
           data-testid={ok ? 'download' : 'download-anyway'}
           href={view.url}
           download={view.filename}
-          className={good ? btnPrimary : btnSecondary}
+          className={showSaved ? `${btnPrimary} min-h-14 gap-3 !pl-6 !pr-4 text-lg` : good ? btnPrimary : btnSecondary}
         >
-          {dlLabel}<span className="sr-only">: {view.filename}</span>
+          {showSaved && <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4" /><path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" /></svg>}
+          <span>{showSaved ? `Download ${formatSize(data.bytes)}` : dlLabel}</span>
+          {showSaved && <span aria-hidden="true" className="rounded-full bg-teal-100 px-3 py-1 text-[0.9375rem] font-bold text-teal-900">{savedPct}% smaller</span>}
+          <span className="sr-only">: {view.filename}{showSaved ? `, ${savedPct}% smaller` : ''}</span>
         </a>
         {offerJpeg && onTryJpeg && (
           <button type="button" data-testid="try-jpeg" className={btnSecondary} onClick={onTryJpeg}>
@@ -163,7 +172,7 @@ export default function ResultPanel({ view, originalName, original, preview, onR
         )}
         <button type="button" data-testid="reset" className={btnSecondary} onClick={onReset}>{resetLabel}</button>
       </div>
-      {preview}
+      {!compact && preview}
       {pngShrunk && <p className="text-sm" data-testid="png-tip">PNG keeps every pixel exactly, so it had to shrink the picture to reach this size. For a photograph, JPEG usually keeps more detail at the same size.</p>}
       {!ok && <p className="text-sm" data-testid="not-success-note">This file does not meet your target. Download it only if you can still use it.</p>}
       <p className="text-xs" data-testid="kb-basis">KB figures on this page use 1 KB = 1,024 bytes; the exact byte counts are always shown.</p>
