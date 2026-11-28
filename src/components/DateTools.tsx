@@ -48,7 +48,7 @@ function AgeCalculator() {
           <input id="age-asof" data-testid="age-asof" type="date" className={inputCls} value={asOf} onInput={(e) => setAsOf((e.target as HTMLInputElement).value)} />
         </Field>
       </div>
-      <div role="status" aria-live="polite" data-testid="age-out">
+      <div role="status" aria-live="polite" data-testid="age-out" className="min-h-7">
         {error && <p className={errCls} data-testid="age-error">{error}</p>}
         {age && (
           <div className="flex flex-wrap items-center gap-3">
@@ -79,7 +79,7 @@ function DaysBetween() {
           <input id="days-b" data-testid="days-b" type="date" className={inputCls} value={b} onInput={(e) => setB((e.target as HTMLInputElement).value)} />
         </Field>
       </div>
-      <div role="status" aria-live="polite" data-testid="days-out">
+      <div role="status" aria-live="polite" data-testid="days-out" className="min-h-7">
         {error && <p className={errCls} data-testid="days-error">{error}</p>}
         {n !== null && (
           <div className="flex flex-wrap items-center gap-3">
@@ -118,7 +118,7 @@ function Timestamps() {
           <Field id="ts-in" label="Unix timestamp" hint="Seconds or milliseconds. A 13-digit number is read as milliseconds.">
             <input id="ts-in" data-testid="ts-in" type="text" inputMode="numeric" autoComplete="off" className={inputCls} value={ts} onInput={(e) => setTs((e.target as HTMLInputElement).value)} aria-invalid={Boolean(tsError) || undefined} aria-describedby={tsError ? 'ts-in-err' : undefined} />
           </Field>
-          <div role="status" aria-live="polite" data-testid="ts-out">
+          <div role="status" aria-live="polite" data-testid="ts-out" className="min-h-7">
             {tsError && <p id="ts-in-err" className={errCls} data-testid="ts-error">{tsError}</p>}
             {shown && (
               <div className="flex flex-wrap items-center gap-3">
@@ -132,7 +132,7 @@ function Timestamps() {
           <Field id="when-in" label="Date and time" hint="In the time zone chosen above.">
             <input id="when-in" data-testid="when-in" type="datetime-local" step="1" className={inputCls} value={when} onInput={(e) => setWhen((e.target as HTMLInputElement).value)} aria-invalid={Boolean(whenError) || undefined} />
           </Field>
-          <div role="status" aria-live="polite" data-testid="when-out">
+          <div role="status" aria-live="polite" data-testid="when-out" className="min-h-7">
             {whenError && <p className={errCls} data-testid="when-error">{whenError}</p>}
             {stamp !== null && (
               <div className="flex flex-wrap items-center gap-3">

@@ -10,7 +10,7 @@ const description =
 const jsonLd = webApplicationLd('SizeTune: check image type, size and pixels', '/check-image-size/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/check-image-size/" jsonLd={jsonLd}>
-  <Hero title="Will this image pass the form?" lead="Add a picture to see its real file type, size in KB and pixel dimensions. Type in your form's limits and get a pass or fail for each one. Nothing is uploaded." />
+  <Hero title="Check Photo Resolution & Dimensions in KB/MB" lead="Add a picture to see its real file type, size in KB and pixel dimensions. Type in your form's limits and get a pass or fail for each one. Nothing is uploaded." />
 
   <CheckerTool client:load />
   <noscript>
@@ -65,17 +65,41 @@ const jsonLd = webApplicationLd('SizeTune: check image type, size and pixels', '
 
     <h2>If a rule fails</h2>
     <p>
-      When a size rule fails, the page offers a link to the <a href="/">resizer on the home page</a> with your size
-      limit already filled in. The picture itself does not travel between pages, because nothing is stored, so you add it
-      again there. Pixel rules are not carried across; set them in the resizer's advanced options. If your picture is
-      the wrong way up, <a href="/rotate-image/">turn it first</a>.
+      When a size rule fails, the page offers direct links to our resizing tools. For passport and form photos that must meet tight limits, use the <a href="/resize-image-to-20kb/">20 KB image resizer</a> or the general <a href="/">image resizer on the home page</a> with your size limit already filled in. For signatures rejected by portals, use the dedicated <a href="/resize-signature-to-10kb/">10 KB signature resizer</a>. The picture itself does not travel between pages, because nothing is stored, so you add it again there. Pixel rules are not carried across; set them in the resizer's advanced options. If your picture is the wrong way up, <a href="/rotate-image/">turn it first</a>.
     </p>
     <p>
       Passing here is useful but not a promise. A portal may check a colour mode, a transparent background or the
       width of the margins, none of which this page can see.
     </p>
 
+    <h2>Common image resolutions and sizes in KB</h2>
+    <p>
+      Many upload systems state requirements in pixels (such as 640×480) alongside a strict maximum file size in KB. The reference table below shows typical compressed JPEG file weights across common form dimensions:
+    </p>
+    <div tabindex="0" role="region" aria-label="Standard image resolutions and file sizes table" class="overflow-x-auto rounded-2xl border border-slate-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+      <table class="w-full min-w-[30rem] border-collapse text-left text-[0.9375rem] leading-relaxed">
+        <caption class="sr-only">Resolution and typical file size ranges</caption>
+        <thead>
+          <tr class="bg-slate-100"><th scope="col" class="px-4 py-3">Resolution (Pixels)</th><th scope="col" class="px-4 py-3">Common Application</th><th scope="col" class="px-4 py-3">Typical JPEG Size</th></tr>
+        </thead>
+        <tbody>
+          <tr class="border-t border-slate-200"><th scope="row" class="px-4 py-3 align-top font-semibold">640×480</th><td class="px-4 py-3 text-slate-700">Online application forms, exam portals</td><td class="px-4 py-3 text-slate-700">30 KB – 150 KB</td></tr>
+          <tr class="border-t border-slate-200"><th scope="row" class="px-4 py-3 align-top font-semibold">300×300</th><td class="px-4 py-3 text-slate-700">Square ID photos, document avatars</td><td class="px-4 py-3 text-slate-700">15 KB – 50 KB</td></tr>
+          <tr class="border-t border-slate-200"><th scope="row" class="px-4 py-3 align-top font-semibold">140×60</th><td class="px-4 py-3 text-slate-700">Standard online form signatures</td><td class="px-4 py-3 text-slate-700">5 KB – 15 KB</td></tr>
+          <tr class="border-t border-slate-200"><th scope="row" class="px-4 py-3 align-top font-semibold">1920×1080</th><td class="px-4 py-3 text-slate-700">Full HD photography, web banners</td><td class="px-4 py-3 text-slate-700">250 KB – 1.2 MB</td></tr>
+        </tbody>
+      </table>
+    </div>
+
     <h2>Frequently asked questions about checking an image</h2>
+    <h3>What is a 640x480 image size in KB?</h3>
+    <p>
+      A 640×480 JPEG image typically ranges between 30 KB and 150 KB depending on image complexity and compression. High-detail photos with many colors sit around 100–150 KB, while clean portraits or documents can easily compress under 50 KB.
+    </p>
+    <h3>How do I check photo resolution and dimensions?</h3>
+    <p>
+      Drop your photo into the checker above. The tool reads the pixel width and height, checks any embedded DPI resolution headers, and displays the exact kilobyte size in both 1,000 and 1,024 byte standards.
+    </p>
     <h3>Is the file type taken from the name?</h3>
     <p>No. It is read from the first bytes of the file, which is why a renamed file is caught.</p>
     <h3>Why does the page say borderline?</h3>

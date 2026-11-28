@@ -61,6 +61,16 @@ const jsonLd = webApplicationLd('SizeTune: resize signature to 10 KB', '/resize-
       portal. A bold, dark one costs a few more bytes and reads much better.
     </p>
 
+    <h2>Common signature dimensions and formats</h2>
+    <p>
+      Online job portals, public examinations, and official forms commonly impose strict pixel dimensions alongside the 10 KB file size ceiling:
+    </p>
+    <ul>
+      <li><strong>Standard dimensions:</strong> Most government and exam portals require dimensions such as 140×60 pixels (an aspect ratio of roughly 7:3) or 300×100 pixels (aspect ratio 3:1). A few specify 160×70 or 200×60. Setting custom dimensions in the tool ensures your image will not be rejected for wrong proportions.</li>
+      <li><strong>Format recommendations (JPG vs PNG):</strong> Almost all portals mandate JPEG (.jpg or .jpeg). PNG preserves stroke edges cleanly without compression noise, but PNG files for signatures typically exceed 25 KB. Standard JPEG is essential to reach 10 KB or below while preserving legibility.</li>
+      <li><strong>Official form requirements:</strong> Use clean, unruled paper and dark black or blue ink. Avoid background shadows or yellowish lighting, which waste file size on background compression instead of stroke clarity.</li>
+    </ul>
+
     <h2>If you also need a minimum size</h2>
     <p>
       Some forms want a signature file between two sizes, for example 4 and 10 KB. Enter both in the range fields. A
