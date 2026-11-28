@@ -1,10 +1,10 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist/wght.css";
 
-/* Metric-matched stand-in for the web font (Arial resized to Geist's width and line box), so the swap to Geist moves almost nothing (ST-013). */
+/* Metric-matched stand-in for the web font (Arial/Roboto/system resized to Geist's width and line box), so the swap to Geist moves almost nothing (ST-013). */
 @font-face {
   font-family: "Geist Fallback";
-  src: local("Arial");
+  src: local("Arial"), local("Roboto"), local("Liberation Sans"), local("DejaVu Sans"), local("Segoe UI"), local("Helvetica Neue"), local("Helvetica");
   font-weight: 100 599;
   size-adjust: 101.86%;
   ascent-override: 98.7%;
@@ -13,7 +13,7 @@
 }
 @font-face {
   font-family: "Geist Fallback";
-  src: local("Arial Bold"), local("Arial-BoldMT");
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Medium"), local("Roboto Bold"), local("Liberation Sans Bold"), local("DejaVu Sans Bold"), local("Segoe UI Bold"), local("Helvetica Bold");
   font-weight: 600 900;
   size-adjust: 100.49%;
   ascent-override: 100%;

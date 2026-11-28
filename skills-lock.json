@@ -3,10 +3,10 @@
   "skills": {
     "delivery-orchestrator": {
       "source": "sourav-ojha/agent-skills",
-      "commit": "e5510a06ee1470acd7759ca986d80b1f5064a04e",
+      "commit": "2381e4ca0690b73df19e8c16bcf0de470215e5ee",
       "sourceType": "github",
       "skillPath": "skills/delivery-orchestrator/SKILL.md",
-      "computedHash": "9d0faca0b125970dcfcabc0007fe317ed0fe2c01d9ffa7c1790ccbc4700b4cc8"
+      "computedHash": "df0087a7aa302e089b8008fa69d242aa32d6d4dc0ca563991a525139090b3dc4"
     },
     "growth-strategy": {
       "source": "sourav-ojha/agent-skills",
@@ -17,24 +17,24 @@
     },
     "implementer": {
       "source": "sourav-ojha/agent-skills",
-      "commit": "cd034041ee58380ee5e3c29c0a0610c5fdd9a5f2",
+      "commit": "2381e4ca0690b73df19e8c16bcf0de470215e5ee",
       "sourceType": "github",
       "skillPath": "skills/implementer/SKILL.md",
-      "computedHash": "c93e7b2212bf5ff54ed4972bdbd1f079b96bc001c698b68d05ca17101e483639"
+      "computedHash": "6f3e33360af05325013e85edc68a898fdde5702f82be482a2c21ab5d8aec3343"
     },
     "product-intelligence": {
       "source": "sourav-ojha/agent-skills",
-      "commit": "cd034041ee58380ee5e3c29c0a0610c5fdd9a5f2",
+      "commit": "2381e4ca0690b73df19e8c16bcf0de470215e5ee",
       "sourceType": "github",
       "skillPath": "skills/product-intelligence/SKILL.md",
-      "computedHash": "813fb543f9216c35ea8872c07e25c25c0203a7eee30d0e69b65a1b62211cab41"
+      "computedHash": "5a6ffa4f3dcce4442d1844c8e8cd595c84efb6c908c12cc1c21c8f2c29ea62da"
     },
     "skill-insights": {
       "source": "sourav-ojha/agent-skills",
-      "commit": "802bad18e94a1035399f021c24bddf0cecf95d9e",
+      "commit": "2381e4ca0690b73df19e8c16bcf0de470215e5ee",
       "sourceType": "github",
       "skillPath": "skills/skill-insights/SKILL.md",
-      "computedHash": "ac8b66027b23bdc0cc152f89d2bb06af9688d83075afdc9cdd4ea5ea755a4ada"
+      "computedHash": "cb9f48b1f780f0491384ac5218018c56fd4ab427fbe80eb58d6345e672d9a332"
     }
   }
 }
