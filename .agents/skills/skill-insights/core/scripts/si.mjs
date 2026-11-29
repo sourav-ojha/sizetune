@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// skill-insights: read-only analysis of Claude Code session transcripts. Zero dependencies. Never prints paths or message text.
-// usage: node si.mjs <inventory|runs|report|export|runs-factory> [--projects-dir D] [--skills-dir D ...] [--since YYYY-MM-DD] [--skill NAME] [--json]
+// skill-insights: read-only analysis of Claude Code or Antigravity CLI (agy) sessions. Zero dependencies. Never prints paths or message text.
+// usage: node si.mjs <inventory|runs|report|export|runs-factory> [--host claude-code|antigravity] [--projects-dir D] [--skills-dir D ...] [--since YYYY-MM-DD] [--skill NAME] [--json]
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { parseSession } from './lib/transcripts.mjs';
+import { readConversations, workspaces } from './lib/agyio.mjs';
 import { windows, inventory, dedupeSessions } from './lib/analyze.mjs';
 import { parseRunLog, summarizeRuns } from './lib/runs.mjs';
 import { joinTokens, coverage, latestPerFeature } from './lib/factory.mjs';
@@ -21,13 +22,29 @@ for (let i = 1; i < argv.length; i++) {
   else if (a.startsWith('--')) opt[a.slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = argv[++i];
 }
 const die = (m) => { console.error(`si: ${m}`); process.exit(1); };
-if (!['inventory', 'runs', 'report', 'export', 'runs-factory'].includes(cmd)) die('usage: si.mjs <inventory|runs|report|export|runs-factory> [--projects-dir D] [--skills-dir D ...] [--since YYYY-MM-DD] [--skill NAME] [--dir PROJECT] [--out FILE] [--no-notes] [--json]\n  runs-factory [--dir PROJECT] [--out FILE]   join <PROJECT>/.skill-runs/factory-runs.jsonl (latest per feature) to transcript tokens, subagents included');
+if (!['inventory', 'runs', 'report', 'export', 'runs-factory'].includes(cmd)) die('usage: si.mjs <inventory|runs|report|export|runs-factory> [--projects-dir D] [--skills-dir D ...] [--since YYYY-MM-DD] [--skill NAME] [--dir PROJECT] [--out FILE] [--no-notes] [--json]\n  runs-factory [--dir PROJECT | --repo OWNER/NAME] [--out FILE]   join <PROJECT>/.skill-runs/factory-runs.jsonl, or (driver mode) $FACTORY_HOME/records/<owner>__<repo>.jsonl, (latest per feature) to transcript tokens, subagents included');
 const home = os.homedir();
-const projectsDir = path.resolve(opt.projectsDir || path.join(home, '.claude', 'projects'));
-const skillDirs = (opt.skillsDir.length ? opt.skillsDir : [path.join(home, '.claude', 'skills')]).map((d) => path.resolve(d));
-if (cmd !== 'export' && cmd !== 'runs-factory' && !fs.existsSync(projectsDir)) die('projects dir not found (use --projects-dir)');
+const host = opt.host || 'claude-code';
+if (!['claude-code', 'antigravity'].includes(host)) die('--host must be claude-code or antigravity');
+const agyHome = path.join(home, '.gemini', 'antigravity-cli');
+const projectsDir = path.resolve(opt.projectsDir || (host === 'antigravity' ? path.join(agyHome, 'conversations') : path.join(home, '.claude', 'projects')));
+const defaultSkills = host === 'antigravity' ? [path.join(home, '.gemini', 'antigravity', 'skills'), path.join(home, '.agents', 'skills')] : [path.join(home, '.claude', 'skills')];
+const skillDirs = (opt.skillsDir.length ? opt.skillsDir : defaultSkills).map((d) => path.resolve(d));
+if (cmd !== 'export' && cmd !== 'runs-factory' && !fs.existsSync(projectsDir)) die(`${host === 'antigravity' ? 'conversations' : 'projects'} dir not found (use --projects-dir)`);
 const hash = (s) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 6);
 
+// agy: one SQLite file per conversation; the project is the conversation's workspace. Sub-conversations are subagents.
+async function loadAgySessions({ subagents = false } = {}) {
+  const ws = workspaces(path.dirname(projectsDir));
+  const out = [];
+  for (const c of await readConversations(projectsDir)) {
+    if (!c.entries.length || (c.parent && !subagents)) continue;
+    const date = new Date(c.entries[0].ts).toISOString().slice(0, 10);
+    if (opt.since && date < opt.since) continue;
+    out.push({ project: hash(ws.get(c.id) || ws.get(c.parent) || 'agy'), sessionId: hash(c.id), date, ...(c.parent ? { subagent: true } : {}), entries: c.entries, skippedLines: c.skippedLines });
+  }
+  return dedupeSessions(out);
+}
 function loadSessions(onlyDir, { subagents = false } = {}) {
   const out = [];
   for (const p of fs.readdirSync(projectsDir, { withFileTypes: true })) {
@@ -77,7 +94,7 @@ function runRows(sessions) {
   for (const s of sessions) {
     for (const w of windows(s)) {
       if (w.skill === '(none)' && opt.skill !== '(none)') continue;
-      if (!match(w.skill)) continue;
+      if (!match(w.skill) || w.surveyOnly) continue;
       rows.push({ skill: w.skill, project: s.project, session: s.sessionId, date: s.date, tokens: w.tokens, wallMin: Number(min(w.wallMs)), toolCalls: w.toolCalls, toolErrors: w.toolErrors, filesRead: new Set(w.reads).size, repeatedReads: w.repeatedReads, fileReads: w.fileReads, repeatedFileReads: w.repeatedFileReads, largestResultBytes: w.largestResults[0] || 0 });
     }
   }
@@ -123,19 +140,37 @@ function exportBundle() {
 }
 
 function runsFactory() {
-  let dir = path.resolve(opt.dir || '.');
-  try { dir = fs.realpathSync(dir); } catch { /* keep resolved path */ }
-  const log = path.join(dir, '.skill-runs', 'factory-runs.jsonl');
-  if (!fs.existsSync(log)) { console.log('no factory run records found (.skill-runs/factory-runs.jsonl is missing). Run `deliver.mjs run` first.'); return; }
+  let log, folders, source, missing;
+  if (opt.repo !== undefined) {
+    // Driver-mode records: $FACTORY_HOME/records/<owner>__<repo>.jsonl. The record carries only the project hash, so the transcript
+    // folders are the ones in the projects dir whose name hashes to a project in the records.
+    if (!/^[\w.-]+\/[\w.-]+$/.test(String(opt.repo)) || String(opt.repo).split('/').some((x) => x.startsWith('.'))) die('--repo must be OWNER/NAME');
+    const fh = process.env.FACTORY_HOME || path.join(home, '.factory');
+    log = path.join(fh, 'records', `${String(opt.repo).replace(/\//g, '__')}.jsonl`);
+    source = 'FACTORY_HOME/records/' + path.basename(log);
+    missing = `no factory run records found (${source} is missing). Run \`factory run\` first.`;
+    try { if (fs.lstatSync(log).isSymbolicLink() || fs.lstatSync(path.dirname(log)).isSymbolicLink()) die('the records file or its directory is a symlink; refusing to read it'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  } else {
+    let dir = path.resolve(opt.dir || '.');
+    try { dir = fs.realpathSync(dir); } catch { /* keep resolved path */ }
+    log = path.join(dir, '.skill-runs', 'factory-runs.jsonl');
+    missing = 'no factory run records found (.skill-runs/factory-runs.jsonl is missing). Run `deliver.mjs run` first.';
+    // The record's project hash is sha1 of the real path with non-alphanumerics as "-"; transcripts live in the folder of that name.
+    folders = [dir.replace(/[^A-Za-z0-9]/g, '-')];
+  }
+  if (!fs.existsSync(log)) { console.log(missing); return; }
   const parsed = [];
   for (const l of fs.readFileSync(log, 'utf8').split('\n')) { if (!l.trim()) continue; try { parsed.push(JSON.parse(l)); } catch { /* skip */ } }
   const records = latestPerFeature(parsed).filter((r) => Number.isFinite(Date.parse(r.ts_start)) && Number.isFinite(Date.parse(r.ts_end)));
-  // The record's project hash is sha1 of the real path with non-alphanumerics as "-"; transcripts live in the folder of that name.
-  const folder = dir.replace(/[^A-Za-z0-9]/g, '-');
+  if (!folders) {
+    const want = new Set(records.map((r) => r.project));
+    folders = fs.existsSync(projectsDir) ? fs.readdirSync(projectsDir, { withFileTypes: true }).filter((e) => e.isDirectory() && want.has(hash(e.name))).map((e) => e.name) : [];
+  }
   const turns = [];
-  const haveFolder = fs.existsSync(path.join(projectsDir, folder));
+  const haveFolder = folders.some((f) => fs.existsSync(path.join(projectsDir, f)));
   if (!haveFolder) console.log('no transcript folder found for this project: token columns and attribution coverage are unavailable');
-  if (haveFolder) {
+  for (const folder of folders) {
+    if (!fs.existsSync(path.join(projectsDir, folder))) continue;
     for (const s of loadSessions(folder, { subagents: true })) {
       for (const e of s.entries) if (e.usage) turns.push({ project: s.project, ts: e.ts, tokens: { in: e.usage.in, out: e.usage.out, cache_create: e.usage.cacheWrite, cache_read: e.usage.cacheRead } });
     }
@@ -154,7 +189,7 @@ function runsFactory() {
 
 if (cmd === 'export') { exportBundle(); process.exit(0); }
 if (cmd === 'runs-factory') { runsFactory(); process.exit(0); }
-const sessions = loadSessions();
+const sessions = host === 'antigravity' ? await loadAgySessions() : loadSessions();
 if (!sessions.length) { console.log('no sessions found (0 sessions in range)'); process.exit(0); }
 
 if (cmd === 'inventory') {
@@ -164,6 +199,7 @@ if (cmd === 'inventory') {
     console.log(`${sessions.length} session(s)\nskill | invocations | sessions | projects | last used`);
     for (const u of inv.used) console.log(`${u.skill} | ${u.invocations} | ${u.sessions} | ${u.projects} | ${u.lastUsed}`);
     console.log(`\ninstalled but never used in range: ${inv.unused.join(', ') || '(none)'}`);
+    if (inv.surveyOnly.length) console.log(`opened but not worked in (read only, no turns): ${inv.surveyOnly.map((x) => `${x.skill} x${x.reads}`).join(', ')}`);
   }
 } else if (cmd === 'runs') {
   const rows = runRows(sessions);
@@ -176,7 +212,9 @@ if (cmd === 'inventory') {
   for (const r of rows) { const a = by.get(r.skill) || []; a.push(r); by.set(r.skill, a); }
   const lines = [`# Skill insights (${sessions.length} sessions)`, '', '> Attribution is approximate: a skill owns activity from its invocation until the next skill invocation. Idle gaps over 10 min are excluded.', '', '## Usage', '', '| Skill | Invocations | Sessions | Projects | Last used |', '|---|---|---|---|---|'];
   for (const u of inv.used) lines.push(`| ${u.skill} | ${u.invocations} | ${u.sessions} | ${u.projects} | ${u.lastUsed} |`);
-  lines.push('', `Installed but never used in range: ${inv.unused.join(', ') || '(none)'}`, '', '## Cost and friction per skill', '', '| Skill | Runs | Avg in | Avg out | Avg cache-read | Total min | Tool errors | Repeated skill-file reads | Repeated file reads | Largest result |', '|---|---|---|---|---|---|---|---|---|---|');
+  lines.push('', `Installed but never used in range: ${inv.unused.join(', ') || '(none)'}`);
+  if (inv.surveyOnly.length) lines.push('', `Opened but not worked in (SKILL.md read, no turns of its own; left out of the tables, e.g. an agent browsing skills to pick one): ${inv.surveyOnly.map((x) => `${x.skill} x${x.reads}`).join(', ')}`);
+  lines.push('', '## Cost and friction per skill', '', '| Skill | Runs | Avg in | Avg out | Avg cache-read | Total min | Longest run min | Tool errors | Repeated skill-file reads | Repeated file reads (worst run) | Largest result |', '|---|---|---|---|---|---|---|---|---|---|---|');
   const flags = [];
   const total = (rs) => rs.reduce((t, r) => t + r.wallMin, 0);
   let ranked = [...by.entries()].sort((a, b) => total(b[1]) - total(a[1]));
@@ -186,9 +224,12 @@ if (cmd === 'inventory') {
     const n = rs.length; const avg = (f) => Math.round(rs.reduce((t, r) => t + f(r), 0) / n);
     const errs = rs.reduce((t, r) => t + r.toolErrors, 0); const rep = rs.reduce((t, r) => t + r.repeatedReads, 0); const repF = rs.reduce((t, r) => t + r.repeatedFileReads, 0);
     const big = Math.max(...rs.map((r) => r.largestResultBytes));
-    lines.push(`| ${skill} | ${n} | ${k(avg((r) => r.tokens.in))} | ${k(avg((r) => r.tokens.out))} | ${k(avg((r) => r.tokens.cacheRead))} | ${rs.reduce((t, r) => t + r.wallMin, 0).toFixed(1)} | ${errs} | ${rep} | ${repF} | ${k(big)}B |`);
+    lines.push(`| ${skill} | ${n} | ${k(avg((r) => r.tokens.in))} | ${k(avg((r) => r.tokens.out))} | ${k(avg((r) => r.tokens.cacheRead))} | ${rs.reduce((t, r) => t + r.wallMin, 0).toFixed(1)} | ${Math.max(...rs.map((r) => r.wallMin)).toFixed(1)} | ${errs} | ${rep} | ${repF} (${Math.max(...rs.map((r) => r.repeatedFileReads))}) | ${k(big)}B |`);
+    const tot = total(rs); const longest = Math.max(...rs.map((r) => r.wallMin));
+    if (n >= 2 && tot >= 10 && longest / tot >= 0.8) flags.push(`${skill}: one run holds ${Math.round((longest / tot) * 100)}% of its ${tot.toFixed(0)} min (that run is a long session after the skill loaded, not necessarily the skill's own cost): read it with \`si runs --skill ${skill}\` before changing the skill`);
     if (errs / n >= 2) flags.push(`${skill}: ${(errs / n).toFixed(1)} tool errors per run`);
-    if (repF / n >= 3) flags.push(`${skill}: ${repF} file(s) re-read without an edit in between (${(repF / n).toFixed(1)} per run)`);
+    const worstF = Math.max(...rs.map((r) => r.repeatedFileReads));
+    if (repF / n >= 3) flags.push(`${skill}: ${repF} file(s) re-read without an edit in between (${(repF / n).toFixed(1)} per run${n > 1 && worstF >= repF * 0.8 ? `; ${worstF} of them in one run` : ''})`);
     if (rep > 0) flags.push(`${skill}: ${rep} repeated read(s) of the same skill file`);
     if (big > 100_000) flags.push(`${skill}: a single tool result of ${k(big)}B (large outputs inflate every later turn)`);
   }
