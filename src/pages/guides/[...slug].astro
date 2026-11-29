@@ -1,7 +1,9 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import AdSlot from '../../components/AdSlot.astro';
 import { publisherLd } from '../_seo';
+import { adsConfig, AD_MIN_WORDS } from '../../config/ads.mjs';
 export async function getStaticPaths() {
   const guides = await getCollection('guides');
   return guides.map((g) => ({ params: { slug: g.id }, props: { g } }));
@@ -15,6 +17,9 @@ const published: Record<string, string> = { 'photo-size-for-online-forms': '2026
 const modified = g.data.updated.toISOString().slice(0, 10);
 const minutes = Math.max(1, Math.round((g.body ?? '').split(/\s+/).length / 220));
 const updatedLabel = g.data.updated.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const words = (g.body ?? '').split(/\s+/).filter(Boolean).length;
+const ad = adsConfig(import.meta.env);
+const showAd = ad.enabled && words >= AD_MIN_WORDS;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
@@ -28,7 +33,7 @@ const jsonLd = {
   inLanguage: 'en',
 };
 ---
-<Base pageType="guide" ogType="article" title={`${g.data.title} | SizeTune`} description={g.data.description} path={path} jsonLd={jsonLd}>
+<Base pageType="guide" ogType="article" title={`${g.data.title} | SizeTune`} description={g.data.description} path={path} jsonLd={jsonLd} ads={showAd}>
   <article class="space-y-4 text-[1.0625rem] leading-relaxed text-slate-700 [&_h2]:mt-12 [&_h2]:scroll-mt-6 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-slate-950 sm:[&_h2]:text-[1.75rem] [&_a]:font-medium [&_a]:text-teal-800 [&_a]:underline [&_a]:underline-offset-4 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-6 [&_li]:marker:text-teal-700 [&_em]:text-slate-600">
     <h1 class="text-4xl font-bold leading-[1.1] tracking-tight text-slate-950">{g.data.title}</h1>
     <p class="!mt-3 text-sm text-slate-600">Updated {updatedLabel} · About {minutes} minute{minutes === 1 ? '' : 's'}</p>
@@ -48,5 +53,6 @@ const jsonLd = {
       </div>
       <a href="/" class="!text-teal-900 !no-underline inline-flex min-h-12 items-center rounded-xl bg-white px-6 font-bold hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Resize an image</a>
     </div>
+    {showAd && <AdSlot client={ad.client} slot={ad.slot} />}
   </article>
 </Base>

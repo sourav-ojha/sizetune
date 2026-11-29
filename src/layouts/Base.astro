@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { TOOLS } from '../data/tools';
 import { breadcrumbLd, breadcrumbTrail } from '../pages/_seo';
+import { AD_CSP_ALLOW } from '../config/ads.mjs';
 interface Props {
   title: string;
   description: string;
@@ -15,8 +16,24 @@ interface Props {
   width?: 'narrow' | 'wide';
   /** Open Graph type: "article" for guides, "website" for everything else. */
   ogType?: 'website' | 'article';
+  /** Guide pages with an ad slot only (src/config/ads.mjs). Adds the ad/consent CSP sources and marks the page for the verifiers. Ignored on every other page type. */
+  ads?: boolean;
 }
-const { title, description, path, jsonLd, noindex = false, pageType, ogType = 'website', width = 'narrow' } = Astro.props;
+const { title, description, path, jsonLd, noindex = false, pageType, ogType = 'website', width = 'narrow', ads = false } = Astro.props;
+const adsOn = ads && pageType === 'guide';
+// frame-src is set per page (not in astro.config) so the ad page's list is not merged with 'none'.
+type CspDirective = Parameters<NonNullable<typeof Astro.csp>['insertDirective']>[0];
+const csp = Astro.csp;
+if (csp) {
+  if (!adsOn) csp.insertDirective("frame-src 'none'");
+  else {
+    csp.insertScriptResource("'self'");
+    for (const [directive, sources] of Object.entries(AD_CSP_ALLOW)) {
+      if (directive === 'script-src') for (const r of sources) csp.insertScriptResource(r);
+      else csp.insertDirective(`${directive} ${sources.join(' ')}` as CspDirective);
+    }
+  }
+}
 const canonical = new URL(path, Astro.site).href;
 const crumbs = noindex ? [] : breadcrumbTrail(path, title, TOOLS);
 const ldBlocks = [...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []), ...(crumbs.length > 1 ? [breadcrumbLd(crumbs)] : [])];
@@ -73,7 +90,7 @@ const footerItems = [
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {ldBlocks.map((b) => <script type="application/ld+json" set:html={JSON.stringify(b).replace(/</g, '\\u003c')} />)}
   </head>
-  <body data-page-type={pageType} class="text-slate-900 antialiased">
+  <body data-page-type={pageType} data-ads={adsOn ? 'on' : undefined} class="text-slate-900 antialiased">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:shadow-pop">Skip to main content</a>
     <header class="relative z-40 min-h-[4.25rem] border-b border-slate-200/70 bg-white/80 backdrop-blur">
       <div class="mx-auto flex min-h-[4.25rem] max-w-[70rem] flex-col gap-2 px-4 py-3 sm:flex-row sm:px-8 sm:items-center sm:justify-between">

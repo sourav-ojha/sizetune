@@ -14,7 +14,8 @@
     "verify:html:strict": "node scripts/verify-html.mjs --strict",
     "verify:html:final": "node scripts/verify-html.mjs --final",
     "verify:privacy": "node scripts/verify-privacy.mjs",
-    "verify": "pnpm run check && pnpm run build && pnpm test && pnpm run verify:html && pnpm run verify:html:strict && pnpm run verify:privacy && pnpm run test:e2e",
+    "verify": "pnpm run check && pnpm run build && pnpm test && pnpm run verify:html && pnpm run verify:html:strict && pnpm run verify:privacy && pnpm run test:e2e && pnpm run test:e2e:ads",
+    "test:e2e:ads": "playwright test -c e2e/ads/playwright.config.ts",
     "test:engine:e2e": "playwright test -c e2e/engine/playwright.config.ts",
     "prepare": "husky"
   },

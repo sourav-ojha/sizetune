@@ -9,3 +9,4 @@ tests/fixtures/.generated/
 .tmp/
 .vitest/
 # .unlighthouse
+dist-ads
