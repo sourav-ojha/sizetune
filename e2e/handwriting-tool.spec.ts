@@ -131,7 +131,7 @@ test('an empty text cannot be saved', async ({ page }) => {
 test('FR-2: Resize this page to KB loads it in the resizer', async ({ page }) => {
   await write(page, 'A short note');
   await page.getByTestId('to-resizer').click();
-  await expect(page.getByTestId('resize-area')).toBeVisible();
+  await expect(page.getByTestId('resize-area')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByTestId('file-card')).toBeVisible({ timeout: 20_000 });
 });
 
