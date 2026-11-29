@@ -184,7 +184,7 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
   };
 
   return (
-    <section ref={anchor.ref} data-testid="tool" aria-label="Signature resizer" className={`space-y-5 ${panelCls}`}>
+    <section ref={anchor.ref} data-testid="tool" aria-label="Signature resizer" className={`space-y-5 ${panelCls} mx-auto max-w-4xl`}>
       <h2 className="sr-only">Resize your signature</h2>
       <div role="status" aria-live="polite" data-testid="status" className="sr-only">{statusText(state)}</div>
 

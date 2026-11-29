@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import SocialTool from '../components/SocialTool.tsx';
 import Hero from '../components/Hero.astro';
-import { webApplicationLd, proseClass } from './_seo';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
 const title = 'Resize an Image for Instagram, No Upload | SizeTune';
 const description =
   "Fit a photo to Instagram's feed and Reel cover sizes in your browser, with crop, colour bars or a blurred background. Sizes come from Instagram's Help Center.";
@@ -23,7 +24,7 @@ const jsonLd = webApplicationLd('SizeTune: resize an image for Instagram', '/ins
     Need a file under a size limit instead? <a data-testid="to-resizer" class="font-medium text-teal-800 underline underline-offset-4" href="/">Open the KB resizer</a>.
   </p>
 
-  <div class={`mx-auto max-w-3xl mt-10 ${proseClass}`}>
+  <Prose>
     <h2>What Instagram says about photo sizes</h2>
     <p>
       Instagram's Help Center says photos are shared at the best resolution possible, up to a width of 1,080 pixels. A
@@ -108,6 +109,6 @@ const jsonLd = webApplicationLd('SizeTune: resize an image for Instagram', '/ins
       platforms are covered by the <a href="/linkedin-image-resizer/">LinkedIn</a> and{' '}
       <a href="/youtube-thumbnail-resizer/">YouTube thumbnail</a> pages.
     </p>
-  </div>
+  </Prose>
   <RelatedTools path="/instagram-image-resizer/" />
 </Base>

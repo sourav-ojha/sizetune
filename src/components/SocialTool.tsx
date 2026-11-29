@@ -131,12 +131,12 @@ export default function SocialTool({ platform }: Props) {
   const name = (fileRef.current?.name ?? 'image').replace(/\.[^.]+$/, '') || 'image';
   const radio = 'size-4 accent-teal-700';
   return (
-    <section data-testid="tool" aria-label={`${platform === 'youtube' ? 'YouTube' : platform === 'linkedin' ? 'LinkedIn' : 'Instagram'} image resizer`} className={`${panelCls} lg:p-8`}>
+    <section data-testid="tool" aria-label={`${platform === 'youtube' ? 'YouTube' : platform === 'linkedin' ? 'LinkedIn' : 'Instagram'} image resizer`} className={`${panelCls} mx-auto max-w-4xl lg:p-6`}>
       <h2 className="sr-only">Fit your image to a size</h2>
       <div role="status" aria-live="polite" data-testid="status" className="sr-only">{out ? `Ready, ${formatDims(out.width, out.height)}.` : busy ? 'Working.' : ''}</div>
-      <div className="space-y-5 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-start lg:gap-x-8 lg:space-y-0">
+      <div className="space-y-5">
         <div className="space-y-5">
-          <Dropzone inputRef={inputRef} hasFile={hasFile} capText={cap ? `Up to ${formatCap(cap)}.` : null} onPick={(f, extra) => { void pick(f, extra); }} />
+          <Dropzone tall inputRef={inputRef} hasFile={hasFile} capText={cap ? `Up to ${formatCap(cap)}.` : null} onPick={(f, extra) => { void pick(f, extra); }} />
           {error && <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{error}</div>}
           {pickNote && <p role="note" data-testid="notice" className="text-sm text-slate-800">{pickNote}</p>}
           {out && (
@@ -156,7 +156,7 @@ export default function SocialTool({ platform }: Props) {
           )}
         </div>
 
-        <div className="space-y-5 max-lg:mt-5 lg:sticky lg:top-4">
+        <div className="space-y-4 border-t border-slate-200 pt-5">
           <div>
             <label htmlFor={`${uid}-preset`} className={labelCls}>Size</label>
             <select id={`${uid}-preset`} data-testid="preset" className={inputCls} value={preset.id} onChange={(e) => choosePreset(e.currentTarget.value)}>

@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import MergeTool from '../components/MergeTool.tsx';
 import Hero from '../components/Hero.astro';
-import { webApplicationLd, proseClass } from './_seo';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
 const title = 'Merge Photo and Signature into One Image | SizeTune';
 const description =
   'Put a photo and a signature on one picture, stacked or side by side, then shrink it to the KB limit an upload form asks for. Done in your browser.';
@@ -20,7 +21,7 @@ const jsonLd = webApplicationLd('SizeTune: merge photo and signature', '/merge-p
     </p>
   </noscript>
 
-  <div class={`mx-auto max-w-3xl mt-10 ${proseClass}`}>
+  <Prose>
     <h2>When you need one picture</h2>
     <p>
       Most upload forms take a photo and a signature as two separate files, and for those the <a href="/resize-image-to-50kb/">photo resizer</a> and the <a href="/resize-signature/">signature resizer</a> are
@@ -63,6 +64,6 @@ const jsonLd = webApplicationLd('SizeTune: merge photo and signature', '/merge-p
     <p>
       No. They are merged in your browser and gone when you close or reload the page. Read the <a href="/privacy/">privacy page</a> for details.
     </p>
-  </div>
+  </Prose>
   <RelatedTools path="/merge-photo-and-signature/" />
 </Base>

@@ -4,7 +4,8 @@ import RelatedTools from '../components/RelatedTools.astro';
 import IconTool from '../components/IconTool.tsx';
 import IconSizes from '../components/IconSizes.astro';
 import Hero from '../components/Hero.astro';
-import { webApplicationLd, proseClass } from './_seo';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
 const title = 'Favicon and App Icon Generator, No Upload | SizeTune';
 const description =
   'Make a favicon.ico, PNG icons and a web manifest from one image in your browser, then download one ZIP. Each size lists its source. Nothing is uploaded.';
@@ -21,7 +22,7 @@ const jsonLd = webApplicationLd('SizeTune: favicon and app icon generator', '/fa
     </p>
   </noscript>
 
-  <div class={`mx-auto max-w-3xl mt-10 ${proseClass}`}>
+  <Prose>
     <h2>Two modes, one tool</h2>
     <p>
       A website needs small icons for the browser tab, bookmarks and search results. An installable web app, an Android
@@ -78,6 +79,6 @@ const jsonLd = webApplicationLd('SizeTune: favicon and app icon generator', '/fa
       No. The icons are made in your browser. Read the <a href="/privacy/">privacy page</a> for details. The{' '}
       <a href="/guides/icon-sizes-and-sources/">sizes guide</a> lists the official pages.
     </p>
-  </div>
+  </Prose>
   <RelatedTools path="/favicon-generator/" />
 </Base>

@@ -3,14 +3,15 @@ import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import ImageTool from '../components/ImageTool.tsx';
 import Hero from '../components/Hero.astro';
-import { websiteLd, webApplicationLd, proseClass } from './_seo';
+import Prose from '../components/Prose.astro';
+import { websiteLd, webApplicationLd } from './_seo';
 const title = 'SizeTune — Free Online Image Resizer (No Upload Limits)';
 const description =
   'Resize, crop, and compress images directly in your browser with SizeTune. Fast, secure, client-side processing for passports, online forms, and social media.';
 const jsonLd = webApplicationLd('SizeTune', '/', description);
 ---
 <Base pageType="home" width="wide" title={title} description={description} path="/" jsonLd={[jsonLd, websiteLd]}>
-  <Hero title="Resize an image to a size in KB" lead="Pick the limit your form asks for, add your photo, download. You see a preview and the real before and after sizes, with no account and no watermark." />
+  <Hero title="Resize an image to a size in KB" lead="Pick your form’s limit, add the photo, download. You see the real before and after sizes." />
 
   <ImageTool client:load defaultMaxKb={50} />
   <noscript>
@@ -41,9 +42,10 @@ const jsonLd = webApplicationLd('SizeTune', '/', description);
   <section aria-label="Start from the job you have" class="mt-12">
     <h2 class="text-2xl font-bold text-slate-950">Start from the job you have</h2>
     <p class="mt-1 text-slate-600">Each page opens the tool with the right settings already chosen.</p>
-    <div class="mt-4 grid gap-3 sm:grid-cols-3">
+    <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {[
         ['/resize-image-to-20kb/', 'Resize to 20 KB', 'The smallest common limit. Tips to keep faces readable.'],
+        ['/resize-image-to-50kb/', 'Resize to 50 KB', 'A little more room for detail.'],
         ['/resize-signature/', 'Resize a signature', 'Crop to the ink, put it on white, then shrink.'],
         ['/guides/photo-size-for-online-forms/', 'Photo size guide', 'Pixels, KB and formats, explained from scratch.'],
       ].map(([href, t, d]) => (
@@ -55,7 +57,7 @@ const jsonLd = webApplicationLd('SizeTune', '/', description);
     </div>
   </section>
 
-  <div class={`mx-auto max-w-3xl mt-12 ${proseClass}`}>
+  <Prose>
     <h2>What the tool does</h2>
     <p>
       Many upload forms refuse a file that is even slightly over a limit written in kilobytes. A modern phone photo is
@@ -123,8 +125,7 @@ const jsonLd = webApplicationLd('SizeTune', '/', description);
       every website receives, which the hosting company handles. The <a href="/privacy/">privacy page</a> explains
       this in detail, and the <a href="/about/">about page</a> says who runs the site and how to reach them.
     </p>
-
-  </div>
+  </Prose>
 
   <section aria-label="Frequently asked questions" class="mx-auto mt-12 max-w-3xl">
     <h2 class="text-2xl font-bold text-slate-950">Frequently asked questions</h2>

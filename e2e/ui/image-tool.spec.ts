@@ -22,6 +22,18 @@ test.describe('image tool', () => {
     expect(d.n).toBeLessThanOrEqual(30_000);
   });
 
+  test('Home v2: the download button carries the size and the saving, and the picture comes before the stats', async ({ page }) => {
+    await openTool(page);
+    await pick(page, NOISE);
+    await resize(page);
+    const dl = page.getByTestId('download');
+    await expect(dl).toContainText(/^Download \d/);
+    await expect(dl).toContainText(/\d+% smaller/);
+    const cmp = await page.getByTestId('compare').boundingBox();
+    const stats = await page.getByTestId('original-info').boundingBox();
+    expect(cmp!.y).toBeLessThan(stats!.y);
+  });
+
   test('custom maximum, and changing it clears the stale result', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE);

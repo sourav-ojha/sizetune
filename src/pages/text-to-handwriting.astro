@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import HandwritingTool from '../components/HandwritingTool.tsx';
 import Hero from '../components/Hero.astro';
-import { webApplicationLd, proseClass } from './_seo';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
 const title = 'Text to Handwriting Online: Ruled Paper Pages | SizeTune';
 const description =
   'Type your text and get it written out in a handwriting font on plain, ruled or squared paper, one picture per page. Save as PNG or JPG. Runs in your browser.';
@@ -20,7 +21,7 @@ const jsonLd = webApplicationLd('SizeTune: text to handwriting', '/text-to-handw
     </p>
   </noscript>
 
-  <div class={`mx-auto max-w-3xl mt-10 ${proseClass}`}>
+  <Prose>
     <h2>How it works</h2>
     <p>
       Your text is laid out on an A4-shaped page, line by line, in the handwriting font you pick. When a page is full the
@@ -66,6 +67,6 @@ const jsonLd = webApplicationLd('SizeTune: text to handwriting', '/text-to-handw
     <p>
       No. It is written out in your browser and gone when you close or reload the page. Read the <a href="/privacy/">privacy page</a> for details.
     </p>
-  </div>
+  </Prose>
   <RelatedTools path="/text-to-handwriting/" />
 </Base>

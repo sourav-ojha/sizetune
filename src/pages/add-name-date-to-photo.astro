@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import CaptionTool from '../components/CaptionTool.tsx';
 import Hero from '../components/Hero.astro';
-import { webApplicationLd, proseClass } from './_seo';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
 const title = 'Add Name and Date to a Photo Online | SizeTune';
 const description =
   'Put your name and date on a strip under a photo, or on the photo itself, check the preview live, then save it as a JPG or resize it to a size in KB.';
@@ -20,7 +21,7 @@ const jsonLd = webApplicationLd('SizeTune: add name and date to a photo', '/add-
     </p>
   </noscript>
 
-  <div class={`mx-auto max-w-3xl mt-10 ${proseClass}`}>
+  <Prose>
     <h2>When a form asks for a name and date on the photo</h2>
     <p>
       Some application forms ask for a photograph with the applicant's name and the date it was taken printed along the
@@ -68,6 +69,6 @@ const jsonLd = webApplicationLd('SizeTune: add name and date to a photo', '/add-
     <p>
       No. The caption is added in your browser and the picture is gone when you close or reload the page. Read the <a href="/privacy/">privacy page</a> for details.
     </p>
-  </div>
+  </Prose>
   <RelatedTools path="/add-name-date-to-photo/" />
 </Base>

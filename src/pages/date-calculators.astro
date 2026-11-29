@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import DateTools from '../components/DateTools.tsx';
 import Hero from '../components/Hero.astro';
-import { webApplicationLd, proseClass } from './_seo';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
 const title = 'Age, Date Difference and Timestamp Calculator | SizeTune';
 const description =
   'Work out an exact age in years, months and days, count the days between two dates, or convert a Unix timestamp to a date in any time zone. Runs in your browser.';
@@ -20,7 +21,7 @@ const jsonLd = webApplicationLd('SizeTune: age, date difference and timestamp ca
     </p>
   </noscript>
 
-  <div class={`mx-auto max-w-3xl mt-10 ${proseClass}`}>
+  <Prose>
     <h2>How the age is counted</h2>
     <p>
       The age calculator counts complete years first, then complete months, then the days left over. It starts from the
@@ -74,6 +75,6 @@ const jsonLd = webApplicationLd('SizeTune: age, date difference and timestamp ca
     <p>
       No. The values stay in the page while it is open. Read the <a href="/privacy/">privacy page</a> for details.
     </p>
-  </div>
+  </Prose>
   <RelatedTools path="/date-calculators/" />
 </Base>
