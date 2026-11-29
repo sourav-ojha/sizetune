@@ -16,9 +16,10 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
+import { AD_MIN_RENDERED_WORDS } from '../src/config/ads.mjs';
 import {
   SITE, walk, loadPages, classifyUrl, toFile, urlRefs, getAttr, hasAttr, tokens, textOf, mainWords, isHtmlEl, isEl, isJsonLd, isExecutableScript, scriptText,
-  parseCsp, cspIssues, cspAllowsInline, jsIssues, cssIssues, jsClosure, externalAllowed, embedAllowed, findTrackers, findPlaceholders, markupText, scanJs,
+  parseCsp, cspIssues, cspAllowsInline, jsIssues, cssIssues, jsClosure, adOnlyJs, adScriptIssues, externalAllowed, embedAllowed, findTrackers, findPlaceholders, markupText, scanJs,
 } from './verify-lib.mjs';
 
 const shingleSet = (w) => new Set(w.slice(0, Math.max(0, w.length - 4)).map((_, i) => w.slice(i, i + 5).join(' ').toLowerCase()));
@@ -184,15 +185,17 @@ export function verifyDist(dist = 'dist', { strict = false } = {}) {
     const inlineExec = tag('script').filter((s) => isExecutableScript(s) && !hasAttr(s, 'src'));
     const jsRefs = els.filter((x) => (isHtmlEl(x, 'script') && hasAttr(x, 'src')) || (isHtmlEl(x, 'link') && /modulepreload|preload/.test(getAttr(x, 'rel') ?? '') && /\.m?js(\?|$)/.test(getAttr(x, 'href') ?? '')) || (x.tagName === 'astro-island' && (hasAttr(x, 'component-url') || hasAttr(x, 'renderer-url')))).length;
     p.js = jsRefs;
-    if (!p.isTool && jsRefs) e(`${jsRefs} JS file(s) referenced on a non-tool page`);
-    if (!p.isTool && inlineExec.length) e(`${inlineExec.length} inline <script> on a non-tool page`);
+    // Ad pages (guide + data-ads="on") carry exactly one inline loader; scripts/verify-privacy.mjs audits what it may do.
+    const adPage = p.ads && !p.toolRoute;
+    if (!p.isTool && !adPage && jsRefs) e(`${jsRefs} JS file(s) referenced on a non-tool page`);
+    if (!p.isTool && !adPage && inlineExec.length) e(`${inlineExec.length} inline <script> on a non-tool page`);
 
     /* ---- CSP (meta) */
     const cspMetas = metaBy('http-equiv', 'content-security-policy');
     if (!cspMetas.length) e('missing CSP <meta>'); else {
       if (cspMetas.length > 1) e(`${cspMetas.length} CSP <meta> elements (need exactly 1)`);
       const csp = getAttr(cspMetas[0], 'content') ?? '';
-      for (const m of cspIssues(csp, { tool })) e(m);
+      for (const m of cspIssues(csp, { tool, ad: adPage })) e(m);
       const at = els.indexOf(cspMetas[0]);
       const early = els.findIndex((x, i) => i < at && ((isExecutableScript(x)) || (isHtmlEl(x, 'link') && /stylesheet|modulepreload|preload/.test(getAttr(x, 'rel') ?? '')) || isHtmlEl(x, 'style') || isHtmlEl(x, 'body')));
       if (early !== -1) e(`CSP <meta> must come before the first <${els[early].tagName}> (it only governs content that follows it)`);
@@ -224,8 +227,10 @@ export function verifyDist(dist = 'dist', { strict = false } = {}) {
   const { files: jsFilesLoaded, missing } = jsClosure(dist, toolPages);
   for (const m of missing) fails.push(`${m.via}: JS chunk ${m.path} referenced but missing from dist`);
   for (const [path, { src }] of jsFilesLoaded) for (const m of jsIssues(path, src, dist)) fails.push(`[tool JS] ${m}`);
+  const adJs = adOnlyJs(dist, pages); // JS only ad pages load: audited by adScriptIssues instead of the no-network rule
   for (const f of all.filter((x) => /\.m?js$/.test(x))) {
     const rel = '/' + f.slice(dist.length).replace(/^[\\/]+/, '').split('\\').join('/');
+    if (adJs.has(rel)) { for (const m of adScriptIssues(rel, readFileSync(f, 'utf8'))) fails.push(`[ad JS] ${m}`); continue; }
     if (!jsFilesLoaded.has(rel)) for (const m of jsIssues(rel, readFileSync(f, 'utf8'), dist)) fails.push(`[unreferenced JS] ${m}`);
   }
   for (const f of all.filter((x) => x.endsWith('.css'))) for (const m of cssIssues(f.slice(dist.length), readFileSync(f, 'utf8'))) fails.push(`[css] ${m}`);
@@ -288,6 +293,7 @@ export function verifyDist(dist = 'dist', { strict = false } = {}) {
   const words = new Map(pages.map((p) => [p.route, p.main.length ? mainWords(p.main[0]) : []]));
   const sets = new Map(pages.map((p) => [p.route, shingleSet(words.get(p.route))]));
   const uniqueWords = (p) => { const seen = new Set(pages.filter((o) => o !== p).flatMap((o) => [...sets.get(o.route)])); const w = words.get(p.route); let n = 0; for (let i = 0; i + 5 <= w.length; i++) if (!seen.has(w.slice(i, i + 5).join(' ').toLowerCase())) n++; return n; };
+  for (const p of pages) if (p.ads && words.get(p.route).length < AD_MIN_RENDERED_WORDS) fails.push(`${p.route}: ad slot on a page with only ${words.get(p.route).length} words of content (need ${AD_MIN_RENDERED_WORDS}+; ads need substantial content)`);
   const floorDev = { home: 80, tool: 80, guide: 40, policy: 30, error: 0 };
   const floorLaunch = { home: 400, tool: 300, guide: 400, policy: 150, error: 0 };
   const linkedFromMain = new Set();

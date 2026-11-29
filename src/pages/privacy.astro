@@ -1,8 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import { proseClass } from './_seo';
+import { adsConfig } from '../config/ads.mjs';
+// Ads are an opt-in build setting (src/config/ads.mjs); this page must describe what the built site actually does.
+const adsOn = adsConfig(import.meta.env).enabled;
+const desc = adsOn
+  ? 'What SizeTune collects: images are resized in your browser, never uploaded. Guide pages may show Google ads after consent where required; tool pages never do.'
+  : 'What SizeTune collects: images are resized in your browser, with currently no accounts, ads or analytics scripts. The host handles ordinary request data.';
 ---
-<Base pageType="policy" title="Privacy policy | SizeTune" description="What SizeTune collects: images are resized in your browser, with currently no accounts, ads or analytics scripts. The host handles ordinary request data." path="/privacy/">
+<Base pageType="policy" title="Privacy policy | SizeTune" description={desc} path="/privacy/">
   <h1 class="mb-3 text-3xl font-bold">Privacy policy</h1>
   <div class={proseClass}>
     <p><strong>Effective and last updated: 16 November 2026.</strong> This policy covers the website at sizetune.com. The <a href="/terms/">terms of use</a> apply alongside it.</p>
@@ -10,8 +16,18 @@ import { proseClass } from './_seo';
     <h2>The short version</h2>
     <ul>
       <li>You choose an image, your browser resizes it, and you download the result. The code of this site does not upload your image.</li>
-      <li>There are no accounts, no advertising and no analytics scripts in SizeTune's code today.</li>
-      <li>The code of this site sets no cookies and writes nothing to your browser's storage.</li>
+      {adsOn ? (
+        <>
+          <li>There are no accounts and no analytics scripts. Some guide pages show ads from Google AdSense. The tool pages, where you choose an image, never contain ads or any ad or consent script.</li>
+          <li>If you are in the European Economic Area, the United Kingdom or Switzerland, a consent message from Google appears on guide pages before ads that need your consent load. If you decline, those ads do not load.</li>
+          <li>The code of this site sets no cookies of its own. On guide pages with ads, Google and its partners may set cookies or similar identifiers, as explained below.</li>
+        </>
+      ) : (
+        <>
+          <li>There are no accounts, no advertising and no analytics scripts in SizeTune's code today.</li>
+          <li>The code of this site sets no cookies and writes nothing to your browser's storage.</li>
+        </>
+      )}
       <li>Like any website, the hosting provider receives ordinary request details when you open a page. These are explained below.</li>
     </ul>
 
@@ -55,8 +71,7 @@ import { proseClass } from './_seo';
 
     <h2>Cookies and browser storage</h2>
     <p>
-      The code of this site sets no cookies and does not use localStorage, sessionStorage, IndexedDB or the Cache API. When
-      we tested the site's code on a local copy, no cookies were set. Your browser may keep ordinary cached copies of the site's files so pages
+      The code of this site sets no cookies and does not use localStorage, sessionStorage, IndexedDB or the Cache API.{adsOn ? ' This holds for every tool page. On guide pages that show ads, the Google services described under advertising below may set cookies or use similar storage, for example to remember your consent choice and to serve and measure ads.' : ' When we tested the site\'s code on a local copy, no cookies were set.'} Your browser may keep ordinary cached copies of the site's files so pages
       load faster, which is normal and not tracking. Security or network features on the hosting layer may use their own
       cookies or reports, and those are governed by Cloudflare's policies. For example, Cloudflare may add network error reporting (NEL)
       headers to responses, which let your browser report failed connections to Cloudflare. These are not set by this site's code.
@@ -72,14 +87,39 @@ import { proseClass } from './_seo';
     </p>
 
     <h2>Analytics, advertising and search</h2>
-    <p>
-      SizeTune's code currently runs no analytics and shows no advertising. We may add advertising to some pages in future,
-      possibly through Google AdSense. We would update this policy before any advertising starts, and the tools on
-      SizeTune are meant to stay free of ads. If advertising uses cookies or similar technology, the update would name the
-      companies involved, say what they collect and tell you how to say no. Where the law requires your consent, for
-      example for visitors in the European Economic Area, the United Kingdom or Switzerland, we would ask for it through a
-      consent tool before ads that need it appear.
-    </p>
+    {adsOn ? (
+      <>
+        <p>
+          SizeTune's code runs no analytics. Some guide pages (the long written guides) show advertising from Google AdSense.
+          Ads are never placed on pages where you choose or process an image, and those pages load no ad or consent
+          script at all, so your image is never exposed to ad code.
+        </p>
+        <p>
+          On a guide page with ads, Google acts as a third party that processes your data. When the page loads, your browser
+          contacts Google, which receives details such as your IP address, browser and device type, the page address and
+          cookie or similar identifiers. Google uses these to choose, show and measure ads, to prevent fraud, and, if you agree,
+          to personalise ads. We do not receive these identifiers, and we do not combine them with anything else. How Google
+          handles this data is described in <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">how Google uses information from sites that use its services</a>,
+          and you can manage ad personalisation at <a href="https://adssettings.google.com" rel="noopener noreferrer">Google Ad Settings</a>.
+        </p>
+        <p>
+          If you are in the European Economic Area, the United Kingdom or Switzerland, a consent message provided by Google
+          appears first on a guide page, and ads load only after you have made your choice. If you decline, the page works as normal and these ads do
+          not load. The consent message lets you review or change your choice later; if you cannot find it, clearing this site's data in
+          your browser brings the message back. Outside those regions Google's own rules decide which ads are shown; Google may still show
+          ads that are not personalised.
+        </p>
+      </>
+    ) : (
+      <p>
+        SizeTune's code currently runs no analytics and shows no advertising. We may add advertising to some pages in future,
+        possibly through Google AdSense. We would update this policy before any advertising starts, and the tools on
+        SizeTune are meant to stay free of ads. If advertising uses cookies or similar technology, the update would name the
+        companies involved, say what they collect and tell you how to say no. Where the law requires your consent, for
+        example for visitors in the European Economic Area, the United Kingdom or Switzerland, we would ask for it through a
+        consent tool before ads that need it appear.
+      </p>
+    )}
     <p>
       We use Google Search Console to see how the site appears in Google Search. It reports on search performance from
       Google's own data, such as which searches show our pages and how often they are clicked. It needs no script or cookie on these pages. We verified
@@ -91,13 +131,12 @@ import { proseClass } from './_seo';
       SizeTune is run from India, and this policy is written with Indian law in mind, including the Information Technology
       Act, 2000 and the rules under it. The Digital Personal Data Protection Act, 2023 was brought partly into force on
       13 November 2025, and most of its duties for anyone who decides how personal data is used, including individuals like us, apply from 13 May 2027. We will review and update this policy
-      before then. We do not currently run advertising or tracking, so there is no consent request on the site. If that changes, we will
-      add the notice and consent choices the law and the ad provider require before it starts.
+      before then. {adsOn ? 'Where the law requires your consent to advertising cookies, we ask for it through the consent message described above before those ads load.' : 'We do not currently run advertising or tracking, so there is no consent request on the site. If that changes, we will add the notice and consent choices the law and the ad provider require before it starts.'}
     </p>
 
     <h2>Sharing</h2>
     <p>
-      We do not sell your information. We share it only with the service providers mentioned above, who help us run the
+      We do not sell your information. We share it only with the service providers mentioned above{adsOn ? ', Google where it provides ads and the consent message on guide pages,' : ''}, who help us run the
       site (and who may also use it as described above), and with authorities when the law requires us to do so.
     </p>
 

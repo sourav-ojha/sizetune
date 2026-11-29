@@ -222,7 +222,7 @@ Five parallel research agents (general-purpose agents following the researcher r
 | OPP-001 | Per-size landing pages for image and signature KB limits | Implemented | 69 | Medium | Consider | S | 2026-11-18 | FEATURE-001 |
 | OPP-002 | Accept HEIC photos and convert them in the browser | Deferred | 61 | Low | Needs evidence | M | 2026-11-17 | FEATURE-004 |
 | OPP-003 | Client-side PDF compression to a target KB | Ready for Implementation | 63 | Low | Needs evidence | L | 2026-11-17 | FEATURE-003 |
-| OPP-004 | Ad and consent foundation for content pages | Ready for Implementation | 57 | Medium | Consider | M | 2026-11-17 | FEATURE-002 |
+| OPP-004 | Ad and consent foundation for content pages | Implemented | 57 | Medium | Consider | M | 2026-11-29 | FEATURE-002 |
 | OPP-005 | Multi-tool site platform (dependency note, not an option) | Under Evaluation | 65 | Medium | Consider | M | 2026-11-17 | - |
 | OPP-006 | Bulk resize with one ZIP download | Ready for Implementation | 57 | Medium | Consider | M | 2026-11-17 | FEATURE-005 |
 | OPP-007 | Evaluate whether WASM encoders improve quality at tiny KB targets | Under Evaluation | 54 | Low | Backlog | L | 2026-11-17 | - |

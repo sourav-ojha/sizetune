@@ -15,11 +15,12 @@ export default defineConfig({
   integrations: [preact({ compat: true }), mdx(), sitemap()],
   // Built-in CSP (static output => <meta http-equiv> per page with computed script/style hashes). Tool pages load NO third-party origins.
   // frame-ancestors can't be set via meta: see public/_headers. Ads policy: docs/reviews/security-privacy-review.md (ad-free tool routes).
+  // frame-src is added per page by src/layouts/Base.astro; ad origins only on guide pages with an ad slot (src/config/ads.mjs).
   security: {
     csp: {
       directives: [
         "default-src 'self'", "img-src 'self' blob: data:", "connect-src 'self'", "worker-src 'self'", "font-src 'self'",
-        "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-src 'none'", "manifest-src 'self'",
+        "object-src 'none'", "base-uri 'none'", "form-action 'self'", "manifest-src 'self'",
       ],
     },
   },

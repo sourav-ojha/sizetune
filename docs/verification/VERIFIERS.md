@@ -72,6 +72,13 @@ leftover `lorem ipsum`/`TODO`/`FIXME`/`TBD` in `<main>`; `/privacy/` has neither
   The former React 19 entries (`resource-hint`, `script-inject`, `navigator-api`, the 40-URL `external-url` incl. `react.dev/errors`) were removed because those tokens do not exist in the Preact chunks; tests assert they are no longer excused.
   The inline Astro island bootstrap is allowed to use `import()` (same-site chunks; CSP `script-src 'self'` enforces) and nothing else.
 
+## Ad pages (FEATURE-002)
+Ads are off unless the build has both `PUBLIC_ADSENSE_CLIENT` (ca-pub-...) and `PUBLIC_ADSENSE_SLOT` (see `src/config/ads.mjs`). With them, a guide of 800+ words gets one slot and `<body data-ads="on">`; nothing else changes. Both verifiers then allow, on those pages only:
+- the fixed extra CSP sources in `AD_CSP_ALLOW` (checked per directive; any other origin fails),
+- Google's AdSense and consent hosts in the page markup and in the one inline loader (`adScriptIssues`: only script injection and those origins),
+- a lower word floor check: the rendered page needs `AD_MIN_RENDERED_WORDS`.
+`adPageIssues` fails a `data-ads` page that is not a guide, is a tool route or has a file input. P3 still fails every ad identifier on any other page or in any JS a tool page loads. The ads-on build is exercised by `tests/ads.test.ts` (verifiers + mutations) and `pnpm run test:e2e:ads` (consent order, decline, blocked consent tool, spacing).
+
 ## Limits (honest)
 - JS/CSS scanning is lexical, not an AST/dataflow: `self['fe'+'tch']`, `atob`-built identifiers, or computed property access would evade the regexes (partly mitigated: `eval`/`Function`/dynamic `import` are flagged, CSP forbids unsafe-eval, and `connect-src 'self'` blocks cross-origin requests at runtime). Same-origin requests are allowed by `connect-src 'self'`; today there is no server route to receive them (static assets only) - keep it that way and keep the Playwright "no network request after file select" e2e as the runtime proof.
 - Static analysis only: nothing executes, so runtime-injected content is out of reach here (e2e territory). `frame-ancestors` cannot be set in a meta CSP; `_headers` is checked as a file, not as served by Cloudflare.
