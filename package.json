@@ -17,7 +17,8 @@
     "verify": "pnpm run check && pnpm run build && pnpm test && pnpm run verify:html && pnpm run verify:html:strict && pnpm run verify:privacy && pnpm run test:e2e && pnpm run test:e2e:ads",
     "test:e2e:ads": "playwright test -c e2e/ads/playwright.config.ts",
     "test:engine:e2e": "playwright test -c e2e/engine/playwright.config.ts",
-    "prepare": "husky"
+    "prepare": "husky",
+    "release:prod": "release-cli release --config ./release.config.json --no-dry-run"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.5",
