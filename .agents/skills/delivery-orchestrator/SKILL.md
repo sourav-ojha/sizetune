@@ -30,7 +30,7 @@ State lives in `.delivery/queue.json` (self-ignoring, never committed). Exit cod
 
 ## Start
 
-The project's rules live in `.product/delivery.json` (GitHub account, base branch, protected branches, which checks must pass or are ignored, local test commands, hold paths): [references/config.md](references/config.md). `deliver config` shows them; `deliver config --write` creates the file from a template. They must be committed to the base branch before a run.
+The project's rules live in `.product/delivery.json` (GitHub account, base branch, protected branches, which checks must pass or are ignored, local test commands, hold paths): [references/config.md](references/config.md). `deliver config` shows them; `deliver config --write` creates the file from a template. They must be committed to the base branch before a run. To change them: `deliver config explain <key>` says what a key does, `deliver config edit` (a person, at a terminal) or `deliver config set <key> <json-value>` (scripts) change it, and `deliver config init --from-draft FILE` creates the file from a draft you wrote. `set` and `unset` will not loosen a gate unless a person confirms at a terminal; that is a guardrail for agents, not a security boundary (the committed file, reviewed when it is merged, is the control; `--local` has no such review).
 
 1. Check: a git repository, `gh auth status` succeeds, the `implementer` skill is installed (if not, stop and say so), the working tree is clean.
 2. `deliver init --dry-run [flags]` and show the queue (id, title, order) and the effective rules it prints (account, base, whether merging is on, protected base, checks, local checks). Surface any `warnings`. Empty: report "no spec with `status: ready`" and suggest product-intelligence `handoff`.
@@ -66,6 +66,21 @@ When a feature is blocked mid-way, uncommitted work is stashed (nothing is delet
 ## Readiness (optional gate)
 
 `deliver readiness [--repeat N] [--json]` scores the repo from level 0 to 4 (config, tests run, CI gate, app drivable), saves the result outside the repo and lists fixes; exit `2` when below `readiness.min_level`. Repos that add a `readiness` key to the config get a gate in `deliver init` when merging is authorised: it refuses on a missing, stale, future-dated, config-mismatched or other-base result, or a level below the minimum. Every feature outcome is also recorded in `.skill-runs/factory-runs.jsonl` (join to tokens with `si.mjs runs-factory`). Details: [references/readiness.md](references/readiness.md).
+
+## Verified delivery (factory driver)
+
+For merges proven by hidden scenarios the builder never sees, the factory driver replaces this loop: `factory` means `node <skill-dir>/core/scripts/factory.mjs`, a plain Node process that starts each LLM role as its own `claude -p` session.
+- `factory scenarios [--only IDS]` authors and stores the scenarios; `factory scenarios --approve ID --by NAME` when `verification.scenario_approval` is `human`.
+- `factory run [--only IDS] [--limit N]` builds, opens PRs, waits for CI, verifies the exact PR head in a sandbox, and merges only on a passing verdict. It resumes a queue in progress. Exit `0` done, `1` refused (one `fix:` line per problem), `2` stopped or a feature needs a person.
+
+It refuses unless the base config sets `verification.required: true`, `readiness.min_level: 4` (with a stored level-4 result) and `local_checks: []`, and branch protection requires the `factory/verified` status. The queue lives under `FACTORY_HOME` and belongs to the driver; a person releases an anti-gaming hold with `deliver retry ID --note "<why>"` at an interactive terminal (you cannot: it refuses without a TTY). Details: [references/factory-driver.md](references/factory-driver.md), [references/verification.md](references/verification.md).
+
+## Run control (factory driver)
+
+Unattended `factory run` is bounded and stoppable: `autonomy.level` `L0` (no merges) or `L1` (merge on green) in the committed config; per-feature token and turn caps (`budgets.feature`, default 3,000,000 and 400) and an optional local day cap; a usage limit, timeout or `factory stop` WIP-commits the work and resumes with a continue brief, not a fix round.
+- `factory stop [--now]`, `factory run --continue`, `factory status [--json]`, `factory run --raise-budget ID[=TOKENS]` (a budget-held feature; bare ID adds the policy caps again; the first raise doubles them).
+- `wait_for_reset` (waiting out a usage limit) stays refused while the limit classifier is fixtures only. Hard-stop rows that only the isolation probe can prove are printed at start as unproven.
+- Interactive `deliver` refuses while a driver run holds the repository or a stop is pending. Details: [references/run-control.md](references/run-control.md).
 
 ## Stop and report (do not push through)
 

@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import EffectsTool from '../components/EffectsTool.tsx';
 import Hero from '../components/Hero.astro';
-import { webApplicationLd, proseClass } from './_seo';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
 const title = 'Photo Effects, Border and Logo Overlay Online | SizeTune';
 const description =
   'Turn a photo grayscale, black and white or pixel art, add a coloured border, and place your logo, then save it or shrink it to a KB limit. In your browser.';
@@ -20,7 +21,7 @@ const jsonLd = webApplicationLd('SizeTune: photo effects, border and logo', '/ph
     </p>
   </noscript>
 
-  <div class={`mx-auto max-w-3xl mt-10 ${proseClass}`}>
+  <Prose>
     <h2>The three effects</h2>
     <ul>
       <li><strong>Grayscale.</strong> Every colour becomes a shade of grey of the same brightness, so the picture keeps all its tones. Useful for a document photo that must be in greyscale.</li>
@@ -64,6 +65,6 @@ const jsonLd = webApplicationLd('SizeTune: photo effects, border and logo', '/ph
     <p>
       No. They are edited in your browser and gone when you close or reload the page. Read the <a href="/privacy/">privacy page</a> for details.
     </p>
-  </div>
+  </Prose>
   <RelatedTools path="/photo-effects/" />
 </Base>

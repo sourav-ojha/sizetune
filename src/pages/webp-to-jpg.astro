@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import ImageTool from '../components/ImageTool.tsx';
 import Hero from '../components/Hero.astro';
-import { webApplicationLd, proseClass } from './_seo';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
 const title = 'Convert WebP to JPG Online, No Upload | SizeTune';
 const description =
   'Turn a WebP image into a JPG in your browser, with no upload and no sign-up. Learn why sites give you WebP, what changes, and what to do if a form refuses it.';
@@ -23,7 +24,7 @@ const jsonLd = webApplicationLd('SizeTune: convert WebP to JPG', '/webp-to-jpg/'
     Need the JPG under a size limit for a form? <a data-testid="to-resizer" class="font-medium text-teal-800 underline underline-offset-4" href="/">Open the KB resizer</a>.
   </p>
 
-  <div class={`mx-auto max-w-3xl mt-10 ${proseClass}`}>
+  <Prose>
     <h2>Why you end up with a WebP file</h2>
     <p>
       WebP is an image format made to keep pictures small on the web. Many websites now serve it automatically, so when
@@ -77,6 +78,6 @@ const jsonLd = webApplicationLd('SizeTune: convert WebP to JPG', '/webp-to-jpg/'
     <p>No. The conversion runs in your browser. Read the <a href="/privacy/">privacy page</a> for details.</p>
     <h3>Can I convert PNG files too?</h3>
     <p>Yes. Use the <a href="/png-to-jpg/">PNG to JPG page</a>.</p>
-  </div>
+  </Prose>
   <RelatedTools path="/webp-to-jpg/" />
 </Base>

@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { tokensOf } from './usage.mjs';
 
 // The hash skill-insights computes from a transcript folder name (the project path with non-alphanumerics as "-").
 export const projectHash = (absPath) => crypto.createHash('sha1').update(String(absPath).replace(/[^A-Za-z0-9]/g, '-')).digest('hex').slice(0, 6);
@@ -56,6 +57,22 @@ export function appendRecord(root, rec) {
   } catch { /* records must never break a run */ }
 }
 
+// Driver mode: append to an explicit file (FACTORY_HOME/records/<repo-key>.jsonl). The parent is a private directory (0700) that is
+// not a symlink and is owned by this user; the file is opened O_NOFOLLOW. Never throws; returns whether the record was written.
+export function appendRecordTo(file, rec) {
+  try {
+    const f = path.resolve(file), d = path.dirname(f);
+    if (!fs.existsSync(d) && !isLink(d)) fs.mkdirSync(d, { recursive: true, mode: 0o700 });
+    const st = fs.lstatSync(d);
+    if (!st.isDirectory() || st.isSymbolicLink()) return false;
+    if (typeof process.getuid === 'function' && st.uid !== process.getuid()) return false;
+    if ((st.mode & 0o077) !== 0) fs.chmodSync(d, 0o700);
+    if (isLink(f)) return false;
+    appendNoFollow(f, JSON.stringify(rec) + '\n', false);
+    return true;
+  } catch { return false; }
+}
+
 // Last record per (run, feature); a feature can have several (awaiting_human, then merged).
 export function latestPerFeature(lines) {
   const by = new Map();
@@ -66,6 +83,73 @@ export function latestPerFeature(lines) {
 // A reason is kept as a short category: cut at the first ':' (what follows may be command output or agent free text), 80 characters, no URL or path.
 const scrub = (s) => (s == null ? null : String(s).split(':')[0].replace(/https?:\/\/\S+/gi, '<url>').replace(/(?:[A-Za-z]:\\|\/)(?:[\w.@~+-]+[\\/])+[\w.@~+-]*/g, '<path>').replace(/\s+/g, ' ').trim().slice(0, 80));
 
+// Verification fields the factory driver sets on the queue feature (P1.4 Run record). IDs and counts only: every value is
+// re-validated here because the queue is state, so a malformed or forged entry is dropped rather than copied into a record.
+const count = (v) => (Number.isInteger(v) && v >= 0 && v <= Number.MAX_SAFE_INTEGER ? v : 0);
+const SHA = /^[0-9a-f]{40}$/;
+const CRIT = /^(AC|EC|ER)-[1-9]\d{0,3}$/;
+const GID = /^G[1-5]$/;
+const SESSION_ID = /^[A-Za-z0-9-]{1,128}$/;
+const ROLES = ['builder', 'author', 'evaluator'];
+const idList = (v, re, max) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string' && re.test(x)))].sort().slice(0, max) : []);
+// U32: a ui verification can add 40 sessions, so a record keeps up to 1000.
+const MAX_SESSIONS = 1000;
+const session = (s) => (s && typeof s === 'object' && ROLES.includes(s.role) ? {
+  role: s.role, id: typeof s.id === 'string' && SESSION_ID.test(s.id) ? s.id : null,
+  in: count(s.in), out: count(s.out), cache_create: count(s.cache_create), cache_read: count(s.cache_read), turns: count(s.turns),
+} : null);
+export function verificationFields(f) {
+  return {
+    verify_runs: count(f.verify_runs), verify_ms: count(f.verify_ms),
+    verdict: f.verdict === 'pass' || f.verdict === 'fail' ? f.verdict : null,
+    verdict_sha: typeof f.verdict_sha === 'string' && SHA.test(f.verdict_sha) ? f.verdict_sha : null,
+    gap_criteria: idList(f.gap_criteria, CRIT, 200), antigaming: idList(f.antigaming, GID, 5),
+    override_note: typeof f.override_note === 'string' && f.override_note.length > 0,
+    sessions: (Array.isArray(f.sessions) ? f.sessions.slice(0, MAX_SESSIONS) : []).map(session).filter(Boolean),
+    ...uiFields(f),
+  };
+}
+
+// Phase 1b (U32, U49): counts only. verify_tokens is tokensOf over the evaluator sessions (author tokens join it in 1b.2, with the
+// per-feature author-usage records); author_tokens is null until those records exist (no queue feature holds author sessions).
+function uiFields(f) {
+  const ss = (Array.isArray(f.sessions) ? f.sessions.slice(0, MAX_SESSIONS) : []).map(session).filter(Boolean);
+  const sum = (role) => ss.filter((x) => x.role === role).reduce((n, x) => n + tokensOf(x), 0);
+  const authors = ss.some((x) => x.role === 'author');
+  return {
+    verify_tokens: sum('evaluator') + (authors ? sum('author') : 0), author_tokens: authors ? sum('author') : null,
+    flaky_count: count(f.flaky_count), evaluator_faults: count(f.evaluator_faults), evaluator_holds: count(f.evaluator_holds),
+    steered_runs: count(f.steered_runs), evidence_rejected: count(f.evidence_rejected),
+  };
+}
+
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
+// Per-role sums from the sessions (already validated), the budget hit, the interruptions and whether the person stopped the feature.
+const INT_KIND = /^[a-z_]{1,32}$/;
+const STEP = /^[a-z_]{1,32}$/;
+export function usageFields(f) {
+  const tokens = {}, turns = {}, cost = {};
+  let anyCost = false;
+  for (const x of verificationFields(f).sessions) {
+    tokens[x.role] = (tokens[x.role] || 0) + x.in + x.out + x.cache_create + x.cache_read;
+    turns[x.role] = (turns[x.role] || 0) + x.turns;
+  }
+  const raw = (Array.isArray(f.sessions) ? f.sessions.slice(0, MAX_SESSIONS) : []).filter((s) => s && typeof s === 'object' && ROLES.includes(s.role));
+  for (const s of raw) { const c = num(s.cost_usd); if (c !== null) { cost[s.role] = Math.round(((cost[s.role] || 0) + c) * 1e6) / 1e6; anyCost = true; } }
+  const ints = (Array.isArray(f.interruptions) ? f.interruptions.slice(0, 100) : []).filter((x) => x && typeof x === 'object' && typeof x.kind === 'string' && INT_KIND.test(x.kind)).map((x) => ({
+    kind: x.kind, step: typeof x.step === 'string' && STEP.test(x.step) ? x.step : null, minutes_waited: count(x.minutes_waited),
+    method: typeof x.method === 'string' && STEP.test(x.method) ? x.method : null,
+  }));
+  const latest = ints.at(-1)?.kind ?? (typeof f.interrupted?.kind === 'string' ? f.interrupted.kind : null);
+  const out = {
+    tokens_by_role: tokens, turns_by_role: turns,
+    budget_hit: !!(f.budget_hit === true || f.budget_hold || f.hold_kind === 'budget' || ints.some((x) => x.kind === 'budget' || x.kind === 'day_budget') || f.interrupted?.kind === 'budget'),
+    interruptions: ints, stopped_by_user: f.stopped_by_user === true || latest === 'stop' || f.interrupted?.kind === 'stop',
+  };
+  if (anyCost) out.cost_usd_by_role = cost;
+  return out;
+}
+
 export function buildRecord({ q, f, run, project, skills, now = Date.now() }) {
   const start = f.ts_start ? Date.parse(f.ts_start) : NaN;
   return {
@@ -74,5 +158,6 @@ export function buildRecord({ q, f, run, project, skills, now = Date.now() }) {
     fix_rounds: f.fix_rounds ?? 0, ci_runs: f.ci_runs ?? 0, ci_wait_ms: f.ci_wait_ms ?? 0,
     pr: f.pr?.number ?? null, base_sha: f.base_sha ?? null, merge_sha: f.merged_sha ?? null,
     readiness_level: q.readiness_level ?? null, skills, project,
+    ...verificationFields(f), ...usageFields(f),
   };
 }

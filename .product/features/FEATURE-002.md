@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-002
 opportunity: OPP-004
-status: ready
+status: implemented
+delivery: complete
 product_revision: 3
 created: 2026-11-17
 ---
@@ -135,3 +136,8 @@ New trust boundary: third-party ad and consent scripts on content pages. Tool pa
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-1, AC-4, AC-7 via `verify:privacy` and `verify:html`; AC-2 via a Playwright network-log test; AC-5 via manual layout review at 375 px and desktop; AC-3 and AC-6 by owner review.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-11-29 | feat/feature-002-ad-and-consent-foundation-for-content-pa (commit 8d6e14e) | AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7 | none | Owner: AdSense approval and set `PUBLIC_ADSENSE_CLIENT` + `PUBLIC_ADSENSE_SLOT` in the deploy build (ads stay off until then). Owner: legal review of privacy and terms wording (release gate for AC-3). FR-8: confirm Google's consent tool (AdSense Privacy & messaging) terms and any fee in the AdSense account; not verified from here. Validate the ad CSP host list (`AD_CSP_ALLOW`) against a live AdSense account; Google ads were only simulated in tests. | Ads off by default; 800+ word guides only (3 of 5 today); one slot after the CTA with 4rem clearance; consent via TCF API (`__tcfapi`), declined or failed consent means no ad tag. |

@@ -9,6 +9,7 @@ const ALL = process.env.PW_ALL_BROWSERS === '1';
 const BUILD = process.env.PW_NO_BUILD === '1' ? '' : 'pnpm run build && ';
 export default defineConfig({
   testDir: 'e2e',
+  testIgnore: '**/ads/**', // ads-on build: own config (pnpm run test:e2e:ads)
   timeout: 60_000,
   workers: 1,
   use: { baseURL: `http://127.0.0.1:${PORT}` },

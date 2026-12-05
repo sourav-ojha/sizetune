@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import ImageTool from '../components/ImageTool.tsx';
 import Hero from '../components/Hero.astro';
-import { webApplicationLd, proseClass } from './_seo';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
 const title = 'Resize Image to 100 KB Online | SizeTune';
 const description =
   'Shrink a photo to 100 KB or less in your browser without uploading it. See what a 100 KB limit allows, how to keep faces sharp, and how to check the file.';
@@ -20,7 +21,7 @@ const jsonLd = webApplicationLd('SizeTune: resize image to 100 KB', '/resize-ima
     </p>
   </noscript>
 
-  <div class={`mx-auto max-w-3xl mt-10 ${proseClass}`}>
+  <Prose>
     <h2>What a 100 KB limit gives you</h2>
     <p>
       One hundred kilobytes is roomy compared with the tiny limits some forms use, yet it is still far smaller than a
@@ -129,6 +130,6 @@ const jsonLd = webApplicationLd('SizeTune: resize image to 100 KB', '/resize-ima
       No. The resizing runs in your browser. Read the <a href="/privacy/">privacy page</a> for details, or return to
       the <a href="/">SizeTune home page</a> for the general tool.
     </p>
-  </div>
+  </Prose>
   <RelatedTools path="/resize-image-to-100kb/" />
 </Base>

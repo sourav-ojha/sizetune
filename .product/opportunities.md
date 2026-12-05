@@ -1,9 +1,9 @@
 ---
 type: opportunity-registry
-last_research: 2026-11-17
+last_research: 2026-11-29
 review_mode: independent
-decision_count: 46
-decision_head: 827ac7afed63
+decision_count: 60
+decision_head: 542818962dac
 ---
 # Opportunities
 
@@ -196,6 +196,25 @@ New owner constraint: every tool should relate to the existing tools. No new res
 - **Effect:** no status, score or decision was changed. OPP-027, 028 and 030 are Ready for Implementation but weakly related; whether they stay is the owner's call (A-019).
 - **Not registered:** further core and adjacent candidates (for example a photo plus signature sheet for one upload, scanned-document cleanup, image DPI changer) have no evidence yet; the photo-and-signature combiner was dropped earlier for no demand evidence. [E: unknown; low; search:none run this pass; 2026-11-18]
 
+### Traffic-tools pass (2026-11-29, `full` with owner direction: "include as much tool as possible", research every utility tool that can generate traffic)
+
+Five parallel research agents (general-purpose agents following the researcher roles): multi-tool site catalogues, search-demand evidence, media and file tools with library licences, calculators, text, developer and generator tools, and non-keyword traffic levers. All demand evidence is Google autocomplete (proves a query exists, not its volume), page text and self-reported figures. No Search Console, Semrush or Ahrefs keyword volume was obtained for any new candidate. [E: unknown; low; search:autocomplete and public pages only; 2026-11-29] Approved PRODUCT.md was not changed; this pass fits the owner direction already recorded (many tools on one domain).
+
+- **What the big multi-tool sites list most.** Across 19 sites read from homepages and navigation, PDF and format-conversion tools appear most often (PDF to Word on 8 sites; merge, compress, JPG to PDF, Word to PDF and PDF to JPG on 7 each; remove background on 8). [E: fact; low; https://tinywow.com/; 2026-11-29] Similarweb estimates for the last three months: iLovePDF 285M visits, Smallpdf 44M, Calculator.net 40M, iLoveIMG 32M, Omni 8.8M. [E: inference; low; https://www.similarweb.com/website/ilovepdf.com/; 2026-11-29] Estimates only; PDF traffic is about nine times image traffic here (285M against 32M), my division of two estimates.
+- **Calculators scale on static sites.** Omni claims 3,938 calculators (maths 687, finance 618, physics 546, health 440, conversion 330, everyday 295) and Calculator.net groups financial, fitness, maths and other. [E: fact; medium; https://www.omnicalculator.com/; 2026-11-29] That a static client-side site can host hundreds of them is my inference. [E: inference; low; ref:calculator sites above; 2026-11-29]
+- **Winnable versus head terms.** Ahrefs says high-volume head terms are owned by big brands (mortgage calculator KD 81, calorie calculator KD 86, PDF to Word KD 81), so a new site probably will not rank for them soon while narrow terms are winnable (YAML to JSON KD 1, PSD to PNG KD 4); it also says AI Overviews are less able to replace a working tool. [E: fact; medium; https://ahrefs.com/blog/the-free-tools-seo-strategy/; 2026-11-29] This is Ahrefs' own marketing article.
+- **Small-site case studies.** One writer shipped 11 PDF and image tools in 4 weeks and reported 841 visits, $0 revenue, and no ranking for pages without guide and FAQ text; internal links between tools were the fastest SEO win. [E: fact; low; https://dev.to/eduard_albu/building-boring-tools-that-rank-4-weeks-11-tools-and-a-plot-twist-with-chatgpt-304; 2026-11-29] An Indie Hackers post about 40 tools could not be read (403). [E: unknown; low; https://www.indiehackers.com/post/i-built-40-free-browser-tools-in-3-months-heres-what-seo-actually-looks-like-from-zero-r36Q6If3eDkyVGiDZbxq; 2026-11-29] This repeats the A-012 caution: breadth alone does not bring traffic.
+- **Size-target pages are a proven template elsewhere.** SmallSEOTools runs "compress image to 50KB/20KB" and "compress PDF to 100KB/200KB/500KB/2MB" pages. [E: fact; medium; https://smallseotools.com/; 2026-11-29] The doorway risk in A-002 still applies.
+- **Possible new evidence for deferred OPP-002 (HEIC).** Semrush estimates TinyWow ranks 7th for "heic to png" (about 49.5K searches a month, estimate). [E: inference; low; https://www.semrush.com/website/tinywow.com/overview/; 2026-11-29] OPP-002 stays Deferred until you decide; the licence concern (A-005) is unchanged.
+- **Language and region.** Spanish, Portuguese, Indonesian and Arabic autocomplete the same KB and size tools SizeTune has (for example [E: fact; medium; https://suggestqueries.google.com/complete/search?client=firefox&hl=es&q=reducir+tama%C3%B1o+de+foto; 2026-11-29] and [E: fact; medium; https://suggestqueries.google.com/complete/search?client=firefox&hl=id&q=kompres+foto+1+mb; 2026-11-29]). Hindi-script prefixes return mostly romanised Hinglish, so English-script Hinglish phrasing is the lever, not Devanagari translation (one prefix tested). [E: fact; medium; https://suggestqueries.google.com/complete/search?client=firefox&hl=hi&q=फोटो+साइज़+कम+करें; 2026-11-29] One operator reports Indian visitors about 12 times as likely to finish a task as US visitors (self-reported). [E: fact; low; https://freetoolonline.com/guides/en/what-we-learned-running-free-in-browser-image-tools-for-100k-monthly-users.html; 2026-11-29]
+- **Library licences relevant to the new candidates.** Permissive: imagetracerjs is Unlicense [E: fact; high; https://registry.npmjs.org/imagetracerjs/latest; 2026-11-29]; exifr is MIT [E: fact; high; https://registry.npmjs.org/exifr/latest; 2026-11-29]; papaparse is MIT [E: fact; high; https://registry.npmjs.org/papaparse/latest; 2026-11-29]; fflate is MIT [E: fact; high; https://registry.npmjs.org/fflate/latest; 2026-11-29]; pdfjs-dist is Apache-2.0 [E: fact; high; https://registry.npmjs.org/pdfjs-dist/latest; 2026-11-29]. Avoid: the potrace package is GPL-2.0 [E: fact; high; https://registry.npmjs.org/potrace/latest; 2026-11-29]; lamejs is LGPL-3.0 [E: fact; high; https://registry.npmjs.org/lamejs/latest; 2026-11-29]; jszip is MIT or GPL-3.0, elect MIT [E: fact; high; https://registry.npmjs.org/jszip/latest; 2026-11-29]. The ffmpeg core being GPL is from the research agent and is unchecked here. [E: assumption; low; search:ffmpeg core licence; 2026-11-29] pdf-lib is MIT, and I read its last release 1.17.1 as a sign it is unmaintained. [E: inference; medium; https://registry.npmjs.org/pdf-lib/latest; 2026-11-29] Transitive licences were not checked Licences are from package metadata, not a legal review (A-005, A-015).
+- **Non-code levers (owner actions; nothing was signed up for or submitted).** Show HN needs an easy-to-try product with no signup. [E: fact; high; https://news.ycombinator.com/showhn.html; 2026-11-29] SaaSHub accepts released English-language products with no free subdomains and is editor-approved. [E: fact; high; https://www.saashub.com/services/submit; 2026-11-29] Startup Stash has a free review that takes weeks and paid tiers of $299 and $599 (do not pay). [E: fact; high; https://startupstash.com/add-listing/; 2026-11-29] Uneed's page mentions a backlink and says a free launch needs enough launch-day upvotes (dofollow not stated). [E: fact; medium; https://www.uneed.best/submit-a-tool; 2026-11-29] Product Hunt needs a personal account. [E: fact; medium; https://help.producthunt.com/en/articles/479557-how-to-post-a-product; 2026-11-29] AlternativeTo and Reddit rules could not be read. [E: unknown; high; search:alternativeto faq, reddit rules; 2026-11-29] A browser extension is a separate package: Edge has no registration fee; Chrome and Mozilla require a narrow single purpose and reviewable code, and Chrome bans near-identical template extensions. [E: fact; high; https://developer.chrome.com/docs/webstore/program-policies/policies; 2026-11-29] No traffic evidence exists for extensions or a PWA; both are listed as options, not registered. [E: unknown; high; search:extension and PWA traffic case study; 2026-11-29]
+- **Widened pass count.** About 130 distinct candidate tools and levers were examined across the five agents; 20 were admitted (OPP-058 to OPP-077); the rest were merged into existing opportunities or dropped.
+- **Dropped, with reasons.** Password generator, regex tester, JWT decoder, cron generator (entrenched incumbents: LastPass, regex101, jwt.io, crontab.guru). Random number, dice and coin flip (Google answers in the result; wheel spinner stays under OPP-032). Currency converter (needs a live rate API). Grammar, paraphrase, plagiarism and AI detectors, text-to-image, AI cartoon (need a server or a model). Video, Instagram and social downloaders (need a server and break platform terms). Speech to text (browser engines send audio to a vendor, breaking the no-upload claim). Ebook converters, PDF to Excel or PowerPoint, Word to PDF beyond OPP-049 (no usable client engine). Logo, resume, flyer and business-card makers (template-heavy, Canva dominates). Browser mini-games (off topic). Pregnancy "boy or girl" predictors (pseudo-science). Photo frame (wrong intent). Video compress, trim, merge, speed and GIF work (already OPP-033, OPP-054; Mediabunny or ffmpeg.wasm licence review pending in A-015). Bulk and reflective items already in the registry (QR OPP-030, favicon OPP-017, colour OPP-044, OCR OPP-024, signature OPP-035).
+- **Acceptance gate for every tool opportunity here.** One distinct workbench per opportunity; no per-keyword, per-unit-pair, per-country or per-style pages; each page needs its own guide and FAQ text and must pass the near-duplicate gates; a username or bio mode must not become templated pages. Google's doorway and scaled-content policy names substantially similar pages. [E: inference; medium; https://developers.google.com/search/docs/essentials/spam-policies; 2026-11-29]
+- **Competitors not previously named.** The reviewer found browser-side tool sites the pass missed: getlocaltools.com (claims over 1,500 client-side tools), TinyTool, ToolCrate and ImagePDF.Tools; they weaken any claim that browser-only is a unique edge for the text, data and format workbenches. [E: fact; low; search:free browser-based tools site client-side no upload; 2026-11-29]
+- **Still unknown.** Search volumes and SERP strength for every new candidate; real ad revenue for tool sites; zero-click rates for timers, unit conversions and dice; Hashnode and GitHub awesome-list rules; incumbent upload behaviour beyond iLovePDF, Ezgif and Vectorizer.AI. [E: unknown; low; search:see agent search logs; 2026-11-29]
+
 ## Registry
 
 | ID | Title | Status | Score | Confidence | Tier | Effort | Updated | Feature |
@@ -203,7 +222,7 @@ New owner constraint: every tool should relate to the existing tools. No new res
 | OPP-001 | Per-size landing pages for image and signature KB limits | Implemented | 69 | Medium | Consider | S | 2026-11-18 | FEATURE-001 |
 | OPP-002 | Accept HEIC photos and convert them in the browser | Deferred | 61 | Low | Needs evidence | M | 2026-11-17 | FEATURE-004 |
 | OPP-003 | Client-side PDF compression to a target KB | Ready for Implementation | 63 | Low | Needs evidence | L | 2026-11-17 | FEATURE-003 |
-| OPP-004 | Ad and consent foundation for content pages | Ready for Implementation | 57 | Medium | Consider | M | 2026-11-17 | FEATURE-002 |
+| OPP-004 | Ad and consent foundation for content pages | Implemented | 57 | Medium | Consider | M | 2026-11-29 | FEATURE-002 |
 | OPP-005 | Multi-tool site platform (dependency note, not an option) | Under Evaluation | 65 | Medium | Consider | M | 2026-11-17 | - |
 | OPP-006 | Bulk resize with one ZIP download | Ready for Implementation | 57 | Medium | Consider | M | 2026-11-17 | FEATURE-005 |
 | OPP-007 | Evaluate whether WASM encoders improve quality at tiny KB targets | Under Evaluation | 54 | Low | Backlog | L | 2026-11-17 | - |
@@ -257,6 +276,26 @@ New owner constraint: every tool should relate to the existing tools. No new res
 | OPP-055 | PDF security and signing tools (protect, unlock, redact, sign) | Approved | 58 | Low | Needs evidence | L | 2026-11-18 | FEATURE-040 |
 | OPP-056 | Indian-language signature fonts (Hindi, Marathi, Tamil and others) | Implemented | 60 | Low | Needs evidence | S | 2026-11-19 | FEATURE-041 |
 | OPP-057 | Face and skin retouching (skin smoothing, wrinkles, blemishes) | Approved | 43 | Low | Backlog | L | 2026-11-18 | FEATURE-042 |
+| OPP-058 | Health calculators workbench (BMI, calorie and TDEE, body fat, water intake, ideal weight, due date, ovulation) | Ready for Implementation | 61 | Low | Needs evidence | S | 2026-11-29 | FEATURE-050 |
+| OPP-059 | Maths and education calculators workbench (percentage, fraction, average, standard deviation, quadratic, ratio) | Ready for Implementation | 61 | Low | Needs evidence | M | 2026-11-29 | FEATURE-051 |
+| OPP-060 | Everyday money calculators (discount, profit margin and markup, tip split, fuel cost and mileage) | Ready for Implementation | 64 | Low | Needs evidence | S | 2026-11-29 | FEATURE-047 |
+| OPP-061 | Unit converter workbench (length, mass, temperature, area, volume, speed, plus pixel, cm and inch) | Deferred | 58 | Low | Needs evidence | M | 2026-11-29 | - |
+| OPP-062 | Text toolkit extension (remove duplicate lines, sort lines, text diff, find and replace, repeater, reverse, slug, reading time) | Deferred | 58 | Low | Needs evidence | S | 2026-11-29 | - |
+| OPP-063 | Fancy text and social bio generators (Unicode fonts, text to emoji letters, username and bio ideas) | Discovered | 54 | Low | Backlog | S | 2026-11-29 | - |
+| OPP-064 | Data converters and formatters (CSV, JSON, XML, YAML; SQL, HTML formatters; minifiers; URL encode; px to rem) | Deferred | 58 | Low | Needs evidence | M | 2026-11-29 | - |
+| OPP-065 | Vector and legacy image converters (SVG to PNG, JPG and PDF; PNG to ICO; TIFF and BMP to JPG; image to SVG trace) | Ready for Implementation | 66 | Low | Needs evidence | M | 2026-11-29 | FEATURE-044 |
+| OPP-066 | Image inspection tools (EXIF viewer and before/after compare slider) | Ready for Implementation | 62 | Low | Needs evidence | S | 2026-11-29 | FEATURE-048 |
+| OPP-067 | Meme maker (canvas text on an image) | Discovered | 48 | Low | Backlog | M | 2026-11-29 | - |
+| OPP-068 | PDF extras (PDF to text and PDF crop) | Approved | 64 | Low | Needs evidence | M | 2026-11-29 | FEATURE-045 |
+| OPP-069 | ZIP maker and unzip in the browser | Ready for Implementation | 61 | Low | Needs evidence | S | 2026-11-29 | FEATURE-049 |
+| OPP-070 | Browser recorders and text to speech (text to speech, screen recorder, voice recorder) | Discovered | 52 | Low | Backlog | S | 2026-11-29 | - |
+| OPP-071 | QR extra modes (vCard, UPI), barcode generator and WhatsApp link generator | Deferred | 59 | Low | Needs evidence | S | 2026-11-29 | - |
+| OPP-072 | SEO and marketing toolkit (meta tags, robots.txt, OG preview, UTM builder, schema JSON-LD, keyword density) | Deferred | 55 | Low | Needs evidence | M | 2026-11-29 | - |
+| OPP-073 | Timers and bookmarkable daily tools (countdown, pomodoro, stopwatch, notepad) | Discovered | 46 | Low | Backlog | S | 2026-11-29 | - |
+| OPP-074 | Income tax, salary and loan workbench (India tax regimes, in-hand salary, EMI amortisation, FD and RD) | Discovered | 50 | Low | Backlog | M | 2026-11-29 | - |
+| OPP-075 | Query-led titles and Hinglish phrasing on existing tool pages (SEO edit, not a new tool) | Ready for Implementation | 72 | Low | Needs evidence | S | 2026-11-29 | FEATURE-043 |
+| OPP-076 | Indonesian exam-season pack (CPNS selfie and document sizes, pas foto 3x4 and 4x6) | Approved | 64 | Low | Needs evidence | M | 2026-11-29 | FEATURE-046 |
+| OPP-077 | Embeddable widget with an attribution link (KB checker or QR) | Discovered | 52 | Low | Backlog | M | 2026-11-29 | - |
 
 ## Review Summary
 
@@ -269,6 +308,7 @@ Independent review by separate sub-agents (general-purpose agent following the i
 - Feature research (seven owner-proposed tools), review round 5 (PASS WITH CHANGES, 0 Critical, 4 High, 8 Medium, 5 Low), by a separate general-purpose agent with spot-check fetches. Applied: Squoosh reaction counts split between issues #301 and #1406, Semrush figure corrected, OPP-015 differentiation lowered (score 60), licence and YouTube claims split into one source per tag; OPP-014, OPP-015, OPP-016 and OPP-017 returned to Discovered because they fail the evidence test; OPP-008 lowered to 52 (Backlog); OPP-006 kept at 57 and proposed. One review round only.
 - Portfolio pass (owner strategy: breadth of tools), review round 6 (FAIL as first written: 0 Critical, 7 High, 8 Medium, 3 Low), by a separate general-purpose agent that fetched 19 sources. Applied: an unsupported click figure and an unsupported 80% claim removed or re-tagged; the Google policy reading re-tagged as my inference; the AdSense checklist re-tagged as a hypothesis; OPP-034 rewritten after the reviewer found its absence claim partly false; ratings lowered for OPP-018, 020, 021, 022, 024, 025, 026, 030, 031, 034; OPP-019, 023, 029, 032 and 033 returned to Discovered because they fail the admission test; the cluster items pass only as one distinct workbench per family. A second review round checks the fixes.
 - Portfolio pass, review round 7 (verification round; FAIL on the round 6 fixes: 0 Critical, 2 High, 2 Medium, 3 Low), by a separate general-purpose agent that re-fetched changed sources and re-computed all 17 scores. Applied: five items returned to Discovered where the registry still said Under Evaluation (and OPP-021 and OPP-022, which fell to Backlog); an unsupported timeline and an over-reaching impressions claim reduced to what the source says; OPP-018's absence claim re-tagged as inference; OPP-034's contact-page claim corrected; multi-query autocomplete claims narrowed to the checked query with a disclosure; OPP-022's policy risk softened. The round 7 fixes were not re-reviewed (the pass used two review rounds); treat them as unreviewed.
+- Traffic-tools pass (2026-11-29, 20 new opportunities OPP-058 to OPP-077), review round 8 (PASS WITH CHANGES, 0 Critical, 5 High, 11 Medium, 4 Low), by a separate general-purpose agent following the independent-reviewer role, which re-fetched 27 sources and recomputed seven scores (all arithmetic matched). Applied: OPP-058 ad-category claim corrected and ratings lowered (67 to 61); OPP-074 kept as Discovered, not presented, and flagged as a reopen of deferred OPP-026 with the ClearTax claim lowered; OPP-073 Semrush figures corrected and item parked; OPP-071 scope cut because WiFi already exists in the built QR page; OPP-077 re-tagged as hypothesis, the framing-gate conflict recorded, and item parked; OPP-070 limited to local voices; OPP-067 cut to a meme maker and parked; OPP-068 cut to PDF to text and crop; OPP-072 and OPP-076 claims split or caveated; landscape licence, language and Ahrefs claims split to one source per tag; an acceptance gate and extra competitors added. Not re-reviewed after fixes (changes were corrections and scope cuts, no new opportunities; ratings changed on four items). Items the reviewer wanted merged (OPP-063 into 062, OPP-066 into 021, the calculator group as one decision) are kept as separate rows and presented as clusters.
 - Still open: no search volumes, rankings, RPM or real-user data exist for any opportunity; competitor no-upload claims were not network-tested; Reddit, Quora, VisaJourney and Stack Exchange were unreadable; codec and decoder licences need legal review. Net effect: no opportunity reaches Recommend. The review pushed every score down, and the honest overall state is that demand is unmeasured.
 
 ## Decision Log
@@ -321,6 +361,20 @@ Independent review by separate sub-agents (general-purpose agent following the i
 | 2026-11-18 | OPP-055 | approve | sourav | User 2026-11-18: 'Approve all three' | 680d678df9e5 | 850e7874b876 |
 | 2026-11-18 | OPP-056 | approve | sourav | User 2026-11-18: 'Approve all three' | 3c622bef4be0 | 9eae534ba639 |
 | 2026-11-18 | OPP-057 | approve | sourav | User 2026-11-18: 'Approve all three' | 86a7b9c2382e | 827ac7afed63 |
+| 2026-11-29 | OPP-075 | approve | sourav | User replied "Approve my picks" to the decision sheet with my leans (approve/defer per row). | 573c0f90bf1f | c0c052b43bfd |
+| 2026-11-29 | OPP-065 | approve | sourav | User replied "Approve my picks" to the decision sheet with my leans (approve/defer per row). | 6315a9307d14 | a18f5734dbc3 |
+| 2026-11-29 | OPP-068 | approve | sourav | User replied "Approve my picks" to the decision sheet with my leans (approve/defer per row). | d8a585df7e03 | 29f8abd827cc |
+| 2026-11-29 | OPP-076 | approve | sourav | User replied "Approve my picks" to the decision sheet with my leans (approve/defer per row). | b74ea100df8b | 2ad876d824a0 |
+| 2026-11-29 | OPP-060 | approve | sourav | User replied "Approve my picks" to the decision sheet with my leans (approve/defer per row). | ad24af93f5c2 | 9a01b0548b72 |
+| 2026-11-29 | OPP-066 | approve | sourav | User replied "Approve my picks" to the decision sheet with my leans (approve/defer per row). | 765581887263 | b7889070a0a8 |
+| 2026-11-29 | OPP-069 | approve | sourav | User replied "Approve my picks" to the decision sheet with my leans (approve/defer per row). | 7213f2c55bc4 | febac298a313 |
+| 2026-11-29 | OPP-071 | defer | sourav | User replied "Approve my picks" to the decision sheet with my leans (approve/defer per row). | 711139aeb8a8 | 7bc361e00429 |
+| 2026-11-29 | OPP-061 | defer | sourav | User replied "Approve my picks" to the decision sheet with my leans (approve/defer per row). | 72fd72df141b | 6488461a52ba |
+| 2026-11-29 | OPP-062 | defer | sourav | User replied "Approve my picks" to the decision sheet with my leans (approve/defer per row). | e0aff3f459ae | 500e92419880 |
+| 2026-11-29 | OPP-064 | defer | sourav | User replied "Approve my picks" to the decision sheet with my leans (approve/defer per row). | 96264b2b0880 | a38b41d3cdd4 |
+| 2026-11-29 | OPP-072 | defer | sourav | User replied "Approve my picks" to the decision sheet with my leans (approve/defer per row). | 463051cf1cb1 | 6c50cb38aa90 |
+| 2026-11-29 | OPP-058 | approve | sourav | User replied "Approve both" for OPP-058 and OPP-059. | 8d3a22e1ca37 | b73f3fc3c163 |
+| 2026-11-29 | OPP-059 | approve | sourav | User replied "Approve both" for OPP-058 and OPP-059. | 3bf9d4452f1e | 542818962dac |
 
 ## Opportunity Details
 
@@ -1238,3 +1292,323 @@ Independent review by separate sub-agents (general-purpose agent following the i
 - **Dependencies:** OPP-050.
 - **Ratings:** user_value=2,strategic_alignment=2,market_opportunity=3,competitive_differentiation=2,business_impact=2,implementation_feasibility=2
 - **Reviewer notes:** Not independently reviewed; registered after the full pi7 read (2026-11-18). Stays Discovered until you decide.
+
+### OPP-058 — Health calculators workbench (BMI, calorie and TDEE, body fat, water intake, ideal weight, due date, ovulation)
+
+- **Category:** product extension
+- **Source direction:** adjacent market
+- **Problem:** People search for health calculators: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=bmi+calculator+for+women; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=tdee+calculator+india; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=pregnancy+due+date+calculator+india; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=water+intake+calculator+by+weight; 2026-11-29]
+- **Proposed solution:** One page with mode tabs and formulas shown, running client-side. Pregnancy and cycle modes limited to due date, ovulation window and conception date; no gender prediction (pseudo-science, seen in autocomplete, not built).
+- **Why it matters:** One anonymous blog-level RPM guide ranks finance and insurance first, legal second and health third (about 8 to 25 USD RPM, a rough guide with no cited data), so health is a good but not the best ad category. [E: fact; low; https://basicfreetools.pages.dev/adsense-revenue-estimator; 2026-11-29] Calculator.net lists 9 health tools; Omni lists 440 health calculators. [E: fact; medium; https://www.omnicalculator.com/; 2026-11-29]
+- **Evidence:** Ahrefs rates the head term calorie calculator at KD 86, so head terms are out of reach for a new domain; long tails (India, women, with steps) are the target. [E: fact; medium; https://ahrefs.com/blog/the-free-tools-seo-strategy/; 2026-11-29] No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29]
+- **Competitive context:** Calculator.net, Omni, NHS and health publishers likely strong on BMI (assumption); TDEE and water intake look weaker (inference). [E: inference; low; search:autocomplete lists; 2026-11-29]
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** S
+- **Risks:** Medical content (YMYL): formulas must be correct and a disclaimer shown. Health-publisher authority is hard for a new domain. Weak tie to the core upload-prep audience. AdSense may treat health content stricter; unchecked. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** OPP-004 for ads. Medical-content gate: formulas checked against a named public source and a disclaimer shown before any ovulation or pregnancy mode ships.
+- **Ratings:** user_value=3,strategic_alignment=3,market_opportunity=3,competitive_differentiation=2,business_impact=3,implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-059 — Maths and education calculators workbench (percentage, fraction, average, standard deviation, quadratic, ratio)
+
+- **Category:** product extension
+- **Source direction:** adjacent market
+- **Problem:** Students search for these with specific shapes: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=percentage+calculator+of+marks+of+6+subjects; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=standard+deviation+calculator+with+steps; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=quadratic+equation+solver+with+steps; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=fraction+calculator+simplify; 2026-11-29]
+- **Proposed solution:** One page with mode tabs that shows the working step by step ("with steps" is in the queries). Marks and attendance percentage overlap deferred OPP-025 and would be folded in only if OPP-025 is reopened.
+- **Why it matters:** Omni lists 687 maths calculators and its popular list is led by percentage, p-value, confidence interval and log. [E: fact; medium; https://www.omnicalculator.com/; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29]
+- **Competitive context:** Calculator.net, Omni and Symbolab-style sites (assumption). Step-by-step output is the only differentiator seen. [E: assumption; low; search:autocomplete; 2026-11-29]
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** M
+- **Risks:** Crowded head terms. Several modes risk becoming many near-identical pages if split per formula. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** None.
+- **Ratings:** user_value=3,strategic_alignment=3,market_opportunity=3,competitive_differentiation=2,business_impact=3,implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-060 — Everyday money calculators (discount, profit margin and markup, tip split, fuel cost and mileage)
+
+- **Category:** product extension
+- **Source direction:** adjacent market
+- **Problem:** Queries seen: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=discount+calculator+in+rupees; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=profit+margin+calculator+with+gst; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=fuel+cost+calculator+km+india; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=tip+calculator+formula; 2026-11-29]
+- **Proposed solution:** One "price and cost" page with tabs; India-aware wording (rupees, GST-inclusive margin). Fuel and mileage as one tab.
+- **Why it matters:** Fits one distinct workbench and is cheap; India-specific fuel and margin queries may have thinner pages (inference, unverified). [E: inference; low; search:autocomplete suggestions; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29]
+- **Competitive context:** Generic calculator sites; not assessed.
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** S
+- **Risks:** GST rules change; keep GST itself under deferred OPP-026. Low evidence of demand size. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** None.
+- **Ratings:** user_value=3,strategic_alignment=3,market_opportunity=3,competitive_differentiation=3,business_impact=3,implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-061 — Unit converter workbench (length, mass, temperature, area, volume, speed, plus pixel, cm and inch)
+
+- **Category:** product extension
+- **Source direction:** competitive gap
+- **Problem:** Queries seen: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=cm+to+inches+conversion; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=kg+to+lbs+converter; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=convert+pixels+to+cm; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=pixels+to+inches+300+dpi; 2026-11-29]
+- **Proposed solution:** One converter page with category tabs and a live both-ways field; the pixel-cm-inch tab links to OPP-018 controls. No per-pair pages.
+- **Why it matters:** Pairs with the existing print-unit work (OPP-018) and the form-size audience. Omni lists 330 conversion calculators. [E: fact; medium; https://www.omnicalculator.com/; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29]
+- **Competitive context:** Google answers many conversions in the result itself (unverified), which cuts clicks; unitconverters.net and others. [E: assumption; low; search:autocomplete; 2026-11-29]
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** M
+- **Risks:** Zero-click answers from Google; per-pair pages would be doorway pages (not planned). Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** OPP-018.
+- **Ratings:** user_value=3,strategic_alignment=3,market_opportunity=3,competitive_differentiation=2,business_impact=2,implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-062 — Text toolkit extension (remove duplicate lines, sort lines, text diff, find and replace, repeater, reverse, slug, reading time)
+
+- **Category:** product extension
+- **Source direction:** internal gap
+- **Problem:** Queries seen: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=remove+duplicate+lines+online; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=text+compare+online+free; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=sort+text+alphabetically; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=text+repeater+100+times; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=slug+generator+online; 2026-11-29]
+- **Proposed solution:** Extend the text-tools page (FEATURE-017 / OPP-028) with more tabs, as one workbench.
+- **Why it matters:** Text diff and dedupe have repeat use. Browser-only means pasted text never leaves the device, which is a real contrast with ad-heavy incumbents (assumption). [E: assumption; low; search:autocomplete; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29]
+- **Competitive context:** diffchecker.com, textfixer and others; strength unassessed.
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** S
+- **Risks:** Low ad value; each tab must not become its own page. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** OPP-028.
+- **Ratings:** user_value=3,strategic_alignment=3,market_opportunity=3,competitive_differentiation=2,business_impact=2,implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-063 — Fancy text and social bio generators (Unicode fonts, text to emoji letters, username and bio ideas)
+
+- **Category:** product extension
+- **Source direction:** adjacent market
+- **Problem:** Queries seen: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=fancy+text+generator+whatsapp; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=instagram+fonts+for+bio; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=text+to+emoji+letters; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=username+generator+for+instagram; 2026-11-29]
+- **Proposed solution:** One page that maps text to Unicode styles with copy buttons. Username and bio ideas only as modes, not separate pages.
+- **Why it matters:** Pure client-side Unicode mapping; copy-paste sites are ad-heavy and cluttered (inference from search results). [E: inference; low; search:fancy text generator copy paste instagram fonts; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29]
+- **Competitive context:** Lingojam, textfancy and similar; many ad-heavy copy-paste sites. [E: inference; low; search:fancy text generator copy paste instagram fonts; 2026-11-29]
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** S
+- **Risks:** Unicode styles can break accessibility and some platforms; username and bio pages drift toward doorway risk; low ad value; weak tie to core. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** None.
+- **Ratings:** user_value=3,strategic_alignment=2,market_opportunity=3,competitive_differentiation=2,business_impact=2,implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-064 — Data converters and formatters (CSV, JSON, XML, YAML; SQL, HTML formatters; minifiers; URL encode; px to rem)
+
+- **Category:** product extension
+- **Source direction:** competitive gap
+- **Problem:** Queries seen: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=csv+to+json+converter; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=yaml+to+json+converter+online; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=sql+formatter+online+free; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=px+to+rem+converter; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=url+encoder+decoder+online; 2026-11-29]
+- **Proposed solution:** One converter page with from/to selectors and one formatter page with language tabs, extending OPP-029 (JSON formatter, base64). Open-licence parsers only (papaparse MIT; avoid the old xlsx npm package).
+- **Why it matters:** Ahrefs lists YAML to JSON at KD 1 and PSD to PNG at KD 4, as examples of winnable converter terms. [E: fact; medium; https://ahrefs.com/blog/the-free-tools-seo-strategy/; 2026-11-29] TinyWow lists about ten data converters. [E: fact; low; https://tinywow.com/; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29] papaparse is MIT. [E: fact; high; https://registry.npmjs.org/papaparse/latest; 2026-11-29]
+- **Competitive context:** convertcsv.com, jsonformatter.org and many free sites (assumption).
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** M
+- **Risks:** Developer audience pays less per ad; SQL formatting needs a bundled library; strong incumbents on regex and JWT (not proposed). Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** OPP-029.
+- **Ratings:** user_value=3,strategic_alignment=2,market_opportunity=3,competitive_differentiation=3,business_impact=3,implementation_feasibility=4
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-065 — Vector and legacy image converters (SVG to PNG, JPG and PDF; PNG to ICO; TIFF and BMP to JPG; image to SVG trace)
+
+- **Category:** product extension
+- **Source direction:** competitive gap
+- **Problem:** Queries seen: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=svg+to+png+converter; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=png+to+ico; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=tiff+to+pdf+converter; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=image+to+svg; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=bmp+to+jpg; 2026-11-29]
+- **Proposed solution:** Extend the converter family (OPP-012, OPP-046) with an SVG page and a legacy-format page; SVG to PNG uses native canvas; image tracing uses an Unlicense library.
+- **Why it matters:** Closest to the core image engine; convert pages are high-volume in the category (Convertio lists PNG/JPG to SVG among its popular pages). [E: fact; medium; https://www.convertio.co/; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29] imagetracerjs is Unlicense; the potrace packages are GPL-2.0 and are excluded. [E: fact; high; https://registry.npmjs.org/imagetracerjs/latest; 2026-11-29]
+- **Competitive context:** CloudConvert, Convertio (upload files); Vectorizer.AI uploads and gates downloads. [E: fact; high; https://vectorizer.ai/; 2026-11-29]
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** M
+- **Risks:** Tracing quality is modest; SVG input must be sanitised (script content); format pages must stay few, not one per pair. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** OPP-012.
+- **Ratings:** user_value=3,strategic_alignment=4,market_opportunity=3,competitive_differentiation=3,business_impact=3,implementation_feasibility=4
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-066 — Image inspection tools (EXIF viewer and before/after compare slider)
+
+- **Category:** product extension
+- **Source direction:** internal gap
+- **Problem:** Queries seen: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=exif+viewer+online; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=image+compare+online; 2026-11-29]
+- **Proposed solution:** EXIF viewer using exifr (MIT) as the read-side companion of the EXIF remover (OPP-021); a compare slider reusing the existing before/after component.
+- **Why it matters:** Same audience and engine as existing tools; the compare slider already exists inside the tool (repo component), so it is mostly packaging. [E: inference; low; repo:src/components; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29] exifr is MIT. [E: fact; high; https://registry.npmjs.org/exifr/latest; 2026-11-29]
+- **Competitive context:** Unassessed.
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** S
+- **Risks:** Small query set; EXIF viewing shows GPS data, so copy must be clear that nothing is uploaded. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** OPP-021 (still Discovered).
+- **Ratings:** user_value=3,strategic_alignment=4,market_opportunity=2,competitive_differentiation=3,business_impact=2,implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-067 — Meme maker (canvas text on an image)
+
+- **Category:** product extension
+- **Source direction:** competitive gap
+- **Problem:** Queries seen: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=meme+generator+free; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=photo+to+sketch; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=image+to+ascii+art+generator; 2026-11-29]
+- **Proposed solution:** A canvas meme maker with top and bottom text. Photo to sketch and image to ASCII art were dropped after review (they overlap OPP-043, OPP-022 and OPP-053 and 'cartoon' queries expect AI).
+- **Why it matters:** iLoveIMG, Kapwing and others list meme makers (4 of 19 studied sites). [E: fact; medium; https://www.kapwing.com/tools; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29]
+- **Competitive context:** Imgflip, Kapwing; many "cartoon" queries expect AI and a canvas filter may disappoint. [E: hypothesis; low; search:autocomplete; 2026-11-29]
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** M
+- **Risks:** Weak tie to the core; entertainment queries monetise poorly; quality may disappoint. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** OPP-022.
+- **Ratings:** user_value=2,strategic_alignment=3,market_opportunity=2,competitive_differentiation=2,business_impact=2,implementation_feasibility=4
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-068 — PDF extras (PDF to text and PDF crop)
+
+- **Category:** product extension
+- **Source direction:** competitive gap
+- **Problem:** Queries seen: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=pdf+to+text+converter+free+online; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=pdf+watermark+adder; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=markdown+to+pdf; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=html+to+pdf+converter+online+free; 2026-11-29]
+- **Proposed solution:** Add to the PDF toolset (OPP-019): crop via pdf-lib (MIT) and text extraction via pdfjs-dist (Apache-2.0). Watermark overlaps OPP-055 and markdown or HTML to PDF has no verified client engine, so both were dropped after review.
+- **Why it matters:** PDF tools dominate multi-tool traffic: iLovePDF is about 285M visits in 3 months against 32M for iLoveIMG (Similarweb estimates). [E: inference; low; https://www.similarweb.com/website/ilovepdf.com/; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29] pdf-lib is MIT but last released as 1.17.1 (maintenance risk). [E: fact; high; https://registry.npmjs.org/pdf-lib/latest; 2026-11-29]
+- **Competitive context:** iLovePDF uploads files and deletes them within 2 hours. [E: fact; high; https://www.ilovepdf.com/help/security; 2026-11-29]
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** M
+- **Risks:** PDF work is gated on the PDF decisions (A-003, A-005); library licences need review; pdf-lib is unmaintained. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** OPP-003 and OPP-019 (and the PDF decisions A-003 and A-005); OPP-019 is still Discovered.
+- **Ratings:** user_value=3,strategic_alignment=4,market_opportunity=4,competitive_differentiation=2,business_impact=3,implementation_feasibility=3
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-069 — ZIP maker and unzip in the browser
+
+- **Category:** product extension
+- **Source direction:** competitive gap
+- **Problem:** Queries seen: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=unzip+online+free; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=zip+files+online+free; 2026-11-29]
+- **Proposed solution:** One page with create and extract modes using fflate (MIT); reuses the ZIP code planned for bulk resize (OPP-006).
+- **Why it matters:** Reuses a dependency already planned; people receive zipped application packs. [E: assumption; low; search:autocomplete; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29] fflate is MIT. [E: fact; high; https://registry.npmjs.org/fflate/latest; 2026-11-29]
+- **Competitive context:** Unassessed.
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** S
+- **Risks:** Large archives hit browser memory; zip-bomb handling needed. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** OPP-006.
+- **Ratings:** user_value=3,strategic_alignment=3,market_opportunity=3,competitive_differentiation=3,business_impact=2,implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-070 — Browser recorders and text to speech (text to speech, screen recorder, voice recorder)
+
+- **Category:** product extension
+- **Source direction:** technology shift
+- **Problem:** Queries seen: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=text+to+speech+online+free+unlimited; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=screen+recorder+online+free+no+watermark; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=voice+recorder+online+free+mp3; 2026-11-29]
+- **Proposed solution:** Native speechSynthesis (device-installed voices only, filtered with voice.localService, because network voices send text to a vendor), MediaRecorder and getDisplayMedia; output WebM or WAV. Speech to text excluded because Chrome sends audio to a vendor, which breaks the no-upload claim.
+- **Why it matters:** 123apps lists screen and voice recorders and Kapwing lists text to speech. [E: fact; medium; https://www.123apps.com/; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29]
+- **Competitive context:** Many free sites; unassessed.
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** S
+- **Risks:** Voices vary by device; "mp3" demand needs an encoder (LGPL options excluded); permissions prompts; weak tie to the core. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** None.
+- **Ratings:** user_value=3,strategic_alignment=2,market_opportunity=3,competitive_differentiation=2,business_impact=2,implementation_feasibility=4
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-071 — QR extra modes (vCard, UPI), barcode generator and WhatsApp link generator
+
+- **Category:** product extension
+- **Source direction:** internal gap
+- **Problem:** Queries seen: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=upi+qr+code+generator+with+amount; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=barcode+generator+bulk; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=whatsapp+link+generator+with+message; 2026-11-29]
+- **Proposed solution:** Add modes to the QR page (OPP-030): vCard and UPI (the page already has URL, text and WiFi; [E: fact; high; repo:src/components/QrTool.tsx:5-6; 2026-11-29]), plus a barcode page and a wa.me link builder. Bulk barcode output to ZIP depends on OPP-006.
+- **Why it matters:** QR is in 5 of 19 studied sites (Canva lists it) and the existing page gives a base. [E: fact; medium; https://www.canva.com/features/; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29]
+- **Competitive context:** Many free QR sites; unassessed.
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** S
+- **Risks:** UPI payload format must be exact; barcode needs a library; free QR sites are crowded. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** OPP-030, OPP-006 (bulk ZIP).
+- **Ratings:** user_value=3,strategic_alignment=3,market_opportunity=3,competitive_differentiation=2,business_impact=3,implementation_feasibility=4
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-072 — SEO and marketing toolkit (meta tags, robots.txt, OG preview, UTM builder, schema JSON-LD, keyword density)
+
+- **Category:** product extension
+- **Source direction:** adjacent market
+- **Problem:** Queries seen: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=meta+tag+generator+free; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=robots.txt+generator+for+blogger; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=utm+builder+free; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=schema+markup+generator+free; 2026-11-29]
+- **Proposed solution:** One toolkit page with tabs, all generated client-side; no "from URL" modes (they need a server).
+- **Why it matters:** SmallSEOTools lists about 112 tools (reviewer count). [E: fact; low; https://smallseotools.com/; 2026-11-29] That it is slow and ad-heavy is unchecked. [E: assumption; low; search:none; 2026-11-29] That marketing audiences pay more than developer audiences is my reading. [E: inference; low; ref:OPP-072 ad value; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29]
+- **Competitive context:** Google Campaign URL Builder dominates "utm builder google"; SmallSEOTools. [E: inference; low; search:autocomplete; 2026-11-29]
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** M
+- **Risks:** Weak tie to the core; strong incumbents; wrong robots.txt output can harm a user's site, so warnings are needed. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** None.
+- **Ratings:** user_value=3,strategic_alignment=2,market_opportunity=3,competitive_differentiation=2,business_impact=3,implementation_feasibility=4
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-073 — Timers and bookmarkable daily tools (countdown, pomodoro, stopwatch, notepad)
+
+- **Category:** product extension
+- **Source direction:** adjacent market
+- **Problem:** Queries seen: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=pomodoro+timer+online; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=countdown+timer+online; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=online+notepad+free; 2026-11-29]
+- **Proposed solution:** One timer page with tabs plus a local-storage notepad; aims at repeat and direct visits.
+- **Why it matters:** A Semrush model shows online-stopwatch.com at about 6.1M visits in October 2026 with about 36% direct (desktop only); that shows brand demand for a long-established site, not what a new domain could win. [E: inference; low; https://www.semrush.com/website/online-stopwatch.com/overview; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29]
+- **Competitive context:** Google serves timer and stopwatch widgets directly (unverified), so clicks may be lost. [E: assumption; low; search:autocomplete; 2026-11-29]
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** S
+- **Risks:** Low ad value; zero-click risk; crowded; weak tie to the core. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** None.
+- **Ratings:** user_value=2,strategic_alignment=2,market_opportunity=3,competitive_differentiation=1,business_impact=2,implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-074 — Income tax, salary and loan workbench (India tax regimes, in-hand salary, EMI amortisation, FD and RD)
+
+- **Category:** product extension
+- **Source direction:** adjacent market
+- **Problem:** Queries seen: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=income+tax+calculator+fy+2026-27; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=salary+calculator+new+tax+regime; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=emi+calculator+home+loan; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=fd+calculator+monthly+payout; 2026-11-29]
+- **Proposed solution:** One finance page with dated slabs; shows the working. Overlaps deferred OPP-026 (EMI, SIP, GST, compound interest); registered as a possible reopen with the new evidence listed here, not as a re-proposal of the same scope.
+- **Why it matters:** Finance pays the highest ad rates (assumption, blog-level). [E: assumption; low; https://basicfreetools.pages.dev/adsense-revenue-estimator; 2026-11-29] Ahrefs puts mortgage calculator at KD 81. [E: fact; medium; https://ahrefs.com/blog/the-free-tools-seo-strategy/; 2026-11-29]
+- **Evidence:** New since OPP-026 was deferred: autocomplete for FY 2026-27 tax, 8th-pay salary and FD payout. ClearTax publishes a calculator page for the FY 2026-27 query, and the query itself autocompletes with the brand name appended. [E: fact; medium; https://cleartax.in/paytax/TaxCalculator; 2026-11-29] No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29]
+- **Competitive context:** ClearTax, Groww, banks and fintechs; very strong brand SERPs.
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** M
+- **Risks:** Slabs change every year (maintenance and accuracy risk, tax advice liability); sources conflicted on FY 2026-27 details; brand-dominated SERPs. Needs your decision on reopening OPP-026; kept as Discovered and not presented as its own proposal. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** OPP-026.
+- **Ratings:** user_value=3,strategic_alignment=2,market_opportunity=3,competitive_differentiation=1,business_impact=3,implementation_feasibility=3
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-075 — Query-led titles and Hinglish phrasing on existing tool pages (SEO edit, not a new tool)
+
+- **Category:** UX improvement
+- **Source direction:** unresolved user problem
+- **Problem:** Hindi-script prefixes mostly return romanised Hinglish: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=photo+size+kam+kare+to+100kb; 2026-11-29] [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=photo+ka+size+kaise+kam+kare+20+kb; 2026-11-29]. A Devanagari translation would miss most of that demand. [E: inference; medium; https://suggestqueries.google.com/complete/search?client=firefox&hl=hi&q=फोटो+साइज़+कम+करें; 2026-11-29]
+- **Proposed solution:** Rewrite titles, descriptions and H1s on existing tools to lead with the exact query wording, and add Hinglish phrasing in English script to existing pages (FAQs, intro), no new URLs.
+- **Why it matters:** One tool-site operator reports that rewriting titles and metas to lead with the exact query moved traffic 2 to 5 times at about 10k monthly users (self-reported, one source). [E: fact; low; https://freetoolonline.com/guides/en/what-we-learned-running-free-in-browser-image-tools-for-100k-monthly-users.html; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29]
+- **Competitive context:** Many small exam-resizer sites already rank in India. [E: fact; low; search:Indian exam form photo signature size requirements 2026; 2026-11-29]
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** S
+- **Risks:** Keyword stuffing; claim rests on one self-reported source; must pass the existing near-duplicate gates and must not contradict the approved FEATURE-001 text; the score rests on one self-reported source. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** OPP-001, OPP-010.
+- **Ratings:** user_value=3,strategic_alignment=5,market_opportunity=3,competitive_differentiation=3,business_impact=3,implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-076 — Indonesian exam-season pack (CPNS selfie and document sizes, pas foto 3x4 and 4x6)
+
+- **Category:** product extension
+- **Source direction:** adjacent market
+- **Problem:** CPNS 2026 account creation opened 2026-11-14 and one article says the selfie is at most 200 KB, but it also says the rules rest on the CPNS 2024 requirements, and other sources conflict on photo, KTP and PDF limits. [E: fact; low; https://economy.okezone.com/read/2026/11/19/320/3254915/ini-cara-unggah-dan-aturan-swafoto-cpns-2026?page=all; 2026-11-29] Autocomplete: [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=kompres+foto+1+mb; 2026-11-29]
+- **Proposed solution:** One Indonesian-language reference-plus-tool page linking the official notices and presetting the tool; pas foto sizes as a preset list inside the tool. No per-size pages.
+- **Why it matters:** Time-bound live demand; the press tells applicants to use online compressors. [E: fact; medium; https://katadata.co.id/amp/lifestyle/varia/6afaee353934b/solusi-tidak-bisa-upload-ktp-di-sscasn-berikut-langkahnya; 2026-11-29]
+- **Evidence:** No search volume, SERP strength or user statement was gathered; autocomplete shows a query exists, not its size. [E: unknown; low; search:autocomplete only, no keyword-volume tool; 2026-11-29]
+- **Competitive context:** Many Indonesian compressor sites (not assessed).
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** M
+- **Risks:** Gate the item on reading the official SSCASN notice; specs conflict across sources, so link the official notice and say "check it"; seasonal window; needs Indonesian copy review; background-colour (pas foto) needs OPP-008 decisions. Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** OPP-008, OPP-010.
+- **Ratings:** user_value=3,strategic_alignment=4,market_opportunity=3,competitive_differentiation=3,business_impact=3,implementation_feasibility=3
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-077 — Embeddable widget with an attribution link (KB checker or QR)
+
+- **Category:** differentiation
+- **Source direction:** unresolved user problem
+- **Problem:** One tool-site author reports a Domain Rating of 4.1 after 8 months and says link building should start early; this is one self-reported case. [E: fact; low; https://dev.to/ezytoolz/i-built-200-free-online-tools-heres-everything-i-learned-in-8-months-4c4h; 2026-11-29] That embeds earn useful links is untested. [E: hypothesis; low; https://keywordseverywhere.com/tools/embed/; 2026-11-29]
+- **Proposed solution:** A copy-paste iframe snippet for one small tool with a "Powered by SizeTune" link, served from a static page with its own CSP rules.
+- **Why it matters:** Keywords Everywhere offers a free embed that requires a "Powered by" link. [E: fact; low; https://keywordseverywhere.com/tools/embed/; 2026-11-29]
+- **Evidence:** No case study with quantified link results was found. [E: unknown; low; search:embeddable free tool backlinks case study; 2026-11-29]
+- **Competitive context:** Unassessed.
+- **Expected value:** Unknown; no volume, ranking or revenue data exists for this tool. Search Console data after launch is the test.
+- **Effort:** M
+- **Risks:** Unproven link yield; iframes may be nofollowed; the site sends frame-ancestors none and X-Frame-Options DENY and a privacy gate enforces both, so an embed needs a deliberately loosened path and a changed gate first. [E: fact; high; repo:public/_headers:3-5; 2026-11-29] Ship as one distinct workbench under the acceptance gate in the traffic-tools pass section, not one page per variant.
+- **Dependencies:** OPP-034.
+- **Ratings:** user_value=2,strategic_alignment=3,market_opportunity=2,competitive_differentiation=3,business_impact=3,implementation_feasibility=3
+- **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.

@@ -9,6 +9,7 @@ import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, relative, dirname, posix } from 'node:path';
 import { createHash } from 'node:crypto';
 import { parse } from 'parse5';
+import { AD_CSP_ALLOW, AD_ORIGINS } from '../src/config/ads.mjs';
 
 export const SITE = 'https://sizetune.com';
 export const HTML_NS = 'http://www.w3.org/1999/xhtml';
@@ -96,7 +97,8 @@ export function loadPages(dist) {
     const robotsDirs = robotsMetas.flatMap((m) => (getAttr(m, 'content') ?? '').toLowerCase().split(/[,\s]+/).filter(Boolean));
     const type = body ? getAttr(body, 'data-page-type') : undefined;
     const isTool = els.some((e) => getAttr(e, 'data-testid') === 'tool');
-    return { f, rel, route, html, doc, els, type, isTool, toolRoute: type === 'tool' || type === 'home' || isTool,
+    const ads = !!body && getAttr(body, 'data-ads') === 'on';
+    return { f, rel, route, html, doc, els, type, isTool, ads, toolRoute: type === 'tool' || type === 'home' || isTool,
       noindex: robotsDirs.includes('noindex') || robotsDirs.includes('none'), robotsDirs, robotsMetas, main: els.filter((e) => isHtmlEl(e, 'main')) };
   });
 }
@@ -170,8 +172,8 @@ export const TOOL_CSP_EXACT = {
 };
 const TOOL_CSP_REQUIRED = ['default-src', 'script-src', 'object-src', 'base-uri', 'connect-src', 'form-action', 'frame-src', 'worker-src'];
 
-/** CSP problems for one policy string. `tool` => strict tool-route profile. */
-export function cspIssues(csp, { tool = false } = {}) {
+/** CSP problems for one policy string. `tool` => strict tool-route profile; `ad` => the guide-with-ads profile (extra sources only from AD_CSP_ALLOW). */
+export function cspIssues(csp, { tool = false, ad = false } = {}) {
   const out = []; const { list, dirs, dupes } = parseCsp(csp);
   if (/unsafe-inline|unsafe-eval|unsafe-hashes|\*/.test(csp)) out.push("CSP contains 'unsafe-inline'/'unsafe-eval'/wildcard");
   if (dupes) out.push('CSP has duplicate directives');
@@ -182,7 +184,8 @@ export function cspIssues(csp, { tool = false } = {}) {
     if (NON_SOURCE_DIRECTIVES.includes(name)) continue;
     for (const v of vals) {
       const okExtra = name === 'img-src' && /^(blob:|data:)$/.test(v); // blob:/data: only for images
-      if (!SOURCE_OK.test(v) && !okExtra) out.push(`CSP ${name} allows non-self source ${v}`);
+      const okAd = ad && (AD_CSP_ALLOW[name] ?? []).includes(v); // ad pages: the fixed list in src/config/ads.mjs, nothing else
+      if (!SOURCE_OK.test(v) && !okExtra && !okAd) out.push(`CSP ${name} allows non-self source ${v}`);
     }
   }
   for (const n of ['report-uri', 'report-to']) for (const v of dirs.get(n) ?? []) {
@@ -319,6 +322,47 @@ export function jsClosure(dist, pages) {
     }
   }
   return { files, missing };
+}
+
+
+/* ------------------------------------------------------------------ ad pages (FEATURE-002) */
+
+// Ad / consent hosts that may appear in an ad page's markup or in the JS only ad pages load. Everything else in TRACKER_PATTERNS still fails.
+const AD_ID_RE = /adsbygoogle|googlesyndication\.com|doubleclick\.net|googletagservices\.com|fundingchoicesmessages\.google\.com/gi;
+export const stripAdIds = (text) => text.replace(AD_ID_RE, '');
+const AD_JS_PRIMITIVES = ['script-inject', 'external-url']; // the loader injects the consent + AdSense <script> tags; nothing else
+
+/** Problems with an ad page's own scripts: only script injection and the fixed ad origins; any other capability (fetch, beacon, eval, ...) fails. */
+export function adScriptIssues(label, src) {
+  const out = [];
+  for (const f of scanJs(src)) {
+    if (!AD_JS_PRIMITIVES.includes(f.id)) { out.push(`${label}: ad script uses '${f.id}' (${f.desc})`); continue; }
+    if (f.id === 'external-url') for (const u of f.items) {
+      let origin = ''; try { origin = new URL(u).origin; } catch { /* handled below */ }
+      if (!AD_ORIGINS.includes(origin)) out.push(`${label}: ad script references non-allowed origin ${u.slice(0, 80)}`);
+    }
+  }
+  return out;
+}
+
+/** JS files loaded by ad pages and by NO tool page (path -> {src, via}). Only these may carry ad identifiers. */
+export function adOnlyJs(dist, pages) {
+  const ad = jsClosure(dist, pages.filter((p) => p.ads && !p.toolRoute)).files;
+  const tool = jsClosure(dist, pages.filter((p) => p.toolRoute)).files;
+  return new Map([...ad].filter(([k]) => !tool.has(k)));
+}
+
+/** Structural rules for a page that carries data-ads="on". An ad may only live on a content (guide) page with no file input. */
+export function adPageIssues(p) {
+  const out = [];
+  if (p.type !== 'guide') out.push(`ad slot on a '${p.type}' page (ads are allowed on guide pages only)`);
+  if (p.toolRoute) out.push('ad slot on a tool route');
+  if (p.els.some((e) => isHtmlEl(e, 'input') && (getAttr(e, 'type') ?? '').toLowerCase() === 'file')) out.push('ad slot on a page with a file input');
+  const meta = p.els.filter((x) => isHtmlEl(x, 'meta') && (getAttr(x, 'http-equiv') ?? '').toLowerCase() === 'content-security-policy');
+  if (meta.length === 1) for (const m of cspIssues(getAttr(meta[0], 'content') ?? '', { ad: true })) out.push(m);
+  for (const s of p.els.filter((x) => isExecutableScript(x) && !hasAttr(x, 'src'))) for (const m of adScriptIssues('inline <script>', scriptText(s))) out.push(m);
+  for (const el of p.els) if (isHtmlEl(el, 'iframe')) out.push('<iframe> in page markup');
+  return out;
 }
 
 /* ------------------------------------------------------------------ misc shared rules */

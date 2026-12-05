@@ -94,6 +94,53 @@ export function runCmd(argv, { cwd, env, timeoutS = 900 } = {}) {
   });
 }
 
+// runCmd's process-group handling (detached, tracked, the group SIGKILLed on exit and on timeout, then untracked) with the output
+// CAPTURED instead of tailed: stdin is written then closed (EPIPE from a command that never reads it is ignored); stdout and stderr
+// are kept separately as UTF-8, each capped at maxBytes. A stream that passes the cap stops being appended, sets `overflow` and gets
+// the group killed, so a command that floods output cannot run on. `code` is null when the process died from `signal` or never
+// started (spawn failure: code and signal both null).
+export function runCapture(argv, { cwd, env, timeoutS = 900, stdin = '', maxBytes = 1024 * 1024 } = {}) {
+  return new Promise((resolve) => {
+    const bufs = { stdout: [], stderr: [] }; const sizes = { stdout: 0, stderr: 0 };
+    let timedOut = false, overflow = false, done = false, timer;
+    const text = (k) => Buffer.concat(bufs[k]).toString('utf8');
+    const finish = (code, signal) => {
+      if (done) return; done = true; clearTimeout(timer);
+      resolve({ code, signal: signal ?? null, timedOut, overflow, stdout: text('stdout'), stderr: text('stderr') });
+    };
+    let child;
+    try {
+      child = spawn(argv[0], argv.slice(1), { cwd, env: env ?? allowEnv(null), shell: false, detached: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    } catch { return finish(null, null); }
+    const take = (k) => (d) => {
+      if (overflow) return;
+      if (sizes[k] + d.length > maxBytes) {
+        overflow = true;
+        bufs[k].push(d.subarray(0, maxBytes - sizes[k])); sizes[k] = maxBytes;
+        killGroup(child.pid, 'SIGKILL');
+        return;
+      }
+      bufs[k].push(d); sizes[k] += d.length;
+    };
+    child.stdout.on('data', take('stdout'));
+    child.stderr.on('data', take('stderr'));
+    child.stdin.on('error', () => { /* EPIPE: the command closed stdin without reading it */ });
+    child.on('error', () => finish(null, null));
+    // Resolve on 'exit', not 'close': a background child holding the pipes must not keep us waiting for the timeout.
+    child.on('exit', (code, signal) => {
+      killGroup(child.pid, 'SIGKILL'); // sweep anything the command left behind in its process group
+      untrackIfDead(child.pid);
+      let settled = false;
+      const end = () => { if (settled) return; settled = true; child.stdout.destroy(); child.stderr.destroy(); child.stdin.destroy(); finish(code, signal); };
+      child.once('close', end); // pipes close quickly once the group is dead; keep what they still hold
+      setTimeout(end, 500).unref();
+    });
+    if (child.pid) track(child.pid);
+    timer = setTimeout(() => { timedOut = true; killGroup(child.pid, 'SIGKILL'); }, timeoutS * 1000);
+    child.stdin.end(String(stdin));
+  });
+}
+
 export function startApp(argv, { cwd, env } = {}) {
   let out = '';
   const child = spawn(argv[0], argv.slice(1), { cwd, env: env ?? allowEnv(null), shell: false, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -124,12 +171,20 @@ export function portOf(url) {
   return u.port ? Number(u.port) : u.protocol === 'https:' ? 443 : 80;
 }
 
+// Fail closed: only a refused connection, or a loopback address this host does not have (no IPv6: EADDRNOTAVAIL / EAFNOSUPPORT, and
+// for ::1 only ENETUNREACH / EHOSTUNREACH), means free. A timeout or any other error counts as in use (e.g. a listener that never
+// accepts). The timeout is deferred with setImmediate: after an event-loop stall the timer phase runs before the poll phase, so an
+// ECONNREFUSED already queued must win over the timeout (the first settle wins).
+const FREE_CODES = new Set(['ECONNREFUSED', 'EADDRNOTAVAIL', 'EAFNOSUPPORT']);
+const V6_FREE_CODES = new Set(['ENETUNREACH', 'EHOSTUNREACH']);
+export const freeError = (code, host) => FREE_CODES.has(code) || (host === '::1' && V6_FREE_CODES.has(code));
 const probe = (port, host) => new Promise((resolve) => {
+  let settled = false;
   const s = net.connect({ port, host });
-  const end = (v) => { s.destroy(); resolve(v); };
-  s.setTimeout(1000, () => end(false));
+  const end = (v) => { if (settled) return; settled = true; s.destroy(); resolve(v); };
+  s.setTimeout(1000, () => setImmediate(() => end(true)));
   s.on('connect', () => end(true));
-  s.on('error', () => end(false));
+  s.on('error', (e) => end(!freeError(e.code, host)));
 });
 
 // `localhost` (the default) is checked on both loopbacks: dev servers may bind only ::1 (Vite on macOS).

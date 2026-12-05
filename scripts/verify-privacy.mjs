@@ -3,7 +3,9 @@
 // Every finding is a FAIL (exit 1). Checks:
 //   P1  third-party origin / script / style / font / embed on any tool route (home + tool pages), incl. <noscript> content and CSS url()/@import
 //   P2  strict CSP on every tool route (exact allowed value sets, hashes cover every inline script/style, meta precedes content)
-//   P3  no ad / analytics / tracking / CMP identifier ANYWHERE in dist (markup context of HTML, full text of every other file, file names)
+//   P3  no ad / analytics / tracking / CMP identifier ANYWHERE in dist (markup context of HTML, full text of every other file, file names),
+//       except Google's AdSense + consent hosts on guide pages marked data-ads="on" (and JS only those pages load): see src/config/ads.mjs
+//   P6  every ad page is a guide with no file input, a CSP limited to the fixed ad list, and ad scripts that do nothing but inject the two Google tags
 //   P4  _headers: frame-ancestors 'none', nosniff, no-referrer-ish policy, Permissions-Policy, COOP, no CORS wildcard, no cookies, no third-party Link/report endpoints
 //   P5  no network primitive (fetch/XHR/sendBeacon/WebSocket/EventSource/WebRTC/importScripts/...) in any JS a tool page loads, beyond the documented,
 //       evidence-backed allow-list in scripts/verify-lib.mjs (JS_PRIMITIVE_ALLOWLIST). Workers must be created from literal same-site chunks.
@@ -14,6 +16,7 @@ import { pathToFileURL } from 'node:url';
 import {
   SITE, walk, loadPages, classifyUrl, urlRefs, getAttr, tokens, isHtmlEl, isExecutableScript, scriptText, cspIssues, cspAllowsInline, parseCsp,
   jsIssues, cssIssues, jsClosure, findTrackers, markupText, JS_PRIMITIVE_ALLOWLIST, EXTERNAL_RESOURCE_ALLOWLIST, scanJs, workerRefs,
+  adPageIssues, adOnlyJs, adScriptIssues, stripAdIds,
 } from './verify-lib.mjs';
 
 const TEXT_EXT = /\.(html?|js|mjs|css|json|xml|txt|svg|map|webmanifest|md)$/i;
@@ -39,6 +42,11 @@ export function verifyPrivacy(dist = 'dist') {
   const tools = pages.filter((p) => p.toolRoute);
   if (!tools.length) f('no tool routes found (no page with data-page-type=home|tool or data-testid=tool): nothing to verify');
   info.push(`tool routes: ${tools.map((p) => p.route).join(' ')}`);
+  const adPages = pages.filter((p) => p.ads);
+  const adJs = adOnlyJs(dist, pages);
+  info.push(`ad pages: ${adPages.map((p) => p.route).join(' ') || '(none: ads off in this build)'}`);
+  for (const p of adPages) for (const m of adPageIssues(p)) f(`${p.route}: ${m}`);
+  for (const [path, { src }] of adJs) for (const m of adScriptIssues(path, src)) f(`[ad js] ${m}`);
 
   /* P1 + P2: per tool route */
   for (const p of tools) {
@@ -60,7 +68,7 @@ export function verifyPrivacy(dist = 'dist') {
     for (const s of p.els.filter((x) => isExecutableScript(x) && !x.attrs.some((a) => a.name === 'src'))) if (!cspAllowsInline(csp, 'script-src', scriptText(s))) e('inline <script> not covered by a CSP hash');
     for (const s of p.els.filter((x) => isHtmlEl(x, 'style'))) if (!cspAllowsInline(csp, 'style-src', scriptText(s))) e('inline <style> not covered by a CSP hash');
     const at = p.els.indexOf(meta[0]);
-    const early = p.els.slice(0, at).find((x) => isExecutableScript(x) || isHtmlEl(x, 'style') || isHtmlEl(x, 'body') || (isHtmlEl(x, 'link') && /stylesheet|preload/.test(getAttr(x, 'rel') ?? '')));
+    const early = p.els.slice(0, at).find((x) => isExecutableScript(x) || isHtmlEl(x, 'style') || isHtmlEl(x, 'body') || (isHtmlEl(x, 'link') && /stylesheet|preload/.test(getAttr(x, 'rel') ?? '') && !(getAttr(x, 'rel') === 'preload' && getAttr(x, 'as') === 'font')));
     if (early) e(`CSP <meta> comes after <${early.tagName}> (meta CSP only governs what follows)`);
   }
   for (const file of walk(dist).filter((x) => x.endsWith('.css'))) for (const m of cssIssues(file.slice(dist.length), readFileSync(file, 'utf8'))) f(`[css] ${m}`);
@@ -69,9 +77,11 @@ export function verifyPrivacy(dist = 'dist') {
   /* P3: trackers anywhere in dist */
   for (const file of walk(dist)) {
     const rel = file.slice(dist.length).replace(/^[\\/]+/, '');
-    const hit = (what, text) => { for (const s of findTrackers(text)) f(`[tracker] ${rel}: ${what} matches /${s}/`); };
+    const isAd = (pg) => pg?.ads === true && !pg.toolRoute; // ad page: Google ad/consent hosts allowed, every other tracker still fails
+    const adJsFile = adJs.has('/' + rel.split('\\').join('/'));
+    const hit = (what, text) => { for (const s of findTrackers(adJsFile ? stripAdIds(text) : text)) f(`[tracker] ${rel}: ${what} matches /${s}/`); };
     hit('file name', rel);
-    if (file.endsWith('.html')) { const pg = pages.find((x) => x.f === file); if (pg) hit('markup', markupText(pg)); }
+    if (file.endsWith('.html')) { const pg = pages.find((x) => x.f === file); if (pg) { const t = markupText(pg); for (const s of findTrackers(isAd(pg) ? stripAdIds(t) : t)) f(`[tracker] ${rel}: markup matches /${s}/`); } }
     else if (TEXT_EXT.test(file) || /(^|[\\/])_headers$|_redirects$/.test(file)) hit('content', readFileSync(file, 'utf8'));
     else if (statSync(file).size < 5_000_000) { const b = readFileSync(file); if (!b.includes(0)) hit('content', b.toString('utf8')); }
   }

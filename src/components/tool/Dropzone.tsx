@@ -15,10 +15,12 @@ interface Props {
   supportedText?: string;
   /** When set, several files can be chosen or dropped at once; a selection of two or more goes here instead of to `onPick`. */
   onPickMany?: (files: File[]) => void;
+  /** Taller empty state (the tool is the first thing on the page). */
+  tall?: boolean;
 }
 
 /** Native file input inside a label-button (keyboard + touch friendly) plus a drag-and-drop target. The input is SSR'd so a pre-hydration pick is not lost. */
-export default function Dropzone({ inputRef, hasFile, capText, disabled, onPick, accept = 'image/jpeg,image/png,image/webp', supportedText = 'Supported: JPEG, PNG and WebP.', onPickMany }: Props) {
+export default function Dropzone({ inputRef, hasFile, capText, disabled, onPick, accept = 'image/jpeg,image/png,image/webp', supportedText = 'Supported: JPEG, PNG and WebP.', onPickMany, tall = false }: Props) {
   const hintId = useId();
   const [over, setOver] = useState(false);
 
@@ -54,7 +56,7 @@ export default function Dropzone({ inputRef, hasFile, capText, disabled, onPick,
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
-      className={`rounded-2xl border-2 border-dashed text-center transition-colors ${hasFile ? 'p-4 sm:p-5' : 'px-4 py-10 sm:py-14'} ${over ? 'border-teal-700 bg-teal-50' : 'border-slate-300 bg-slate-50/70 hover:border-teal-600 hover:bg-teal-50/60'}`}
+      className={`rounded-2xl border-2 border-dashed text-center transition-colors ${hasFile ? 'p-4 sm:p-5' : tall ? 'px-4 py-12 sm:min-h-72 sm:py-16' : 'px-4 py-10 sm:py-14'} ${over ? 'border-teal-700 bg-teal-50' : 'border-slate-300 bg-slate-50/70 hover:border-teal-600 hover:bg-teal-50/60'}`}
     >
       {!hasFile && (
         <span aria-hidden="true" className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-teal-100 text-teal-800">

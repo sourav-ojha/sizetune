@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import CheckerTool from '../components/CheckerTool.tsx';
 import Hero from '../components/Hero.astro';
-import { webApplicationLd, proseClass } from './_seo';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
 const title = 'Check Image Type, KB Size and Pixels | SizeTune';
 const description =
   'See what an image really is: its true file type, size in KB and pixel dimensions. Enter your form rules to get a pass or fail, all in your browser.';
@@ -20,7 +21,7 @@ const jsonLd = webApplicationLd('SizeTune: check image type, size and pixels', '
     </p>
   </noscript>
 
-  <div class={`mx-auto max-w-3xl mt-10 ${proseClass}`}>
+  <Prose>
     <h2>What the checker tells you</h2>
     <p>
       For a picture you choose, the page reads the first part of the file and reports four things: the real file type,
@@ -121,6 +122,6 @@ const jsonLd = webApplicationLd('SizeTune: check image type, size and pixels', '
     <p>
       No. The checking happens in your browser. Read the <a href="/privacy/">privacy page</a> for details.
     </p>
-  </div>
+  </Prose>
   <RelatedTools path="/check-image-size/" />
 </Base>

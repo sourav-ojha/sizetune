@@ -26,11 +26,13 @@ interface Props {
   intro?: string;
   /** Shown when the selected format is a default chosen for the user (never a silent switch). */
   defaultNote?: string;
+  /** One quiet row: small label and small choices on a single line. */
+  compact?: boolean;
 }
 
 const optCls = 'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-500 bg-white px-3 py-2 text-base text-slate-900 has-[:checked]:border-teal-700 has-[:checked]:bg-teal-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-700 has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-slate-100 has-[:disabled]:text-slate-600';
 
-export default function FormatPicker({ form, errors, update, formats, webp, hasAlpha, hasFile = false, intro, defaultNote }: Props) {
+export default function FormatPicker({ form, errors, update, formats, webp, hasAlpha, hasFile = false, intro, defaultNote, compact = false }: Props) {
   const id = useId();
   const unchecked = form.format === 'jpeg' && alphaUnchecked(hasFile, hasAlpha);
   const flatten = needsFlattenChoice(form.format, hasAlpha) || unchecked;
@@ -39,13 +41,13 @@ export default function FormatPicker({ form, errors, update, formats, webp, hasA
   return (
     <div className="space-y-3">
       <fieldset className={fieldsetCls} data-testid="format-picker">
-        <legend className={legendCls}>Output format</legend>
+        <legend className={compact ? 'mb-1.5 text-[0.9375rem] font-semibold text-slate-900' : legendCls}>Output format</legend>
         {intro && <p className={hintCls}>{intro}</p>}
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className={compact ? 'flex flex-wrap gap-1.5' : 'grid grid-cols-2 gap-2 sm:grid-cols-4'}>
           {formats.map((f) => {
             const disabled = f === 'webp' && webp === false;
             return (
-              <label key={f} className={optCls}>
+              <label key={f} className={compact ? `${optCls} !px-3` : optCls}>
                 <input
                   type="radio"
                   name={`${id}-format`}
