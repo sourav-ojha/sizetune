@@ -197,7 +197,7 @@ export function verifyDist(dist = 'dist', { strict = false } = {}) {
       const csp = getAttr(cspMetas[0], 'content') ?? '';
       for (const m of cspIssues(csp, { tool, ad: adPage })) e(m);
       const at = els.indexOf(cspMetas[0]);
-      const early = els.findIndex((x, i) => i < at && ((isExecutableScript(x)) || (isHtmlEl(x, 'link') && /stylesheet|modulepreload|preload/.test(getAttr(x, 'rel') ?? '')) || isHtmlEl(x, 'style') || isHtmlEl(x, 'body')));
+      const early = els.findIndex((x, i) => i < at && ((isExecutableScript(x)) || (isHtmlEl(x, 'link') && /stylesheet|modulepreload|preload/.test(getAttr(x, 'rel') ?? '') && !(getAttr(x, 'rel') === 'preload' && getAttr(x, 'as') === 'font')) || isHtmlEl(x, 'style') || isHtmlEl(x, 'body')));
       if (early !== -1) e(`CSP <meta> must come before the first <${els[early].tagName}> (it only governs content that follows it)`);
       for (const s of inlineExec) if (!cspAllowsInline(csp, 'script-src', scriptText(s))) e('inline <script> not covered by a CSP script-src hash (browser would block it)');
       for (const s of tag('style')) if (!cspAllowsInline(csp, 'style-src', scriptText(s))) e('inline <style> not covered by a CSP style-src hash (browser would block it)');

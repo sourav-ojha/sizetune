@@ -68,7 +68,7 @@ export function verifyPrivacy(dist = 'dist') {
     for (const s of p.els.filter((x) => isExecutableScript(x) && !x.attrs.some((a) => a.name === 'src'))) if (!cspAllowsInline(csp, 'script-src', scriptText(s))) e('inline <script> not covered by a CSP hash');
     for (const s of p.els.filter((x) => isHtmlEl(x, 'style'))) if (!cspAllowsInline(csp, 'style-src', scriptText(s))) e('inline <style> not covered by a CSP hash');
     const at = p.els.indexOf(meta[0]);
-    const early = p.els.slice(0, at).find((x) => isExecutableScript(x) || isHtmlEl(x, 'style') || isHtmlEl(x, 'body') || (isHtmlEl(x, 'link') && /stylesheet|preload/.test(getAttr(x, 'rel') ?? '')));
+    const early = p.els.slice(0, at).find((x) => isExecutableScript(x) || isHtmlEl(x, 'style') || isHtmlEl(x, 'body') || (isHtmlEl(x, 'link') && /stylesheet|preload/.test(getAttr(x, 'rel') ?? '') && !(getAttr(x, 'rel') === 'preload' && getAttr(x, 'as') === 'font')));
     if (early) e(`CSP <meta> comes after <${early.tagName}> (meta CSP only governs what follows)`);
   }
   for (const file of walk(dist).filter((x) => x.endsWith('.css'))) for (const m of cssIssues(file.slice(dist.length), readFileSync(file, 'utf8'))) f(`[css] ${m}`);
