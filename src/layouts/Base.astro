@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { TOOLS } from '../data/tools';
 import { breadcrumbLd, breadcrumbTrail } from '../pages/_seo';
 import { AD_CSP_ALLOW } from '../config/ads.mjs';
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 interface Props {
   title: string;
   description: string;
@@ -87,6 +88,7 @@ const footerItems = [
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
+    <link rel="preload" as="font" type="font/woff2" href={geistLatin} crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {ldBlocks.map((b) => <script type="application/ld+json" set:html={JSON.stringify(b).replace(/</g, '\\u003c')} />)}
   </head>
