@@ -5,13 +5,13 @@ import CheckerTool from '../components/CheckerTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
 import { webApplicationLd } from './_seo';
-const title = 'Check Image Type, KB Size and Pixels | SizeTune';
+const title = 'Image Pixel and Size Checker: Pixels, KB, Type | SizeTune';
 const description =
   'See what an image really is: its true file type, size in KB and pixel dimensions. Enter your form rules to get a pass or fail, all in your browser.';
 const jsonLd = webApplicationLd('SizeTune: check image type, size and pixels', '/check-image-size/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/check-image-size/" jsonLd={jsonLd}>
-  <Hero title="Check Photo Resolution & Dimensions in KB/MB" lead="Add a picture to see its real file type, size in KB and pixel dimensions. Type in your form's limits and get a pass or fail for each one. Nothing is uploaded." />
+  <Hero title="Image pixel and size checker" lead="Check photo resolution and image dimensions in pixels, plus file size in KB or MB. Add a picture to see its real file type, size in KB and pixel dimensions. Type in your form's limits and get a pass or fail for each one. Nothing is uploaded." />
 
   <CheckerTool client:load />
   <noscript>
