@@ -6,15 +6,26 @@ const guides = (await getCollection('guides')).sort((a, b) => b.data.updated.get
 const title = 'Photo, PDF, Social and Icon Size Guides | SizeTune';
 const description =
   'Plain guides to photo size limits, PDF size, social image sizes and icon sizes, with links to the free SizeTune tools that fit each job.';
+const readIf: Record<string, string> = {
+  'photo-size-for-online-forms': 'Read this if a form says "maximum 50 KB" and you are not sure what to change: pixels, format or quality.',
+  'reduce-pdf-to-100kb': 'Read this if a one-page PDF or a photo scan is over 100 KB and the upload keeps failing.',
+  'reduce-pdf-to-200kb': 'Read this if a multi-page PDF or a scanned certificate is over 200 KB.',
+  'social-image-sizes': 'Read this if you want the Instagram, LinkedIn or YouTube image size straight from the platform, with the date we checked it.',
+  'icon-sizes-and-sources': 'Read this if you are making a favicon or app icon and want to know which sizes each platform asks for.',
+};
 ---
 <Base pageType="policy" title={title} description={description} path="/guides/">
   <Hero title="SizeTune guides" lead="Short explanations of the limits that online forms and websites set on pictures and files, and what to do about them." />
+  <p class="mb-6 max-w-3xl leading-relaxed text-slate-700">
+    Each guide answers one question we kept seeing: why a file is rejected, what number to aim for and how to get there. Where a guide quotes a size or limit, it links the page it came from, so you can check it. Every guide points to the free tool that does the job in your browser, with no upload.
+  </p>
   <ul class="space-y-3" data-testid="guide-list">
     {guides.map((g) => (
       <li>
         <a href={`/guides/${g.id}/`} class="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
           <span class="block text-lg font-semibold text-slate-950">{g.data.title}</span>
           <span class="mt-1 block leading-relaxed text-slate-600">{g.data.description}</span>
+          {readIf[g.id] && <span class="mt-2 block text-sm font-medium text-teal-900">{readIf[g.id]}</span>}
         </a>
       </li>
     ))}

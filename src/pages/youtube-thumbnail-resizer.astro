@@ -5,13 +5,13 @@ import SocialTool from '../components/SocialTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
 import { webApplicationLd } from './_seo';
-const title = 'YouTube Thumbnail Resizer, No Upload | SizeTune';
+const title = 'YouTube Thumbnail Resizer and Size Converter | SizeTune';
 const description =
-  "Fit a picture to YouTube's thumbnail sizes for videos and Shorts, and keep the file under the 2 MB mobile limit, in your browser. Sizes come from YouTube Help.";
+  "Resize an image for a YouTube thumbnail: 3840 by 2160 for videos, 2160 by 3840 for Shorts, as JPG, with a size you choose. Free, in your browser, no upload.";
 const jsonLd = webApplicationLd('SizeTune: YouTube thumbnail resizer', '/youtube-thumbnail-resizer/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/youtube-thumbnail-resizer/" jsonLd={jsonLd}>
-  <Hero title="YouTube thumbnail resizer" lead="Fit a picture to a YouTube thumbnail size and keep the file within YouTube's size limit. The sizes come from YouTube Help, and nothing is uploaded." />
+  <Hero title="YouTube thumbnail resizer" lead="Resize an image for a YouTube thumbnail and compress it to a file size you choose. Video thumbnails are 3840 by 2160 pixels (16:9) and Shorts are 2160 by 3840 (9:16), as listed on YouTube Help. Nothing is uploaded." />
 
   <SocialTool client:load platform="youtube" />
   <noscript>
@@ -25,6 +25,17 @@ const jsonLd = webApplicationLd('SizeTune: YouTube thumbnail resizer', '/youtube
   </p>
 
   <Prose>
+    <h2>YouTube thumbnail size at a glance</h2>
+    <ul>
+      <li><strong>Video thumbnail:</strong> 3840 by 2160 pixels, 16:9, at least 640 pixels wide.</li>
+      <li><strong>Shorts thumbnail:</strong> 2160 by 3840 pixels, 9:16, at least 640 pixels high.</li>
+      <li><strong>Format:</strong> JPG or PNG. This tool saves a JPG.</li>
+      <li><strong>File size:</strong> up to 50 MB on a computer and on mobile for video thumbnails.</li>
+    </ul>
+    <p>
+      Source: YouTube Help, "Add custom thumbnails on YouTube", read on 7 December 2026. The <a href="/guides/social-image-sizes/">social image sizes guide</a> links the page. YouTube can change these, so compare with it if it matters.
+    </p>
+
     <h2>What YouTube asks for</h2>
     <p>
       YouTube Help recommends a video thumbnail of 3840 by 2160 pixels in the 16:9 shape, and says it should be as large
@@ -44,10 +55,10 @@ const jsonLd = webApplicationLd('SizeTune: YouTube thumbnail resizer', '/youtube
 
     <h2>The file size limit</h2>
     <p>
-      The same page gives two limits. A video thumbnail can be up to 2 MB when you set it from the mobile app, and up to
-      50 MB from a computer. Because you may not know which you will use, the tool starts with a size limit of 2,000 KB,
-      which fits both. If your result is larger than that, the quality is lowered to try to fit it, and the page says whether it did so. Clear
-      the box for no limit, or enter another number.
+      YouTube Help gives 50 MB as the limit for a video thumbnail, on a computer and on mobile. That is far more than most
+      thumbnails need, so the tool starts with a smaller limit of 2,000 KB, which is our own default and not a YouTube rule.
+      If your result is larger than that, the quality is lowered to try to fit it, and the page says whether it did so. Clear
+      the box for no limit, or enter another number, such as a thumbnail compressed to 1 MB or 500 KB.
     </p>
     <p>
       A 3840 by 2160 picture is big, and a detailed one can need lower quality to fit under 2 MB. If it looks too soft,
@@ -71,7 +82,13 @@ const jsonLd = webApplicationLd('SizeTune: YouTube thumbnail resizer', '/youtube
 
     <h2>Frequently asked questions about YouTube thumbnails</h2>
     <h3>Why does the tool use 2,000 KB as a default?</h3>
-    <p>YouTube Help gives 2 MB as the mobile limit and 50 MB for a computer. The smaller number is safe for both.</p>
+    <p>It is our own starting point, not a YouTube rule. YouTube Help allows up to 50 MB, but a smaller file loads faster and 2 MB is plenty for a sharp thumbnail. Change or clear it in the size box.</p>
+    <h3>What size is a YouTube thumbnail?</h3>
+    <p>YouTube Help recommends 3840 by 2160 pixels for videos in the 16:9 shape and 2160 by 3840 for Shorts, with a minimum width of 640 pixels for videos.</p>
+    <h3>What about 1280 by 720?</h3>
+    <p>Many older guides give 1280 by 720. YouTube Help now recommends 3840 by 2160. A 1280 by 720 picture is 16:9 and wider than the 640 pixel minimum, but the larger size is the one YouTube recommends.</p>
+    <h3>How do I compress a thumbnail for YouTube?</h3>
+    <p>Pick the video thumbnail size, set a maximum file size, and save. The tool lowers the JPEG quality only as far as it needs to fit the limit.</p>
     <h3>Do I have to use 3840 by 2160?</h3>
     <p>It is the recommended size. YouTube Help says the minimum width is 640 pixels, and a larger picture gives a sharper result.</p>
     <h3>Can I make a Shorts thumbnail?</h3>
