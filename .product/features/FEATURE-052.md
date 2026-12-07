@@ -3,6 +3,7 @@ type: feature-spec
 id: FEATURE-052
 opportunity: OPP-079
 status: ready
+delivery: complete
 product_revision: 4
 created: 2026-12-08
 ---
@@ -116,3 +117,8 @@ No new data or trust boundary. The image is processed in the browser as before.
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-1..4 as unit assertions in `tests/social-presets.test.ts`; AC-3/4 in `e2e/social.spec.ts`; AC-5 via `CI=1 pnpm run verify`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-08 | feat/feature-052-youtube-thumbnail-tool-add-a-1280x720-pr | AC-1 to AC-5 (preset `yt-video-thumb-1280`, note, page copy, unit and e2e tests) | none | Search Console re-run after deploy (success metric) | unit 1139 pass; e2e and verify run by delivery checks |
