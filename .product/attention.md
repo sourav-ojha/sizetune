@@ -1,5 +1,5 @@
 ---
-generated: 2026-11-17
+generated: 2026-12-07
 mode: auto
 phases_completed: research (widened), opportunities
 ---
@@ -7,6 +7,34 @@ phases_completed: research (widened), opportunities
 # Attention report
 
 Written by an autonomous (`full auto widen override`) run. Items below need your eyes; nothing here is a gate. Approved items (OPP-001, OPP-003, OPP-004 and their specs) were **not edited**; conflicts are listed here for you.
+
+## Run 2026-12-07 (full auto widen override): read this first
+
+Items A-023 to A-031 are from this run. Items A-001 to A-022 below are from earlier runs and are kept because several are still open.
+
+| ID | Phase | Severity | What | Why the agent could not settle it | Assumed meanwhile | What you should do |
+|---|---|---|---|---|---|---|
+| A-023 | research | High | Near-term ad revenue looks tiny: about 900 searches a month implies roughly 1,000 to 3,000 pageviews, so an assumed $2 to $8 page RPM gives about $2 to $25 a month (inference, no reliable RPM data for tool sites). Raptive needs 25,000 pageviews and a tier-one-country share; Mediavine and Ezoic figures conflict across sources. | Only the networks' own pages settle thresholds; the agent read none directly. | AdSense stays the assumed network; ads stay off until IDs are set; traffic, not the ad stack, is the bottleneck. | Re-check Ezoic and Mediavine on their own pages before choosing; decide whether ad revenue still justifies the consent and legal cost now. |
+| A-024 | opportunities | High | OPP-078 (sourced exam spec reference) earns links only if you do outreach, and it lists the same specs as deferred OPP-011. | Outreach and the OPP-011 gate are your calls. | Proposed with a gate: not started until you lift the OPP-011 wave gate. | Decide on OPP-078 in the decision sheet; separately, the cheap owner actions: submit to AlternativeTo and SaaSHub (follow status disputed), Product Hunt only if you want a launch post (no upvote requests), and answer exam-form questions by hand in communities that allow links. |
+| A-025 | research | Medium | The 2026-12-06 handoff quoted 1280x720, under 2 MB and GIF for YouTube thumbnails; YouTube Help (read 2026-12-07) says 3840x2160, 50 MB on mobile and desktop, JPG or PNG. | Competitor pages (vidIQ, Buffer) still quote the older numbers; YouTube Help is the authority. | The shipped page follows YouTube Help and keeps 2,000 KB as SizeTune's own default. | Decide on OPP-079 (a 1280x720 preset labelled as a common size). |
+| A-026 | research | Medium | Licences: MuPDF is AGPL and libheif is LGPL-3 (inference; GitHub shows NOASSERTION); pdf-lib is unmaintained since 2024-07; jSquash activity is slowing (last push 2026-01-05). | Legal review is not something an agent can do. | PDF path stays permissive-only (pdf.js plus re-encode); HEIC stays Deferred. | Get a legal read before any HEIC or MuPDF work; note this for approved OPP-003 and OPP-008. |
+| A-027 | research | Medium | Competitor facts for five query clusters came from page text and snippets only; most competitors' upload claims, ads and watermarks were not network-tested. Many existing exam resizers already claim browser-side processing. | Web access and budget limits. | "No upload" is treated as table stakes, not a differentiator. | None now; treat the SERP table as a lead, not proof. |
+| A-028 | research | Low | Not researched or unreachable: Reddit, Quora, Telegram, app stores, changelogs, Chrome privacy trends, WebCodecs ImageEncoder status, OffscreenCanvas and File System Access support, Hacker News rules. | Agent budget and access. | Unknown, not zero. | Ask for another widened pass if any matters. |
+| A-029 | init | Medium | PRODUCT.md was refreshed to revision 4 and approved by delegation (Gate 1) in this auto run. The refresh is factual (capabilities, Search Console traffic, limitations, ads status); strategy, audience and goals are unchanged from your approved revision 3. | The run was unattended; your command delegates Gate 1 only. | Revision 4 stands. | If you disagree, run `pi reopen-product` and edit; opportunity decisions were not touched. |
+| A-030 | housekeeping | Low | Branch `claude/pi-full-auto` (cut from `origin/dev`) holds uncommitted `.product/` edits; nothing was committed or pushed. | Committing is yours to request. | Left local. | Say "commit and push" to open a PR against dev. |
+| A-031 | housekeeping | Medium | Still owner dashboard actions from the SEO handoff: turn off Cloudflare Web Analytics auto-injection, re-authenticate Search Console, enable Brotli; after deploy, check `curl -sI https://sizetune.com/tools` returns 301 and the sitemap has lastmod. | Dashboard and CLI login are yours. | None. | Do these before the next audit. |
+
+### Resolved by the agent (this run)
+
+| ID | Phase | What | Resolution and evidence | Confidence |
+|---|---|---|---|---|
+| R-007 | research | Stale "2 MB mobile limit" for YouTube thumbnails | YouTube Help (read 2026-12-07) gives 50 MB on mobile and desktop; the shipped page was already corrected in PR 60. | High |
+| R-008 | opportunities | Ten widened candidates dropped or merged | JPEG XL input, bulk outreach, checker preset chips (into OPP-011), favicon and social tables (into OPP-075), pdf.js path (OPP-003 note), MediaPipe (OPP-008 note), HEIC, embeddable widget (OPP-077), Product Hunt, awesome-lists. Reasons are in the Market Landscape. | Medium |
+| R-009 | review | Independent review findings (round 9) | 0 Critical, 2 High, 5 Medium, 4 Low; all applied except the missed-candidate check, which rested on reasoning only. | Medium |
+
+---
+
+# Earlier runs
 
 ## Needs your attention
 
