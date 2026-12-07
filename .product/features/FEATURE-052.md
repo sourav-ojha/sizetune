@@ -121,4 +121,4 @@ No new data or trust boundary. The image is processed in the browser as before.
 ## Delivery log
 | Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
 |---|---|---|---|---|---|
-| 2026-12-08 | feat/feature-052-youtube-thumbnail-tool-add-a-1280x720-pr | AC-1 to AC-5 (preset `yt-video-thumb-1280`, note, page copy, unit and e2e tests) | none | Search Console re-run after deploy (success metric) | unit 1139 pass; e2e and verify run by delivery checks |
+| 2026-12-08 | feat/feature-052-youtube-thumbnail-tool-add-a-1280x720-pr | AC-1 to AC-5 (preset `yt-video-thumb-1280`, note, page copy, unit and e2e tests) | none | Search Console re-run after deploy (success metric) | unit 1139 pass, e2e pass, verify pass; CI cross-browser jobs hit runner browser-install and dpkg-lock failures and passed on re-run (no code change) |
