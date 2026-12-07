@@ -1,9 +1,9 @@
 ---
 type: opportunity-registry
-last_research: 2026-11-29
+last_research: 2026-12-07
 review_mode: independent
-decision_count: 60
-decision_head: 542818962dac
+decision_count: 62
+decision_head: d022948ed747
 ---
 # Opportunities
 
@@ -215,6 +215,17 @@ Five parallel research agents (general-purpose agents following the researcher r
 - **Competitors not previously named.** The reviewer found browser-side tool sites the pass missed: getlocaltools.com (claims over 1,500 client-side tools), TinyTool, ToolCrate and ImagePDF.Tools; they weaken any claim that browser-only is a unique edge for the text, data and format workbenches. [E: fact; low; search:free browser-based tools site client-side no upload; 2026-11-29]
 - **Still unknown.** Search volumes and SERP strength for every new candidate; real ad revenue for tool sites; zero-click rates for timers, unit conversions and dice; Hashnode and GitHub awesome-list rules; incumbent upload behaviour beyond iLovePDF, Ezgif and Vectorizer.AI. [E: unknown; low; search:see agent search logs; 2026-11-29]
 
+### Widened pass, 2026-12-07 (full auto widen override)
+
+Scope: four parallel web-research agents on new angles (SERPs for the queries Search Console shows the site already gets impressions for, ad-network and AdSense facts, distribution and link channels, browser and open-source technology), plus the owner's Search Console export of 2026-12-06 (10 clicks, 2,678 impressions in 90 days; 8 of 10 clicks are brand searches). Reddit, Quora, Telegram, app stores and changelogs were not reachable or not searched; Chrome privacy trends, ImageEncoder status, OffscreenCanvas and File System Access support were not researched. All figures below are web claims by sub-agents, not network-tested.
+
+- **SERPs for demand queries.** YouTube thumbnail resizer: Buffer (nothing uploaded, 5 images then a free account, 1280x720 only) and vidIQ (1280x720, under 2 MB, sign-up calls to action) rank; both quote sizes that differ from YouTube Help today (3840x2160, 50 MB). Photo pixel checker: imageonline.io (megapixels, FAQ, no pass or fail) and Cloudinary (DPI, API sign-up); none checks a file against a form's limits. Signature 10 and 20 KB: a vendor listicle pushing a paid desktop app and airSlate pages; weak SERP. Favicon sizes: favicon.io guide with sizes table, FAQ and snippets (it gives 180x180); one other guide (IONOS) says 167x167, not re-checked. [E: fact; medium; https://buffer.com/free-tools/image-resizer/youtube; 2026-12-07] [E: fact; medium; https://vidiq.com/youtube-thumbnail-resizer/; 2026-12-07] [E: fact; medium; https://imageonline.io/image-megapixel-checker/; 2026-12-07] [E: fact; high; https://videoconverter.wondershare.com/pictures/10kb-20kb-signature-resizer.html; 2026-12-07] [E: fact; high; https://favicon.io/favicon-sizes/; 2026-12-07]
+- **Ads.** AdSense lists no traffic minimum on the page read (the page may have been truncated); the warning about thin, template-like pages comes from Google's insufficient-content post (published 2017). [E: fact; low; https://blog.google/products/adsense/how-to-address-insufficient-content/; 2026-12-07] Raptive wants 25,000 monthly pageviews, with 50 percent of traffic from the US, UK, CA, AU and NZ at 25,000 to 99,999 views (40 percent from 100,000); Mediavine and Ezoic figures conflict across sources. At roughly 1,000 to 3,000 pageviews a month, an assumed $2 to $8 page RPM implies about $2 to $25 a month (inference, low). A Google-certified consent management platform integrated with the IAB TCF is required for personalised ads in the EEA and UK (Switzerland per a secondary Google page, not re-checked). [E: fact; medium; https://support.google.com/adsense/answer/9724; 2026-12-07] [E: fact; medium; https://www.searchenginejournal.com/raptive-drops-traffic-requirement-by-75-to-25000-views/558780/; 2025-10-20] [E: fact; high; https://support.google.com/adsense/answer/13554116; 2026-12-07]
+- **Distribution.** Many existing exam resizers already claim browser-side processing, so "no upload" alone does not differentiate. Ahrefs recommends pitching a tool to resource pages that already discuss the problem it solves. [E: fact; medium; https://ahrefs.com/blog/link-building-with-tools/; 2026-12-07] Vendor-reported reply rates from other niches range from 3 percent to 41 percent; none is for exam-photo pages. [E: fact; low; https://ahrefs.com/ja/blog/email-outreach/; 2026-12-07] Directory follow status is disputed between sources. [E: fact; low; https://ideaproof.io/launch-directories/alternativeto; 2026-12-07]
+- **Technology.** jSquash (Apache-2.0, last push 2026-01-05), pdf.js (Apache-2.0, release 2026-11-01) and MediaPipe (Apache-2.0) are permissive; MuPDF is AGPL; libheif is LGPL-3 (inference); pdf-lib is unmaintained since 2024-07. JPEG XL decode is shipping or flagged in the three engines (caniuse, versions above current stable may be projections). [E: fact; high; https://github.com/jamsinclair/jSquash; 2026-12-07] [E: fact; high; https://mupdf.readthedocs.io/en/1.27.0/license.html; 2026-12-07] [E: fact; medium; https://caniuse.com/jpegxl; 2026-12-07]
+
+Widened pass: 12 candidates considered, 2 admitted (OPP-078, OPP-079), 10 dropped or merged. Dropped or merged: JPEG XL input (no user-problem evidence); bulk outreach and community answers (owner actions, not a product feature; see attention items); checker preset chips (merged into deferred OPP-011, new evidence: no competitor checker gives a pass or fail against a form's limits); favicon sizes table and LinkedIn or Instagram tables (merged into OPP-075 query-led edits); PDF to exact KB with pdf.js (evidence added to Ready OPP-003: pdf.js and permissive path viable, MuPDF avoided); MediaPipe passport crop (evidence added to approved OPP-008: face detection has a permissive option, background replacement stays an open decision); HEIC (stays Deferred; the licence concern is a risk note, demand was not re-examined); embeddable widget (already OPP-077); Product Hunt (rules ban upvote requests; a cheap owner action, listed in the attention queue instead of the registry); awesome-lists (many require open-source projects).
+
 ## Registry
 
 | ID | Title | Status | Score | Confidence | Tier | Effort | Updated | Feature |
@@ -296,6 +307,8 @@ Five parallel research agents (general-purpose agents following the researcher r
 | OPP-075 | Query-led titles and Hinglish phrasing on existing tool pages (SEO edit, not a new tool) | Ready for Implementation | 72 | Low | Needs evidence | S | 2026-11-29 | FEATURE-043 |
 | OPP-076 | Indonesian exam-season pack (CPNS selfie and document sizes, pas foto 3x4 and 4x6) | Approved | 64 | Low | Needs evidence | M | 2026-11-29 | FEATURE-046 |
 | OPP-077 | Embeddable widget with an attribution link (KB checker or QR) | Discovered | 52 | Low | Backlog | M | 2026-11-29 | - |
+| OPP-078 | Sourced exam photo and signature spec reference (dated, cited, with links to the matching tool) | Deferred | 69 | Low | Needs evidence | M | 2026-12-08 | - |
+| OPP-079 | YouTube thumbnail tool: add a 1280x720 preset beside the 3840x2160 recommendation | Ready for Implementation | 62 | Low | Needs evidence | S | 2026-12-08 | FEATURE-052 |
 
 ## Review Summary
 
@@ -309,6 +322,7 @@ Independent review by separate sub-agents (general-purpose agent following the i
 - Portfolio pass (owner strategy: breadth of tools), review round 6 (FAIL as first written: 0 Critical, 7 High, 8 Medium, 3 Low), by a separate general-purpose agent that fetched 19 sources. Applied: an unsupported click figure and an unsupported 80% claim removed or re-tagged; the Google policy reading re-tagged as my inference; the AdSense checklist re-tagged as a hypothesis; OPP-034 rewritten after the reviewer found its absence claim partly false; ratings lowered for OPP-018, 020, 021, 022, 024, 025, 026, 030, 031, 034; OPP-019, 023, 029, 032 and 033 returned to Discovered because they fail the admission test; the cluster items pass only as one distinct workbench per family. A second review round checks the fixes.
 - Portfolio pass, review round 7 (verification round; FAIL on the round 6 fixes: 0 Critical, 2 High, 2 Medium, 3 Low), by a separate general-purpose agent that re-fetched changed sources and re-computed all 17 scores. Applied: five items returned to Discovered where the registry still said Under Evaluation (and OPP-021 and OPP-022, which fell to Backlog); an unsupported timeline and an over-reaching impressions claim reduced to what the source says; OPP-018's absence claim re-tagged as inference; OPP-034's contact-page claim corrected; multi-query autocomplete claims narrowed to the checked query with a disclosure; OPP-022's policy risk softened. The round 7 fixes were not re-reviewed (the pass used two review rounds); treat them as unreviewed.
 - Traffic-tools pass (2026-11-29, 20 new opportunities OPP-058 to OPP-077), review round 8 (PASS WITH CHANGES, 0 Critical, 5 High, 11 Medium, 4 Low), by a separate general-purpose agent following the independent-reviewer role, which re-fetched 27 sources and recomputed seven scores (all arithmetic matched). Applied: OPP-058 ad-category claim corrected and ratings lowered (67 to 61); OPP-074 kept as Discovered, not presented, and flagged as a reopen of deferred OPP-026 with the ClearTax claim lowered; OPP-073 Semrush figures corrected and item parked; OPP-071 scope cut because WiFi already exists in the built QR page; OPP-077 re-tagged as hypothesis, the framing-gate conflict recorded, and item parked; OPP-070 limited to local voices; OPP-067 cut to a meme maker and parked; OPP-068 cut to PDF to text and crop; OPP-072 and OPP-076 claims split or caveated; landscape licence, language and Ahrefs claims split to one source per tag; an acceptance gate and extra competitors added. Not re-reviewed after fixes (changes were corrections and scope cuts, no new opportunities; ratings changed on four items). Items the reviewer wanted merged (OPP-063 into 062, OPP-066 into 021, the calculator group as one decision) are kept as separate rows and presented as clusters.
+- Widened pass (2026-12-07, OPP-078 and OPP-079), review round 9 (PASS WITH CHANGES, 0 Critical, 2 High, 5 Medium, 4 Low), by a separate general-purpose agent following the independent-reviewer role, which fetched 10 sources and re-computed both scores. Applied: Ahrefs claim narrowed and reply rates re-sourced, Raptive thresholds completed, TCF v2.3 and Switzerland claims dropped or flagged, favicon and IONOS sources split, OPP-078 gated on OPP-011 with its reason for surviving stated, weak tags lowered, Product Hunt and HEIC drop reasons reworded. Not applied: the reviewer ran no independent searches, so the missed-candidate check rests on reasoning.
 - Still open: no search volumes, rankings, RPM or real-user data exist for any opportunity; competitor no-upload claims were not network-tested; Reddit, Quora, VisaJourney and Stack Exchange were unreadable; codec and decoder licences need legal review. Net effect: no opportunity reaches Recommend. The review pushed every score down, and the honest overall state is that demand is unmeasured.
 
 ## Decision Log
@@ -375,6 +389,8 @@ Independent review by separate sub-agents (general-purpose agent following the i
 | 2026-11-29 | OPP-072 | defer | sourav | User replied "Approve my picks" to the decision sheet with my leans (approve/defer per row). | 463051cf1cb1 | 6c50cb38aa90 |
 | 2026-11-29 | OPP-058 | approve | sourav | User replied "Approve both" for OPP-058 and OPP-059. | 8d3a22e1ca37 | b73f3fc3c163 |
 | 2026-11-29 | OPP-059 | approve | sourav | User replied "Approve both" for OPP-058 and OPP-059. | 3bf9d4452f1e | 542818962dac |
+| 2026-12-08 | OPP-079 | approve | sourav | Approve 79, defer 78 | c772f897482b | 426929ad6d9b |
+| 2026-12-08 | OPP-078 | defer | sourav | Approve 79, defer 78 | a5d5a1b851ea | d022948ed747 |
 
 ## Opportunity Details
 
@@ -1612,3 +1628,35 @@ Independent review by separate sub-agents (general-purpose agent following the i
 - **Dependencies:** OPP-034.
 - **Ratings:** user_value=2,strategic_alignment=3,market_opportunity=2,competitive_differentiation=3,business_impact=3,implementation_feasibility=3
 - **Reviewer notes:** Independent review 2026-11-29 (round 8): fixes applied; see Review Summary.
+
+### OPP-078 — Sourced exam photo and signature spec reference (dated, cited, with links to the matching tool)
+
+- **Category:** differentiation
+- **Source direction:** unresolved user problem
+- **Problem:** Links, not on-page edits, are the bottleneck: the site earned 10 clicks in 90 days and the audit says backlinks matter more than tweaks at this size. [E: fact; medium; user:SizeTune SEO Handoff.md (Search Console export, 2026-12-06); 2026-12-07] Pages that publish photo and signature requirements already exist (one admissions how-to lists a 50 KB photo and a 300x80 signature and links a third-party resizer); that such pages would link a better tool is an inference. [E: inference; low; https://admission.aust.edu/how-to-resize-photo-300x300/; 2026-12-07]
+- **Proposed solution:** A small number of reference pages, each exam or form listed with KB, pixel and format limits, the official notice it came from, the date it was read, and a link to the matching preset in the tool. Only specs readable on an official page are listed; nothing is guessed. The sourced, dated table is what outreach and resource-page pitches point to.
+- **Why it matters:** Ahrefs recommends pitching tools to resource pages that already discuss the problem they solve; a citable page gives that pitch something to link. [E: fact; medium; https://ahrefs.com/blog/link-building-with-tools/; 2026-12-07] The need for the page rests on the owner's goal of earning links, not on a measured user complaint. [E: assumption; low; n/a; 2026-12-07]
+- **Evidence:** Many exam-resizer sites already claim browser-side processing, so "no upload" alone is not a differentiator (the claim is the competitors' own marketing text). [E: fact; medium; https://edesy.in/blog/resize-photo-and-signature-for-online-application-forms.md; 2026-12-07] Outreach reply rates are vendor-reported from other niches (3 to 41 percent); no exam-photo evidence exists. [E: fact; low; https://ahrefs.com/ja/blog/email-outreach/; 2026-12-07] The "2 to 5 percent" link yield was the agent's own guess and is removed. [E: assumption; low; n/a; 2026-12-07]
+- **Competitive context:** Existing resizer pages and listicles carry unsourced numbers; a dated, cited table is a different kind of page. [E: inference; medium; https://videoconverter.wondershare.com/pictures/10kb-20kb-signature-resizer.html; 2026-12-07]
+- **Expected value:** Unknown; link yield is unproven and no exam-photo evidence exists. Search Console and referring-domain counts are the test.
+- **Effort:** M
+- **Risks:** Specs change each exam cycle, so stale tables mislead users; the scaled-content and doorway policy applies if pages are near-duplicates (one reference hub, not one thin page per exam); each spec must be read from an official source or left out; overlaps deferred OPP-011 and would need its wave gate; outreach itself is an owner action. [E: fact; high; https://developers.google.com/search/docs/essentials/spam-policies; 2026-12-07]
+- **Dependencies:** OPP-001, OPP-011, OPP-034. **Gate:** do not start until the owner lifts the OPP-011 wave gate, because this page lists the same exam specs. Outreach, the only way the page earns links, is an owner action; this is admitted as a content asset, not as bulk outreach.
+- **Ratings:** user_value=4,strategic_alignment=4,market_opportunity=3,competitive_differentiation=3,business_impact=3,implementation_feasibility=3
+- **Reviewer notes:** Independent review 2026-12-07 (round 9): fixes applied; see Review Summary.
+
+### OPP-079 — YouTube thumbnail tool: add a 1280x720 preset beside the 3840x2160 recommendation
+
+- **Category:** UX improvement
+- **Source direction:** competitor gap
+- **Problem:** Ranking pages quote 1280x720 with a 640 px minimum and under 2 MB, while YouTube Help now recommends 3840x2160 and gives 50 MB. People searching with the older numbers land on a tool whose only video preset is the larger size. [E: fact; medium; https://vidiq.com/youtube-thumbnail-resizer/; 2026-12-07] [E: fact; high; https://support.google.com/youtube/answer/72431; 2026-12-07]
+- **Proposed solution:** Add a second video preset, 1280x720 (16:9, above the 640 px minimum), labelled as a common size rather than YouTube's recommendation, with the 2 MB default kept and described as SizeTune's own.
+- **Why it matters:** The query `youtube thumbnail resizer` is the largest non-brand cluster (42 impressions at position 34). [E: fact; medium; user:SizeTune SEO Handoff.md (Search Console export, 2026-12-06); 2026-12-07]
+- **Evidence:** One tool page (Buffer) offers 1280x720 only and caps free use at 5 images before an account. [E: fact; high; https://buffer.com/free-tools/image-resizer/youtube; 2026-12-07]
+- **Competitive context:** Of the two results read (Buffer, vidIQ), none pairs 1280x720 with a target-KB compressor and a no-account promise; the other results were not read. [E: inference; low; https://buffer.com/free-tools/image-resizer/youtube; 2026-12-07]
+- **Expected value:** Unknown; 42 impressions in 90 days is a small signal. Search Console movement on this query cluster is the test.
+- **Effort:** S
+- **Risks:** Presenting a size YouTube no longer recommends as if it were official; copy must say what YouTube Help states and cite the date; the preset list is a data change that may need the preset source test to allow a non-YouTube-listed size with its own note (test file not read in this pass). [E: inference; low; repo:tests/social-presets.test.ts; 2026-12-07]
+- **Dependencies:** OPP-016, OPP-047.
+- **Ratings:** user_value=3,strategic_alignment=4,market_opportunity=3,competitive_differentiation=2,business_impact=2,implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-12-07 (round 9): fixes applied; see Review Summary.
