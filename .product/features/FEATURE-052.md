@@ -2,7 +2,7 @@
 type: feature-spec
 id: FEATURE-052
 opportunity: OPP-079
-status: ready
+status: implemented
 delivery: complete
 product_revision: 4
 created: 2026-12-08

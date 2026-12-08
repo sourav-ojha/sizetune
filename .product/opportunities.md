@@ -308,7 +308,7 @@ Widened pass: 12 candidates considered, 2 admitted (OPP-078, OPP-079), 10 droppe
 | OPP-076 | Indonesian exam-season pack (CPNS selfie and document sizes, pas foto 3x4 and 4x6) | Approved | 64 | Low | Needs evidence | M | 2026-11-29 | FEATURE-046 |
 | OPP-077 | Embeddable widget with an attribution link (KB checker or QR) | Discovered | 52 | Low | Backlog | M | 2026-11-29 | - |
 | OPP-078 | Sourced exam photo and signature spec reference (dated, cited, with links to the matching tool) | Deferred | 69 | Low | Needs evidence | M | 2026-12-08 | - |
-| OPP-079 | YouTube thumbnail tool: add a 1280x720 preset beside the 3840x2160 recommendation | Ready for Implementation | 62 | Low | Needs evidence | S | 2026-12-08 | FEATURE-052 |
+| OPP-079 | YouTube thumbnail tool: add a 1280x720 preset beside the 3840x2160 recommendation | Implemented | 62 | Low | Needs evidence | S | 2026-12-08 | FEATURE-052 |
 
 ## Review Summary
 
