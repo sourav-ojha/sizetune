@@ -199,3 +199,11 @@ test('FEATURE-032: the sources guide lists the banner page with its official lin
   await expect(page.locator('#yt-branding')).toContainText('2560 × 1440');
   expect((await page.content()).toLowerCase()).not.toContain('whatsapp');
 });
+
+test('FEATURE-052 AC-3/AC-4: 3840x2160 is the default; the common size sets 2000 KB and says the limit is SizeTune\'s own', async ({ page }) => {
+  await load(page, '/youtube-thumbnail-resizer/', NOISE);
+  await expect(page.getByTestId('preset')).toHaveValue('yt-video-thumb');
+  await page.getByTestId('preset').selectOption('yt-video-thumb-1280');
+  await expect(page.getByTestId('max-kb')).toHaveValue('2000');
+  await expect(page.getByText(/limit is SizeTune's own/i).first()).toBeVisible();
+});

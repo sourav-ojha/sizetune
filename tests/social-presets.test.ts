@@ -58,3 +58,19 @@ describe('FEATURE-032: YouTube banner and Instagram no-crop', () => {
     expect(JSON.stringify(PRESETS).toLowerCase()).not.toContain('whatsapp');
   });
 });
+
+describe('FEATURE-052: 1280x720 YouTube preset', () => {
+  const yt = presetsFor('youtube');
+  it('AC-1/AC-4: the common-size preset follows the 3840x2160 one, which stays first', () => {
+    expect(yt[0]).toMatchObject({ id: 'yt-video-thumb', width: 3840, height: 2160 });
+    expect(yt[1]).toMatchObject({ id: 'yt-video-thumb-1280', platform: 'youtube', width: 1280, height: 720, maxKb: 2000 });
+  });
+  it('AC-2/AC-3: the note names the recommendation and minimum and calls the limit SizeTune\'s own', () => {
+    const n = yt[1].note;
+    expect(n).toMatch(/3840 by 2160/);
+    expect(n).toMatch(/640 px/);
+    expect(n).toMatch(/50 MB/);
+    expect(n).toMatch(/SizeTune/);
+    expect(n).not.toMatch(/\b(official|required|is recommended)\b/i);
+  });
+});
