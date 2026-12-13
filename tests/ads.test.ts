@@ -84,3 +84,15 @@ describe('ads-on build', () => {
     has(privacyWith((d) => edit(d, LONG_GUIDE, (s) => s.replace('</head>', '<script>fetch("https://pagead2.googlesyndication.com/x")</script></head>'))), /ad script uses 'fetch'/);
   });
 });
+
+describe('AdSense site verification (meta tag + ads.txt)', () => {
+  it('the account id is a valid publisher id, and ads.txt lists the same one as DIRECT', async () => {
+    const { ADSENSE_ACCOUNT, CLIENT_RE } = await import('../src/config/ads.mjs');
+    expect(ADSENSE_ACCOUNT).toMatch(CLIENT_RE);
+    expect(readFileSync('public/ads.txt', 'utf8').trim()).toBe(`google.com, ${ADSENSE_ACCOUNT.replace('ca-pub-', 'pub-')}, DIRECT, f08c47fec0942fa0`);
+  });
+  it('the meta tag alone enables nothing: no ad script on a default build, adsConfig stays off', () => {
+    expect(adsConfig({}).enabled).toBe(false);
+    expect(readFileSync('src/layouts/Base.astro', 'utf8')).toMatch(/name="google-adsense-account"/);
+  });
+});

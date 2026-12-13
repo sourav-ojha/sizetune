@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import { TOOLS } from '../data/tools';
 import { breadcrumbLd, breadcrumbTrail } from '../pages/_seo';
-import { AD_CSP_ALLOW } from '../config/ads.mjs';
+import { AD_CSP_ALLOW, ADSENSE_ACCOUNT } from '../config/ads.mjs';
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 interface Props {
   title: string;
@@ -72,6 +72,7 @@ const footerItems = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="google-adsense-account" content={ADSENSE_ACCOUNT} />
     {!noindex && <link rel="canonical" href={canonical} />}
     {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:type" content={ogType} />

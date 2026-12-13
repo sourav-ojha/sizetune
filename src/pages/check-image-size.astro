@@ -5,13 +5,13 @@ import CheckerTool from '../components/CheckerTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
 import { webApplicationLd } from './_seo';
-const title = 'Check Image Type, KB Size and Pixels | SizeTune';
+const title = 'Image Pixel and Size Checker: Pixels, KB, Type | SizeTune';
 const description =
   'See what an image really is: its true file type, size in KB and pixel dimensions. Enter your form rules to get a pass or fail, all in your browser.';
 const jsonLd = webApplicationLd('SizeTune: check image type, size and pixels', '/check-image-size/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/check-image-size/" jsonLd={jsonLd}>
-  <Hero title="Check Photo Resolution & Dimensions in KB/MB" lead="Add a picture to see its real file type, size in KB and pixel dimensions. Type in your form's limits and get a pass or fail for each one. Nothing is uploaded." />
+  <Hero title="Image pixel and size checker" lead="Check photo resolution and image dimensions in pixels, plus file size in KB or MB. Add a picture to see its real file type, size in KB and pixel dimensions. Type in your form's limits and get a pass or fail for each one. Nothing is uploaded." />
 
   <CheckerTool client:load />
   <noscript>
@@ -23,6 +23,10 @@ const jsonLd = webApplicationLd('SizeTune: check image type, size and pixels', '
 
   <Prose>
     <h2>What the checker tells you</h2>
+    <p>
+      For example, a phone photo might read as: real type JPEG, 2,340 KB (2.3 MB), 4000 by 3000 pixels. Your own file's
+      numbers appear in the box above as soon as you choose it, and are kept in your browser.
+    </p>
     <p>
       For a picture you choose, the page reads the first part of the file and reports four things: the real file type,
       the size in kilobytes, the width and height in pixels, and the print resolution if the file records one. It does

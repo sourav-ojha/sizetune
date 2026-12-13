@@ -195,7 +195,7 @@ test('unknown URL returns 404 status', async ({ request }) => {
 
 test('trailing-slash redirect, noindex on 404, and caching headers (served by workerd)', async ({ request }) => {
   const r = await request.get('/privacy', { maxRedirects: 0 });
-  expect(r.status()).toBe(307);
+  expect(r.status()).toBe(301); // permanent: _redirects (build) beats Cloudflare's own 307
   expect(r.headers()['location']).toBe('/privacy/');
   const html = await request.get('/privacy/');
   expect(html.status()).toBe(200);
