@@ -75,3 +75,27 @@ describe('barcode and WhatsApp pages (FEATURE-066 AC-10)', () => {
     for (const t of titles) expect(others.some((o) => o.includes(`'${t}'`))).toBe(false);
   });
 });
+
+describe('fancy text page (FEATURE-067 AC-6, AC-11)', () => {
+  const href = '/fancy-text-generator/';
+  it('has one hub entry in the text family, a real page, two or more related tools, and a title and description of its own', () => {
+    expect(TOOLS.filter((x) => x.href === href)).toHaveLength(1);
+    const t = TOOLS.find((x) => x.href === href)!;
+    expect(t.family).toBe('text');
+    expect(existsSync(pageFile(href))).toBe(true);
+    expect(relatedTools(href).length).toBeGreaterThanOrEqual(2);
+    const src = readFileSync(pageFile(href), 'utf8');
+    const pageTitle = src.match(/const title =\s*'([^']+)'/)?.[1];
+    const pageDesc = src.match(/const description =\s*'([^']+)'/)?.[1];
+    expect(pageTitle && pageDesc).toBeTruthy();
+    expect(src).toContain('webApplicationLd(');
+    expect(src).toContain('<Hero');
+    const others = readdirSync('src/pages').filter((f) => f.endsWith('.astro') && f !== 'fancy-text-generator.astro').map((f) => readFileSync(`src/pages/${f}`, 'utf8'));
+    expect(others.some((o) => o.includes(`'${pageTitle}'`) || o.includes(`'${pageDesc}'`))).toBe(false);
+  });
+  it('usernames and bios are modes of that page only: no page or hub entry exists for them', () => {
+    const pages = readdirSync('src/pages', { recursive: true }).map(String);
+    expect(pages.filter((f) => /username|bio(?!graph)|emoji-letter|fancy/i.test(f))).toEqual(['fancy-text-generator.astro']);
+    expect(TOOLS.filter((x) => /username|bio|emoji/i.test(x.href))).toEqual([]);
+  });
+});
