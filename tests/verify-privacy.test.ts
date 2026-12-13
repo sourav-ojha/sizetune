@@ -33,7 +33,7 @@ describe('verify-privacy: real build', () => {
       else if (/_astro\/preact\./.test(line)) expect(line, line).toMatch(/: external-urlx6$/);
       else if (/_astro\/QrTool\./.test(line)) expect(line, line).toMatch(/: external-urlx2$/);
       else if (/_astro\/LatexTool\./.test(line)) expect(line, line).toMatch(/: fetchx28 dyn-importx1 external-urlx8$/); // KaTeX's fetch() token method, its own assets import, XML namespaces
-      else if (/_astro\/ImagePdfTool\./.test(line)) expect(line, line).toMatch(/: external-urlx1$/); // pdf-lib's default Producer string (overwritten before saving)
+      else if (/_astro\/es\./.test(line)) expect(line, line).toMatch(/: external-urlx1$/); // pdf-lib's default Producer string (overwritten before saving)
       else expect(line, line).toMatch(/no flagged primitives/);
     }
   });

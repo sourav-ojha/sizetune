@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import RotatePdfTool from '../components/RotatePdfTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'Rotate PDF Pages, All or Selected | SizeTune';
+const description =
+  'Turn a sideways scan upright. Rotate all, odd, even or chosen PDF pages by 90, 180 or 270 degrees. Runs in your browser; nothing is uploaded.';
+const jsonLd = webApplicationLd('SizeTune: rotate PDF pages', '/rotate-pdf/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/rotate-pdf/" jsonLd={jsonLd}>
+  <Hero badge="Free · Your PDF stays on this device · No sign-up" title="Rotate PDF pages" lead="Add a PDF, choose how far to turn it and which pages, and download the result. The turning is done in your browser, so the document never leaves your device." />
+
+  <RotatePdfTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This tool works inside your browser, so it will not run while JavaScript is turned off. Enable JavaScript and
+      reload to rotate your file. The notes below explain how it works.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>How to rotate pages of a PDF</h2>
+    <ol>
+      <li>Choose a PDF or drop it on the box.</li>
+      <li>Pick the turn: 90 degrees clockwise, 180 degrees, or 90 degrees counter-clockwise (which is 270 clockwise).</li>
+      <li>Pick the pages. All pages turns the whole file. Odd or even pages suit a scan where every other sheet was fed in the wrong way. Chosen pages lets you type numbers and ranges such as <code>2, 4-6</code>.</li>
+      <li>Press Rotate PDF and download the result.</li>
+    </ol>
+
+    <h2>What a rotation does to the file</h2>
+    <p>
+      A PDF page carries a rotation value, and a viewer shows the page turned by that amount. This tool changes that value,
+      so the text and pictures on the page are not redrawn or recompressed and nothing gets blurrier. A turn is added to what
+      the page already has: a page that is already turned 90 degrees and is turned by 90 again is shown at 180 degrees,
+      and a page turned by 270 and then by 90 is back where it started. Pages you did not choose are not touched.
+    </p>
+
+    <h2>Common cases</h2>
+    <ul>
+      <li>A phone scan that opens on its side: turn all pages, or only the pages that are sideways.</li>
+      <li>A landscape table in the middle of a portrait report: choose that page and turn it by 90 degrees.</li>
+      <li>A double-sided scan where the back sides are upside down: choose even pages and turn them by 180 degrees.</li>
+    </ul>
+
+    <h2>Limits and notes</h2>
+    <p>
+      The PDF can be up to 25 MB and 500 pages. A PDF protected with a password is refused with a message that names the
+      file, because this tool does not open protected files. Page text such as <code>9</code> for a file with five pages is
+      refused with the real page count, and nothing is made until the text is right. Your original file is never changed; you
+      get a new file named after it.
+    </p>
+
+    <h2>Other PDF tools</h2>
+    <p>
+      After straightening the pages you may want to <a href="/add-page-numbers-to-pdf/">add page numbers</a>, keep only some
+      of them with <a href="/split-pdf/">split or extract pages</a>, or join the file to others with <a href="/merge-pdf/">merge PDF</a>. Pictures that are sideways can be fixed with the <a href="/rotate-image/">image rotator</a>.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Does rotating a PDF lower its quality?</h3>
+    <p>
+      No. Only the page's rotation setting changes, and the content is saved exactly as it was.
+    </p>
+    <h3>Is my PDF uploaded?</h3>
+    <p>
+      No. The file is read and changed by code running in this browser tab. See the <a href="/privacy/">privacy page</a> for details.
+    </p>
+    <h3>Will the rotation show in every PDF viewer?</h3>
+    <p>
+      Yes. Viewers, browsers and printers all honour the page rotation value, so the pages appear turned wherever the
+      file is opened.
+    </p>
+  </Prose>
+  <RelatedTools path="/rotate-pdf/" />
+</Base>

@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import SplitPdfTool from '../components/SplitPdfTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'Split PDF and Extract Pages from a PDF | SizeTune';
+const description =
+  'Split a PDF into parts or extract pages, such as 1-3, 5. Download one PDF or a ZIP with a file per range. Runs in your browser; nothing is uploaded.';
+const jsonLd = webApplicationLd('SizeTune: split PDF and extract pages', '/split-pdf/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/split-pdf/" jsonLd={jsonLd}>
+  <Hero badge="Free · Your PDF stays on this device · No sign-up" title="Split PDF and extract pages" lead="Add a PDF, type the pages you want, such as 1-3, 5, and download them as one new PDF or as a separate file for each range. Everything happens in your browser, so the document is never uploaded." />
+
+  <SplitPdfTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This tool works inside your browser, so it will not run while JavaScript is turned off. Enable JavaScript and
+      reload to split your file. The notes below explain how it works.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>How to extract pages or split a PDF</h2>
+    <ol>
+      <li>Choose a PDF or drop it on the box. The page count appears under the box.</li>
+      <li>Type the pages you want in the Pages box. Write single pages and ranges separated by commas: <code>2-4, 6</code> means pages 2, 3, 4 and 6.</li>
+      <li>Choose the result. One PDF with these pages is the extract: a new document that holds exactly the pages you typed, in that order. One file per range makes a separate PDF for every entry and packs them in a ZIP, which is the split.</li>
+      <li>Press the button and download the result.</li>
+    </ol>
+
+    <h2>How the page text is read</h2>
+    <ul>
+      <li>Pages are counted from 1, as the numbers printed in a PDF viewer.</li>
+      <li>A range such as <code>3-5</code> includes both ends. Spaces are ignored, so <code>2 - 4</code> works.</li>
+      <li>A range that runs backwards, such as <code>4-2</code>, is refused with a message rather than flipped, because it is usually a typing slip.</li>
+      <li>A page number beyond the end of the file is refused and the message gives the real page count. Nothing is made until the text is right.</li>
+      <li>Pages and ranges may overlap or repeat. <code>1-3, 2</code> gives four pages in one PDF, and the second page appears twice. That also lets you reorder pages: <code>3, 1-2</code> puts the third page first.</li>
+    </ul>
+
+    <h2>Examples</h2>
+    <p>
+      To send only the signature page of a long contract, type that page number. To split a twelve page file into three
+      parts of four pages, type <code>1-4, 5-8, 9-12</code> and choose one file per range; the ZIP then holds three PDFs named after
+      the original file and the pages they contain. To remove a cover page, type every page except the first, for example
+      <code>2-12</code> for a twelve page file.
+    </p>
+
+    <h2>Notes and limits</h2>
+    <ul>
+      <li>The PDF can be up to 25 MB and 500 pages. A password protected PDF is refused with a message that names the file; remove the password first.</li>
+      <li>A file with a single page can only give one file.</li>
+      <li>Pages are copied into a new document, so bookmarks and the fill-in fields of a form may be lost. Your original file is never changed.</li>
+    </ul>
+
+    <h2>Other PDF tools</h2>
+    <p>
+      To join files instead, use <a href="/merge-pdf/">merge PDF</a>. To straighten pages, use <a href="/rotate-pdf/">rotate PDF</a>, and to number the pages of what you extracted, use <a href="/add-page-numbers-to-pdf/">add page numbers</a>.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is extracting pages different from splitting?</h3>
+    <p>
+      Both are the same operation on a selection of pages, which is why one page covers both. Extracting gives one file
+      with the pages you chose, while splitting gives one file for each group of pages.
+    </p>
+    <h3>Is my PDF uploaded?</h3>
+    <p>
+      No. The pages are copied by code running in this browser tab and the result is offered to you as a download. See
+      the <a href="/privacy/">privacy page</a> for details.
+    </p>
+    <h3>Why is the new file about as large per page as the old one?</h3>
+    <p>
+      The pages are copied without being recompressed, along with the fonts and pictures they use. This tool does not
+      shrink a PDF.
+    </p>
+  </Prose>
+  <RelatedTools path="/split-pdf/" />
+</Base>

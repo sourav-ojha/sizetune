@@ -17,10 +17,14 @@ interface Props {
   onPickMany?: (files: File[]) => void;
   /** Taller empty state (the tool is the first thing on the page). */
   tall?: boolean;
+  /** What the box takes, for its wording (default "image"). */
+  noun?: string;
+  /** The line shown while the box is empty (default "Drag and drop an image here"). */
+  dropText?: string;
 }
 
 /** Native file input inside a label-button (keyboard + touch friendly) plus a drag-and-drop target. The input is SSR'd so a pre-hydration pick is not lost. */
-export default function Dropzone({ inputRef, hasFile, capText, disabled, onPick, accept = 'image/jpeg,image/png,image/webp', supportedText = 'Supported: JPEG, PNG and WebP.', onPickMany, tall = false }: Props) {
+export default function Dropzone({ inputRef, hasFile, capText, disabled, onPick, accept = 'image/jpeg,image/png,image/webp', supportedText = 'Supported: JPEG, PNG and WebP.', onPickMany, tall = false, noun = 'image', dropText = 'Drag and drop an image here' }: Props) {
   const hintId = useId();
   const [over, setOver] = useState(false);
 
@@ -63,10 +67,10 @@ export default function Dropzone({ inputRef, hasFile, capText, disabled, onPick,
           <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V5m0 0-4 4m4-4 4 4" /><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg>
         </span>
       )}
-      {!hasFile && <p className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">Drag and drop an image here</p>}
+      {!hasFile && <p className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">{dropText}</p>}
       {!hasFile && <p className="my-1.5 text-sm text-slate-600">or</p>}
       <label className={`${btnPrimary} cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-700 ${disabled ? 'opacity-50' : ''}`}>
-        <span>{hasFile ? 'Choose a different image' : 'Choose image'}</span>
+        <span>{hasFile ? `Choose a different ${noun}` : `Choose ${noun}`}</span>
         <input
           ref={inputRef}
           data-testid="file"
@@ -80,7 +84,7 @@ export default function Dropzone({ inputRef, hasFile, capText, disabled, onPick,
         />
       </label>
       <p id={hintId} className="mt-4 text-sm text-slate-600">
-        {supportedText}{capText ? ` ${capText}` : ''} Your image stays in this browser; the site's code does not upload it.
+        {supportedText}{capText ? ` ${capText}` : ''} Your {noun} stays in this browser; the site's code does not upload it.
       </p>
     </div>
   );

@@ -173,9 +173,9 @@ export async function numberPdf(source: Uint8Array, o: NumberOptions, name = 'Th
   doc.getPages().forEach((page, i) => {
     const label = labels[i];
     if (label === null) return;
-    const { width, height } = page.getSize();
-    const at = placeNumber({ pageW: width, pageH: height, rotation: page.getRotation().angle, position: o.position, textWidth: font.widthOfTextAtSize(label, o.fontSize), fontSize: o.fontSize });
-    page.drawText(label, { x: at.x, y: at.y, size: o.fontSize, font, color: rgb(0, 0, 0), rotate: degrees(at.angle) });
+    const box = page.getCropBox(); // the part of the page a reader shows; the media box when there is no crop box
+    const at = placeNumber({ pageW: box.width, pageH: box.height, rotation: page.getRotation().angle, position: o.position, textWidth: font.widthOfTextAtSize(label, o.fontSize), fontSize: o.fontSize });
+    page.drawText(label, { x: box.x + at.x, y: box.y + at.y, size: o.fontSize, font, color: rgb(0, 0, 0), rotate: degrees(at.angle) });
   });
   return finish(doc);
 }

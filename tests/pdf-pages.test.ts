@@ -47,6 +47,7 @@ describe('parseRanges (AC-13)', () => {
   });
   it('keeps duplicates and overlaps, and reports each range separately', () => {
     expect(pages('1-3, 2')).toEqual([0, 1, 2, 1]);
+    expect(pages('2, 2')).toEqual([1, 1]);
     const r = parseRanges('1-2, 5', 6);
     expect(r.ok && r.ranges).toEqual([{ from: 1, to: 2 }, { from: 5, to: 5 }]);
   });
@@ -149,6 +150,23 @@ describe('numberPdf (AC-6)', () => {
     const out = await numberPdf(await makePdf(5), { startPage: 2, firstNumber: 1, position: 'bottom-center', fontSize: 12 });
     expect(await shownText(out)).toEqual(['', '1', '2', '3', '4']);
     expect(await ids(out)).toEqual([1, 2, 3, 4, 5]); // sizes unchanged
+  });
+});
+
+describe('numberPdf on a page with a crop box', () => {
+  it('places the number inside the crop box, not at the media box origin', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([400, 400]).setCropBox(100, 150, 200, 200);
+    const out = await numberPdf(await doc.save(), { startPage: 1, firstNumber: 1, position: 'bottom-left', fontSize: 12 });
+    const page = (await PDFDocument.load(out)).getPage(0);
+    const ops = page.node.Contents();
+    const refs = (ops as unknown as { asArray?: () => unknown[] }).asArray?.() ?? [ops];
+    const text = refs.map((r) => new TextDecoder('latin1').decode(decodePDFRawStream((r instanceof PDFRawStream ? r : page.doc.context.lookup(r as never)) as PDFRawStream).decode())).join('\n');
+    const m = /1 0 0 1 ([\d.]+) ([\d.]+) Tm/.exec(text);
+    expect(m, text).not.toBeNull();
+    expect(Number(m![1])).toBeGreaterThanOrEqual(100); // inside the crop box (x 100 to 300, y 150 to 350)
+    expect(Number(m![2])).toBeGreaterThanOrEqual(150);
+    expect(Number(m![2])).toBeLessThan(250);
   });
 });
 
