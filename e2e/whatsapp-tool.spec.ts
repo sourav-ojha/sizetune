@@ -16,13 +16,16 @@ test('AC-8: number and message build the wa.me link, which can be opened and sho
   await expect(page.getByTestId('wa-link')).toHaveValue(link);
   await expect(page.getByTestId('wa-open')).toHaveAttribute('href', link);
   await expect(page.getByTestId('wa-open')).toHaveAttribute('rel', /noopener/);
-  const px = await page.getByTestId('wa-qr').evaluate((cv: HTMLCanvasElement) => {
-    const d = cv.getContext('2d')!.getImageData(0, 0, cv.width, cv.height);
-    let bin = '';
-    for (let i = 0; i < d.data.length; i += 0x8000) bin += String.fromCharCode(...d.data.subarray(i, i + 0x8000));
-    return { width: d.width, height: d.height, b64: btoa(bin) };
-  });
-  expect(jsQR(Uint8ClampedArray.from(Buffer.from(px.b64, 'base64')), px.width, px.height)?.data).toBe(link);
+  // The QR is drawn in a passive effect after the link updates, so poll until it shows the final link.
+  await expect.poll(async () => {
+    const px = await page.getByTestId('wa-qr').evaluate((cv: HTMLCanvasElement) => {
+      const d = cv.getContext('2d')!.getImageData(0, 0, cv.width, cv.height);
+      let bin = '';
+      for (let i = 0; i < d.data.length; i += 0x8000) bin += String.fromCharCode(...d.data.subarray(i, i + 0x8000));
+      return { width: d.width, height: d.height, b64: btoa(bin) };
+    });
+    return jsQR(Uint8ClampedArray.from(Buffer.from(px.b64, 'base64')), px.width, px.height)?.data;
+  }).toBe(link);
 });
 
 test('AC-8: a number that is too short or too long shows an inline error and no link', async ({ page }) => {
