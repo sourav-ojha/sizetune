@@ -188,3 +188,26 @@ test('AC-4: editing, saving and resizing send no request that carries the pictur
   expect(seen.filter((r) => r.method !== 'GET' || r.post)).toEqual([]);
   expect(seen.filter((r) => !r.url.startsWith(origin) && !r.url.startsWith('blob:') && !r.url.startsWith('data:'))).toEqual([]);
 });
+
+test('FEATURE-057 AC-1: the contrast and brightness sliders change the preview, and 0 restores the original', async ({ page }) => {
+  await open(page);
+  await page.getByTestId('contrast').fill('60');
+  await expect.poll(async () => (await px(page, 100, 100))[0] > 225 && (await px(page, 100, 100))[1] < 20).toBe(true); // red 220,30,30 moves away from grey
+  await page.getByTestId('contrast').fill('0');
+  await page.getByTestId('brightness').fill('-100');
+  await expect.poll(async () => near(await px(page, 100, 100), [0, 0, 0], 2)).toBe(true);
+  await page.getByTestId('brightness').fill('0');
+  await expect.poll(async () => near(await px(page, 100, 100), RED, 3)).toBe(true);
+});
+
+test('FEATURE-057: motion blur softens the edge between red and blue sideways, deep fry crushes the colours', async ({ page }) => {
+  await open(page);
+  expect(near(await px(page, 195, 150), RED, 3)).toBe(true); // sharp seam at x = 200 before any effect
+  await page.getByTestId('effect-motion').click();
+  await page.getByTestId('blur').fill('100'); // 400 px photo: a length of 40 px
+  await expect.poll(async () => { const [r, , b] = await px(page, 195, 150); return r < 200 && b > 40; }).toBe(true); // 5 px before the seam already mixes in blue
+  expect(near(await px(page, 20, 150), RED, 3), 'far from the seam nothing changes').toBe(true);
+  await page.getByTestId('effect-fry').click();
+  await page.getByTestId('fry').fill('100');
+  await expect.poll(async () => (await colours(page, 0, 0, 400, 300)).length).toBeLessThanOrEqual(8);
+});
