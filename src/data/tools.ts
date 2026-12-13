@@ -80,6 +80,7 @@ export const TOOLS: Tool[] = [
   { href: '/motion-blur-image/', title: 'Motion blur an image', family: 'convert', blurb: 'Smear a photo sideways to suggest speed, with a blur length you choose.', related: ['/deep-fry-image/', '/photo-effects/', '/blur-pixelate-censor/'] },
   { href: '/deep-fry-image/', title: 'Deep fry an image', family: 'convert', blurb: 'Give a photo the over-processed meme look, with a strength slider.', related: ['/motion-blur-image/', '/photo-effects/', '/adjust-image-contrast/'] },
   { href: '/colour-picker-from-image/', title: 'Colour picker from an image', family: 'convert', blurb: 'Click any spot on a picture to read its colour as HEX, RGB and HSL, then copy it.', related: ['/photo-effects/', '/crop-shapes/', '/blur-pixelate-censor/', '/add-name-date-to-photo/'] },
+  { href: '/add-watermark-to-photo/', title: 'Add a watermark, text or logo to a photo', family: 'convert', blurb: 'Tile a text watermark over a photo, write a line of text on it or place your logo, then save a JPG or PNG or resize it to a size in KB.', related: ['/photo-effects/', '/add-name-date-to-photo/', '/blur-pixelate-censor/', '/crop-shapes/'] },
   { href: '/kb-mb-size-converter/', title: 'KB and MB size converter', family: 'size', blurb: 'Convert bytes, KB, MB and GB and see the 1,000 and 1,024 answers side by side.', related: ['/', '/check-image-size/', '/resize-image-to-100kb/'] },
 ];
 

@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import WatermarkTool from '../components/WatermarkTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'Add a Watermark, Text or Logo to a Photo Online | SizeTune';
+const description =
+  'Put a text watermark, a line of text or your logo on a photo, check the live preview, then save a JPG or PNG or resize it to a size in KB. Nothing is uploaded.';
+const jsonLd = webApplicationLd('SizeTune: add a watermark, text or logo to a photo', '/add-watermark-to-photo/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/add-watermark-to-photo/" jsonLd={jsonLd}>
+  <Hero title="Add a watermark, text or logo to a photo" lead="Mark a photo with your name, write a caption on it, or place your logo on it. Pick what to add, see the result as you change the settings, then save a JPG or PNG or shrink it to the size a form asks for. Your photo stays on this device." />
+
+  <WatermarkTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This tool works inside your browser, so it will not run while JavaScript is turned off. Enable JavaScript and
+      reload to add a watermark, text or a logo. The notes below explain how each option works.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>Text watermark: put your name across the photo</h2>
+    <p>
+      A watermark is a word or a name drawn over the picture so that copies carry it. Choose "Text watermark", type the
+      text, and it is repeated over the whole photo in diagonal tiles. Lower the opacity until the picture is still easy
+      to see but the text cannot be cropped away without losing part of the photo. Choose "Once, in the middle" if you
+      want a single mark instead, and change the size and colour to suit the photo: white shows well on dark pictures,
+      black on light ones.
+    </p>
+    <p>
+      A watermark discourages casual reuse, but it does not stop a determined person, and it does not prove who owns the
+      picture. Keep your original file, and only mark pictures you have the right to use.
+    </p>
+
+    <h2>Add text to a photo: captions and labels</h2>
+    <p>
+      Choose "Add text" to write one line on the photo. Pick one of nine positions, such as bottom centre for a caption
+      or top left for a label, then set the size as a share of the photo's height so it looks the same on a small photo
+      and a large one. Text that is too long for the width shrinks until it fits inside the picture. An outline or a
+      shadow in a contrasting colour keeps the text readable over a busy background. If the form you are filling wants a
+      name and a date on a strip, the page for <a href="/add-name-date-to-photo/">adding a name and date to a photo</a> is built for that.
+    </p>
+
+    <h2>Add a logo to a photo: branding without an upload</h2>
+    <p>
+      Choose "Add a logo", then add a second picture, such as your logo as a PNG with a see-through background. Place it
+      in one of four corners or in the middle, make it between 5 and 60 percent of the photo's width, and lower its
+      opacity if you want it to blend in. The logo keeps its own proportions. Both pictures are read by your browser and
+      never sent anywhere. The <a href="/photo-effects/">photo effects page</a> can also place a logo, together with a border and effects such as grayscale.
+    </p>
+
+    <h2>Saving the result</h2>
+    <p>
+      The finished picture has the same width and height as your photo. Save it as a JPG, which is smaller and works
+      everywhere, or as a PNG, which keeps transparent parts of a photo or logo. A JPG fills transparent parts with
+      white. Many upload forms also limit the file size, so "Resize to KB" opens the edited photo in the resizer further
+      down this page, ready for a limit. To hide a face or a number instead, use <a href="/blur-pixelate-censor/">blur, pixelate or black out</a>.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is my photo uploaded?</h3>
+    <p>
+      No. The text, the logo and the photo are drawn in your browser and are gone when you close or reload the page.
+      Read the <a href="/privacy/">privacy page</a> for details.
+    </p>
+    <h3>Which files can I use?</h3>
+    <p>
+      JPEG, PNG and WebP pictures, for the photo and for the logo. A photo taken on its side is turned upright first,
+      the way your phone shows it.
+    </p>
+    <h3>Does this remove a watermark?</h3>
+    <p>
+      No. This page only adds text or a logo. It cannot remove a mark from a picture.
+    </p>
+  </Prose>
+  <RelatedTools path="/add-watermark-to-photo/" />
+</Base>
