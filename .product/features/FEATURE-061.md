@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-061
 opportunity: OPP-022
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -139,3 +140,8 @@ No new data or trust boundary: files and typed text stay in the browser, nothing
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-2 to AC-4 unit tests on `src/lib/watermark.ts`; AC-1, AC-5, AC-8 UI tests; AC-6, AC-7 build tests; `CI=1 pnpm run verify`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-13 | feat/feature-061-canvas-image-edit-mini-tools-watermark-a | AC-1 to AC-8 | none | Owner review of copy and of the logo overlap with `/photo-effects/`; Search Console impressions for /add-watermark-to-photo/; `pi transition OPP-022 Implemented` (pending, pi not run) | Tier T1, no new dependency. Section 18 decisions taken per the spec Suggestions: logo placement stays on `/photo-effects/` and is shared through `logoBox` (the new page links to it); slug `/add-watermark-to-photo/`; diagonal tiling included in the first release (plus a single centred mark). New: src/lib/watermark.ts (text box, tile centres, font size and opacity helpers), src/components/WatermarkTool.tsx, src/pages/add-watermark-to-photo.astro, entry in src/data/tools.ts (family `convert`), page added to the axe list. Reused: `Dropzone`, `fitFont`, `logoBox`, `ImageTool`. Output is JPG or PNG at the input size; the resizer always receives a JPG (as `CaptionTool` does). A JPG is drawn on white, a PNG keeps transparency. Nothing strips or hides data, so no allowlist logic applies. Tests: tests/watermark.test.ts (AC-1, 2, 3, 6; unit tests were written first and failed on the missing module), e2e/watermark-tool.spec.ts (AC-1, 2, 3, 4, 5, 7, 8). No independent reviewer (single agent, self-review only). Verification: `pnpm test` exit 0 (1367), `astro check` 0 errors, `verify:html`, `verify:html:strict`, `verify:privacy` exit 0, full `CI=1 pnpm run test:e2e` exit 0 (619, after the last code change; an earlier run had two unrelated timeouts on /rotate-image/ and the larger-than-original axe test under load, and they passed on rerun). Ads e2e not run. |
