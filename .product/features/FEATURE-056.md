@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-056
 opportunity: OPP-083
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -105,3 +106,8 @@ Input is user text rendered locally; ensure the renderer's trust setting blocks 
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-1 to AC-3 via unit and e2e; `CI=1 pnpm run verify`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-13 | feat/feature-056-latex-to-image | AC-1, AC-2, AC-3 | none | Owner review of copy; Search Console impressions for /latex-to-image/; manual PNG check in Safari | Tier T2. Renderer decision (section 18): KaTeX 0.19.1 (MIT) per the spec Suggestion, chosen over MathJax (Apache-2.0, larger). Page /latex-to-image/, src/lib/latex.ts, src/components/LatexTool.tsx. KaTeX trust is off. SVG is a foreignObject SVG with the used KaTeX fonts embedded, so some drawing programs ignore it; PNG is drawn from a data: URL because Chrome blocks reading back a foreignObject SVG from a blob: URL, and Safari may still refuse (page shows a message; not run on WebKit). Font files are no longer inlined into CSS (astro.config.mjs assetsInlineLimit) because the CSP blocks data: fonts. Three privacy allow-list entries added for the LaTeX chunk (KaTeX fetch() token method x28, XML namespaces x8, own assets import x1). One impl-reviewer pass (read-only, could not run commands); findings fixed. Verification: `CI=1 pnpm run verify` exit 0 (unit 1229, e2e 555, ads e2e 6). |
