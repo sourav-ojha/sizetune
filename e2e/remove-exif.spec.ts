@@ -1,5 +1,7 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Download, type Page } from '@playwright/test';
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { watchNetwork } from './ui/helpers';
 import { fixture, pngWithMetadata, webpWithMetadata } from '../tests/helpers/meta-fixtures';
@@ -13,8 +15,27 @@ const jpg = (name: string, buffer: Buffer) => ({ name, mimeType: 'image/jpeg', b
 async function clean(page: Page) {
   await page.getByTestId('make').click();
   await expect(page.getByTestId('exif-result')).toBeVisible();
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('exif-download').click()]);
-  return { bytes: fs.readFileSync((await dl.path())!), name: dl.suggestedFilename() };
+  // Firefox saves a downloaded WebP and then opens the saved file in a new tab instead of emitting a 'download' event
+  // (PNG and JPEG are fine). The app has done its job at that point (the link carries download=<name>), so accept either signal.
+  const ctx = page.context();
+  let onDownload!: (dl: Download) => void;
+  let onTab!: (tab: Page) => void;
+  const saved = new Promise<{ bytes: Buffer; name: string }>((resolve, reject) => {
+    onDownload = (dl) => { dl.path().then((p) => resolve({ bytes: fs.readFileSync(p!), name: dl.suggestedFilename() }), reject); };
+    onTab = (tab) => {
+      expect.poll(() => tab.url(), { timeout: 20_000 }).toMatch(/^file:/) // the URL is about:blank for a moment
+        .then(async () => {
+          const file = fileURLToPath(tab.url());
+          const bytes = fs.readFileSync(file);
+          await tab.close();
+          resolve({ bytes, name: path.basename(file) });
+        }, reject);
+    };
+    page.once('download', onDownload);
+    ctx.once('page', onTab);
+  });
+  await page.getByTestId('exif-download').click({ noWaitAfter: true }); // Firefox treats the WebP click as a navigation that never settles
+  try { return await saved; } finally { page.off('download', onDownload); ctx.off('page', onTab); }
 }
 
 test('AC-3, 4, 8, 9, 10: a sideways photo with GPS is listed, turned upright, cleaned, and verified, with no request carrying it', async ({ page, baseURL }) => {
