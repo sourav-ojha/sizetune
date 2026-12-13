@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-057
 opportunity: OPP-084
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -103,3 +104,8 @@ None.
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-1 unit tests; AC-2 build check; `CI=1 pnpm run verify`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-13 | feat/feature-057-image-adjust-and-fun-filters-contrast-br (commit 917e9d7) | AC-1, AC-2 | none | Owner review of copy; Search Console impressions for the four new pages; NFR-2 (no freeze over 100 ms on a 12 MP image) not measured | Tier T2, unattended. Pure functions adjustContrast, adjustBrightness, motionBlur, deepFry in src/lib/effects.ts; contrast and brightness sliders plus Motion blur and Deep fry effects in EffectsTool (live canvas preview, FR-3). Pages /adjust-image-contrast/, /adjust-image-brightness/, /motion-blur-image/, /deep-fry-image/ from src/data/effectPages.ts; measured examples in the copy are re-checked by tests. Motion blur is horizontal only. Review was a self-review pass, not independent. Verification: `pnpm test` exit 0 (1256 passed), `pnpm run test:e2e` exit 0 (573 passed), `pnpm run test:e2e:ads` exit 0 (6), astro check 0 errors, verify:html and :strict and verify:privacy OK. |
