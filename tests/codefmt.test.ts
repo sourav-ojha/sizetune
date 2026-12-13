@@ -58,8 +58,25 @@ describe('HTML formatter (AC-8)', () => {
     expect(html(out, '    ')).toBe(out);
     expect(out).toBe('<div>\n    <pre>a\n   b</pre>\n    <script>\nif (a<b) {\n  x();\n}\n    </script>\n</div>');
   });
+  it('markup nested far too deeply is a message, not a crash', () => {
+    const deep = '<div>'.repeat(50_000) + 'x' + '</div>'.repeat(50_000);
+    expect(formatHtml(deep, { indent: '  ' })).toMatchObject({ ok: false });
+    expect(minifyHtml(deep)).toMatchObject({ ok: false });
+  });
   it('treats the input as text only: markup is never rendered, and a stray closing tag is kept as it is', () => {
     expect(html('<p>x</p></div>')).toBe('<p>x</p>\n</div>');
+  });
+});
+
+describe('large input', () => {
+  it('formats about 1 MB of SQL and of HTML in well under two seconds, and refuses more than the cap', () => {
+    const q = 'select a, b from t where x = 1 and y in (1, 2);\n'.repeat(20_000);
+    const h = '<div><p>Hello <b>there</b></p><ul><li>a</li></ul></div>'.repeat(18_000);
+    const t = performance.now();
+    expect(formatSql(q, { indent: '  ', upper: true }).ok).toBe(true);
+    expect(formatHtml(h, { indent: '  ' }).ok).toBe(true);
+    expect(performance.now() - t).toBeLessThan(2000);
+    expect(formatSql('a'.repeat(1_000_001), { indent: '  ', upper: true })).toMatchObject({ ok: false });
   });
 });
 

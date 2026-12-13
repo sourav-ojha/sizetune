@@ -1,6 +1,6 @@
 // The single list of published tools (FEATURE-012 FR-5). The hub page, the related-tools block and the tests read it.
 // Add a tool here once its page exists; the hub and the sitemap pick it up. No URLs to other sites belong in this file.
-export type FamilyKey = 'size' | 'dimensions' | 'signature' | 'convert' | 'pdf' | 'social' | 'calculators' | 'text' | 'generators';
+export type FamilyKey = 'size' | 'dimensions' | 'signature' | 'convert' | 'pdf' | 'social' | 'calculators' | 'text' | 'generators' | 'developer';
 
 export const FAMILIES: Record<FamilyKey, { label: string; blurb: string }> = {
   size: { label: 'Resize a photo to a size in KB', blurb: 'For forms that name a maximum file size.' },
@@ -11,6 +11,7 @@ export const FAMILIES: Record<FamilyKey, { label: string; blurb: string }> = {
   social: { label: 'Social images and icons', blurb: 'Sizes for feeds, thumbnails and websites.' },
   text: { label: 'Text tools', blurb: 'Count words and characters, change case or make filler text.' },
   generators: { label: 'Generators', blurb: 'Make a code you can print or share.' },
+  developer: { label: 'Developer tools', blurb: 'Convert data between formats and tidy code, all in your browser.' },
   calculators: { label: 'Date and time calculators', blurb: 'Work out an age, the days between two dates or a Unix timestamp.' },
 };
 
@@ -61,6 +62,8 @@ export const TOOLS: Tool[] = [
   { href: '/favicon-generator/', title: 'Favicon and app icon generator', family: 'social', blurb: 'Make an ICO, a PNG set, a web manifest and a ZIP from one image.', related: ['/instagram-image-resizer/', '/linkedin-image-resizer/', '/'] },
   { href: '/date-calculators/', title: 'Date and time calculators', family: 'calculators', blurb: 'Age from a date of birth, days between two dates, and Unix timestamps with a time zone.', related: ['/text-tools/', '/qr-code-generator/', '/text-to-handwriting/', '/'] },
   { href: '/text-tools/', title: 'Text tools: word counter, case, duplicate lines, sort and compare', family: 'text', blurb: 'Count words, change case, make filler text, remove duplicate lines, sort lines, compare two texts, find and replace, repeat or reverse text, make a URL slug and time a reading.', related: ['/date-calculators/', '/qr-code-generator/', '/text-to-handwriting/', '/'] },
+  { href: '/data-converter/', title: 'CSV, JSON, XML and YAML converter', family: 'developer', blurb: 'Convert between CSV, JSON, XML and YAML from pasted text or a file, then copy or download the result.', related: ['/code-formatter/', '/text-tools/', '/'] },
+  { href: '/code-formatter/', title: 'SQL and HTML formatter, minifier, URL encoder and px to rem', family: 'developer', blurb: 'Format SQL and HTML, minify JSON, HTML and CSS, encode and decode URLs, and convert px to rem.', related: ['/data-converter/', '/text-tools/', '/'] },
   { href: '/fancy-text-generator/', title: 'Fancy text generator', family: 'text', blurb: 'Turn text into bold, script, gothic, circled and other Unicode styles with a copy button for each, make emoji letters, and get username and bio ideas.', related: ['/text-tools/', '/text-to-handwriting/', '/whatsapp-link-generator/', '/'] },
   { href: '/qr-code-generator/', title: 'QR code generator', family: 'generators', blurb: 'Make a QR code for a web address, text, Wi-Fi network, contact card (vCard) or UPI payment request and download it as PNG or SVG.', related: ['/barcode-generator/', '/whatsapp-link-generator/', '/text-tools/', '/'] },
   { href: '/barcode-generator/', title: 'Barcode generator', family: 'generators', blurb: 'Make a Code 128 or EAN-13 barcode for a product code and download it as a PNG or an SVG.', related: ['/qr-code-generator/', '/whatsapp-link-generator/', '/text-tools/', '/'] },

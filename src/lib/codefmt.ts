@@ -12,6 +12,9 @@ export const INDENTS: Array<{ id: string; label: string; unit: string }> = [
   { id: '2', label: '2 spaces', unit: '  ' }, { id: '4', label: '4 spaces', unit: '    ' }, { id: 'tab', label: 'Tab', unit: '\t' },
 ];
 
+/** Deeply nested markup can exhaust the call stack; report that instead of throwing. */
+const guarded = (fn: () => Out): Out => { try { return fn(); } catch (e) { if (e instanceof RangeError) return bad('This is nested too deeply to format.'); throw e; } };
+
 const tooBig = (s: string) => (s.length > MAX_CODE_CHARS ? bad('This is larger than 1,000,000 characters, which is the most this page formats. Split it and try again.') : null);
 
 /* ------------------------------------------------------------------ SQL */
@@ -34,8 +37,8 @@ function sqlTokens(src: string): SqlTok[] | string {
   while (i < src.length) {
     const c = src[i];
     if (/\s/.test(c)) { i++; continue; }
-    const rest = src.slice(i);
-    let m: RegExpMatchArray | null;
+    const at = (re: RegExp) => { re.lastIndex = i; return re.exec(src); };
+    let m: RegExpExecArray | null;
     if (c === '-' && src[i + 1] === '-') { const e = src.indexOf('\n', i); const end = e < 0 ? src.length : e; out.push({ k: 'lc', t: src.slice(i, end).trimEnd() }); i = end; continue; }
     if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); if (e < 0) return `This SQL has a comment that is never closed (position ${i + 1}).`; out.push({ k: 'bc', t: src.slice(i, e + 2) }); i = e + 2; continue; }
     if (c === "'" || c === '"' || c === '`') {
@@ -48,10 +51,10 @@ function sqlTokens(src: string): SqlTok[] | string {
       }
       out.push({ k: c === "'" ? 'str' : 'id', t: src.slice(i, j + 1) }); i = j + 1; continue;
     }
-    if ((m = rest.match(/^\d+(\.\d+)?([eE][+-]?\d+)?/))) { out.push({ k: 'num', t: m[0] }); i += m[0].length; continue; }
-    if ((m = rest.match(/^[\p{L}_][\p{L}\p{N}_$]*/u))) { out.push({ k: 'word', t: m[0] }); i += m[0].length; continue; }
-    if ((m = rest.match(/^([:@$][\p{L}\p{N}_]+|\?)/u))) { out.push({ k: 'param', t: m[0] }); i += m[0].length; continue; }
-    if ((m = rest.match(/^(<=|>=|<>|!=|\|\||::|[=<>+\-*/%&|^~!])/))) { out.push({ k: 'op', t: m[0] }); i += m[0].length; continue; }
+    if ((m = at(/\d+(\.\d+)?([eE][+-]?\d+)?/y))) { out.push({ k: 'num', t: m[0] }); i += m[0].length; continue; }
+    if ((m = at(/[\p{L}_][\p{L}\p{N}_$]*/uy))) { out.push({ k: 'word', t: m[0] }); i += m[0].length; continue; }
+    if ((m = at(/([:@$][\p{L}\p{N}_]+|\?)/uy))) { out.push({ k: 'param', t: m[0] }); i += m[0].length; continue; }
+    if ((m = at(/(<=|>=|<>|!=|\|\||::|[=<>+\-*/%&|^~!])/y))) { out.push({ k: 'op', t: m[0] }); i += m[0].length; continue; }
     out.push({ k: 'p', t: c }); i++;
   }
   // Join the words of two-word clauses (GROUP BY, LEFT OUTER JOIN, ...) into one token.
@@ -157,7 +160,7 @@ interface HNode { type: 'el' | 'text' | 'comment' | 'decl' | 'raw' | 'stray'; na
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 const INLINE = new Set(['a', 'abbr', 'b', 'bdi', 'bdo', 'big', 'br', 'cite', 'code', 'data', 'del', 'dfn', 'em', 'font', 'i', 'img', 'input', 'ins', 'kbd', 'label', 'mark', 'q', 's', 'samp', 'small', 'span', 'strike', 'strong', 'sub', 'sup', 'time', 'tt', 'u', 'var', 'wbr', 'button', 'select', 'textarea']);
 const RAW = new Set(['script', 'style', 'pre', 'textarea']);
-const TAG = /^<(\/?)([A-Za-z][^\s/>]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/;
+const TAG = /<(\/?)([A-Za-z][^\s/>]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/y;
 
 const normAttrs = (a: string) => a.replace(/("[^"]*"|'[^']*')|\s+/g, (m, q) => q ?? ' ').trim();
 const collapse = (s: string) => s.replace(/\s+/g, ' ');
@@ -171,10 +174,10 @@ function htmlTree(src: string): HNode {
   let i = 0;
   while (i < src.length) {
     if (src[i] === '<') {
-      const rest = src.slice(i);
-      if (rest.startsWith('<!--')) { const e = src.indexOf('-->', i + 4); const end = e < 0 ? src.length : e + 3; add({ type: 'comment', text: src.slice(i, end) }); i = end; continue; }
-      if (rest.startsWith('<!') || rest.startsWith('<?')) { const e = src.indexOf('>', i); const end = e < 0 ? src.length : e + 1; add({ type: 'decl', text: collapse(src.slice(i, end)) }); i = end; continue; }
-      const m = rest.match(TAG);
+      if (src.startsWith('<!--', i)) { const e = src.indexOf('-->', i + 4); const end = e < 0 ? src.length : e + 3; add({ type: 'comment', text: src.slice(i, end) }); i = end; continue; }
+      if (src.startsWith('<!', i) || src.startsWith('<?', i)) { const e = src.indexOf('>', i); const end = e < 0 ? src.length : e + 1; add({ type: 'decl', text: collapse(src.slice(i, end)) }); i = end; continue; }
+      TAG.lastIndex = i;
+      const m = TAG.exec(src);
       if (m) {
         const name = m[2]; const lower = name.toLowerCase();
         i += m[0].length;
@@ -189,9 +192,10 @@ function htmlTree(src: string): HNode {
         const a = normAttrs(attrs);
         const open = `<${name}${a ? ` ${a}` : ''}${sc ? ' /' : ''}>`;
         if (RAW.has(lower) && !sc) {
-          const re = new RegExp(`</${lower}\\s*>`, 'i');
-          const found = re.exec(src.slice(i));
-          const end = found ? i + found.index : src.length;
+          const re = new RegExp(`</${lower}\\s*>`, 'gi');
+          re.lastIndex = i;
+          const found = re.exec(src);
+          const end = found ? found.index : src.length;
           add({ type: 'raw', name, open, text: src.slice(i, end), closed: !!found });
           i = found ? end + found[0].length : end; continue;
         }
@@ -223,7 +227,7 @@ const inlineText = (n: HNode): string => {
 export function formatHtml(src: string, o: { indent: string }): Out {
   if (src.trim() === '') return good('');
   const big = tooBig(src); if (big) return big;
-  return good(layoutHtml(htmlTree(src), o.indent));
+  return guarded(() => good(layoutHtml(htmlTree(src), o.indent)));
 }
 
 /** Block elements that hold only text and inline tags are written on one line; others get their children on indented lines. */
@@ -279,7 +283,7 @@ export function minifyHtml(src: string): Out {
   const big = tooBig(src); if (big) return big;
   type P = { kind: 'text' | 'inline' | 'block' | 'keep'; s: string };
   const parts: P[] = [];
-  const walk = (kids: HNode[], after: HNode | null) => {
+  const walk = (kids: HNode[]) => {
     for (const n of kids) {
       if (n.type === 'text') { const last = parts[parts.length - 1]; if (last?.kind === 'text') last.s += n.text; else parts.push({ kind: 'text', s: n.text }); }
       else if (n.type === 'comment') { if (/^<!--\[if/i.test(n.text)) parts.push({ kind: 'block', s: n.text }); }
@@ -288,14 +292,14 @@ export function minifyHtml(src: string): Out {
       else {
         const inl = INLINE.has(n.name.toLowerCase());
         parts.push({ kind: inl ? 'inline' : 'block', s: n.open });
-        walk(n.children, n);
+        walk(n.children);
         const c = closeTag(n);
         if (c) parts.push({ kind: inl ? 'inline' : 'block', s: c });
       }
     }
-    void after;
   };
-  walk(htmlTree(src).children, null);
+  const err = guarded(() => { walk(htmlTree(src).children); return good(''); });
+  if (!err.ok) return err;
   let out = '';
   parts.forEach((p, i) => {
     if (p.kind !== 'text') { out += p.s; return; }

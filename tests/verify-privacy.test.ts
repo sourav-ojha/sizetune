@@ -36,6 +36,8 @@ describe('verify-privacy: real build', () => {
       else if (/_astro\/BarcodeTool\./.test(line)) expect(line, line).toMatch(/: external-urlx1$/); // the xmlns of the downloadable SVG
       else if (/_astro\/WhatsAppTool\./.test(line)) expect(line, line).toMatch(/: external-urlx1$/); // the https://wa.me/ prefix of the generated link text
       else if (/_astro\/LatexTool\./.test(line)) expect(line, line).toMatch(/: fetchx28 dyn-importx1 external-urlx8$/); // KaTeX's fetch() token method, its own assets import, XML namespaces
+      else if (/_astro\/DataConverter\./.test(line)) expect(line, line).toMatch(/: dyn-importx3$/); // the lazy imports of papaparse and yaml
+      else if (/_astro\/papaparse\.min\./.test(line)) expect(line, line).toMatch(/: xhrx1$/); // papaparse's URL downloader, never used on pasted text
       else if (/_astro\/es\./.test(line)) expect(line, line).toMatch(/: external-urlx1$/); // pdf-lib's default Producer string (overwritten before saving)
       else expect(line, line).toMatch(/no flagged primitives/);
     }

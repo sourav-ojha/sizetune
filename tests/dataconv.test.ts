@@ -155,6 +155,13 @@ describe('input checks (AC-5)', () => {
   });
 });
 
+describe('robustness', () => {
+  it('data nested far too deeply is a message, not a crash or a "could not load" error', async () => {
+    const r = await run('<a>'.repeat(60_000) + '</a>'.repeat(60_000), 'xml', 'json');
+    expect(!r.ok && r.error).toMatch(/nested too deeply/);
+  });
+});
+
 describe('dependencies (AC-12)', () => {
   it('package.json has no xlsx, and the added libraries are the permissively licensed ones', () => {
     const pkg = JSON.parse(readFileSync('package.json', 'utf8'));

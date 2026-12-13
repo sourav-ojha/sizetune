@@ -311,6 +311,7 @@ export async function convert(input: string, from: Format, to: Format, options: 
     return { ok: true, output, notes };
   } catch (e) {
     if (e instanceof ConvError) return { ok: false, error: e.message, output: '' };
+    if (e instanceof RangeError) return { ok: false, error: 'This is nested too deeply to convert.', output: '' };
     return { ok: false, error: 'Could not load the converter, reload and try again.', output: '' };
   }
 }
