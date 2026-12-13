@@ -51,3 +51,27 @@ describe('tools data (FEATURE-012)', () => {
     }
   });
 });
+
+describe('barcode and WhatsApp pages (FEATURE-066 AC-10)', () => {
+  it('each has a hub entry, a real page, two or more related tools, and a title and description of its own', () => {
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+    for (const href of ['/barcode-generator/', '/whatsapp-link-generator/']) {
+      const t = TOOLS.find((x) => x.href === href);
+      expect(t, href).toBeDefined();
+      expect(t!.family).toBe('generators');
+      expect(existsSync(pageFile(href)), href).toBe(true);
+      expect(relatedTools(href).length, href).toBeGreaterThanOrEqual(2);
+      const src = readFileSync(pageFile(href), 'utf8');
+      const pageTitle = src.match(/const title =\s*'([^']+)'/)?.[1];
+      const pageDesc = src.match(/const description =\s*'([^']+)'/)?.[1];
+      expect(pageTitle && pageDesc, href).toBeTruthy();
+      expect(titles.has(pageTitle!) || descriptions.has(pageDesc!)).toBe(false);
+      titles.add(pageTitle!); descriptions.add(pageDesc!);
+      expect(src).toContain('webApplicationLd(');
+      expect(src).toContain('<Hero');
+    }
+    const others = readdirSync('src/pages').filter((f) => f.endsWith('.astro') && !/^(barcode|whatsapp-link)-generator/.test(f)).map((f) => readFileSync(`src/pages/${f}`, 'utf8'));
+    for (const t of titles) expect(others.some((o) => o.includes(`'${t}'`))).toBe(false);
+  });
+});

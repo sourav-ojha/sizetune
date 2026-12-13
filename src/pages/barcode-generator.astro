@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import BarcodeTool from '../components/BarcodeTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'Barcode Generator: Code 128 and EAN-13 | SizeTune';
+const description =
+  'Make a Code 128 or EAN-13 barcode for a product or stock code and download it as PNG or SVG. The check digit is added for you. Made in your browser.';
+const jsonLd = webApplicationLd('SizeTune: barcode generator', '/barcode-generator/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/barcode-generator/" jsonLd={jsonLd}>
+  <Hero badge="Free · Made on this device · No sign-up" title="Barcode generator" lead="Make a Code 128 or EAN-13 barcode for a product, shelf or stock code, then download it as a PNG or an SVG. The barcode is drawn in your browser, so the code you type is never sent anywhere." />
+
+  <BarcodeTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This generator runs inside your browser, so it will not work while JavaScript is turned off. Enable JavaScript and
+      reload to make a barcode. The notes below explain which type to choose.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>Which barcode type to choose</h2>
+    <ul>
+      <li><strong>Code 128.</strong> The general-purpose choice for internal codes. It holds letters, digits and common punctuation, so it suits stock numbers, shelf labels, parcel references and asset tags. A value made only of an even number of digits is packed in pairs, which makes the barcode noticeably shorter.</li>
+      <li><strong>EAN-13.</strong> The retail barcode printed on packaged goods. It holds exactly 13 digits, the last of which is a check digit. A shop's scanner and a marketplace will only accept numbers that were issued to you, so use EAN-13 for a product that is really sold at retail, and Code 128 for everything else.</li>
+    </ul>
+
+    <h2>How to make a barcode</h2>
+    <ol>
+      <li>Pick the barcode type.</li>
+      <li>Type the code. For EAN-13 you can type the first 12 digits and the check digit is added for you, or type all 13 and the page checks them. If the last digit is wrong, the page tells you which digit it should be.</li>
+      <li>Check the preview, then choose Download PNG or Download SVG.</li>
+    </ol>
+
+    <h2>Printing and scanning tips</h2>
+    <ul>
+      <li>Keep the white margin on both sides. A scanner needs that empty space to find where the bars begin.</li>
+      <li>Print dark bars on a light background and do not stretch the barcode in one direction only. Changing the height is fine, but changing the width can make the bars too thin to read.</li>
+      <li>An SVG stays sharp at any size, so use it for labels and design files. A PNG is easier to paste into a document or a spreadsheet.</li>
+      <li>Always scan a printed copy with the scanner or phone app that will be used for real, before you print a whole sheet of labels.</li>
+    </ul>
+
+    <h2>What this page does not do</h2>
+    <p>
+      It makes one barcode at a time. It does not make a batch of barcodes or a ZIP file of them, and it does not
+      register a number with any retail body, so an EAN-13 made here is a valid pattern but not a number that belongs to
+      you. If you need a QR code instead, use the{' '}<a href="/qr-code-generator/">QR code generator</a>.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is the code I type uploaded?</h3>
+    <p>
+      No. The barcode is drawn in your browser and is gone when you close or reload the page. Read the{' '}<a href="/privacy/">privacy page</a> for details.
+    </p>
+    <h3>Why does Code 128 refuse some characters?</h3>
+    <p>
+      This page encodes plain ASCII: letters, digits, spaces and the usual punctuation. Accented letters and other
+      scripts are not part of that set, so the page names the character it cannot encode and you can replace it.
+    </p>
+    <h3>Why was a digit added to my EAN-13 number?</h3>
+    <p>
+      The last digit of an EAN-13 number is a check digit worked out from the other twelve. It lets a scanner notice a
+      misread. When you type 12 digits, the page adds the correct one.
+    </p>
+  </Prose>
+  <RelatedTools path="/barcode-generator/" />
+</Base>
