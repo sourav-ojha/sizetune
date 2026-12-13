@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-055
 opportunity: OPP-082
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -106,3 +107,8 @@ No new data or trust boundary.
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-1, AC-2 e2e; AC-3 build check; `CI=1 pnpm run verify`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-13 | feat/feature-055-reverse-and-generic-converters-jpg-to-pn | AC-1, AC-2, AC-3 | none | Owner review of copy; Search Console impressions per new URL | Tier T1, no sub-agents, so no independent review. 5 pages: jpg-to-png, png-to-jpeg, webp-to-png, jpeg-to-jpg, image-to-jpg. Data-driven (src/data/converterPages.ts, src/components/ConverterPage.astro); image-to-jpg reuses AvifTool (now takes a label prop) so it also reads AVIF and JFIF. Rulings: unresolved slugs took the spec Suggestion; the JPG to KB part of OPP-082 is out of scope per section 14 (compression to KB), so it has no page; HEIC, ICO and SVG pages are not added and are only named as refused (OPP-002 and OPP-065 have not shipped, so there is nothing to cross-link yet). Sizes quoted in copy were measured by encoding repo fixtures with sharp at quality 85 and are written as "about". Transparency to JPEG is white by default and stated on the PNG to JPEG and any-image pages; animated sources use the first frame, stated on the pages. |
