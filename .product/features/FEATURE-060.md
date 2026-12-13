@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-060
 opportunity: OPP-021
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -154,3 +155,8 @@ The file is read locally and never uploaded (CSP `connect-src 'none'`). The tool
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-1, AC-2, AC-7, AC-9, AC-10, AC-12 as unit tests on `src/lib/strip-metadata.ts` using fixtures (build EXIF fixtures in code); AC-3, AC-5, AC-6 via `CI=1 pnpm run verify` and `tests/tools-data.test.ts`; AC-4, AC-8, AC-11 by a Playwright check on the built page.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-13 | feat/feature-060-image-metadata-exif-remover | AC-1 to AC-12 | none | Owner review of copy; manual check of NFR-2 (5 MB JPEG under 2 s) on a mid-range laptop; Search Console impressions for /remove-exif-data/; `pi transition OPP-021 Implemented` (pending, pi not run) | Tier T1, no new dependency. Section 18 decisions taken per the spec Suggestions: lossless segment strip, re-encode (canvas via the engine, JPEG quality 95) only for a JPEG whose orientation tag is not 1; ICC colour profiles kept; original file name kept with a warning on the page; family `convert`. New: src/lib/strip-metadata.ts (JPEG, PNG, WebP stripping and `listMetadata` for the before and after scan), src/components/ExifTool.tsx, src/pages/remove-exif-data.astro, `inspectSize` now also returns `orientation`. Orientation handling covers JPEG only, the only format where the engine reads the tag. JPEG output drops bytes after EOI (for example a motion-photo video trailer). Tests: tests/strip-metadata.test.ts (AC-1, 2, 7, 10, 12), tests/remove-exif-route.test.ts (AC-5, 6), e2e/remove-exif.spec.ts (AC-2, 3, 4, 8, 9, 10, 11) plus the page in the axe list. Implementation was written before its unit tests (not strict test-first); the tests were then checked against real fixtures. No independent reviewer (single agent). Verification: `pnpm test` exit 0 (1339), `CI=1 pnpm run test:e2e` exit 0 (608), `astro check` 0 errors, `verify:html`, `verify:html:strict`, `verify:privacy` exit 0. Ads e2e not run. |
