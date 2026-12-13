@@ -5,11 +5,13 @@ import { EngineError, getLimits, inspectSize, MAX_CANVAS_PIXELS } from './tool/e
 import { formatCap, formatDims } from './tool/format';
 import { SNIFF_BYTES, sniffImage } from './tool/sniff';
 import { btnPrimary, btnSecondary, btnToggleOff, btnToggleOn, fieldsetCls, hintCls, inputCls, labelCls, legendCls, panelCls } from './tool/ui';
-import { BORDER_MAX_PX, LOGO_SIZE_RANGE_PCT, blackAndWhite, borderedSize, grayscale, logoBox, pixelArt, type LogoPosition, type Pixels } from '../lib/effects';
+import { ADJUST_RANGE, BORDER_MAX_PX, LOGO_SIZE_RANGE_PCT, adjustBrightness, adjustContrast, blackAndWhite, borderedSize, deepFry, grayscale, logoBox, motionBlur, pixelArt, type LogoPosition, type Pixels } from '../lib/effects';
 
 class PickError extends Error {}
 interface Pic { id: number; bitmap: ImageBitmap; name: string }
-type Effect = 'none' | 'gray' | 'bw' | 'pixel';
+type Effect = 'none' | 'gray' | 'bw' | 'pixel' | 'motion' | 'fry';
+/** What a landing page opens with (FEATURE-057): the effect that is selected and the starting contrast, brightness and effect strength. */
+export interface EffectsStart { effect?: Effect; contrast?: number; brightness?: number }
 type Slot = 'photo' | 'logo';
 
 const BORDER_COLORS = [['#ffffff', 'White'], ['#111827', 'Black'], ['#9ca3af', 'Grey'], ['#0f766e', 'Teal'], ['#b91c1c', 'Red'], ['#1d4ed8', 'Blue']] as const;
@@ -17,7 +19,7 @@ const POSITIONS: ReadonlyArray<readonly [LogoPosition, string]> = [['br', 'Botto
 const PALETTES = [['256', 'Full colour'], ['16', '16 shades per colour'], ['8', '8 shades per colour'], ['4', '4 shades per colour']] as const;
 
 /** Adds an effect, a border and a logo to a photo, then saves it or sends it to the KB resizer on this page. Everything runs in the browser. */
-export default function EffectsTool() {
+export default function EffectsTool({ start }: { start?: EffectsStart } = {}) {
   const photoInput = useRef<HTMLInputElement>(null);
   const logoInput = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -28,7 +30,11 @@ export default function EffectsTool() {
   const [photo, setPhoto] = useState<Pic | null>(null);
   const [logo, setLogo] = useState<Pic | null>(null);
   const [errors, setErrors] = useState<Record<Slot, string | null>>({ photo: null, logo: null });
-  const [effect, setEffect] = useState<Effect>('none');
+  const [effect, setEffect] = useState<Effect>(start?.effect ?? 'none');
+  const [contrast, setContrast] = useState(String(start?.contrast ?? 0));
+  const [brightness, setBrightness] = useState(String(start?.brightness ?? 0));
+  const [blur, setBlur] = useState('30');
+  const [fry, setFry] = useState('60');
   const [threshold, setThreshold] = useState('128');
   const [chunk, setChunk] = useState('10');
   const [palette, setPalette] = useState('16');
@@ -78,18 +84,23 @@ export default function EffectsTool() {
 
   // The photo with its effect. Kept until the photo or an effect setting changes, so moving the border or logo does not redo it.
   const effectCanvas = (p: Pic): HTMLCanvasElement => {
-    const key = `${p.id}|${effect}|${threshold}|${chunk}|${palette}`;
+    const key = `${p.id}|${effect}|${threshold}|${chunk}|${palette}|${contrast}|${brightness}|${blur}|${fry}`;
+    const adjusted = Number(contrast) !== 0 || Number(brightness) !== 0;
     if (effected.current?.key === key) return effected.current.canvas;
     const c = document.createElement('canvas');
     c.width = p.bitmap.width; c.height = p.bitmap.height;
-    const ctx = c.getContext('2d', { willReadFrequently: effect !== 'none' })!;
+    const ctx = c.getContext('2d', { willReadFrequently: effect !== 'none' || adjusted })!;
     ctx.drawImage(p.bitmap, 0, 0);
-    if (effect !== 'none') {
+    if (effect !== 'none' || adjusted) {
       const d = ctx.getImageData(0, 0, c.width, c.height);
       const px: Pixels = { width: d.width, height: d.height, data: d.data };
+      adjustBrightness(px, Number(brightness));
+      adjustContrast(px, Number(contrast));
       if (effect === 'gray') grayscale(px);
       else if (effect === 'bw') blackAndWhite(px, Number(threshold));
-      else pixelArt(px, Math.max(2, Math.round((Number(chunk) * Math.max(c.width, c.height)) / 400)), Number(palette));
+      else if (effect === 'motion') motionBlur(px, Math.round((Number(blur) * Math.max(c.width, c.height)) / 1000));
+      else if (effect === 'fry') deepFry(px, Number(fry));
+      else if (effect === 'pixel') pixelArt(px, Math.max(2, Math.round((Number(chunk) * Math.max(c.width, c.height)) / 400)), Number(palette));
       ctx.putImageData(d, 0, 0);
     }
     effected.current = { key, canvas: c };
@@ -118,7 +129,7 @@ export default function EffectsTool() {
       logoInfo = JSON.stringify(lb);
     }
     setInfo({ w: B.w, h: B.h, logo: logoInfo });
-  }, [photo, logo, effect, threshold, chunk, palette, border, borderColor, position, logoSize]);
+  }, [photo, logo, effect, threshold, chunk, palette, contrast, brightness, blur, fry, border, borderColor, position, logoSize]);
 
   const toBlob = (kind: 'png' | 'jpg') => new Promise<Blob | null>((resolve) => {
     const c = canvasRef.current;
@@ -191,9 +202,18 @@ export default function EffectsTool() {
               <div className="order-1 space-y-4 lg:order-2">
                 <fieldset className={fieldsetCls}>
                   <legend className={legendCls}>Effect</legend>
-                  <div className="flex flex-wrap gap-2">{effBtn('none', 'None')}{effBtn('gray', 'Grayscale')}{effBtn('bw', 'Black and white')}{effBtn('pixel', 'Pixel art')}</div>
+                  <div className="flex flex-wrap gap-2">{effBtn('none', 'None')}{effBtn('gray', 'Grayscale')}{effBtn('bw', 'Black and white')}{effBtn('pixel', 'Pixel art')}{effBtn('motion', 'Motion blur')}{effBtn('fry', 'Deep fry')}</div>
+                </fieldset>
+                <fieldset className={fieldsetCls}>
+                  <legend className={legendCls}>Adjust</legend>
+                  <div className="space-y-4">
+                    {slider('contrast', 'Contrast', contrast, setContrast, ADJUST_RANGE[0], ADJUST_RANGE[1])}
+                    {slider('brightness', 'Brightness', brightness, setBrightness, ADJUST_RANGE[0], ADJUST_RANGE[1])}
+                  </div>
                 </fieldset>
                 {effect === 'bw' && slider('threshold', 'Black and white cut-off', threshold, setThreshold, 1, 254)}
+                {effect === 'motion' && slider('blur', 'Blur length', blur, setBlur, 1, 100)}
+                {effect === 'fry' && slider('fry', 'Deep fry strength', fry, setFry, 1, 100)}
                 {effect === 'pixel' && (
                   <>
                     {slider('chunk', 'Pixel size', chunk, setChunk, 2, 40)}

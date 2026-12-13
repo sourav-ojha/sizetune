@@ -34,6 +34,66 @@ export function pixelArt(img: Pixels, block: number, levels: number): void {
   posterize(img, levels);
 }
 
+/** Range of the contrast and brightness sliders (and of the strength sliders for the fun effects, which use 0 to the upper end). */
+export const ADJUST_RANGE: [number, number] = [-100, 100];
+const limit = (v: number, lo: number, hi: number) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : 0);
+
+/** Contrast from -100 to 100 (0 changes nothing). Standard formula: factor = 259 (c + 255) / (255 (259 - c)) with c = amount x 2.55, then every colour channel moves away from (or towards) the middle grey 128 by that factor. Transparency is left alone. */
+export function adjustContrast(img: Pixels, amount: number): void {
+  const c = limit(amount, ADJUST_RANGE[0], ADJUST_RANGE[1]) * 2.55;
+  if (c === 0) return;
+  const f = (259 * (c + 255)) / (255 * (259 - c)), d = img.data;
+  for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) d[i + k] = f * (d[i + k] - 128) + 128;
+}
+
+/** Brightness from -100 to 100: adds amount x 2.55 to every colour channel (-100 gives black, 100 gives white). Transparency is left alone. */
+export function adjustBrightness(img: Pixels, amount: number): void {
+  const add = limit(amount, ADJUST_RANGE[0], ADJUST_RANGE[1]) * 2.55;
+  if (add === 0) return;
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) d[i + k] += add;
+}
+
+/** Largest motion blur length, in pixels. */
+export const MOTION_BLUR_MAX_PX = 200;
+
+/** Horizontal motion blur: each colour becomes the average of the pixels within `length` / 2 (rounded down) on either side, in its own row. Transparent pixels do not lend their colour (the average is weighted by opacity) and every pixel keeps its own opacity. */
+export function motionBlur(img: Pixels, length: number): void {
+  const r = Math.floor(limit(length, 1, MOTION_BLUR_MAX_PX) / 2);
+  if (r < 1) return;
+  const { width: w, height: h, data: d } = img;
+  const out = new Uint8ClampedArray(w * 3);
+  for (let y = 0; y < h; y++) {
+    const row = y * w * 4;
+    let s0 = 0, s1 = 0, s2 = 0, sa = 0;
+    const add = (x: number, sign: number) => { const o = row + x * 4, a = d[o + 3]; s0 += sign * d[o] * a; s1 += sign * d[o + 1] * a; s2 += sign * d[o + 2] * a; sa += sign * a; };
+    for (let x = 0; x < Math.min(w, r); x++) add(x, 1); // window of pixel 0 is [0, r]; the loop below adds x + r
+    for (let x = 0; x < w; x++) {
+      if (x + r < w) add(x + r, 1);
+      if (x - r - 1 >= 0) add(x - r - 1, -1);
+      const o = x * 3;
+      if (sa > 0) { out[o] = Math.round(s0 / sa); out[o + 1] = Math.round(s1 / sa); out[o + 2] = Math.round(s2 / sa); }
+      else { out[o] = d[row + x * 4]; out[o + 1] = d[row + x * 4 + 1]; out[o + 2] = d[row + x * 4 + 2]; }
+    }
+    for (let x = 0; x < w; x++) { d[row + x * 4] = out[x * 3]; d[row + x * 4 + 1] = out[x * 3 + 1]; d[row + x * 4 + 2] = out[x * 3 + 2]; }
+  }
+}
+
+/** The "deep fried" meme look: `intensity` from 0 (nothing) to 100 raises saturation, pushes contrast, warms the colours and crushes the palette to a few flat levels. Transparency is left alone. */
+export function deepFry(img: Pixels, intensity: number): void {
+  const t = limit(intensity, 0, 100) / 100;
+  if (t === 0) return;
+  const d = img.data, sat = 1 + 2 * t;
+  for (let i = 0; i < d.length; i += 4) {
+    const y = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+    d[i] = y + (d[i] - y) * sat + 40 * t;
+    d[i + 1] = y + (d[i + 1] - y) * sat + 10 * t;
+    d[i + 2] = y + (d[i + 2] - y) * sat - 30 * t;
+  }
+  adjustContrast(img, 70 * t);
+  posterize(img, 2 + 254 * (1 - t) ** 2);
+}
+
 /** Largest border, in pixels, that is offered. */
 export const BORDER_MAX_PX = 500;
 
