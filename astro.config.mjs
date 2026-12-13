@@ -31,5 +31,6 @@ export default defineConfig({
       ],
     },
   },
-  vite: { plugins: [tailwindcss()] },
+  // Font files stay files: a small one would be inlined into the CSS as a data: URL, which the CSP (font-src 'self') blocks.
+  vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: (file) => (/\.(woff2?|ttf)$/.test(file) ? false : undefined) } },
 });

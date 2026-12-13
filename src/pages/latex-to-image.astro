@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import LatexTool from '../components/LatexTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'LaTeX to Image: Equation to PNG or SVG | SizeTune';
+const description =
+  'Type a LaTeX equation, see it rendered as you type and download it as a PNG or SVG for slides and documents. Made in your browser, never sent anywhere.';
+const jsonLd = webApplicationLd('SizeTune: LaTeX to image', '/latex-to-image/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/latex-to-image/" jsonLd={jsonLd}>
+  <Hero badge="Free · Your text stays on this device · No sign-up" title="LaTeX to image" lead="Type a LaTeX equation, check the preview, and download it as a PNG or an SVG to paste into slides or a document. It is drawn in your browser, so what you type is never sent anywhere." />
+
+  <LatexTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This tool runs inside your browser, so it will not work while JavaScript is turned off. Enable JavaScript and
+      reload to render an equation. The notes below explain what you can type.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>What you can type</h2>
+    <p>
+      Type one equation or expression in LaTeX maths notation, without the dollar signs around it. For example
+      <code>x^2 + y^2 = z^2</code>, <code>\frac{'{a}{b}'}</code>, <code>\sqrt{'{x}'}</code> or <code>\sum_{'{i=1}'}^{'{n}'} i</code>. The preview
+      updates as you type. The page renders maths with KaTeX, which covers the usual symbols, fractions, roots, sums,
+      integrals, matrices and Greek letters.
+    </p>
+    <p>
+      It is not a full LaTeX system. Whole documents, packages and drawing tools such as TikZ are not supported, and
+      commands that make links or load pictures are refused on purpose.
+    </p>
+
+    <h2>PNG or SVG</h2>
+    <ul>
+      <li><strong>PNG.</strong> A fixed-size picture that works everywhere, with a transparent background and black text. Choose a scale of 2x or more for slides and print, so it stays sharp when enlarged.</li>
+      <li><strong>SVG.</strong> A vector file that stays sharp at any size. The maths inside it is drawn with the same fonts as the preview, which are embedded in the file. Web browsers show it correctly, but many drawing programs and some document and slide tools ignore this kind of SVG, so a PNG is the safer choice for those. Some browsers cannot save the PNG; the page says so and the SVG still works.</li>
+    </ul>
+
+    <h2>If something does not render</h2>
+    <p>
+      A message under the box names the part that could not be read, such as an unknown command or a brace that was not
+      closed. Fix that part and the preview comes back. A very long expression scrolls sideways in the preview box and
+      is saved at its full width.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is my equation uploaded?</h3>
+    <p>
+      No. The equation is drawn and saved in your browser and is gone when you close or reload the page. Read the <a href="/privacy/">privacy page</a> for details.
+    </p>
+    <h3>Why is the background transparent?</h3>
+    <p>
+      So the equation sits on any slide or page colour. Black text on a dark background is hard to read, so place it
+      on a light one, or add a white box behind it in your document.
+    </p>
+  </Prose>
+  <RelatedTools path="/latex-to-image/" />
+</Base>

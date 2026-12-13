@@ -32,6 +32,7 @@ describe('verify-privacy: real build', () => {
       if (/_astro\/client\./.test(line)) expect(line, line).toMatch(/: dyn-importx1$/);
       else if (/_astro\/preact\./.test(line)) expect(line, line).toMatch(/: external-urlx6$/);
       else if (/_astro\/QrTool\./.test(line)) expect(line, line).toMatch(/: external-urlx2$/);
+      else if (/_astro\/LatexTool\./.test(line)) expect(line, line).toMatch(/: fetchx28 dyn-importx1 external-urlx8$/); // KaTeX's fetch() token method, its own assets import, XML namespaces
       else expect(line, line).toMatch(/no flagged primitives/);
     }
   });
