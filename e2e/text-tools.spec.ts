@@ -68,3 +68,91 @@ test('AC-4: using every tool makes no request that carries the text', async ({ p
   expect(seen.filter((s) => /secret-sentence-xyz/i.test(s))).toEqual([]);
   expect(seen.filter((s) => !s.includes(new URL(page.url()).origin))).toEqual([]);
 });
+
+// FEATURE-065
+test('FEATURE-065: remove duplicates, sort and copy work from the tabs', async ({ page }) => {
+  await page.getByTestId('kit-in').fill('b\na\nb\nA');
+  await page.getByTestId('dedupe-case').uncheck();
+  await expect(page.getByTestId('dedupe-out')).toHaveValue('b\na');
+  await expect(page.getByTestId('dedupe-note')).toContainText('2 lines removed');
+  await page.getByTestId('kit-tab-sort').click();
+  await page.getByTestId('kit-in').fill('10\n9\n2');
+  await page.getByTestId('sort-az').click();
+  await expect(page.getByTestId('sort-out')).toHaveValue('10\n2\n9');
+  await page.getByTestId('sort-numeric').click();
+  await expect(page.getByTestId('sort-out')).toHaveValue('2\n9\n10');
+});
+
+test('FEATURE-065: diff, replace with a bad pattern, slug and reading time', async ({ page }) => {
+  await page.getByTestId('kit-tab-diff').click();
+  await page.getByTestId('kit-in').fill('one\ntwo\nthree');
+  await page.getByTestId('diff-b').fill('one\n2\nthree');
+  await expect(page.getByTestId('diff-note')).toContainText('1 line removed, 1 line added');
+  await expect(page.locator('[data-diff="remove"]')).toHaveText('- two');
+  await page.getByTestId('diff-b').fill('one\ntwo\nthree');
+  await expect(page.getByTestId('diff-note')).toHaveText('No differences');
+
+  await page.getByTestId('kit-tab-replace').click();
+  await page.getByTestId('kit-in').fill('cat Cat concat');
+  await page.getByTestId('replace-find').fill('cat');
+  await page.getByTestId('replace-with').fill('dog');
+  await page.getByTestId('replace-word').check();
+  await expect(page.getByTestId('replace-out')).toHaveValue('dog Cat concat');
+  await page.getByTestId('replace-case').uncheck();
+  await expect(page.getByTestId('replace-out')).toHaveValue('dog dog concat');
+  await page.getByTestId('replace-case').check();
+  await expect(page.getByTestId('replace-out')).toHaveValue('dog Cat concat');
+  await expect(page.getByTestId('replace-note')).toContainText('1 replacement made');
+  await page.getByTestId('replace-regex').check();
+  await page.getByTestId('replace-find').fill('(');
+  await expect(page.getByTestId('replace-note')).toHaveText('That pattern is not valid');
+  await expect(page.getByTestId('replace-out')).toHaveValue('cat Cat concat');
+
+  await page.getByTestId('kit-tab-slug').click();
+  await page.getByTestId('kit-in').fill('  Héllo, Wörld!! 2026  ');
+  await expect(page.getByTestId('slug-out')).toHaveValue('hello-world-2026');
+
+  await page.getByTestId('kit-tab-time').click();
+  await page.getByTestId('kit-in').fill(Array(400).fill('word').join(' '));
+  await expect(page.getByTestId('time-silent')).toHaveText('2 minutes');
+  await expect(page.getByTestId('time-result')).toContainText('200 words a minute');
+});
+
+test('FEATURE-065: repeat caps the count and reverse keeps the emoji whole', async ({ page }) => {
+  await page.getByTestId('kit-tab-repeat').click();
+  await page.getByTestId('kit-in').fill('ab');
+  await page.getByTestId('repeat-times').fill('3');
+  await expect(page.getByTestId('repeat-out')).toHaveValue('ab ab ab');
+  await page.getByTestId('repeat-times').fill('5000');
+  await expect(page.getByTestId('repeat-note')).toContainText('the limit is 1,000 copies');
+  await page.getByTestId('kit-tab-reverse').click();
+  await page.getByTestId('kit-in').fill('a👍b');
+  await expect(page.getByTestId('reverse-out')).toHaveValue('b👍a');
+});
+
+test('FEATURE-065 AC-12: tabs move with arrow keys and every control has a name', async ({ page }) => {
+  const first = page.getByTestId('kit-tab-dedupe');
+  await first.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByTestId('kit-tab-sort')).toBeFocused();
+  await expect(page.getByTestId('kit-tab-sort')).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('End');
+  await expect(page.getByTestId('kit-tab-time')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByTestId('kit-tab-dedupe')).toBeFocused();
+  await page.keyboard.press('Tab'); // into the panel
+  await expect(page.getByTestId('kit-in')).toBeFocused();
+  await expect(page.getByRole('tablist', { name: 'More text tools' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Lines to clean' })).toBeVisible();
+});
+
+test('FEATURE-065 AC-2: the new tools send no request carrying the text', async ({ page }) => {
+  const seen: string[] = [];
+  page.on('request', (r) => { seen.push(`${r.method()} ${r.url()} ${r.postData() ?? ''}`); });
+  for (const t of ['dedupe', 'sort', 'diff', 'replace', 'repeat', 'reverse', 'slug', 'time']) {
+    await page.getByTestId(`kit-tab-${t}`).click();
+    await page.getByTestId('kit-in').fill('secret-line-xyz');
+  }
+  expect(seen.filter((s) => /secret-line-xyz/i.test(s))).toEqual([]);
+  expect(seen.filter((s) => !s.includes(new URL(page.url()).origin))).toEqual([]);
+});

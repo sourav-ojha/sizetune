@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-065
 opportunity: OPP-062
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -145,3 +146,8 @@ No new data or trust boundary. Text stays in page memory and is not stored or se
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-3 to AC-11 as unit tests on the pure functions; AC-1, AC-13 via `tests/tools-data.test.ts` and `tests/text-page.test.ts`; AC-2 via `pnpm run verify:privacy`; AC-12 manual keyboard pass or e2e; `CI=1 pnpm run verify`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-14 | feat/feature-065-text-toolkit-extension-remove-duplicate- | AC-1 to AC-13 | none | `pi transition OPP-062 Implemented` pending (pi not run); Search Console check after 28 days; manual keyboard pass beyond the e2e arrow-key test | Tier T1, no new dependency. Rulings (spec Suggestions taken): hand-written line-level LCS diff (cap 500,000 characters per side and about 4M compared cells); regular-expression option included with limits (text up to 20,000 characters, pattern up to 200 characters, nested-repeat patterns such as `(a+)+` refused as invalid); reading time 200 silent and 130 aloud, rounded up; tabs layout under "More text tools". Copy uses `execCommand` with a selected textarea because `verify:privacy` forbids `navigator.clipboard`. Page title, description and hub blurb updated. |
