@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-053
 opportunity: OPP-080
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -112,3 +113,8 @@ No new data or trust boundary; files stay in the browser.
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-1 e2e per page; AC-2 and AC-4 unit or build tests; `CI=1 pnpm run verify`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-13 | feat/feature-053-exact-size-ladder-pages-extends-opp-001- | AC-1, AC-2, AC-3, AC-4 | none | Measured result (real source and output sizes) per page, as FR-2 words it; batch gate threshold in impressions (unset); confirm 1mb/2mb slugs with owner; Search Console impressions gate the next tranche | Tranche 1 only (7 pages). Data-driven template (src/data/sizeLadder.ts). 1 MB = 1000 KB, 2 MB = 2000 KB. Example stories on pages are labelled illustrations, not measurements. Related blocks of the 20, 50 and 100 KB pages now list their ladder neighbours. Rulings: batch gate threshold and slugs took the spec Suggestion. |
