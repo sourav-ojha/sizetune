@@ -2,8 +2,8 @@
 type: opportunity-registry
 last_research: 2026-12-07
 review_mode: independent
-decision_count: 62
-decision_head: d022948ed747
+decision_count: 88
+decision_head: ea025be6ca3c
 ---
 # Opportunities
 
@@ -242,23 +242,23 @@ Widened pass: 12 candidates considered, 2 admitted (OPP-078, OPP-079), 10 droppe
 | OPP-010 | Localised pages for other languages | Discovered | 55 | Low | Needs evidence | L | 2026-11-17 | - |
 | OPP-011 | Exam-form preset pack with a pixel, KB and file-type compliance check | Deferred | 63 | Low | Needs evidence | M | 2026-11-17 | - |
 | OPP-012 | Client-side image format converters (WebP and PNG to JPG) | Implemented | 57 | Low | Needs evidence | S | 2026-11-17 | FEATURE-006 |
-| OPP-013 | Client-side image-to-PDF and JPG-to-PDF | Discovered | 53 | Low | Backlog | M | 2026-11-17 | - |
+| OPP-013 | Client-side image-to-PDF and JPG-to-PDF | Ready for Implementation | 53 | Low | Backlog | M | 2026-12-13 | FEATURE-058 |
 | OPP-014 | Image rotator and flipper | Implemented | 50 | Low | Backlog | S | 2026-11-17 | FEATURE-007 |
 | OPP-015 | "Will this file pass?" image checker (format, KB, pixels, type) | Implemented | 60 | Low | Needs evidence | M | 2026-11-17 | FEATURE-008 |
 | OPP-016 | Social media (Instagram, LinkedIn, YouTube) image resizers | Implemented | 46 | Low | Backlog | S | 2026-11-17 | FEATURE-009 |
 | OPP-017 | Favicon and app icon generator | Implemented | 49 | Low | Backlog | M | 2026-11-18 | FEATURE-010 |
 | OPP-018 | Print-unit and DPI controls (cm, inch, mm plus KB) | Implemented | 62 | Low | Needs evidence | S | 2026-11-18 | FEATURE-013 |
-| OPP-019 | PDF page tools: merge, split, extract pages, rotate, page numbers | Discovered | 51 | Low | Backlog | M | 2026-11-17 | - |
+| OPP-019 | PDF page tools: merge, split, extract pages, rotate, page numbers | Ready for Implementation | 51 | Low | Backlog | M | 2026-12-13 | FEATURE-059 |
 | OPP-020 | PDF to JPG or PNG with a KB target | Ready for Implementation | 61 | Low | Needs evidence | M | 2026-11-17 | FEATURE-014 |
-| OPP-021 | Image metadata (EXIF) remover | Discovered | 54 | Low | Backlog | S | 2026-11-17 | - |
-| OPP-022 | Canvas image-edit mini-tools (watermark, add text, blur or pixelate, circle crop, grayscale, side-by-side) | Discovered | 50 | Low | Backlog | M | 2026-11-17 | - |
-| OPP-023 | Instagram grid splitter | Discovered | 53 | Low | Backlog | S | 2026-11-17 | - |
+| OPP-021 | Image metadata (EXIF) remover | Ready for Implementation | 54 | Low | Backlog | S | 2026-12-13 | FEATURE-060 |
+| OPP-022 | Canvas image-edit mini-tools (watermark, add text, blur or pixelate, circle crop, grayscale, side-by-side) | Ready for Implementation | 50 | Low | Backlog | M | 2026-12-13 | FEATURE-061 |
+| OPP-023 | Instagram grid splitter | Ready for Implementation | 53 | Low | Backlog | S | 2026-12-13 | FEATURE-062 |
 | OPP-024 | Image to text (OCR) in the browser | Ready for Implementation | 58 | Low | Needs evidence | M | 2026-11-17 | FEATURE-015 |
-| OPP-025 | Academic grade calculators (CGPA to percentage, SGPA to CGPA, marks percentage, attendance, GPA) | Deferred | 62 | Low | Needs evidence | S | 2026-11-17 | - |
+| OPP-025 | Academic grade calculators (CGPA to percentage, SGPA to CGPA, marks percentage, attendance, GPA) | Approved | 62 | Low | Needs evidence | S | 2026-12-13 | FEATURE-064 |
 | OPP-026 | Finance calculators (SIP, EMI, GST, compound interest) | Deferred | 56 | Low | Needs evidence | M | 2026-11-17 | - |
 | OPP-027 | Date and time calculators (age, days between dates, timestamp converter) | Implemented | 55 | Low | Needs evidence | S | 2026-11-18 | FEATURE-016 |
 | OPP-028 | Text counters and converters (word counter, character counter, case converter, dummy text) | Implemented | 55 | Low | Needs evidence | S | 2026-11-18 | FEATURE-017 |
-| OPP-029 | Developer and encoder converters (base64 image and text, hex to RGBA, JSON formatter, UUID and hash) | Discovered | 51 | Low | Backlog | S | 2026-11-17 | - |
+| OPP-029 | Developer and encoder converters (base64 image and text, hex to RGBA, JSON formatter, UUID and hash) | Ready for Implementation | 51 | Low | Backlog | S | 2026-12-13 | FEATURE-069 |
 | OPP-030 | QR code generator | Implemented | 56 | Low | Needs evidence | M | 2026-11-18 | FEATURE-018 |
 | OPP-031 | In-browser background remover | Approved | 56 | Low | Needs evidence | L | 2026-11-17 | FEATURE-019 |
 | OPP-032 | Small generators: Roman numerals, number to words (rupees), random name picker | Discovered | 53 | Low | Backlog | S | 2026-11-17 | - |
@@ -291,24 +291,32 @@ Widened pass: 12 candidates considered, 2 admitted (OPP-078, OPP-079), 10 droppe
 | OPP-059 | Maths and education calculators workbench (percentage, fraction, average, standard deviation, quadratic, ratio) | Ready for Implementation | 61 | Low | Needs evidence | M | 2026-11-29 | FEATURE-051 |
 | OPP-060 | Everyday money calculators (discount, profit margin and markup, tip split, fuel cost and mileage) | Ready for Implementation | 64 | Low | Needs evidence | S | 2026-11-29 | FEATURE-047 |
 | OPP-061 | Unit converter workbench (length, mass, temperature, area, volume, speed, plus pixel, cm and inch) | Deferred | 58 | Low | Needs evidence | M | 2026-11-29 | - |
-| OPP-062 | Text toolkit extension (remove duplicate lines, sort lines, text diff, find and replace, repeater, reverse, slug, reading time) | Deferred | 58 | Low | Needs evidence | S | 2026-11-29 | - |
-| OPP-063 | Fancy text and social bio generators (Unicode fonts, text to emoji letters, username and bio ideas) | Discovered | 54 | Low | Backlog | S | 2026-11-29 | - |
-| OPP-064 | Data converters and formatters (CSV, JSON, XML, YAML; SQL, HTML formatters; minifiers; URL encode; px to rem) | Deferred | 58 | Low | Needs evidence | M | 2026-11-29 | - |
+| OPP-062 | Text toolkit extension (remove duplicate lines, sort lines, text diff, find and replace, repeater, reverse, slug, reading time) | Ready for Implementation | 58 | Low | Needs evidence | S | 2026-12-13 | FEATURE-065 |
+| OPP-063 | Fancy text and social bio generators (Unicode fonts, text to emoji letters, username and bio ideas) | Ready for Implementation | 54 | Low | Backlog | S | 2026-12-13 | FEATURE-067 |
+| OPP-064 | Data converters and formatters (CSV, JSON, XML, YAML; SQL, HTML formatters; minifiers; URL encode; px to rem) | Ready for Implementation | 58 | Low | Needs evidence | M | 2026-12-13 | FEATURE-068 |
 | OPP-065 | Vector and legacy image converters (SVG to PNG, JPG and PDF; PNG to ICO; TIFF and BMP to JPG; image to SVG trace) | Ready for Implementation | 66 | Low | Needs evidence | M | 2026-11-29 | FEATURE-044 |
 | OPP-066 | Image inspection tools (EXIF viewer and before/after compare slider) | Ready for Implementation | 62 | Low | Needs evidence | S | 2026-11-29 | FEATURE-048 |
-| OPP-067 | Meme maker (canvas text on an image) | Discovered | 48 | Low | Backlog | M | 2026-11-29 | - |
+| OPP-067 | Meme maker (canvas text on an image) | Ready for Implementation | 48 | Low | Backlog | M | 2026-12-13 | FEATURE-070 |
 | OPP-068 | PDF extras (PDF to text and PDF crop) | Approved | 64 | Low | Needs evidence | M | 2026-11-29 | FEATURE-045 |
 | OPP-069 | ZIP maker and unzip in the browser | Ready for Implementation | 61 | Low | Needs evidence | S | 2026-11-29 | FEATURE-049 |
 | OPP-070 | Browser recorders and text to speech (text to speech, screen recorder, voice recorder) | Discovered | 52 | Low | Backlog | S | 2026-11-29 | - |
-| OPP-071 | QR extra modes (vCard, UPI), barcode generator and WhatsApp link generator | Deferred | 59 | Low | Needs evidence | S | 2026-11-29 | - |
+| OPP-071 | QR extra modes (vCard, UPI), barcode generator and WhatsApp link generator | Ready for Implementation | 59 | Low | Needs evidence | S | 2026-12-13 | FEATURE-066 |
 | OPP-072 | SEO and marketing toolkit (meta tags, robots.txt, OG preview, UTM builder, schema JSON-LD, keyword density) | Deferred | 55 | Low | Needs evidence | M | 2026-11-29 | - |
-| OPP-073 | Timers and bookmarkable daily tools (countdown, pomodoro, stopwatch, notepad) | Discovered | 46 | Low | Backlog | S | 2026-11-29 | - |
+| OPP-073 | Timers and bookmarkable daily tools (countdown, pomodoro, stopwatch, notepad) | Ready for Implementation | 46 | Low | Backlog | S | 2026-12-13 | FEATURE-071 |
 | OPP-074 | Income tax, salary and loan workbench (India tax regimes, in-hand salary, EMI amortisation, FD and RD) | Discovered | 50 | Low | Backlog | M | 2026-11-29 | - |
 | OPP-075 | Query-led titles and Hinglish phrasing on existing tool pages (SEO edit, not a new tool) | Ready for Implementation | 72 | Low | Needs evidence | S | 2026-11-29 | FEATURE-043 |
 | OPP-076 | Indonesian exam-season pack (CPNS selfie and document sizes, pas foto 3x4 and 4x6) | Approved | 64 | Low | Needs evidence | M | 2026-11-29 | FEATURE-046 |
-| OPP-077 | Embeddable widget with an attribution link (KB checker or QR) | Discovered | 52 | Low | Backlog | M | 2026-11-29 | - |
+| OPP-077 | Embeddable widget with an attribution link (KB checker or QR) | Approved | 52 | Low | Backlog | M | 2026-12-13 | FEATURE-063 |
 | OPP-078 | Sourced exam photo and signature spec reference (dated, cited, with links to the matching tool) | Deferred | 69 | Low | Needs evidence | M | 2026-12-08 | - |
 | OPP-079 | YouTube thumbnail tool: add a 1280x720 preset beside the 3840x2160 recommendation | Implemented | 62 | Low | Needs evidence | S | 2026-12-08 | FEATURE-052 |
+| OPP-080 | Exact-size ladder pages (extends OPP-001): image to 10, 15, 25, 30, 40 KB and 1, 2 MB first, later 5, 60 to 90, 150, 300, 500 KB | Ready for Implementation | 74 | Low | Needs evidence | M | 2026-12-13 | FEATURE-053 |
+| OPP-081 | Standard-dimension landing pages: 600x600 px, A4, signature 6x2 cm and 50x20 mm, inch and mm sizes not covered by OPP-008 | Ready for Implementation | 72 | Low | Needs evidence | M | 2026-12-13 | FEATURE-054 |
+| OPP-082 | Reverse and generic converters: JPG to PNG, PNG to JPEG, WebP to PNG, JPEG to JPG, any image to JPG or JPEG, JPG to KB | Ready for Implementation | 68 | Low | Needs evidence | S | 2026-12-13 | FEATURE-055 |
+| OPP-083 | LaTeX to image | Ready for Implementation | 48 | Low | Backlog | S | 2026-12-13 | FEATURE-056 |
+| OPP-084 | Image adjust and fun filters: contrast, brightness, motion blur, deep fry | Ready for Implementation | 61 | Low | Needs evidence | S | 2026-12-13 | FEATURE-057 |
+| OPP-085 | Home-page tool directory and search on /tools/ (builds on the existing hub, OPP-034) | Ready for Implementation | 65 | Low | Needs evidence | S | 2026-12-13 | FEATURE-072 |
+| OPP-086 | DPI checker and converter page (read DPI, set 200, 300 or 600 DPI in the saved file) | Ready for Implementation | 61 | Low | Needs evidence | S | 2026-12-13 | FEATURE-073 |
+| OPP-087 | WhatsApp profile picture preset (no official size published; needs an owner decision) | Rejected | 47 | Low | Backlog | S | 2026-12-13 | - |
 
 ## Review Summary
 
@@ -322,6 +330,7 @@ Independent review by separate sub-agents (general-purpose agent following the i
 - Portfolio pass (owner strategy: breadth of tools), review round 6 (FAIL as first written: 0 Critical, 7 High, 8 Medium, 3 Low), by a separate general-purpose agent that fetched 19 sources. Applied: an unsupported click figure and an unsupported 80% claim removed or re-tagged; the Google policy reading re-tagged as my inference; the AdSense checklist re-tagged as a hypothesis; OPP-034 rewritten after the reviewer found its absence claim partly false; ratings lowered for OPP-018, 020, 021, 022, 024, 025, 026, 030, 031, 034; OPP-019, 023, 029, 032 and 033 returned to Discovered because they fail the admission test; the cluster items pass only as one distinct workbench per family. A second review round checks the fixes.
 - Portfolio pass, review round 7 (verification round; FAIL on the round 6 fixes: 0 Critical, 2 High, 2 Medium, 3 Low), by a separate general-purpose agent that re-fetched changed sources and re-computed all 17 scores. Applied: five items returned to Discovered where the registry still said Under Evaluation (and OPP-021 and OPP-022, which fell to Backlog); an unsupported timeline and an over-reaching impressions claim reduced to what the source says; OPP-018's absence claim re-tagged as inference; OPP-034's contact-page claim corrected; multi-query autocomplete claims narrowed to the checked query with a disclosure; OPP-022's policy risk softened. The round 7 fixes were not re-reviewed (the pass used two review rounds); treat them as unreviewed.
 - Traffic-tools pass (2026-11-29, 20 new opportunities OPP-058 to OPP-077), review round 8 (PASS WITH CHANGES, 0 Critical, 5 High, 11 Medium, 4 Low), by a separate general-purpose agent following the independent-reviewer role, which re-fetched 27 sources and recomputed seven scores (all arithmetic matched). Applied: OPP-058 ad-category claim corrected and ratings lowered (67 to 61); OPP-074 kept as Discovered, not presented, and flagged as a reopen of deferred OPP-026 with the ClearTax claim lowered; OPP-073 Semrush figures corrected and item parked; OPP-071 scope cut because WiFi already exists in the built QR page; OPP-077 re-tagged as hypothesis, the framing-gate conflict recorded, and item parked; OPP-070 limited to local voices; OPP-067 cut to a meme maker and parked; OPP-068 cut to PDF to text and crop; OPP-072 and OPP-076 claims split or caveated; landscape licence, language and Ahrefs claims split to one source per tag; an acceptance gate and extra competitors added. Not re-reviewed after fixes (changes were corrections and scope cuts, no new opportunities; ratings changed on four items). Items the reviewer wanted merged (OPP-063 into 062, OPP-066 into 021, the calculator group as one decision) are kept as separate rows and presented as clusters.
+- pi7 gap pass (2026-12-13, OPP-080 to OPP-084), review round 10 (PASS WITH CHANGES, 0 Critical, 2 High, 3 Medium, 3 Low), by a separate general-purpose agent that re-fetched image.pi7.org. Applied: counts corrected, scores lowered, scope trimmed against OPP-001, 008, 018, 036, 065, batching and content rules added. Not applied: coverage map left as prose.
 - Widened pass (2026-12-07, OPP-078 and OPP-079), review round 9 (PASS WITH CHANGES, 0 Critical, 2 High, 5 Medium, 4 Low), by a separate general-purpose agent following the independent-reviewer role, which fetched 10 sources and re-computed both scores. Applied: Ahrefs claim narrowed and reply rates re-sourced, Raptive thresholds completed, TCF v2.3 and Switzerland claims dropped or flagged, favicon and IONOS sources split, OPP-078 gated on OPP-011 with its reason for surviving stated, weak tags lowered, Product Hunt and HEIC drop reasons reworded. Not applied: the reviewer ran no independent searches, so the missed-candidate check rests on reasoning.
 - Still open: no search volumes, rankings, RPM or real-user data exist for any opportunity; competitor no-upload claims were not network-tested; Reddit, Quora, VisaJourney and Stack Exchange were unreadable; codec and decoder licences need legal review. Net effect: no opportunity reaches Recommend. The review pushed every score down, and the honest overall state is that demand is unmeasured.
 
@@ -391,6 +400,32 @@ Independent review by separate sub-agents (general-purpose agent following the i
 | 2026-11-29 | OPP-059 | approve | sourav | User replied "Approve both" for OPP-058 and OPP-059. | 3bf9d4452f1e | 542818962dac |
 | 2026-12-08 | OPP-079 | approve | sourav | Approve 79, defer 78 | c772f897482b | 426929ad6d9b |
 | 2026-12-08 | OPP-078 | defer | sourav | Approve 79, defer 78 | a5d5a1b851ea | d022948ed747 |
+| 2026-12-13 | OPP-080 | approve | sourav | Approve all five | f9b6eab4efd7 | 11412d273e04 |
+| 2026-12-13 | OPP-081 | approve | sourav | Approve all five | 5227b8b9de56 | 54df4bea2ee9 |
+| 2026-12-13 | OPP-082 | approve | sourav | Approve all five | 1f300c5d4483 | a9eb0a0182a6 |
+| 2026-12-13 | OPP-083 | approve | sourav | Approve all five | ee20608ebd86 | 08c6b76c7ebc |
+| 2026-12-13 | OPP-084 | approve | sourav | Approve all five | 0b2f3622c393 | 616f2bb877ec |
+| 2026-12-13 | OPP-013 | approve | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet) | ae6b12ebb9bd | daf67c04adcf |
+| 2026-12-13 | OPP-019 | approve | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet) | 44638038d71d | da3b93d93d26 |
+| 2026-12-13 | OPP-021 | approve | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet) | 97cae9dde395 | b81fb7ea319b |
+| 2026-12-13 | OPP-022 | approve | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet) | a757e4042134 | 02eb297efd48 |
+| 2026-12-13 | OPP-023 | approve | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet) | d8ac0519e5d3 | 3825e2ba6239 |
+| 2026-12-13 | OPP-077 | approve | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet) | 5f4f671c49f1 | e81a162c235f |
+| 2026-12-13 | OPP-063 | approve | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet) | 1822e85e5bb4 | 8bee5c3b91e8 |
+| 2026-12-13 | OPP-029 | approve | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet) | 715fe3918e84 | 886e50ae849d |
+| 2026-12-13 | OPP-067 | approve | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet) | 3a6fc87220a2 | e12116d23af1 |
+| 2026-12-13 | OPP-073 | approve | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet) | 2e7d24512838 | d26824b1ccd3 |
+| 2026-12-13 | OPP-025 | research | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet); reopened from Deferred | 2fb1e9ee57b2 | a2678b536cf8 |
+| 2026-12-13 | OPP-025 | approve | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet); reopened from Deferred | 2fb1e9ee57b2 | 2cf81af84beb |
+| 2026-12-13 | OPP-062 | research | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet); reopened from Deferred | e0aff3f459ae | 0888acf4aedf |
+| 2026-12-13 | OPP-062 | approve | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet); reopened from Deferred | e0aff3f459ae | 59b7ba6f7fb3 |
+| 2026-12-13 | OPP-071 | research | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet); reopened from Deferred | 711139aeb8a8 | e0bfe441637c |
+| 2026-12-13 | OPP-071 | approve | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet); reopened from Deferred | 711139aeb8a8 | 1a12e09c8b94 |
+| 2026-12-13 | OPP-064 | research | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet); reopened from Deferred | 96264b2b0880 | 9ff0146584f9 |
+| 2026-12-13 | OPP-064 | approve | sourav | User: 'Approve Group A except 033, plus 025, 062, 071, 063, 064, 029, 067, 073' (reply to the 2026-12-13 decision sheet); reopened from Deferred | 96264b2b0880 | e7984ed7ab37 |
+| 2026-12-13 | OPP-085 | approve | sourav | User: 'Approve OPP-085' (2026-12-13) | 074bbe339500 | 03640f11ca81 |
+| 2026-12-13 | OPP-086 | approve | sourav | User: 'Approve 086, reject 087' (2026-12-13) | e8a73416b989 | bded33e268de |
+| 2026-12-13 | OPP-087 | reject | sourav | User: 'Approve 086, reject 087' (2026-12-13) | 3a55fa59701a | ea025be6ca3c |
 
 ## Opportunity Details
 
@@ -1660,3 +1695,136 @@ Independent review by separate sub-agents (general-purpose agent following the i
 - **Dependencies:** OPP-016, OPP-047.
 - **Ratings:** user_value=3,strategic_alignment=4,market_opportunity=3,competitive_differentiation=2,business_impact=2,implementation_feasibility=5
 - **Reviewer notes:** Independent review 2026-12-07 (round 9): fixes applied; see Review Summary.
+
+### OPP-080 — Exact-size ladder pages (image target KB)
+
+- **Category:** New feature
+- **Source direction:** competitor gap
+- **Problem:** SizeTune has only 20, 50 and 100 KB image pages; people search many other exact limits (5, 10, 15, 25, 30, 40, 60, 70, 80, 90, 150, 200, 300, 500 KB, 1 MB, 2 MB).
+- **Proposed solution:** Extend the per-size template of OPP-001 in batches of about 5 pages. First tranche: 10, 15, 25, 30, 40 KB and 1, 2 MB. Gate each later batch on Search Console impressions for the previous one. The JPG to PDF ladder moves to OPP-036 and waits for it to ship. Acceptance: each page has at least 300 words of unique size-specific content (a real use case, a measured result at that size, an FAQ); no bare template pages.
+- **Why it matters:** Largest long-tail surface and the cheapest, since the compressor already exists (OPP-001, OPP-036).
+- **Evidence:** pi7 lists 21 exact-size image pages plus a 20-50 KB range, and 10 JPG to PDF under-size pages (verified by review). [E: fact; medium; https://image.pi7.org/ (homepage tool list read 2026-12-13); 2026-12-13]
+- **Competitive context:** pi7 lists these as separate pages in its homepage; ranking, traffic and quality of each page were not measured. [E: inference; low; https://image.pi7.org/ (homepage tool list read 2026-12-13); 2026-12-13]
+- **Expected value:** Unknown; long-tail query pages, test with Search Console impressions per page after indexing.
+- **Effort:** M
+- **Risks:** Thin near-duplicate pages risk a thin-content judgement; each page needs distinct copy and real size-specific tips; do not generate bare doorway pages.
+- **Dependencies:** OPP-001, OPP-036, OPP-034.
+- **Ratings:** user_value=4,strategic_alignment=5,market_opportunity=3,competitive_differentiation=2,business_impact=3,implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-12-13 (PASS WITH CHANGES): demand unproven for the site's 2,678 impressions baseline, so scores lowered and rollout batched; AdSense thin-content risk addressed by acceptance criteria.
+
+### OPP-081 — Standard-dimension landing pages
+
+- **Category:** New feature
+- **Source direction:** competitor gap
+- **Problem:** Searches such as 2x2 inch photo, 4x6 inch, 35x45 mm, 600x600 px and A4 size have no SizeTune page; the resizer supports cm, mm and inch but nothing is landable.
+- **Proposed solution:** Landing pages for sizes not covered by passport entries OPP-008 and OPP-076: 600x600 px, A4, signature 6x2 cm and 50x20 mm, plus inch and mm variants. Passport sizes (2x2, 3x4, 4x6, 35x45 mm, 3.5x4.5 cm) go to OPP-008. DPI check and convert is split out as a separate idea since it needs engine work (OPP-018 covers DPI controls only). Official exam sizes stay with OPP-011 and OPP-078. Same 300-word unique-content rule and batching as OPP-080.
+- **Why it matters:** Dimension queries are high-intent and unsourced-spec risk is avoided by using generic sizes.
+- **Evidence:** pi7 lists about 8 plain dimension pages (11 passport and ID entries minus 3 passport-maker entries), 5 official-size pages and 2 DPI tools (verified by review). [E: fact; medium; https://image.pi7.org/ (homepage tool list read 2026-12-13); 2026-12-13]
+- **Competitive context:** pi7 lists these as separate pages in its homepage; ranking, traffic and quality of each page were not measured. [E: inference; low; https://image.pi7.org/ (homepage tool list read 2026-12-13); 2026-12-13]
+- **Expected value:** Unknown; long-tail query pages, test with Search Console impressions per page after indexing.
+- **Effort:** M
+- **Risks:** Labelling a size as an official requirement without a source; keep wording generic. DPI metadata writing needs a tested encoder path.
+- **Dependencies:** OPP-018, OPP-008, OPP-011.
+- **Ratings:** user_value=4,strategic_alignment=5,market_opportunity=3,competitive_differentiation=2,business_impact=3,implementation_feasibility=4
+- **Reviewer notes:** Independent review 2026-12-13 (PASS WITH CHANGES): overlap with OPP-008 and OPP-018 removed, scores lowered.
+
+### OPP-082 — Reverse and generic image converters (JPG to KB reworded as a compression page; PNG to ICO and SVG stay in OPP-065; HEIC stays in OPP-002)
+
+- **Category:** New feature
+- **Source direction:** competitor gap
+- **Problem:** SizeTune converts WebP, AVIF, JFIF and PNG to JPG, but not JPG to PNG, PNG to JPEG, WebP to PNG, JPEG to JPG or a generic any-to-JPG page.
+- **Proposed solution:** One shared converter component with one landing page per pair, reusing the existing canvas conversion.
+- **Why it matters:** Format pairs are a classic high-volume query family and the code is nearly done.
+- **Evidence:** pi7 lists 14 converter pages including JPEG to PNG, PNG to JPEG, WebP to PNG and JPEG to JPG. [E: fact; medium; https://image.pi7.org/ (homepage tool list read 2026-12-13); 2026-12-13]
+- **Competitive context:** pi7 lists these as separate pages in its homepage; ranking, traffic and quality of each page were not measured. [E: inference; low; https://image.pi7.org/ (homepage tool list read 2026-12-13); 2026-12-13]
+- **Expected value:** Unknown; long-tail query pages, test with Search Console impressions per page after indexing.
+- **Effort:** S
+- **Risks:** Alpha handling when going PNG to JPEG (flatten on white) must be stated; HEIC stays deferred (OPP-002).
+- **Dependencies:** OPP-012, OPP-046.
+- **Ratings:** user_value=3,strategic_alignment=4,market_opportunity=4,competitive_differentiation=2,business_impact=3,implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-12-13 (PASS WITH CHANGES): cross-references added.
+
+### OPP-083 — LaTeX to image
+
+- **Category:** New feature
+- **Source direction:** competitor gap
+- **Problem:** Students and writers search for LaTeX to PNG; SizeTune has no maths-rendering tool.
+- **Proposed solution:** Render LaTeX to PNG or SVG in the browser with a permissively licensed renderer (KaTeX or MathJax), downloadable with a target size.
+- **Why it matters:** Cheap niche page that fits the education audience.
+- **Evidence:** pi7 lists LaTeX to Image among its most used tools. [E: fact; medium; https://image.pi7.org/ (homepage tool list read 2026-12-13); 2026-12-13]
+- **Competitive context:** pi7 lists these as separate pages in its homepage; ranking, traffic and quality of each page were not measured. [E: inference; low; https://image.pi7.org/ (homepage tool list read 2026-12-13); 2026-12-13]
+- **Expected value:** Unknown; long-tail query pages, test with Search Console impressions per page after indexing.
+- **Effort:** S
+- **Risks:** Bundle weight of the renderer; licence check needed. Narrow demand.
+- **Dependencies:** none
+- **Ratings:** user_value=2,strategic_alignment=3,market_opportunity=2,competitive_differentiation=2,business_impact=2,implementation_feasibility=4
+- **Reviewer notes:** Independent review 2026-12-13: no change; demand is only pi7 promotion, correctly low-scored.
+
+### OPP-084 — Image adjust and fun filters
+
+- **Category:** New feature
+- **Source direction:** competitor gap
+- **Problem:** No page for contrast, brightness, motion blur, deep fry or beautify; some overlap exists with photo effects (OPP-043).
+- **Proposed solution:** Extend the photo-effects workbench with adjustment sliders and a few effects, each exposed as its own landing page.
+- **Why it matters:** More entry pages from an existing canvas pipeline.
+- **Evidence:** pi7 lists contrast, motion blur, deep fry and beautify as separate pages. [E: fact; medium; https://image.pi7.org/ (homepage tool list read 2026-12-13); 2026-12-13]
+- **Competitive context:** pi7 lists these as separate pages in its homepage; ranking, traffic and quality of each page were not measured. [E: inference; low; https://image.pi7.org/ (homepage tool list read 2026-12-13); 2026-12-13]
+- **Expected value:** Unknown; long-tail query pages, test with Search Console impressions per page after indexing.
+- **Effort:** S
+- **Risks:** Beautify implies face retouching, which is OPP-057; leave that out. Fun filters have unclear intent and low return.
+- **Dependencies:** OPP-043.
+- **Ratings:** user_value=3,strategic_alignment=3,market_opportunity=3,competitive_differentiation=2,business_impact=3,implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-12-13: beautify dropped (OPP-057).
+
+### Coverage map: image.pi7.org vs registry (2026-12-13)
+
+Almost every pi7 tool already has a registry entry; the new gaps are OPP-080 to OPP-084. Already registered: passport and backgrounds (OPP-008), PDF tools (OPP-003, 019, 020, 037, 048, 055, 068), Word and PDF (OPP-049), background removal, blur background, object and text removal (OPP-031, 050), enhance and upscale (OPP-051), photos to video and slideshow (OPP-052), GIF, audio and invoice (OPP-054), OCR and jpg-to-text aliases (OPP-024), bulk resize (OPP-006), EXIF (OPP-021, 066), collage and join (OPP-041), crop shapes (OPP-040), handwriting and signature (OPP-053, 035), favicon (OPP-017), social sizes (OPP-016, 047), Instagram grid (OPP-023), retouch (OPP-057), localisation (OPP-010). Skipped on purpose: AI face generator (synthetic faces, no product link), Flipkart-only label cropper (merged in OPP-048), login and paid plan.
+
+### OPP-085 — Home-page tool directory and search on /tools/
+
+- **Category:** UX improvement
+- **Source direction:** competitor gap
+- **Problem:** The hub already exists: `/tools/` lists every tool by family from `src/data/tools.ts`, and "All tools" is in the main nav and the footer (FEATURE-012, OPP-034). What is missing is visibility at the entry point and a way to search. The home page shows a short "Start from the job you have" block, so a visitor on the busiest page sees few tools, while pi7's homepage lists every tool by category. [E: fact; high; repo:src/pages/index.astro, src/pages/tools.astro, src/layouts/Base.astro; 2026-12-13] [E: fact; medium; https://image.pi7.org/; 2026-12-13]
+- **Proposed solution:** (1) Add a client-side search box to `/tools/` that filters the list as you type (links stay in the HTML, so crawlers still see them). (2) Add a compact "Browse all tools" block to the home page below the resizer, showing the family headings with the top tools of each and a link to `/tools/`; do not copy the full list. (3) Tighten `tests/tools-data.test.ts` so it covers every page in `src/pages`, not only pages typed `tool` or `home`. Only live tools are listed.
+- **Why it matters:** Breadth is the strategy (PRODUCT.md); about 60 more tools are specced and each needs an entry point. Expected value is unknown.
+- **Evidence:** pi7 uses a long home directory as its main navigation; whether it helps pi7 was not measured. [E: inference; low; https://image.pi7.org/; 2026-12-13]
+- **Competitive context:** pi7 lists about 150 links on one page; usability was not tested. [E: inference; low; https://image.pi7.org/; 2026-12-13]
+- **Expected value:** Unknown; test with home-to-tool click-through in analytics and clicks per tool page in Search Console.
+- **Effort:** S
+- **Risks:** A full list on the home page would duplicate `/tools/` and dilute link weight, so only a compact block ships; the search box must not shift layout (reserve its height); the resizer stays above the fold.
+- **Dependencies:** OPP-034 (done).
+- **Ratings:** user_value=3,strategic_alignment=4,market_opportunity=3,competitive_differentiation=2,business_impact=3,implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-12-13 FAIL on the first wording (hub and nav link already exist, score inflated); rewritten to the delta and rescored. Not re-reviewed.
+
+### OPP-086 — DPI checker and converter
+
+- **Category:** New feature
+- **Source direction:** competitor gap
+- **Problem:** Print and upload forms ask for 200, 300 or 600 DPI, but SizeTune only reads DPI in the checker and sets it through the resizer's print units (OPP-018); there is no page to check an image's DPI or to change it on its own. pi7 lists Convert DPI and Check DPI as separate tools. [E: fact; medium; https://image.pi7.org/; 2026-12-13] [E: fact; medium; repo:src/pages/check-image-size.astro, tests/dpi.test.ts; 2026-12-13]
+- **Proposed solution:** A DPI page that shows the DPI stored in a JPG or PNG header and lets the user save a copy at 200, 300 or 600 DPI by writing the density field without resampling, with a plain note that DPI is a label, not extra detail. Reuse `src/components/tool/dpi.ts` (`stampDpi` writes JPEG JFIF and PNG pHYs on bytes without resampling; `readDpi` reads) and `src/components/check/dpi.ts`; WebP is skipped. [E: fact; high; repo:src/components/tool/dpi.ts, tests/dpi.test.ts; 2026-12-13]
+- **Why it matters:** DPI queries are a standard pair with size queries and the engine already reads headers. Expected value unknown.
+- **Evidence:** pi7 offers both tools. [E: fact; medium; https://image.pi7.org/; 2026-12-13] Demand was not measured. [E: unknown; low; search:none; 2026-12-13]
+- **Competitive context:** pi7 only; other competitors not read. [E: inference; low; https://image.pi7.org/; 2026-12-13]
+- **Expected value:** Unknown; test via Search Console impressions on DPI queries.
+- **Effort:** S (writing code exists; this is a standalone page and SEO entry that overlaps the checker's DPI read in OPP-015 and the resizer's print units in OPP-018)
+- **Risks:** Setting DPI can mislead users into thinking quality improves; copy must say so. WebP is not supported by the existing stamping code; say so on the page.
+- **Dependencies:** OPP-018 (done).
+- **Ratings:** user_value=3,strategic_alignment=3,market_opportunity=3,competitive_differentiation=2,business_impact=3,implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-12-13 (PASS WITH CHANGES): wrong file named and effort overstated; both fixed, rescored 61.
+
+### OPP-087 — WhatsApp profile picture preset (no official size published)
+
+- **Category:** New feature
+- **Source direction:** competitor gap
+- **Prior decision:** FEATURE-032's implementation log (2026-11-19) withheld the WhatsApp preset because no official page states a size, and OPP-047 was marked Implemented without it.
+- **Problem:** pi7 has a WhatsApp DP page; SizeTune's social presets cover Instagram, LinkedIn and YouTube only, and the registry marks OPP-047 (WhatsApp DP, YouTube banner, Instagram no-crop) Implemented although no WhatsApp preset exists in `src/data/socialPresets.ts`. YouTube banner and Instagram no-crop are present. [E: fact; medium; https://image.pi7.org/; 2026-12-13] [E: fact; high; repo:src/data/socialPresets.ts; 2026-12-13]
+- **Proposed solution:** Only if the owner accepts an unofficial size: add a WhatsApp platform with a profile-picture preset labelled as a common size, not a WhatsApp requirement, and change `tests/social-presets.test.ts` (line 57 asserts no WhatsApp preset). Otherwise leave it out. WhatsApp publishes no pixel size; third-party guides disagree (192, 500, 640 and 1080 px). [E: inference; low; search:web WhatsApp profile picture size; 2026-12-13]
+- **Why it matters:** Closes the gap OPP-047 recorded as done; small effort. Expected value unknown.
+- **Evidence:** pi7 lists "Resize for WhatsApp DP". [E: fact; medium; https://image.pi7.org/; 2026-12-13] The official size is not yet sourced. [E: unknown; low; search:none; 2026-12-13]
+- **Competitive context:** pi7 only; others not read. [E: inference; low; https://image.pi7.org/; 2026-12-13]
+- **Expected value:** Unknown.
+- **Effort:** S
+- **Risks:** Stating a WhatsApp size without an official source (preset source test requires a source, see OPP-079 notes); WhatsApp may not publish one.
+- **Dependencies:** OPP-016, OPP-047.
+- **Ratings:** user_value=2,strategic_alignment=2,market_opportunity=3,competitive_differentiation=2,business_impact=2,implementation_feasibility=4
+- **Reviewer notes:** Independent review 2026-12-13 (PASS WITH CHANGES): prior owner decision and the test now cited; size claim removed; rescored 47.
