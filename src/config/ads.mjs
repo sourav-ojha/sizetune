@@ -6,6 +6,9 @@
 //   PUBLIC_ADSENSE_SLOT    e.g. 1234567890                (ad unit id for the guide slot)
 // With either missing, no page carries an ad, a consent script or an ad origin, exactly like before this feature.
 
+/** Public AdSense account id for site verification (the `google-adsense-account` meta tag). It loads nothing and does NOT enable ads: that still needs PUBLIC_ADSENSE_CLIENT and _SLOT at build time. */
+export const ADSENSE_ACCOUNT = 'ca-pub-3999020783223598';
+
 export const CLIENT_RE = /^ca-pub-\d{16}$/;
 export const SLOT_RE = /^\d{6,20}$/;
 
