@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
 import sharp from 'sharp';
-import { PDFDocument } from '@cantoo/pdf-lib';
+import { PDFDocument } from 'pdf-lib';
 import { layoutPage, buildPdf, PAGE_SIZES, MARGIN_PT, type PageSizeKey } from '../src/lib/pdf-images';
 
 const jpeg = (w: number, h: number, rgb: [number, number, number] = [200, 30, 30]) =>
@@ -63,5 +64,13 @@ describe('buildPdf (AC-1, AC-2): one page per image, in the given order', () => 
   });
   it('refuses an empty list rather than producing an empty file', async () => {
     await expect(buildPdf([], opts)).rejects.toThrow(/no images/i);
+  });
+});
+
+describe.skipIf(!existsSync('dist/sitemap-0.xml'))('built page (AC-8)', () => {
+  it('/image-to-pdf/ is in the sitemap once and the page has its own canonical', () => {
+    const sitemap = readFileSync('dist/sitemap-0.xml', 'utf8');
+    expect(sitemap.split('<loc>https://sizetune.com/image-to-pdf/</loc>').length - 1).toBe(1);
+    expect(readFileSync('dist/image-to-pdf/index.html', 'utf8')).toContain('<link rel="canonical" href="https://sizetune.com/image-to-pdf/"');
   });
 });

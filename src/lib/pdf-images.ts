@@ -1,5 +1,5 @@
 // Pure page layout and the PDF builder for the image-to-PDF tool (FEATURE-058). Layout has no DOM so it is unit tested like join-layout.ts.
-import { PDFDocument } from '@cantoo/pdf-lib';
+import { PDFDocument } from 'pdf-lib';
 
 export type PageSizeKey = 'a4' | 'letter' | 'fit';
 export type Orientation = 'portrait' | 'landscape';

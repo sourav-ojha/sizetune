@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import ImagePdfTool from '../components/ImagePdfTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'Image to PDF and JPG to PDF, in Your Browser | SizeTune';
+const description =
+  'Turn one or more JPG, PNG or WebP images into a single PDF. Put them in order, choose A4, Letter or fit to image, then download. Made in your browser.';
+const jsonLd = webApplicationLd('SizeTune: image to PDF', '/image-to-pdf/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/image-to-pdf/" jsonLd={jsonLd}>
+  <Hero badge="Free · Your images stay on this device · No sign-up" title="Image to PDF" lead="Add a JPG, PNG or WebP picture, or several, put them in order and download one PDF with a page for each. It is built in your browser, so your documents are never uploaded." />
+
+  <ImagePdfTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This tool works inside your browser, so it will not run while JavaScript is turned off. Enable JavaScript and
+      reload to make your PDF. The notes below explain the options.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>How to turn pictures into a PDF</h2>
+    <ol>
+      <li>Choose your pictures, or drop them on the box. A photo of a certificate, a scan, or the front and back of an ID all work.</li>
+      <li>Check the order of the list. Use Earlier and Later to move a picture, or Remove to take one out. Page 1 is the top of the list.</li>
+      <li>Pick the page size, the orientation and the margin, then press Make PDF.</li>
+      <li>When the result appears, read the page count and file size, then press Download PDF.</li>
+    </ol>
+
+    <h2>Page size, orientation and margin</h2>
+    <ul>
+      <li><strong>A4 or Letter.</strong> Every picture is placed in the middle of a standard page, as large as it can be inside the margin. It is never cropped and never stretched, so a wide photo on a tall page leaves white space above and below it. A4 is the usual size for forms in most countries, and Letter is the usual size in the United States and Canada.</li>
+      <li><strong>Fit to image.</strong> Each page takes the shape of its picture, so nothing is left over. Choose this for a very tall scan or a long screenshot that would be too small to read on a normal page. Orientation does not apply here.</li>
+      <li><strong>Margin.</strong> None puts the picture edge to edge, small and medium keep a white border around it.</li>
+    </ul>
+
+    <h2>Keeping the PDF small</h2>
+    <p>
+      Phone photos are often several megabytes, and a PDF made from them can be too big for a form that sets a limit.
+      Before a picture goes into the PDF, SizeTune saves it again as a JPEG and limits its longest side to 2,000 pixels,
+      which is still sharp on an A4 page. The image quality setting changes how much detail is kept: High keeps the most,
+      Small gives the smallest file. The size of a PDF depends on image quality and on how many pictures it holds, so if
+      the file is still too large, lower the quality or add fewer pictures. To fit a single picture to an exact limit
+      first, use the <a href="/">image resizer</a>, then bring the result here.
+    </p>
+
+    <h2>What the page does with different pictures</h2>
+    <ul>
+      <li>A PNG with transparent areas is flattened onto white, because the PDF holds JPEG pictures.</li>
+      <li>A photo taken sideways is turned upright using its rotation tag.</li>
+      <li>An animated WebP uses its first frame only.</li>
+      <li>A file that is not a JPEG, PNG or WebP picture, or that is damaged, is skipped with a message that names it, and the others continue.</li>
+    </ul>
+
+    <h2>Limits</h2>
+    <p>
+      Up to 12 pictures can go into one PDF, each up to the size shown above the list, and the files together must be
+      under 60 MB, so a phone does not run out of memory. If you add more, the page names the ones that were left out.
+      If the PDF cannot be built on your device, the page says so and offers no half-finished file; try fewer or smaller
+      pictures.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is this the same as JPG to PDF?</h3>
+    <p>
+      Yes. A JPG picture goes in exactly like a PNG or WebP one, so this one page covers JPG to PDF, PNG to PDF and WebP
+      to PDF. Mix the formats in one PDF if you like.
+    </p>
+    <h3>Are my images uploaded?</h3>
+    <p>
+      No. They are read and turned into a PDF in your browser, and they are gone when you close or reload the page.
+      Read the <a href="/privacy/">privacy page</a> for details.
+    </p>
+    <h3>Can this shrink a PDF I already have?</h3>
+    <p>
+      No. This tool makes a new PDF from pictures. It does not open, merge or compress an existing PDF, and it
+      does not set a size target in KB for the whole file.
+    </p>
+  </Prose>
+  <RelatedTools path="/image-to-pdf/" />
+</Base>
