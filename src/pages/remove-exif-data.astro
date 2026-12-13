@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import ExifTool from '../components/ExifTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'Remove EXIF Data and GPS Location from a Photo | SizeTune';
+const description =
+  'Strip EXIF, GPS location, camera details and other metadata from a JPEG, PNG or WebP photo. Download a clean copy. Runs in your browser; nothing is uploaded.';
+const jsonLd = webApplicationLd('SizeTune: remove EXIF data from a photo', '/remove-exif-data/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/remove-exif-data/" jsonLd={jsonLd}>
+  <Hero badge="Free · Your photo stays on this device · No sign-up" title="Remove EXIF data from a photo" lead="Add a JPEG, PNG or WebP photo, see what hidden details it carries, and download a copy without them. The cleaning is done in your browser, so the picture never leaves your device." />
+
+  <ExifTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This tool works inside your browser, so it will not run while JavaScript is turned off. Enable JavaScript and
+      reload to clean your photo. The notes below explain what is removed.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>How to remove metadata from a photo</h2>
+    <ol>
+      <li>Choose a photo or drop it on the box. The page lists the kinds of hidden data it finds, such as location or camera details.</li>
+      <li>Press Remove metadata. The page makes a new file and checks it again.</li>
+      <li>When the result says no metadata was found in the output, press Download. Share that copy and keep the original at home.</li>
+    </ol>
+
+    <h2>What metadata is</h2>
+    <p>
+      Most phones and cameras write more than a picture into the file. EXIF is a block of notes that can hold the exact
+      place where the photo was taken, the make and model of the device, the lens, the date and time, and sometimes a
+      small preview picture. Editing programs add their own notes, called XMP and IPTC, which can name the software, an
+      author or a caption. A PNG can carry text notes and a last-saved time. Anyone who gets the file can read these
+      notes, even though they never show in the picture.
+    </p>
+
+    <h2>What this page removes and what it keeps</h2>
+    <ul>
+      <li><strong>Removed.</strong> EXIF including GPS location and the preview picture inside it, XMP, IPTC, JPEG comments, PNG text notes and last-saved time, and the EXIF and XMP parts of a WebP file.</li>
+      <li><strong>Kept.</strong> The colour profile. Taking it out can make colours look different, and it holds no personal information.</li>
+      <li><strong>Not changed.</strong> The pixels. For nearly every file the page cuts out the metadata and copies the rest as it is, so there is no loss of quality and the file gets slightly smaller.</li>
+    </ul>
+
+    <h2>Photos that were taken sideways</h2>
+    <p>
+      A JPEG can store a rotation tag instead of turning its pixels. That tag is metadata, so removing it would leave the
+      photo lying on its side. For these photos only, the page turns the picture upright and saves it again at high
+      quality, and tells you so on the result.
+    </p>
+
+    <h2>What this does not hide</h2>
+    <p>
+      Removing metadata does not change what the picture shows. A street sign, a house number, a face or a reflection
+      still gives the place away, so check the photo itself. The file name is not changed either: the clean copy keeps
+      the name of the original, so rename it if it contains a name or an address. To hide part of a picture, use
+      the <a href="/blur-pixelate-censor/">blur and censor tool</a>.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is my photo uploaded?</h3>
+    <p>
+      No. The file is read and rewritten in your browser, and nothing is stored. Read the <a href="/privacy/">privacy page</a> for details.
+    </p>
+    <h3>Does this work for HEIC or AVIF?</h3>
+    <p>
+      No. This page handles JPEG, PNG and WebP. For AVIF, use the <a href="/avif-jfif-to-jpg/">AVIF to JPG converter</a> first,
+      which also leaves the metadata behind.
+    </p>
+    <h3>Does saving a smaller copy also remove metadata?</h3>
+    <p>
+      Yes. The <a href="/">image resizer</a> saves a new file, and the new file has no EXIF data. Use it when you also need the photo under a size limit.
+    </p>
+  </Prose>
+  <RelatedTools path="/remove-exif-data/" />
+</Base>

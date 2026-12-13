@@ -53,6 +53,7 @@ export const TOOLS: Tool[] = [
   { href: '/image-to-jpg/', title: 'Any image to JPG', family: 'convert', blurb: 'Turn a PNG, WebP, AVIF or JFIF picture into a JPG from one page.', related: ['/png-to-jpeg/', '/webp-to-jpg/', '/avif-jfif-to-jpg/'] },
   { href: '/rotate-image/', title: 'Rotate or flip an image', family: 'convert', blurb: 'Turn a picture the right way up or mirror it, then save it under a size limit.', related: ['/', '/check-image-size/', '/webp-to-jpg/', '/avif-jfif-to-jpg/'] },
   { href: '/check-image-size/', title: 'Check an image', family: 'convert', blurb: 'See whether a file passes a size, pixel and format rule before you upload it.', related: ['/', '/rotate-image/', '/resize-image-to-100kb/'] },
+  { href: '/remove-exif-data/', title: 'Remove EXIF data from a photo', family: 'convert', blurb: 'Strip location, camera details and other hidden metadata from a JPEG, PNG or WebP photo and download a clean copy.', related: ['/', '/blur-pixelate-censor/', '/check-image-size/', '/rotate-image/'] },
   { href: '/instagram-image-resizer/', title: 'Instagram image sizes', family: 'social', blurb: 'Fit a picture to common Instagram post, story and profile shapes.' },
   { href: '/linkedin-image-resizer/', title: 'LinkedIn image sizes', family: 'social', blurb: 'Fit a picture to common LinkedIn profile, banner and post shapes.' },
   { href: '/youtube-thumbnail-resizer/', title: 'YouTube thumbnail resizer', family: 'social', blurb: 'Make a 16:9 thumbnail and keep it under the upload limit.' },
