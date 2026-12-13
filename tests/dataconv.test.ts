@@ -66,7 +66,7 @@ describe('JSON to CSV (AC-6)', () => {
     expect(flattenValue({ a: { b: [] } })).toEqual({ 'a.b': '' });
   });
   it('writes a list of lists as it is, and a single object as one row', async () => {
-    expect((await run('[["a","b"],[1,2]]', 'json', 'csv')).ok).toBe(true);
+    expect(await run('[["a","b"],[1,2]]', 'json', 'csv')).toMatchObject({ ok: true, output: 'a,b\n1,2' });
     expect(await run('{"x":1}', 'json', 'csv')).toMatchObject({ output: 'x\n1' });
     const mixed = await run('[{"a":1},[1]]', 'json', 'csv');
     expect(!mixed.ok && mixed.error).toMatch(/not a mix/);
@@ -156,6 +156,23 @@ describe('input checks (AC-5)', () => {
 });
 
 describe('robustness', () => {
+  it('XML elements named like built-in JavaScript properties are kept as ordinary keys', async () => {
+    expect(await json('<r><constructor>x</constructor><toString>y</toString><toString>z</toString></r>', 'xml')).toEqual({ r: { constructor: 'x', toString: ['y', 'z'] } });
+    const csv = await run('__proto__,a\n1,2', 'csv', 'json');
+    expect(csv.ok && csv.output).toContain('"__proto__": "1"');
+  });
+  it('namespaced XML survives XML to JSON to XML', async () => {
+    const src = '<n:r xmlns:n="urn:x"><n:i>1</n:i></n:r>';
+    const j = await run(src, 'xml', 'json');
+    const back = await run(j.ok ? j.output : '', 'json', 'xml');
+    expect(back.ok && back.output).toBe('<n:r xmlns:n="urn:x">\n  <n:i>1</n:i>\n</n:r>');
+  });
+  it('a YAML file of only comments is empty output, not an error', async () => {
+    expect(await run('# nothing here\n', 'yaml', 'json')).toEqual({ ok: true, output: '', notes: [] });
+  });
+  it('renaming a repeated column never loses a value, even when the new name is already in the header', async () => {
+    expect(await json('a,a,a_2\n1,2,3', 'csv')).toEqual([{ a: '1', a_2: '2', a_2_2: '3' }]);
+  });
   it('data nested far too deeply is a message, not a crash or a "could not load" error', async () => {
     const r = await run('<a>'.repeat(60_000) + '</a>'.repeat(60_000), 'xml', 'json');
     expect(!r.ok && r.error).toMatch(/nested too deeply/);

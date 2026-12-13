@@ -27,7 +27,9 @@ export const DEFAULT_OPTIONS: ConvertOptions = { header: true, typed: false };
 export type ConvertResult = { ok: true; output: string; notes: string[] } | { ok: false; error: string; output: '' };
 
 class ConvError extends Error {}
+class LoadError extends Error {}
 const fail = (msg: string): never => { throw new ConvError(msg); };
+const plain = <T,>(): Record<string, T> => Object.create(null);
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -59,7 +61,7 @@ function typedCell(s: string): string | number | boolean {
 }
 
 async function loadPapa() {
-  const m = await import('papaparse');
+  const m = await import('papaparse').catch(() => { throw new LoadError(); });
   return (m as unknown as { default?: typeof import('papaparse') }).default ?? m;
 }
 
@@ -73,27 +75,28 @@ async function parseCsv(text: string, o: ConvertOptions, notes: string[]): Promi
   const cell = (s: string) => (o.typed ? typedCell(s) : s);
   if (!o.header) return rows.map((r) => r.map(cell));
   if (rows.length === 0) return [];
-  const seen = new Map<string, number>();
+  const used = new Set<string>();
   const names = rows[0].map((raw, i) => {
     const base = raw.trim() === '' ? `column_${i + 1}` : raw;
-    const n = (seen.get(base) ?? 0) + 1;
-    seen.set(base, n);
-    if (n === 1) return base;
+    if (!used.has(base)) { used.add(base); return base; }
+    let n = 2;
+    while (used.has(`${base}_${n}`)) n++;
     const renamed = `${base}_${n}`;
+    used.add(renamed);
     notes.push(`Repeated column name "${base}" was renamed "${renamed}".`);
     return renamed;
   });
   if (rows[0].some((raw) => raw.trim() === '')) notes.push('A blank column name was replaced with column_N.');
   return rows.slice(1).map((r, ri) => {
     if (r.length > names.length) fail(`This is not valid CSV: record ${ri + 2} has ${r.length} values but the header names ${names.length} columns.`);
-    const obj: Record<string, unknown> = {};
+    const obj = plain<unknown>();
     names.forEach((n, i) => { obj[n] = i < r.length ? cell(r[i]) : ''; });
     return obj;
   });
 }
 
 /** Flattens nested values to dot keys: {a:{b:1}} gives a.b, and arrays use the index (tags.0). */
-export function flattenValue(v: unknown, prefix = '', out: Record<string, string> = {}): Record<string, string> {
+export function flattenValue(v: unknown, prefix = '', out: Record<string, string> = plain<string>()): Record<string, string> {
   if (Array.isArray(v) || isObj(v)) {
     const entries: Array<[string, unknown]> = Array.isArray(v) ? v.map((x, i) => [String(i), x]) : Object.entries(v);
     if (entries.length === 0 && prefix) out[prefix] = '';
@@ -220,16 +223,18 @@ export function parseXml(text: string): unknown {
   const toValue = (n: XNode): unknown => {
     const text = n.text.map((t) => t.trim()).filter(Boolean).join(' ');
     if (n.attrs.length === 0 && n.children.length === 0) return text;
-    const obj: Record<string, unknown> = {};
+    const obj = plain<unknown>();
     for (const [k, v] of n.attrs) obj[`@${k}`] = v;
     for (const c of n.children) {
       const v = toValue(c);
-      if (c.name in obj) { const cur = obj[c.name]; if (Array.isArray(cur)) cur.push(v); else obj[c.name] = [cur, v]; } else obj[c.name] = v;
+      if (Object.hasOwn(obj, c.name)) { const cur = obj[c.name]; if (Array.isArray(cur)) cur.push(v); else obj[c.name] = [cur, v]; } else obj[c.name] = v;
     }
     if (text) obj['#text'] = text;
     return obj;
   };
-  return { [root.name]: toValue(root) };
+  const doc = plain<unknown>();
+  doc[root.name] = toValue(root);
+  return doc;
 }
 
 const escText = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -240,9 +245,8 @@ const primText = (v: unknown) => (v === null || v === undefined ? '' : String(v)
 export function writeXml(value: unknown, notes: string[]): string {
   const renamed = new Set<string>();
   const safe = (raw: string) => {
-    let n = raw.replace(/[^\p{L}\p{N}_.\-]/gu, '_');
+    let n = raw.replace(/[^\p{L}\p{N}_.:\-]/gu, '_');
     if (!/^[\p{L}_]/u.test(n)) n = `_${n}`;
-    if (n.toLowerCase().startsWith('xml')) n = `_${n}`;
     if (n !== raw) renamed.add(`"${raw}" as ${n}`);
     return n;
   };
@@ -273,10 +277,12 @@ export function writeXml(value: unknown, notes: string[]): string {
 
 /* ------------------------------------------------------------------ YAML */
 
+const NO_DOC = Symbol('no yaml document');
 async function parseYaml(text: string): Promise<unknown> {
-  const YAML = await import('yaml');
+  const YAML = await import('yaml').catch(() => { throw new LoadError(); });
   const docs = YAML.parseAllDocuments(text, { prettyErrors: false, uniqueKeys: true });
   const list = Array.isArray(docs) ? docs : [docs];
+  if (list.length === 0) return NO_DOC;
   if (list.length > 1) fail('This YAML has more than one document (separated by ---). Paste one document at a time.');
   const doc = list[0];
   const e = doc.errors[0];
@@ -286,7 +292,7 @@ async function parseYaml(text: string): Promise<unknown> {
   try { return doc.toJS({ maxAliasCount: 100 }); } catch (x) { return fail(`This is not valid YAML: ${(x as Error).message.split('\n')[0]}`); }
 }
 async function writeYaml(value: unknown): Promise<string> {
-  const YAML = await import('yaml');
+  const YAML = await import('yaml').catch(() => { throw new LoadError(); });
   return YAML.stringify(value, { indent: 2, lineWidth: 0 }).replace(/\n$/, '');
 }
 
@@ -303,6 +309,7 @@ export async function convert(input: string, from: Format, to: Format, options: 
   const notes: string[] = [];
   try {
     const value = from === 'json' ? parseJson(input) : from === 'csv' ? await parseCsv(input, options, notes) : from === 'xml' ? parseXml(input) : await parseYaml(input);
+    if (value === NO_DOC) return { ok: true, output: '', notes };
     let output: string;
     if (to === 'json') output = JSON.stringify(value, null, 2);
     else if (to === 'csv') output = await writeCsv(value);
@@ -312,6 +319,7 @@ export async function convert(input: string, from: Format, to: Format, options: 
   } catch (e) {
     if (e instanceof ConvError) return { ok: false, error: e.message, output: '' };
     if (e instanceof RangeError) return { ok: false, error: 'This is nested too deeply to convert.', output: '' };
-    return { ok: false, error: 'Could not load the converter, reload and try again.', output: '' };
+    if (e instanceof LoadError) return { ok: false, error: 'Could not load the converter, reload and try again.', output: '' };
+    return { ok: false, error: `Could not convert this data: ${e instanceof Error ? e.message : 'unknown problem'}`, output: '' };
   }
 }

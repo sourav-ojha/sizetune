@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatSql, formatHtml, minifyJson, minifyHtml, minifyCss, urlEncode, urlDecode, pxToRem, remToPx, REM_TABLE_PX, type Out } from '../src/lib/codefmt';
+import { formatSql, formatHtml, minifyJson, minifyHtml, minifyCss, urlEncode, urlDecode, pxToRem, remToPx, type Out } from '../src/lib/codefmt';
 
 const val = (r: Out) => { if (!r.ok) throw new Error(r.error); return r.output; };
 const sql = (s: string, upper = true, indent = '  ') => val(formatSql(s, { indent, upper }));
@@ -13,7 +13,7 @@ describe('SQL formatter (AC-7)', () => {
   });
   it('leaves keyword case alone when asked, and never touches identifiers or strings', () => {
     expect(sql("select Name from Users where city = 'select from'", false)).toBe("select\n  Name\nfrom\n  Users\nwhere\n  city = 'select from'");
-    expect(sql("select 1 -- from t\nfrom d")).toContain('-- from t');
+    expect(sql("select 1 -- from t\nfrom d")).toBe('SELECT\n  1 -- from t\nFROM\n  d');
   });
   it('indents with 4 spaces or a tab', () => {
     expect(sql('select a from t', true, '    ')).toBe('SELECT\n    a\nFROM\n    t');
@@ -31,6 +31,15 @@ describe('SQL formatter (AC-7)', () => {
     const out = sql('select * from (select id from t) x; delete from t where id = -1;');
     expect(out).toBe('SELECT\n  *\nFROM\n  (\n    SELECT\n      id\n    FROM\n      t\n  ) x;\n\nDELETE FROM\n  t\nWHERE\n  id = -1;');
     expect(sql(out)).toBe(out);
+  });
+  it('a line comment before AND or a closing bracket leaves no blank line, and the result is stable', () => {
+    const out = sql('select a from t where a=1 -- first\nand b=2');
+    expect(out).toBe('SELECT\n  a\nFROM\n  t\nWHERE\n  a = 1 -- first\n  AND b = 2');
+    expect(out.split('\n').every((l) => l.trim() !== '')).toBe(true);
+    expect(sql(out)).toBe(out);
+  });
+  it('keeps bracketed names, array subscripts and double negatives as they are', () => {
+    expect(sql('select [my col], arr[1] from [dbo].[my table] where x = - -1')).toBe('SELECT\n  [my col],\n  arr[1]\nFROM\n  [dbo].[my table]\nWHERE\n  x = - -1');
   });
   it('reports an unclosed string or comment with its position instead of guessing', () => {
     const r = formatSql("select 'abc from t", { indent: '  ', upper: true });
@@ -57,6 +66,10 @@ describe('HTML formatter (AC-8)', () => {
     const out = html('<div><pre>a\n   b</pre><script>\nif (a<b) {\n  x();\n}\n</script></div>', '    ');
     expect(html(out, '    ')).toBe(out);
     expect(out).toBe('<div>\n    <pre>a\n   b</pre>\n    <script>\nif (a<b) {\n  x();\n}\n    </script>\n</div>');
+  });
+  it('an unquoted attribute value that ends in a slash is not read as a self-closing tag', () => {
+    expect(html('<a href=/>Home</a>')).toBe('<a href=/>Home</a>');
+    expect(html('<br/><hr />')).toBe('<br />\n<hr />');
   });
   it('markup nested far too deeply is a message, not a crash', () => {
     const deep = '<div>'.repeat(50_000) + 'x' + '</div>'.repeat(50_000);
@@ -135,6 +148,6 @@ describe('px to rem (AC-11)', () => {
   });
   it('rounds to at most 4 decimals and the table follows the root size', () => {
     expect(pxToRem(10, 3)).toEqual({ ok: true, value: 3.3333 });
-    expect(REM_TABLE_PX).toContain(16);
+    expect(remToPx(1.5, 10)).toEqual({ ok: true, value: 15 });
   });
 });

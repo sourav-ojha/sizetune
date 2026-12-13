@@ -51,6 +51,11 @@ function sqlTokens(src: string): SqlTok[] | string {
       }
       out.push({ k: c === "'" ? 'str' : 'id', t: src.slice(i, j + 1) }); i = j + 1; continue;
     }
+    if (c === '[') {
+      const prev = out[out.length - 1];
+      const subscript = prev && ((prev.k === 'word' && !KEYWORDS.has(prev.t.toUpperCase())) || prev.k === 'id' || (prev.k === 'p' && (prev.t === ')' || prev.t === ']')));
+      if (!subscript && (m = at(/\[[^\[\]\n]*\]/y))) { out.push({ k: 'id', t: m[0] }); i += m[0].length; continue; }
+    }
     if ((m = at(/\d+(\.\d+)?([eE][+-]?\d+)?/y))) { out.push({ k: 'num', t: m[0] }); i += m[0].length; continue; }
     if ((m = at(/[\p{L}_][\p{L}\p{N}_$]*/uy))) { out.push({ k: 'word', t: m[0] }); i += m[0].length; continue; }
     if ((m = at(/([:@$][\p{L}\p{N}_]+|\?)/uy))) { out.push({ k: 'param', t: m[0] }); i += m[0].length; continue; }
@@ -91,11 +96,12 @@ export function formatSql(src: string, o: { indent: string; upper: boolean }): O
   let pending: number | null = null; let blank = false; let attach = false; let breakAfter = false;
   const frames: Array<{ sub: boolean; level: number; indent: number; join: boolean }> = [];
   const flush = () => { if (started) lines.push(o.indent.repeat(curIndent) + cur); cur = ''; started = false; };
-  const startLine = (ind: number) => { flush(); if (blank) { lines.push(''); blank = false; } curIndent = ind; started = true; cur = ''; attach = false; };
+  const startLine = (ind: number) => { breakAfter = false; flush(); if (blank) { lines.push(''); blank = false; } curIndent = ind; started = true; cur = ''; attach = false; };
   const put = (text: string, space = true) => {
     if (pending !== null) { startLine(pending); pending = null; } else if (breakAfter) { startLine(curIndent); } else if (blank) startLine(0); else if (!started) startLine(level);
     breakAfter = false;
-    cur += (cur !== '' && space && !attach ? ' ' : '') + text; attach = false;
+    const glue = (cur.endsWith('-') && text.startsWith('-')) || (cur.endsWith('/') && text.startsWith('*'));
+    cur += (cur !== '' && ((space && !attach) || glue) ? ' ' : '') + text; attach = false;
   };
   const word = (t: string) => (o.upper && KEYWORDS.has(t.toUpperCase()) ? t.toUpperCase() : t);
 
@@ -127,7 +133,9 @@ export function formatSql(src: string, o: { indent: string; upper: boolean }): O
         } else if (t.t === ')') {
           const f = frames.pop();
           if (f?.sub) { startLine(f.indent); put(')'); level = f.level; join = f.join; } else put(')', false);
-        } else if (t.t === '.') put('.', false), attach = true;
+        } else if (t.t === '.') { put('.', false); attach = true; }
+        else if (t.t === '[') { put('[', false); attach = true; }
+        else if (t.t === ']') put(']', false);
         else put(t.t);
         break;
       case 'op': {
@@ -160,7 +168,7 @@ interface HNode { type: 'el' | 'text' | 'comment' | 'decl' | 'raw' | 'stray'; na
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 const INLINE = new Set(['a', 'abbr', 'b', 'bdi', 'bdo', 'big', 'br', 'cite', 'code', 'data', 'del', 'dfn', 'em', 'font', 'i', 'img', 'input', 'ins', 'kbd', 'label', 'mark', 'q', 's', 'samp', 'small', 'span', 'strike', 'strong', 'sub', 'sup', 'time', 'tt', 'u', 'var', 'wbr', 'button', 'select', 'textarea']);
 const RAW = new Set(['script', 'style', 'pre', 'textarea']);
-const TAG = /<(\/?)([A-Za-z][^\s/>]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/y;
+const TAG = /<(\/?)([A-Za-z][^\s/<>]*)((?:"[^"]*"|'[^']*'|[^'"<>])*)>/y;
 
 const normAttrs = (a: string) => a.replace(/("[^"]*"|'[^']*')|\s+/g, (m, q) => q ?? ' ').trim();
 const collapse = (s: string) => s.replace(/\s+/g, ' ');
@@ -169,6 +177,7 @@ const collapse = (s: string) => s.replace(/\s+/g, ' ');
 function htmlTree(src: string): HNode {
   const root: HNode = { type: 'el', name: '', open: '', text: '', sc: false, closed: true, children: [] };
   const stack: HNode[] = [root];
+  const openCount = new Map<string, number>();
   const top = () => stack[stack.length - 1];
   const add = (n: Partial<HNode> & { type: HNode['type'] }) => { const node: HNode = { name: '', open: '', text: '', sc: false, closed: true, children: [], ...n }; top().children.push(node); return node; };
   let i = 0;
@@ -183,12 +192,16 @@ function htmlTree(src: string): HNode {
         i += m[0].length;
         if (m[1]) {
           let k = stack.length - 1;
-          while (k > 0 && stack[k].name.toLowerCase() !== lower) k--;
-          if (k > 0) { stack[k].closed = true; stack.length = k; } else add({ type: 'stray', name, text: `</${name}>` });
+          if ((openCount.get(lower) ?? 0) > 0) while (k > 0 && stack[k].name.toLowerCase() !== lower) k--; else k = 0;
+          if (k > 0) {
+            stack[k].closed = true;
+            for (let j = stack.length - 1; j >= k; j--) { const nm = stack[j].name.toLowerCase(); openCount.set(nm, (openCount.get(nm) ?? 1) - 1); }
+            stack.length = k;
+          } else add({ type: 'stray', name, text: `</${name}>` });
           continue;
         }
         let attrs = m[3]; let sc = false;
-        if (/\/\s*$/.test(attrs)) { sc = true; attrs = attrs.replace(/\s*\/\s*$/, ''); }
+        if (/(^|[\s"'])\/\s*$/.test(attrs)) { sc = true; attrs = attrs.replace(/\/\s*$/, '').trimEnd(); }
         const a = normAttrs(attrs);
         const open = `<${name}${a ? ` ${a}` : ''}${sc ? ' /' : ''}>`;
         if (RAW.has(lower) && !sc) {
@@ -200,7 +213,7 @@ function htmlTree(src: string): HNode {
           i = found ? end + found[0].length : end; continue;
         }
         const node = add({ type: 'el', name, open, sc, closed: sc || VOID.has(lower) });
-        if (!node.closed) stack.push(node);
+        if (!node.closed) { stack.push(node); openCount.set(lower, (openCount.get(lower) ?? 0) + 1); }
         continue;
       }
     }
@@ -269,12 +282,6 @@ export function minifyJson(src: string): Out {
   if (src.trim() === '') return good('');
   const big = tooBig(src); if (big) return big;
   try { return good(JSON.stringify(JSON.parse(src))); } catch (e) { return bad(jsonError(e)); }
-}
-
-export function prettyJson(src: string, indent: string): Out {
-  if (src.trim() === '') return good('');
-  const big = tooBig(src); if (big) return big;
-  try { return good(JSON.stringify(JSON.parse(src), null, indent)); } catch (e) { return bad(jsonError(e)); }
 }
 
 /** Drops comments and layout whitespace from HTML. A single space is kept only between text and inline tags. pre, script, style and textarea content is untouched. */

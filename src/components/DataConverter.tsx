@@ -25,11 +25,12 @@ export default function DataConverter() {
   const [typed, setTyped] = useState(false);
   const [result, setResult] = useState<ConvertResult>({ ok: true, output: '', notes: [] });
   const [fileError, setFileError] = useState('');
+  const [made, setMade] = useState<Format>('json');
   const seq = useRef(0);
 
   useEffect(() => {
     const mine = ++seq.current;
-    convert(text, from, to, { header, typed }).then((r) => { if (mine === seq.current) setResult(r); });
+    convert(text, from, to, { header, typed }).then((r) => { if (mine === seq.current) { setResult(r); setMade(to); } });
   }, [text, from, to, header, typed]);
 
   const onFile = async (e: Event) => {
@@ -52,7 +53,7 @@ export default function DataConverter() {
   };
 
   const error = fileError || (!result.ok ? result.error : '');
-  const out = formatInfo(to);
+  const out = formatInfo(made);
   const notes = result.ok ? result.notes : [];
 
   return (
@@ -74,12 +75,12 @@ export default function DataConverter() {
         />
         <div className="mt-2">
           <label htmlFor="dc-file" className={labelCls}>Or choose a text file from your device</label>
-          <input id="dc-file" data-testid="dc-file" type="file" accept=".csv,.tsv,.json,.xml,.yaml,.yml,.txt,text/*,application/json,application/xml" onChange={onFile} className="mt-1 block w-full text-base text-slate-900" />
+          <input id="dc-file" data-testid="dc-file" type="file" accept=".csv,.tsv,.json,.xml,.yaml,.yml,.txt,text/*,application/json,application/xml" onChange={onFile} aria-invalid={fileError ? 'true' : undefined} aria-describedby={fileError ? 'dc-error' : undefined} className="mt-1 block w-full text-base text-slate-900" />
         </div>
         <p id="dc-hint" className={hintCls}>Converts as you type. Up to {MAX_MB_LABEL}. The file is read in your browser and goes nowhere.</p>
       </div>
       <p id="dc-error" role="alert" data-testid="dc-error" className={error ? errCls : 'sr-only'}>{error}</p>
-      {!text.trim() && !error && <p className={hintCls} data-testid="dc-empty">Paste some data or choose a file to see the {out.label} here.</p>}
+      {!text.trim() && !error && <p className={hintCls} data-testid="dc-empty">Paste some data or choose a file to see the {formatInfo(to).label} here.</p>}
       {(from === 'xml' || to === 'xml') && (
         <p className={hintCls} data-testid="dc-rule-xml">XML shape: an attribute is written as a key that starts with @ (<code>@id</code>), the text of an element that also has attributes or children is <code>#text</code>, and repeated elements become a list. Comments and processing instructions are dropped.</p>
       )}
