@@ -5,13 +5,13 @@ import QrTool from '../components/QrTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
 import { webApplicationLd } from './_seo';
-const title = 'QR Code Generator for Links, Text and Wi-Fi | SizeTune';
+const title = 'QR Code Generator for Links, Wi-Fi, vCard and UPI | SizeTune';
 const description =
-  'Make a QR code for a web address, some text or your Wi-Fi network and download it as PNG or SVG. It is made in your browser and never sent anywhere.';
+  'Make a QR code for a web address, text, Wi-Fi, a vCard contact or a UPI payment request and download it as PNG or SVG. Made in your browser, never uploaded.';
 const jsonLd = webApplicationLd('SizeTune: QR code generator', '/qr-code-generator/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/qr-code-generator/" jsonLd={jsonLd}>
-  <Hero badge="Free · Made on this device · No sign-up" title="QR code generator" lead="Make a QR code for a web address, some text or your Wi-Fi network, then download it as a PNG or an SVG. The code is made in your browser, so what you type is never sent anywhere." />
+  <Hero badge="Free · Made on this device · No sign-up" title="QR code generator" lead="Make a QR code for a web address, some text, your Wi-Fi network, a contact card (vCard) or a UPI payment request, then download it as a PNG or an SVG. The code is made in your browser, so what you type is never sent anywhere." />
 
   <QrTool client:load />
   <noscript>
@@ -29,11 +29,13 @@ const jsonLd = webApplicationLd('SizeTune: QR code generator', '/qr-code-generat
       long as the thing it points to does, and nobody can switch it off or see who scans it.
     </p>
 
-    <h2>Web address, text and Wi-Fi</h2>
+    <h2>Web address, text, Wi-Fi, vCard and UPI</h2>
     <ul>
       <li><strong>Web address.</strong> It is encoded exactly as you type it, so include the https:// at the start. A code that holds a shorter address is simpler and easier to scan.</li>
       <li><strong>Text.</strong> Plain text up to a little over 2,000 characters at the default Medium setting, including accents, other scripts and emoji. Those take more room than plain letters, and a higher error-correction level holds less, so the limit is lower for them. A phone camera shows the text and lets you copy it.</li>
       <li><strong>Wi-Fi.</strong> Enter the network name and password, and the phone camera offers to join the network. Choose "No password" for an open network. Tick "Hidden network" only if the network does not broadcast its name.</li>
+      <li><strong>vCard.</strong> Fill in a name or an organisation, and add a phone number, email, website or address if you want them. Scanning the code lets a phone offer to save the contact, so it suits a business card or an event badge. Commas, semicolons and line breaks are escaped for you, and non-Latin names work. The more you add, the denser the code gets.</li>
+      <li><strong>UPI.</strong> Enter the UPI ID (such as shop@upi) and the name of the person or shop being paid. Add an amount in rupees to fix it, or leave it empty so the payer types it, and add an optional note. Scanning opens the payer's UPI app with those details filled in. The page only writes what you enter into the code: it does not check that the UPI ID exists and it does not take or track any payment, so scan the finished code with your own UPI app before you print it.</li>
     </ul>
 
     <h2>Getting a code that scans</h2>

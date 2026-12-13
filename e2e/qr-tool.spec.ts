@@ -144,3 +144,64 @@ test('AC-4: making codes sends no request that carries what was typed', async ({
   expect(seen.filter((s) => /secret-(host|ssid|pass)-xyz|token-123/.test(s))).toEqual([]);
   expect(seen.filter((s) => !s.includes(new URL(page.url()).origin) && !s.startsWith('GET blob:'))).toEqual([]);
 });
+
+test('FEATURE-066 AC-1: the mode toggle lists Web address, Text, Wi-Fi, vCard and UPI', async ({ page }) => {
+  const labels = await page.locator('[data-testid^="kind-"]').allTextContents();
+  expect(labels).toEqual(['Web address', 'Text', 'Wi-Fi', 'vCard', 'UPI']);
+});
+
+test('FEATURE-066 AC-2/12: a vCard code decodes to the contact block and follows error correction and size', async ({ page }) => {
+  await page.getByTestId('kind-vcard').click();
+  await expect(page.getByTestId('qr-empty')).toContainText(/name or an organisation/);
+  await page.getByTestId('qr-vc-first').fill('Asha');
+  await page.getByTestId('qr-vc-last').fill('Rao');
+  await page.getByTestId('qr-vc-phone').fill('+919876543210');
+  await page.getByTestId('qr-vc-email').fill('a@x.com');
+  await expect(page.getByTestId('qr-png')).toHaveAttribute('href', /^blob:/);
+  const expected = 'BEGIN:VCARD\r\nVERSION:3.0\r\nN:Rao;Asha;;;\r\nFN:Asha Rao\r\nTEL:+919876543210\r\nEMAIL:a@x.com\r\nEND:VCARD';
+  await expect.poll(async () => decodePx(await canvasPixels(page))).toBe(expected);
+  const width = () => page.getByTestId('qr-canvas').evaluate((c: HTMLCanvasElement) => c.width);
+  const before = await width();
+  await page.getByTestId('qr-ecl').selectOption('H');
+  await expect.poll(width).not.toBe(before);
+  await expect.poll(async () => decodePx(await canvasPixels(page))).toBe(expected);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('qr-svg').click()]);
+  const bytes = (await import('node:fs')).readFileSync((await dl.path())!);
+  expect(decodePx(await renderFile(page, bytes, 'image/svg+xml'))).toBe(expected);
+});
+
+test('FEATURE-066 AC-4/5/12: a UPI code decodes to the payment link, bad input shows linked errors and no code', async ({ page }) => {
+  await page.getByTestId('kind-upi').click();
+  await page.getByTestId('qr-upi-pa').fill('shopupi');
+  await page.getByTestId('qr-upi-pn').fill('Raj Store');
+  await expect(page.getByTestId('qr-upi-pa-err')).toBeVisible();
+  await expect(page.getByTestId('qr-upi-pa')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByTestId('qr-upi-pa')).toHaveAttribute('aria-describedby', 'qr-upi-pa-err');
+  await expect(page.getByTestId('qr-canvas')).toBeHidden();
+  await page.getByTestId('qr-upi-pa').fill('shop@upi');
+  await page.getByTestId('qr-upi-am').fill('1,250');
+  await expect(page.getByTestId('qr-upi-am-err')).toContainText('without commas');
+  await expect(page.getByTestId('qr-png')).toHaveCount(0);
+  await page.getByTestId('qr-upi-am').fill('250.50');
+  await page.getByTestId('qr-upi-tn').fill('Order 12');
+  await expect(page.getByTestId('qr-png')).toHaveAttribute('href', /^blob:/);
+  const expected = 'upi://pay?pa=shop%40upi&pn=Raj%20Store&am=250.50&cu=INR&tn=Order%2012';
+  await expect.poll(async () => decodePx(await canvasPixels(page))).toBe(expected);
+  await page.getByTestId('qr-size').selectOption('256');
+  await expect.poll(() => page.getByTestId('qr-canvas').evaluate((c: HTMLCanvasElement) => c.width)).toBeLessThan(300);
+  await expect.poll(async () => decodePx(await canvasPixels(page))).toBe(expected);
+});
+
+test('FEATURE-066 AC-9: vCard and UPI details are never sent anywhere', async ({ page }) => {
+  const seen: string[] = [];
+  page.on('request', (r) => { seen.push(`${r.method()} ${r.url()} ${r.postData() ?? ''}`); });
+  await page.getByTestId('kind-vcard').click();
+  await page.getByTestId('qr-vc-first').fill('secretname-xyz');
+  await page.getByTestId('qr-vc-phone').fill('5550001234');
+  await page.getByTestId('kind-upi').click();
+  await page.getByTestId('qr-upi-pa').fill('secretid-xyz@upi');
+  await page.getByTestId('qr-upi-pn').fill('Secret Shop');
+  await expect(page.getByTestId('qr-png')).toHaveAttribute('href', /^blob:/);
+  expect(seen.filter((s) => /secretname-xyz|5550001234|secretid-xyz|Secret(%20|\+| )Shop/.test(s))).toEqual([]);
+  expect(seen.filter((s) => !s.includes(new URL(page.url()).origin) && !s.startsWith('GET blob:'))).toEqual([]);
+});

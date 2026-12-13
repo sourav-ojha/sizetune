@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-066
 opportunity: OPP-071
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -147,3 +148,8 @@ UPI IDs, contact details and phone numbers are personal; they must stay in the p
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-2 to AC-8 and AC-12 as unit tests in `tests/qr.test.ts` and new barcode tests; AC-1, AC-11 via component or e2e test; AC-9 via `pnpm run verify:privacy`; AC-10 via `tests/tools-data.test.ts`; manual phone scan of one vCard and one UPI sample; `CI=1 pnpm run verify`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-14 | feat/feature-066-qr-extra-modes-vcard-upi-barcode-generat (commit 2e78873) | AC-1 to AC-12 | none | manual phone scan of one vCard and one UPI sample (NFR-2); `pi transition OPP-071 Implemented` pending (pi not run); Search Console impressions after 28 days | UPI payload: pa, pn, am (optional, no commas, 1-2 decimals, above 0), cu=INR, tn (optional), per the NPCI "UPI Linking Specification" (public PDF on npci.org.in; version not re-checked online in this run). Barcode: hand-written Code 128 (subsets B and C, max 60 chars) and EAN-13, no new npm dependency (no licence or bundle impact). vCard 3.0, CRLF. WhatsApp builder has a QR preview using `buildMatrix`; a country code typed in both boxes is not doubled. Privacy verifier allow-list gained 2 pinned entries (barcode SVG xmlns, wa.me prefix) and the QR entry also matches the split shared `qr` chunk. Review by a separate reviewer sub-agent: Medium findings fixed. |

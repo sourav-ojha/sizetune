@@ -1,13 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { buildMatrix, toPixels, toSvg, urlPayload, wifiPayload, type Ecl, type WifiSecurity } from '../lib/qr';
+import { buildMatrix, toPixels, toSvg, upiPayload, urlPayload, vcardPayload, wifiPayload, type Ecl, type VcardInput, type WifiSecurity } from '../lib/qr';
 import { btnSecondary, btnToggleOff, btnToggleOn, errCls, fieldsetCls, hintCls, inputCls, labelCls, legendCls, panelCls } from './tool/ui';
 
-type Kind = 'url' | 'text' | 'wifi';
-const KINDS: Array<[Kind, string]> = [['url', 'Web address'], ['text', 'Text'], ['wifi', 'Wi-Fi']];
+type Kind = 'url' | 'text' | 'wifi' | 'vcard' | 'upi';
+const KINDS: Array<[Kind, string]> = [['url', 'Web address'], ['text', 'Text'], ['wifi', 'Wi-Fi'], ['vcard', 'vCard'], ['upi', 'UPI']];
+const VCARD_FIELDS: Array<[keyof VcardInput, string, ('tel' | 'email' | 'url')?]> = [
+  ['first', 'First name'], ['last', 'Last name'], ['org', 'Organisation'], ['title', 'Job title'],
+  ['phone', 'Phone', 'tel'], ['email', 'Email', 'email'], ['url', 'Website', 'url'], ['address', 'Address (optional)'],
+];
+const EMPTY_VCARD: VcardInput = { first: '', last: '', org: '', title: '', phone: '', email: '', url: '', address: '' };
 const ECLS: Array<[Ecl, string]> = [['L', 'Low (7% repairable)'], ['M', 'Medium (15%)'], ['Q', 'Quartile (25%)'], ['H', 'High (30%)']];
 const SIZES = [256, 512, 1024];
 
-/** Makes a QR code from a web address, text or Wi-Fi details. Everything runs in the browser; nothing is stored or sent. */
+/** Makes a QR code from a web address, text, Wi-Fi details, a contact card (vCard) or a UPI payment request. Everything runs in the browser; nothing is stored or sent. */
 export default function QrTool() {
   const [kind, setKind] = useState<Kind>('url');
   const [url, setUrl] = useState('');
@@ -16,13 +21,17 @@ export default function QrTool() {
   const [password, setPassword] = useState('');
   const [security, setSecurity] = useState<WifiSecurity>('WPA');
   const [hidden, setHidden] = useState(false);
+  const [vcard, setVcard] = useState<VcardInput>(EMPTY_VCARD);
+  const [upi, setUpi] = useState({ pa: '', pn: '', am: '', tn: '' });
   const [ecl, setEcl] = useState<Ecl>('M');
   const [size, setSize] = useState(512);
   const [pngUrl, setPngUrl] = useState('');
   const [svgUrl, setSvgUrl] = useState('');
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const payload = kind === 'url' ? urlPayload(url) : kind === 'text' ? urlPayload(text) : wifiPayload({ ssid, password, security, hidden });
+  const upiResult = useMemo(() => upiPayload(upi), [upi]);
+  const payload = kind === 'url' ? urlPayload(url) : kind === 'text' ? urlPayload(text) : kind === 'wifi' ? wifiPayload({ ssid, password, security, hidden })
+    : kind === 'vcard' ? vcardPayload(vcard) : upiResult.payload;
   const matrix = useMemo(() => (payload ? buildMatrix(payload, ecl) : null), [payload, ecl]);
   const tooLong = payload !== null && matrix === null;
   const eclName = ECLS.find(([v]) => v === ecl)![1].split(' ')[0].toLowerCase();
@@ -54,13 +63,21 @@ export default function QrTool() {
     return () => { alive = false; for (const u of made) URL.revokeObjectURL(u); };
   }, [matrix, size]);
 
-  const field = (id: string, label: string, el: preact.ComponentChildren, hint?: string) => (
+  const field = (id: string, label: string, el: preact.ComponentChildren, hint?: string, error?: string) => (
     <div>
       <label htmlFor={id} className={labelCls}>{label}</label>
       {el}
-      {hint && <p className={hintCls}>{hint}</p>}
+      {hint && <p id={`${id}-hint`} className={hintCls}>{hint}</p>}
+      {error && <p id={`${id}-err`} data-testid={`${id}-err`} className={errCls}>{error}</p>}
     </div>
   );
+  /** Attributes that tie an input to its hint and error text, and mark it invalid. */
+  const describe = (id: string, hint?: boolean, error?: string) => ({
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': [hint ? `${id}-hint` : '', error ? `${id}-err` : ''].filter(Boolean).join(' ') || undefined,
+  });
+  const setV = (k: keyof VcardInput) => (e: Event) => setVcard((v) => ({ ...v, [k]: (e.target as HTMLInputElement | HTMLTextAreaElement).value }));
+  const setU = (k: 'pa' | 'pn' | 'am' | 'tn') => (e: Event) => setUpi((v) => ({ ...v, [k]: (e.target as HTMLInputElement).value }));
 
   return (
     <section data-testid="tool" aria-label="QR code generator" className={`${panelCls} lg:p-8`}>
@@ -95,6 +112,24 @@ export default function QrTool() {
             </div>
           )}
 
+          {kind === 'vcard' && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {VCARD_FIELDS.map(([k, label, mode]) => field(`qr-vc-${k}`, label, k === 'address'
+                ? <textarea id={`qr-vc-${k}`} data-testid={`qr-vc-${k}`} rows={2} className={`${inputCls} resize-y`} value={vcard[k]} onInput={setV(k)} />
+                : <input id={`qr-vc-${k}`} data-testid={`qr-vc-${k}`} type="text" inputMode={mode} autoComplete="off" spellcheck={false} className={inputCls} value={vcard[k]} onInput={setV(k)} />))}
+            </div>
+          )}
+          {kind === 'vcard' && <p className={hintCls}>Enter a name or an organisation at least. A phone camera offers to save the contact.</p>}
+          {kind === 'upi' && (
+            <div className="space-y-4">
+              {field('qr-upi-pa', 'UPI ID', <input id="qr-upi-pa" data-testid="qr-upi-pa" type="text" autoComplete="off" spellcheck={false} className={inputCls} placeholder="shop@upi" value={upi.pa} onInput={setU('pa')} {...describe('qr-upi-pa', false, upiResult.errors.pa)} />, undefined, upiResult.errors.pa)}
+              {field('qr-upi-pn', 'Payee name', <input id="qr-upi-pn" data-testid="qr-upi-pn" type="text" autoComplete="off" className={inputCls} value={upi.pn} onInput={setU('pn')} {...describe('qr-upi-pn', false, upiResult.errors.pn)} />, undefined, upiResult.errors.pn)}
+              {field('qr-upi-am', 'Amount in rupees (optional)', <input id="qr-upi-am" data-testid="qr-upi-am" type="text" inputMode="decimal" autoComplete="off" className={inputCls} value={upi.am} onInput={setU('am')} {...describe('qr-upi-am', true, upiResult.errors.am)} />, 'Leave it empty to let the payer type the amount.', upiResult.errors.am)}
+              {field('qr-upi-tn', 'Note (optional)', <input id="qr-upi-tn" data-testid="qr-upi-tn" type="text" autoComplete="off" className={inputCls} value={upi.tn} onInput={setU('tn')} />)}
+              <p className={hintCls}>This only writes the details you enter into the code. It does not check that the UPI ID exists or take any payment. Scan it with your own UPI app before you print it.</p>
+            </div>
+          )}
+
           <div className="grid gap-4 sm:grid-cols-2">
             {field('qr-ecl', 'Error correction', (
               <select id="qr-ecl" data-testid="qr-ecl" className={inputCls} value={ecl} onChange={(e) => setEcl((e.target as HTMLSelectElement).value as Ecl)}>
@@ -112,7 +147,7 @@ export default function QrTool() {
         <div className="space-y-4">
           <div role="status" aria-live="polite" data-testid="qr-status">
             {tooLong && <p className={errCls} data-testid="qr-error">That is too much for a QR code at {eclName} error correction. Shorten it, or choose a lower error correction. Accents, other scripts and emoji take more room than plain letters.</p>}
-            {!payload && <p className={hintCls} data-testid="qr-empty">Enter {kind === 'wifi' ? 'the network name' : kind === 'url' ? 'a web address' : 'some text'} to make a code.</p>}
+            {!payload && <p className={hintCls} data-testid="qr-empty">{kind === 'upi' && Object.keys(upiResult.errors).length > 0 ? 'Fix the highlighted fields to make a code.' : `Enter ${kind === 'wifi' ? 'the network name' : kind === 'url' ? 'a web address' : kind === 'vcard' ? 'a name or an organisation' : kind === 'upi' ? 'the UPI ID and the payee name' : 'some text'} to make a code.`}</p>}
             {needsPassword && <p className={hintCls} data-testid="qr-nopass">No password entered yet. Add it, or choose "No password" if the network is open, or phones will not be able to join.</p>}
           </div>
           {matrix && <p className={hintCls} data-testid="qr-info">{matrix.length} × {matrix.length} squares, PNG {pngSide} × {pngSide} px. Scan it with a phone camera to check it.</p>}
