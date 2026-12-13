@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import FancyTextTool from '../components/FancyTextTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'Fancy Text Generator and Emoji Letters | SizeTune';
+const description =
+  'Turn text into bold, script, gothic, circled and other Unicode styles and copy it. Make emoji letters, and get username and bio ideas. Runs in your browser.';
+const jsonLd = webApplicationLd('SizeTune: fancy text generator, emoji letters, username and bio ideas', '/fancy-text-generator/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/fancy-text-generator/" jsonLd={jsonLd}>
+  <Hero badge="Free · Your text stays on this device · No sign-up" title="Fancy text generator" lead="Type a word and see it in bold, italic, script, gothic, circled, upside down and more, with a Copy button beside each style. The same page makes emoji letters and gives username and bio ideas. Nothing you type leaves your browser." />
+
+  <FancyTextTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This generator runs inside your browser, so it will not work while JavaScript is turned off. Enable JavaScript and
+      reload to use it. The notes below explain how the styles work and where they fail.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>How the styles work</h2>
+    <p>
+      These are not fonts. Unicode, the standard that gives every character a number, includes whole alphabets of
+      bold, italic, script, gothic and other lookalike letters, set aside for mathematics. This page swaps each plain
+      letter for its lookalike, so the result is ordinary text that you can paste into a bio, a name field or a chat.
+      Circled and squared letters come from other parts of the standard, small capitals are borrowed from phonetic
+      alphabets, and upside down text swaps each letter for a turned one and reverses the order. Strikethrough and
+      underline add a combining line after each character.
+    </p>
+
+    <h2>How to use it</h2>
+    <ol>
+      <li>Type or paste your text. Up to 5,000 characters are used.</li>
+      <li>Find the style you like and press Copy beside it. A message confirms what was copied.</li>
+      <li>Paste it where you want it, for example an Instagram or WhatsApp bio, a profile name or a message.</li>
+      <li>Use the buttons at the top to switch to emoji letters, username ideas or bio ideas.</li>
+    </ol>
+
+    <h2>Where fancy text fails</h2>
+    <ul>
+      <li><strong>Screen readers.</strong> Software that reads the screen aloud may read a styled word as a string of symbol names, letter by letter, or skip it. We take the cautious view: every style is listed, and the ones that read worst are marked "may not be readable aloud". Use them for decoration, never for anything people must understand.</li>
+      <li><strong>Empty boxes.</strong> An older phone, an app or a font that does not know a symbol shows an empty box instead. This page cannot tell which devices will do that, so test by sending the text to yourself first.</li>
+      <li><strong>Search and filters.</strong> Styled text is not the same text as plain letters, so people cannot find it by searching the plain word, and some sites refuse it in names.</li>
+      <li><strong>Letters only.</strong> Only the Latin letters A to Z and, in most styles, the digits 0 to 9 change. Accents, other scripts such as Hindi, Arabic or Chinese, and emoji are kept as they are.</li>
+    </ul>
+
+    <h2>Emoji letters</h2>
+    <p>
+      Emoji letters turn A to Z into regional letters, squared letters or circled letters, and each digit into a keycap
+      digit. Regional letters are the building blocks of flag emoji, so two of them side by side can merge into a flag.
+      The page puts an invisible gap between them to prevent that. Spaces and other characters are kept.
+    </p>
+
+    <h2>Username and bio ideas</h2>
+    <p>
+      Username ideas are made from your own keywords, a short fixed list of neutral words, separators and numbers, and
+      the length you choose. The same keywords always give the same list. They are ideas only: the page does not check
+      whether a name is free on any site or app, so look it up there. Bio ideas fill short templates with your name, what
+      you do, something you like and where you are, and count the characters against a limit such as 150 for an Instagram
+      bio. Platforms change those limits, so check the current figure in the app.
+    </p>
+
+    <h2>Please use it kindly</h2>
+    <p>
+      Lookalike letters can be used to copy someone else's name or to slip past a filter. The styles here are for
+      decoration, so do not use them to pass yourself off as another person, shop or brand. For plain text jobs such as
+      counting or changing case, try the{' '}<a href="/text-tools/">text tools</a>.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is my text uploaded or saved?</h3>
+    <p>
+      No. Every style is worked out in your browser and the text is gone when you close or reload the page. Read the{' '}<a href="/privacy/">privacy page</a> for details.
+    </p>
+    <h3>Why does the style look different in another app?</h3>
+    <p>
+      Each app and phone draws these symbols with its own fonts, so the same text can look heavier, lighter or missing
+      from one place to the next.
+    </p>
+    <h3>Why did the Copy button ask me to press Ctrl+C?</h3>
+    <p>
+      Some browsers block copying from a button. The page then shows the text selected, and you can copy it with the
+      keyboard: Ctrl+C, or Cmd+C on a Mac.
+    </p>
+  </Prose>
+  <RelatedTools path="/fancy-text-generator/" />
+</Base>

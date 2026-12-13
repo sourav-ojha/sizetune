@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-067
 opportunity: OPP-063
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -139,3 +140,8 @@ No new data or trust boundary; text stays in the browser. Username ideas must no
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-1, AC-3, AC-5, AC-7, AC-12 as unit tests on `src/lib/fancytext.ts`; AC-2, AC-4, AC-8, AC-9 via component or e2e tests; AC-6, AC-11 via `tests/tools-data.test.ts`; AC-10 via `pnpm run verify:privacy`; `CI=1 pnpm run verify`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-14 | feat/feature-067-fancy-text-and-social-bio-generators-uni | AC-1 to AC-12 | none | `pi transition OPP-063 Implemented` (pi not run); manual screen-reader spot check (NFR-2); Search Console impressions after 28 days | Tier T2. No new npm dependency. Unresolved decisions took the spec Suggestions: all FR-5 styles shipped with the visible warning and weak styles marked "may not be readable aloud"; no zalgo; short brand-free English word lists; URL `/fancy-text-generator/`. Independent review by a reviewer sub-agent: one Medium (upside-down punctuation table) fixed with a test, axe added for result states in every mode. |
