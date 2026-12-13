@@ -1,11 +1,14 @@
 /**
- * Remove embedded metadata from JPEG, PNG and WebP by dropping whole segments or chunks. Pixel data is copied byte for byte,
- * so nothing is re-encoded. Pure functions on bytes, no DOM. Every read is bounds-checked and every loop advances, so a
- * malformed file returns { ok: false } and never throws or hangs.
+ * Remove embedded metadata from JPEG, PNG and WebP by copying ONLY known pixel and colour structures (an allowlist), so
+ * anything unknown, including formats that do not exist yet, is dropped. Pixel data is copied byte for byte, nothing is
+ * re-encoded. Pure functions on bytes, no DOM. Every read is bounds-checked and every loop advances, so a malformed file
+ * returns { ok: false } and never throws or hangs.
  *
- * Dropped: JPEG APP1 (Exif, XMP and any other), APP3-APP13 and APP15, comments, and a non-ICC APP2 (for example the MPF index);
- * PNG eXIf, tEXt, iTXt, zTXt, tIME; WebP EXIF and XMP chunks. Kept: JFIF, Adobe colour marker, and ICC colour profiles.
- * Bytes after the JPEG end marker, the PNG IEND chunk and the WebP RIFF size are not copied.
+ * Kept: JPEG SOI, SOF*, DHT, DQT, DRI, DNL, DAC, SOS with its scan data, RSTn, EOI, ICC_PROFILE (APP2), a plain 16-byte JFIF
+ * header (rebuilt without its thumbnail when it declares one) and the standard 12-byte Adobe marker; PNG IHDR, PLTE, IDAT, IEND,
+ * iCCP, sRGB, gAMA, cHRM, pHYs, tRNS, bKGD, sBIT, acTL, fcTL, fdAT; WebP VP8, VP8L, VP8X (EXIF and XMP flags cleared), ALPH,
+ * ANIM, ANMF (with only its picture sub-chunks) and ICCP. Everything else is removed. Bytes after the JPEG end marker, the PNG
+ * IEND chunk and the WebP RIFF size are not copied. The output is checked again by verify-clean.ts, which shares nothing with this file.
  */
 import { tiffHasGps } from './engine/inspect';
 
@@ -46,6 +49,9 @@ function exifGroups(found: Set<MetaGroup>, b: Uint8Array, from: number, to: numb
   if (tiffHasGps(b, from, to)) found.add('gps');
 }
 
+// Marker bytes copied as they are: SOF0-3, 5-7, 9-11, 13-15, DHT, DAC, DQT, DNL, DRI and SOS (RSTn, SOI, EOI, TEM have no body and are handled apart).
+const JPEG_KEEP = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc4, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcc, 0xcd, 0xce, 0xcf, 0xdb, 0xdc, 0xdd, 0xda]);
+
 function stripJpeg(b: Uint8Array): StripResult {
   const n = b.length;
   if (n < 4 || b[0] !== 0xff || b[1] !== 0xd8) return fail('This is not a JPEG file.');
@@ -72,15 +78,32 @@ function stripJpeg(b: Uint8Array): StripResult {
     const seg = b.subarray(start, end);
     i = end;
     let drop: MetaGroup | null = null;
-    if (m === 0xfe) drop = 'comment';
-    else if (m === 0xe1) {
-      if (ascii(b, body, 'Exif\0\0')) { exifGroups(found, b, body + 6, end); drop = 'exif'; }
-      else drop = ascii(b, body + 7, 'ns.adobe.com/xap/') ? 'xmp' : 'other';
-    } else if (m === 0xed) drop = 'iptc';
-    else if (m === 0xe2) drop = ascii(b, body, 'ICC_PROFILE\0') ? null : 'other';
-    else if (m >= 0xe3 && m <= 0xef && m !== 0xee) drop = 'other';
-    if (drop) { found.add(drop); continue; }
-    parts.push(seg);
+    let keep: Uint8Array | null = seg;
+    if (JPEG_KEEP.has(m)) { /* picture structure */ }
+    else if (m === 0xe0) { // JFIF only, and never a thumbnail (JFXX and every other APP0 are dropped)
+      if (len >= 16 && ascii(b, body, 'JFIF\0')) {
+        if (len === 16 && b[body + 12] === 0 && b[body + 13] === 0) keep = seg;
+        else {
+          keep = new Uint8Array(18);
+          keep.set([0xff, 0xe0, 0x00, 0x10]);
+          keep.set(b.subarray(body, body + 12), 4);
+          drop = 'other'; // a thumbnail, or extra bytes, were removed; the header itself stays
+        }
+      } else { keep = null; drop = 'other'; }
+    } else if (m === 0xe2 && ascii(b, body, 'ICC_PROFILE\0')) { /* colour profile */ }
+    else if (m === 0xee && len === 14 && ascii(b, body, 'Adobe')) { /* colour transform marker */ }
+    else {
+      keep = null;
+      if (m === 0xfe) drop = 'comment';
+      else if (m === 0xe1) {
+        if (ascii(b, body, 'Exif\0\0')) { exifGroups(found, b, body + 6, end); drop = 'exif'; }
+        else drop = ascii(b, body + 7, 'ns.adobe.com/xap/') ? 'xmp' : 'other';
+      } else if (m === 0xed) drop = 'iptc';
+      else drop = 'other';
+    }
+    if (drop) found.add(drop);
+    if (!keep) continue;
+    parts.push(keep);
     if (m === 0xda) { // SOS: the entropy-coded data follows, copied verbatim up to the next real marker
       const scan = i;
       while (i < n) {
@@ -98,7 +121,8 @@ function stripJpeg(b: Uint8Array): StripResult {
 }
 
 const PNG_SIG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-const PNG_DROP: Record<string, MetaGroup> = { eXIf: 'exif', tEXt: 'text', iTXt: 'text', zTXt: 'text', tIME: 'time' };
+const PNG_KEEP = new Set(['IHDR', 'PLTE', 'IDAT', 'IEND', 'iCCP', 'sRGB', 'gAMA', 'cHRM', 'pHYs', 'tRNS', 'bKGD', 'sBIT', 'acTL', 'fcTL', 'fdAT']);
+const PNG_NAMED: Record<string, MetaGroup> = { eXIf: 'exif', tEXt: 'text', iTXt: 'text', zTXt: 'text', tIME: 'time' };
 
 function stripPng(b: Uint8Array): StripResult {
   const n = b.length;
@@ -111,15 +135,30 @@ function stripPng(b: Uint8Array): StripResult {
     const end = i + 12 + len;
     if (end > n) return fail('This PNG is damaged or incomplete: a chunk is longer than the file.');
     const type = String.fromCharCode(b[i + 4], b[i + 5], b[i + 6], b[i + 7]);
-    const group = PNG_DROP[type];
-    if (group) {
-      found.add(group);
+    if (!PNG_KEEP.has(type)) {
+      found.add(PNG_NAMED[type] ?? 'other');
       if (type === 'eXIf') exifGroups(found, b, i + 8, i + 8 + len);
     } else parts.push(b.subarray(i, end));
     i = end;
     if (type === 'IEND') return finish(parts, found);
   }
   return fail('This PNG is incomplete: the end of the picture is missing.');
+}
+
+const WEBP_KEEP = new Set(['VP8 ', 'VP8L', 'VP8X', 'ALPH', 'ANIM', 'ANMF', 'ICCP']);
+const WEBP_FRAME_KEEP = new Set(['VP8 ', 'VP8L', 'ALPH']);
+
+/** Walks RIFF chunks in [from, to). Calls keep(type, start, end, len) for each, and returns false when one overruns. */
+function eachChunk(b: Uint8Array, from: number, to: number, each: (type: string, start: number, bodyEnd: number, end: number) => void): boolean {
+  let i = from;
+  while (i + 8 <= to) {
+    const len = u32le(b, i + 4);
+    if (i + 8 + len > to) return false;
+    const end = i + 8 + len + (len & 1);
+    each(String.fromCharCode(b[i], b[i + 1], b[i + 2], b[i + 3]), i, i + 8 + len, Math.min(end, to));
+    i = end;
+  }
+  return true;
 }
 
 function stripWebp(b: Uint8Array): StripResult {
@@ -129,25 +168,28 @@ function stripWebp(b: Uint8Array): StripResult {
   if (total > n) return fail('This WebP is incomplete: the file is shorter than it says.');
   const parts: Uint8Array[] = [];
   const found = new Set<MetaGroup>();
-  let i = 12;
-  while (i + 8 <= total) {
-    const len = u32le(b, i + 4);
-    const end = i + 8 + len + (len & 1);
-    if (i + 8 + len > total) return fail('This WebP is damaged: a chunk is longer than the file.');
-    const end2 = Math.min(end, total);
-    if (ascii(b, i, 'EXIF')) {
-      const from = i + 8 + (ascii(b, i + 8, 'Exif\0\0') ? 6 : 0);
-      exifGroups(found, b, from, i + 8 + len);
-    } else if (ascii(b, i, 'XMP ')) found.add('xmp');
-    else {
-      if (ascii(b, i, 'VP8X') && len >= 10) { // the flags byte says which metadata the file has; it must say none
-        const head = b.slice(i, end2);
-        head[8] &= ~0x0c;
-        parts.push(head);
-      } else parts.push(b.subarray(i, end2));
-    }
-    i = end;
-  }
+  const ok = eachChunk(b, 12, total, (type, i, bodyEnd, end) => {
+    const len = bodyEnd - i - 8;
+    if (type === 'EXIF') exifGroups(found, b, i + 8 + (ascii(b, i + 8, 'Exif\0\0') ? 6 : 0), bodyEnd);
+    else if (type === 'XMP ') found.add('xmp');
+    else if (!WEBP_KEEP.has(type)) found.add('other');
+    else if (type === 'VP8X' && len >= 10) { // the flags byte says which metadata the file has; it must say none
+      const head = b.slice(i, end);
+      head[8] &= ~0x0c;
+      parts.push(head);
+    } else if (type === 'ANMF' && len >= 16) { // a frame: 16 header bytes, then picture sub-chunks only
+      const sub: Uint8Array[] = [];
+      eachChunk(b, i + 24, bodyEnd, (t, s, _e, e) => { if (WEBP_FRAME_KEEP.has(t)) sub.push(b.subarray(s, e)); else found.add('other'); });
+      const payload = join([b.subarray(i + 8, i + 24), ...sub]);
+      const head = new Uint8Array(8);
+      head.set([0x41, 0x4e, 0x4d, 0x46]);
+      head[4] = payload.length & 0xff; head[5] = (payload.length >>> 8) & 0xff; head[6] = (payload.length >>> 16) & 0xff; head[7] = (payload.length >>> 24) & 0xff;
+      parts.push(head, payload);
+      if (payload.length & 1) parts.push(new Uint8Array(1));
+    } else if (type === 'ANMF') found.add('other');
+    else parts.push(b.subarray(i, end));
+  });
+  if (!ok) return fail('This WebP is damaged: a chunk is longer than the file.');
   const body = join(parts);
   const out = new Uint8Array(12 + body.length);
   out.set(b.subarray(0, 12));

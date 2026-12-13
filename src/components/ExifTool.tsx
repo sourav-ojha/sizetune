@@ -5,6 +5,7 @@ import { toToolError } from './tool/errors';
 import { formatCap, formatSize } from './tool/format';
 import { btnPrimary, btnSecondary, hintCls, panelCls } from './tool/ui';
 import { GROUP_LABEL, listMetadata, stripMetadata, type MetaGroup } from '../lib/strip-metadata';
+import { verifyClean } from '../lib/verify-clean';
 
 interface Picked { file: File; found: MetaGroup[]; orientation: number; mime: string }
 interface Made { url: string; name: string; before: number; after: number; removed: MetaGroup[]; remaining: MetaGroup[]; rotated: boolean }
@@ -52,24 +53,24 @@ export default function ExifTool() {
     drop(); setError(null); setBusy(true);
     try {
       const { file, found, orientation } = picked;
-      let bytes: Uint8Array;
+      let source: Uint8Array;
       const rotated = picked.mime === 'image/jpeg' && orientation !== 1;
       if (rotated) {
         // A rotation tag is metadata too: turn the pixels upright first, then save without it. This is the one case that re-encodes.
         const r = await processImage(file, { format: 'jpeg', strategy: 'quality-first', lockAspect: true, fit: 'contain', quality: 95, background: 'white' });
-        bytes = new Uint8Array(await r.blob.arrayBuffer());
-      } else {
-        const r = stripMetadata(new Uint8Array(await file.arrayBuffer()));
-        if (!r.ok) throw new Error(r.error);
-        bytes = r.bytes;
-      }
+        source = new Uint8Array(await r.blob.arrayBuffer());
+      } else source = new Uint8Array(await file.arrayBuffer());
+      const r = stripMetadata(source); // the re-encoded copy goes through the same allowlist
+      if (!r.ok) throw new Error(r.error);
+      const bytes = r.bytes;
       const left = listMetadata(bytes); // look again at what is going to be offered
       if (!left.ok) throw new Error(left.error);
+      const remaining: MetaGroup[] = verifyClean(bytes).ok || left.groups.includes('other') ? left.groups : [...left.groups, 'other']; // independent allowlist scan
       if (mine !== serial.current) return;
       const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: mimeOf(bytes) }));
-      const next: Made = { url, name: file.name, before: file.size, after: bytes.length, removed: found, remaining: left.groups, rotated };
+      const next: Made = { url, name: file.name, before: file.size, after: bytes.length, removed: found, remaining, rotated };
       setMade(next);
-      setStatus(left.groups.length ? `Some metadata is still in the file: ${names(left.groups)}.` : `Clean copy ready, ${formatSize(bytes.length)}. No metadata found in the output.`);
+      setStatus(remaining.length ? `Some metadata is still in the file: ${names(remaining)}.` : `Clean copy ready, ${formatSize(bytes.length)}. No metadata found in the output.`);
     } catch {
       if (mine === serial.current) setError({ message: CLEAN_FAILED, fallback: true });
     } finally { if (mine === serial.current) setBusy(false); }

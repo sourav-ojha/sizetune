@@ -38,6 +38,18 @@ export const IPTC_SEGMENT: [number, Buffer] = [0xed, Buffer.from('Photoshop 3.0\
 export const COMMENT_SEGMENT: [number, Buffer] = [0xfe, Buffer.from('shot at home')];
 export const ICC_SEGMENT: [number, Buffer] = [0xe2, Buffer.concat([Buffer.from('ICC_PROFILE\0'), Buffer.from([1, 1]), Buffer.alloc(32, 7)])];
 
+export const JFXX_SEGMENT: [number, Buffer] = [0xe0, Buffer.concat([Buffer.from('JFXX\0'), Buffer.from([0x10]), Buffer.from('JFXXTHUMBNAILBYTES')])];
+/** A JFIF header that declares a 2x2 RGB thumbnail (12 secret bytes). */
+export const JFIF_THUMB_SEGMENT: [number, Buffer] = [0xe0, Buffer.concat([Buffer.from('JFIF\0'), Buffer.from([1, 1, 0, 0, 72, 0, 72, 2, 2]), Buffer.from('JFIFTHUMBPIX')])];
+export const JFIF_PLAIN_SEGMENT: [number, Buffer] = [0xe0, Buffer.concat([Buffer.from('JFIF\0'), Buffer.from([1, 1, 0, 0, 72, 0, 72, 0, 0])])];
+/** An Exif segment whose TIFF block is followed by an embedded JPEG thumbnail. */
+export const EXIF_THUMB_SEGMENT: [number, Buffer] = [0xe1, Buffer.concat([Buffer.from('Exif\0\0'), tiff(true), Buffer.from([0xff, 0xd8, 0xff, 0xdb]), Buffer.from('EXIFTHUMBNAIL'), Buffer.from([0xff, 0xd9])])];
+export const UNKNOWN_APP_SEGMENT: [number, Buffer] = [0xe5, Buffer.from('VendorX\0secret-owner-name')];
+export const UNKNOWN_APP15_SEGMENT: [number, Buffer] = [0xef, Buffer.from('private-app15-data')];
+export const ADOBE_SEGMENT: [number, Buffer] = [0xee, Buffer.concat([Buffer.from('Adobe'), Buffer.from([0, 100, 0, 0, 0, 0, 1])])];
+export const ADOBE_LONG_SEGMENT: [number, Buffer] = [0xee, Buffer.concat([Buffer.from('Adobe'), Buffer.from([0, 100, 0, 0, 0, 0, 1]), Buffer.from('hidden-extra')])];
+export const MPF_SEGMENT: [number, Buffer] = [0xe2, Buffer.from('MPF\0second-image-index')];
+
 const pngChunk = (type: string, data: Buffer) => {
   const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
   const td = Buffer.concat([Buffer.from(type, 'ascii'), data]);
@@ -52,6 +64,12 @@ export function pngWithMetadata(base: Buffer): Buffer {
   return Buffer.concat([base.subarray(0, at), pngChunk('eXIf', tiff(true)), pngChunk('tEXt', Buffer.from('Author\0Someone')), pngChunk('tIME', time), base.subarray(at)]);
 }
 
+/** Adds a private ancillary chunk (and, optionally, a standard safe one) before the first IDAT of a PNG. */
+export function pngWithChunks(base: Buffer, chunks: Array<[string, Buffer]>): Buffer {
+  const at = base.indexOf('IDAT') - 4;
+  return Buffer.concat([base.subarray(0, at), ...chunks.map(([t, d]) => pngChunk(t, d)), base.subarray(at)]);
+}
+
 const riff = (type: string, data: Buffer) => {
   const h = Buffer.alloc(8); h.write(type, 0, 'ascii'); h.writeUInt32LE(data.length, 4);
   return Buffer.concat([h, data, data.length & 1 ? Buffer.alloc(1) : Buffer.alloc(0)]);
@@ -63,6 +81,30 @@ export function webpWithMetadata(base: Buffer, width: number, height: number): B
   const flags = Buffer.alloc(10);
   flags[0] = 0x08 | 0x04; flags.writeUIntLE(width - 1, 4, 3); flags.writeUIntLE(height - 1, 7, 3);
   const body = Buffer.concat([Buffer.from('WEBP'), riff('VP8X', flags), vp8, riff('EXIF', tiff(true)), riff('XMP ', Buffer.from('<x:xmpmeta/>'))]);
+  const head = Buffer.alloc(8); head.write('RIFF', 0, 'ascii'); head.writeUInt32LE(body.length, 4);
+  return Buffer.concat([head, body]);
+}
+
+/** A WebP (see webpWithMetadata) with an unknown chunk added, and with no EXIF or XMP flags set. */
+export function webpWithUnknownChunk(base: Buffer, width: number, height: number): Buffer {
+  const vp8 = base.subarray(12);
+  const flags = Buffer.alloc(10);
+  flags.writeUIntLE(width - 1, 4, 3); flags.writeUIntLE(height - 1, 7, 3);
+  const body = Buffer.concat([Buffer.from('WEBP'), riff('VP8X', flags), vp8, riff('PRVT', Buffer.from('private-owner-data')), riff('C2PA', Buffer.from('provenance-claim'))]);
+  const head = Buffer.alloc(8); head.write('RIFF', 0, 'ascii'); head.writeUInt32LE(body.length, 4);
+  return Buffer.concat([head, body]);
+}
+
+/** An animated-style WebP whose single ANMF frame carries an unknown sub-chunk next to the VP8 data. */
+export function webpAnimatedWithHiddenChunk(base: Buffer, width: number, height: number): Buffer {
+  const vp8 = base.subarray(12);
+  const flags = Buffer.alloc(10);
+  flags[0] = 0x02; flags.writeUIntLE(width - 1, 4, 3); flags.writeUIntLE(height - 1, 7, 3);
+  const anim = Buffer.alloc(6);
+  const frameHead = Buffer.alloc(16);
+  frameHead.writeUIntLE(width - 1, 6, 3); frameHead.writeUIntLE(height - 1, 9, 3); frameHead.writeUIntLE(100, 12, 3);
+  const frame = Buffer.concat([frameHead, vp8, riff('HIDN', Buffer.from('hidden-in-frame'))]);
+  const body = Buffer.concat([Buffer.from('WEBP'), riff('VP8X', flags), riff('ANIM', anim), riff('ANMF', frame)]);
   const head = Buffer.alloc(8); head.write('RIFF', 0, 'ascii'); head.writeUInt32LE(body.length, 4);
   return Buffer.concat([head, body]);
 }
