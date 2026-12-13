@@ -32,6 +32,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.11",
     "katex": "0.19.1",
+    "pdf-lib": "1.17.1",
     "preact": "11.2.0",
     "qrcode-generator": "2.0.4",
     "tailwindcss": "^4.3.5"

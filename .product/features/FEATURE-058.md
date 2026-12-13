@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-058
 opportunity: OPP-013
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -155,3 +156,8 @@ Files are read with the File API and processed in the page and worker; nothing i
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-11 and AC-1/AC-2 ordering logic as unit tests (`tests/pdf-images.test.ts`, parse output page count with the library); AC-8 via `tests/tools-data.test.ts`; AC-3, AC-5, AC-9 via `CI=1 pnpm run verify` and the verify scripts; AC-4, AC-6, AC-7, AC-10 by a Playwright check on the built page.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-13 | feat/feature-058-client-side-image-to-pdf-and-jpg-to-pdf | AC-1 to AC-11 | none | Owner review of copy; manual check of a 12-image 4 MP set on a real phone (NFR-4); Search Console impressions for /image-to-pdf/; `pi transition OPP-013 Implemented` (pi not installed in this run) | Tier T2. Section 18 decisions taken per the spec Suggestions: no separate /jpg-to-pdf/ page (cluster rule; the one page covers JPG, PNG, WebP); animated WebP uses its first frame, with a note in the copy; default image quality is JPEG 80 with a 2,000 px longest side, adjustable (High 90, Balanced 80, Small 60). Library: new dependency `pdf-lib` 1.17.1 (MIT; its dependencies @pdf-lib/standard-fonts, @pdf-lib/upng MIT, pako MIT AND Zlib, tslib 0BSD), pinned in package.json and the lockfile. The `@cantoo/pdf-lib` fork (MIT) was tried and not used: its chunk was about 248 KB gzipped against 179 KB, it added more transitive dependencies and 13 external-URL strings for the privacy gate. One privacy allow-list entry added (pdf-lib's default Producer string, a github.com address that is overwritten with "SizeTune" before saving and never fetched). Page /image-to-pdf/, src/lib/pdf-images.ts, src/components/ImagePdfTool.tsx. PNG and WebP go through the engine to JPEG, so only JPEG embedding is used; transparency is flattened onto white. Review was a self-review, not independent. Verification: `pnpm test` exit 0 (1270 unit tests), `CI=1 pnpm run test:e2e` exit 0 (580), `astro check` 0 errors, `verify:html`, `verify:html:strict` and `verify:privacy` exit 0. Ads e2e not run. |
