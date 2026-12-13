@@ -29,7 +29,7 @@ async function avifToPng(file: File): Promise<{ png: File; w: number; h: number 
 }
 
 /** Opens AVIF and JFIF pictures and converts them to JPG or PNG with the converter on this page. Nothing leaves the browser. */
-export default function AvifTool() {
+export default function AvifTool({ label = 'AVIF and JFIF to JPG converter' }: { label?: string } = {}) {
   const input = useRef<HTMLInputElement>(null);
   const serial = useRef(0);
   const [loaded, setLoaded] = useState<{ file: File; key: number } | null>(null);
@@ -83,8 +83,8 @@ export default function AvifTool() {
 
   return (
     <div className="space-y-6">
-      <section data-testid="tool" aria-label="AVIF and JFIF to JPG converter" className="space-y-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-card sm:p-7 lg:p-8">
-        <h2 className="sr-only">Open an AVIF or JFIF picture</h2>
+      <section data-testid="tool" aria-label={label} className="space-y-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-card sm:p-7 lg:p-8">
+        <h2 className="sr-only">Open a picture to convert</h2>
         <div role="status" aria-live="polite" data-testid="status" className="sr-only">{status}</div>
         <Dropzone
           inputRef={input}
@@ -100,7 +100,7 @@ export default function AvifTool() {
         {notes.map((n) => <p key={n} data-testid="note" className="rounded-lg border border-amber-400 bg-amber-50 p-3 text-amber-950">{n}</p>)}
       </section>
       {loaded && (
-        <ImageTool key={loaded.key} initialFile={loaded.file} defaultFormat="jpeg" defaultNoLimit label="AVIF and JFIF to JPG converter" />
+        <ImageTool key={loaded.key} initialFile={loaded.file} defaultFormat="jpeg" defaultNoLimit label={label} />
       )}
     </div>
   );

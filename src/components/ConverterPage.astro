@@ -1,0 +1,58 @@
+---
+// FEATURE-055: one format-pair converter landing page, rendered from src/data/converterPages.ts (copy is data, never generated filler).
+import Base from '../layouts/Base.astro';
+import RelatedTools from './RelatedTools.astro';
+import ImageTool from './ImageTool.tsx';
+import AvifTool from './AvifTool.tsx';
+import Hero from './Hero.astro';
+import Prose from './Prose.astro';
+import { webApplicationLd } from '../pages/_seo';
+import { CONVERTER_PAGES } from '../data/converterPages';
+import { TOOLS } from '../data/tools';
+interface Props { slug: string }
+const page = CONVERTER_PAGES.find((p) => p.slug === Astro.props.slug);
+if (!page) throw new Error(`Unknown converter page: ${Astro.props.slug}`);
+const path = `/${page.slug}/`;
+const toolLabel = `${page.label} converter`;
+const jsonLd = webApplicationLd(`SizeTune: ${page.label} converter`, path, page.description);
+const near = page.near.map((href) => ({ href, label: TOOLS.find((t) => t.href === href)?.title ?? href }));
+---
+<Base pageType="tool" width="wide" title={page.title} description={page.description} path={path} jsonLd={jsonLd}>
+  <Hero title={page.h1} lead={page.lead} />
+
+  {page.reads === 'any'
+    ? <AvifTool client:load label={toolLabel} />
+    : <ImageTool client:load defaultFormat={page.format} defaultNoLimit label={toolLabel} />}
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This converter works inside your browser, so it will not run while JavaScript is turned off. Enable JavaScript and
+      reload to convert your picture. The notes below still apply.
+    </p>
+  </noscript>
+  <p class="mx-auto mt-6 max-w-3xl text-center text-base text-slate-700">
+    Need the picture under a size limit for a form? <a data-testid="to-resizer" class="font-medium text-teal-800 underline underline-offset-4" href="/">Open the KB resizer</a>.
+  </p>
+
+  <Prose>
+    {page.sections.map((s) => (
+      <>
+        <h2>{s.h2}</h2>
+        {s.paras.map((t) => <p>{t}</p>)}
+      </>
+    ))}
+    <h2>Related converters</h2>
+    <p>Another pair, or a tool that works on the same picture:</p>
+    <ul>
+      {near.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+    </ul>
+    <h2>Frequently asked questions about {page.label}</h2>
+    {page.faq.map((f) => (
+      <>
+        <h3>{f.q}</h3>
+        <p>{f.a}</p>
+      </>
+    ))}
+    <p>This tool never uploads your picture. Read the <a href="/privacy/">privacy page</a> for details.</p>
+  </Prose>
+  <RelatedTools path={path} />
+</Base>
