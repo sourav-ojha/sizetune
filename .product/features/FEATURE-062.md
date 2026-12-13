@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-062
 opportunity: OPP-023
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -132,3 +133,8 @@ No new data or trust boundary: the picture and tiles stay in memory in the brows
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-1, AC-2, AC-4 unit tests on `grid-split.ts`; AC-3, AC-7, AC-8 UI tests; AC-5, AC-6 build tests; `CI=1 pnpm run verify`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-13 | feat/feature-062-instagram-grid-splitter | AC-1 to AC-8 | none | Owner review of copy and of the square-tile choice before launch; Search Console impressions for /instagram-grid-splitter/; `pi transition OPP-023 Implemented` (pending, pi not run) | Tier T1, no new dependency (`fflate` is already a dev dependency used by tests only). Section 18 decisions taken per the spec Suggestions: square tiles, slug `/instagram-grid-splitter/`, family `social`. Ruling on FR-5: tiles are numbered last row first and, within a row, right to left (tile 1 is bottom right, the last tile is top left), because Instagram shows the newest post first, so posting 1, 2, 3 ... rebuilds the picture; numbering left to right within a row would mirror each row. Other choices: crop uses whole-pixel square tiles (area up to 2 px smaller than the picture on the cropped axis); pad grows the area to cover the picture and centres it; a picture under 3 px per tile (judged on the picture, not the border) is refused naming the minimum; JPG quality fixed at 92; per-tile buttons render the tile on click, so they work even if the ZIP download is blocked. New: src/lib/grid-split.ts, src/components/GridSplitTool.tsx, src/pages/instagram-grid-splitter.astro, entry in src/data/tools.ts, page added to the axe list. Reused: `Dropzone`, `sniffImage`, `inspectSize`, `makeZip`, `uniqueNames`. Tests: tests/grid-split.test.ts (AC-1, 2, 4, 7 naming, minimum size; written first and failed on the missing module), tests/grid-split-route.test.ts (AC-5), e2e/grid-splitter.spec.ts (AC-1, 3, 4, 7, 8, single tile, switching 3/6/9, no network). Verification: `pnpm test` exit 0 (1377), `astro check` 0 errors, `verify:html`, `verify:html:strict`, `verify:privacy` exit 0, full `CI=1 pnpm run test:e2e` after the last code change (see commit). No independent reviewer (single agent, self-review only). Ads e2e not run. |
