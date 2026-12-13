@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-059
 opportunity: OPP-019
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -164,3 +165,8 @@ Files are read locally and never transmitted (CSP `connect-src 'none'`). Output 
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-13 and the range and rotation maths as unit tests in `tests/pdf-pages.test.ts`; AC-1 to AC-6 and AC-14 by generating fixture PDFs with the library in vitest and reading them back; AC-7 to AC-10 via `CI=1 pnpm run verify` and `tests/tools-data.test.ts`; AC-11, AC-12 by a Playwright check on the built pages.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-13 | feat/feature-059-pdf-page-tools-merge-split-extract-pages (commits d2b795f..6001161) | AC-1 to AC-14 | none | `pi transition OPP-019 Implemented` pending (pi not run); confirm input caps on real phones; owner decision on sequencing vs OPP-003 Phase 0; Search Console read after 28 days | Tier T2. Library pdf-lib 1.17.1 (MIT, already added by FEATURE-058; no new dependency; fork not used as it is larger). All four pages shipped together (spec suggested two batches; FR-6 and AC-8 name all four). Rotate and page numbers kept as separate pages. Blob URLs revoked on replace or page close. Independent review by a reviewer sub-agent; Medium crop-box finding and Low findings fixed. Privacy allow-list entry moved to the shared es chunk. Local: pnpm test 1325 pass; CI=1 pnpm run test:e2e 601 pass; check 0 errors; verify:html, strict, privacy exit 0. Ads e2e not run. |
