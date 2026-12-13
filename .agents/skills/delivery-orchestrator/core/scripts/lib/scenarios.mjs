@@ -180,6 +180,21 @@ export function validUiScenario(s, criteria, canary) {
     const inExpect = Array.isArray(s.expect) && s.expect.some((e) => (expectText(e) ?? '').includes(canary));
     if (!inSetup || !inExpect) out.push('ui scenario with setup needs the canary in setup and in an expect entry');
   }
+  // A marker-bearing absent entry needs the run token gone from the whole page; a marker-bearing presence entry needs it shown.
+  if (Array.isArray(s.expect) && typeof canary === 'string' && CANARY.test(canary)) {
+    const bears = (e) => (expectText(e) ?? '').includes(canary);
+    if (s.expect.some((e) => isObj(e) && bears(e)) && s.expect.some((e) => typeof e === 'string' && bears(e))) out.push('ui scenario expects the marker both present and absent');
+  }
+  // A stated length ("80 characters in total") must match the literal it describes: an author miscounting a boundary value makes the
+  // scenario fail a correct app. Candidates are quoted segments and long unbroken words of the same text.
+  for (const t of [...(Array.isArray(s.setup) ? s.setup : []), ...(Array.isArray(s.steps) ? s.steps : [])]) {
+    if (typeof t !== 'string') continue;
+    const claim = /\b(\d{2,4})[ -](?:characters?|chars?|letters in total)\b/i.exec(t);
+    if (!claim) continue;
+    const n = Number(claim[1]);
+    const lens = [...(t.match(/"[^"]*"/g) ?? []).map((q) => q.length - 2), ...t.split(/\s+/).map((w) => w.replace(/^["'(]+|["'),.;:]+$/g, '').length)];
+    if (!lens.includes(n)) out.push(`a step states ${n} characters but no quoted text or word in it has ${n}`);
+  }
   return out;
 }
 const tooDeep = (v, d = 0) => {
@@ -247,7 +262,16 @@ const refusedRequest = (r) => {
 const dataOf = (s) => canonical(s.kind === 'cli' ? [s.setup, s.run, s.assert] : [s.setup, s.request, s.steps, s.expect, s.start]);
 const strList = (a) => Array.isArray(a) && a.every((x) => typeof x === 'string' && x.trim() !== '' && x.length <= 500);
 
-export function lintScenarios(doc, criteria, currentHash) {
+// Rule `literal-port`: under app.processes ports are allocated per run, so a scenario that names one (localhost:4000, 127.0.0.1:3000,
+// [::1]:80) can never be right. Applies ONLY when the base config uses app.processes (opts.multiProcess). Why not always: a legacy
+// single-process config has ONE fixed, configured port (app.base_url), stored legacy sets and fixtures may legitimately carry it, and
+// they must keep linting exactly as before. Strings anywhere in the scenario are checked (every kind); the problem never echoes them.
+const LITERAL_PORT = /(?:localhost|127\.0\.0\.1|\[::1\]):\d+/i;
+const hasLiteralPort = (v, depth = 0) => (typeof v === 'string' ? LITERAL_PORT.test(v)
+  : depth > 12 ? false : Array.isArray(v) ? v.some((x) => hasLiteralPort(x, depth + 1))
+  : isObj(v) ? Object.values(v).some((x) => hasLiteralPort(x, depth + 1)) : false);
+
+export function lintScenarios(doc, criteria, currentHash, { multiProcess = false } = {}) {
   const problems = [];
   if (!criteria || criteria.ok !== true) {
     const n = Array.isArray(criteria?.errors) ? criteria.errors.length : 0;
@@ -281,6 +305,7 @@ export function lintScenarios(doc, criteria, currentHash) {
     }
 
     if (typeof s.kind === 'string') kindsSeen.add(s.kind);
+    if (multiProcess && hasLiteralPort(s)) problems.push(`scenario ${label}: literal-port: a scenario must not name a port (ports are allocated per run)`);
     if (s.kind === 'api') {
       const r = s.request;
       if (!r || typeof r !== 'object' || !nonEmptyArr(s.assert)) problems.push(`scenario ${label}: api scenario needs request and assert`);
