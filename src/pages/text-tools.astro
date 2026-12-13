@@ -5,13 +5,13 @@ import TextTools from '../components/TextTools.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
 import { webApplicationLd } from './_seo';
-const title = 'Word Counter, Case Converter and Filler Text | SizeTune';
+const title = 'Word Counter, Remove Duplicate Lines, Text Diff | SizeTune';
 const description =
-  'Count words, characters and sentences as you type, change text to upper, lower, title or sentence case, and make neutral filler text. Runs in your browser.';
-const jsonLd = webApplicationLd('SizeTune: word counter, case converter and filler text', '/text-tools/', description);
+  'Count words, change case, make filler text, remove duplicate lines, sort lines, compare two texts, find and replace, make a slug. Runs in your browser.';
+const jsonLd = webApplicationLd('SizeTune: word counter, case converter, duplicate line remover, text compare and more', '/text-tools/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/text-tools/" jsonLd={jsonLd}>
-  <Hero badge="Free · Your text stays on this device · No sign-up" title="Count, convert and fill text" lead="Three small text tools on one page: live word and character counts, a case converter, and a filler text maker. Nothing you type leaves your browser." />
+  <Hero badge="Free · Your text stays on this device · No sign-up" title="Count, clean, compare and convert text" lead="Small text tools on one page: live word and character counts, a case converter, a filler text maker, and tabs to remove duplicate lines, sort, compare, replace, repeat, reverse, make a slug and time a reading. Nothing you type leaves your browser." />
 
   <TextTools client:load />
   <noscript>
@@ -58,6 +58,36 @@ const jsonLd = webApplicationLd('SizeTune: word counter, case converter and fill
       words, sentences or characters and you get exactly that many, and the same request always gives the same text. It
       is meant for filling a layout or testing a form field, not for publishing. The limits are 5,000 words, 500
       sentences or 50,000 characters at a time, so the page stays quick on a phone.
+    </p>
+
+    <h2>Duplicate lines, sorting and comparing</h2>
+    <p>
+      The tabs under "More text tools" work on whole lines. Remove duplicate lines keeps the first copy of each line and
+      the original order, and can ignore upper and lower case, trim spaces around lines or drop empty lines. Sort lines
+      puts them in A to Z or Z to A order, by number, by length or in reverse. Sorting A to Z is by text, so "10" comes
+      before "2"; choose numeric to sort by value. Compare text shows which lines were removed and which were added
+      between two versions, one line at a time. It will not compare texts over 500,000 characters each, and it says so
+      instead of freezing the page.
+    </p>
+
+    <h2>Find and replace, repeat and reverse</h2>
+    <p>
+      Find and replace treats what you type as plain text, so symbols such as a dot or a dollar sign mean themselves,
+      and it shows how many replacements it made. "Whole words only" stops "cat" matching inside "concat". The optional
+      regular expression mode is limited to 20,000 characters of text and refuses patterns that could stall the page;
+      an invalid pattern shows a message and leaves your text unchanged. Repeat text copies a word or paragraph up to
+      1,000 times, or until the result reaches 200,000 characters, with nothing, a space or a new line in between.
+      Reverse text can flip the characters, the order of the words on each line, or the order of the lines, and it keeps
+      an emoji or an accented letter in one piece.
+    </p>
+
+    <h2>Slugs and reading time</h2>
+    <p>
+      A slug is the readable end of a web address. The slug maker lower-cases the text, removes accents, turns every run
+      of other characters into one hyphen and trims hyphens from both ends, so "Héllo, Wörld!! 2026" becomes
+      "hello-world-2026". Letters outside the Latin alphabet are dropped. Reading time divides the word count by 200
+      words a minute for silent reading and 130 for reading aloud, rounded up to a whole minute. Those are common
+      averages, so allow more time for dense or technical text.
     </p>
 
     <h2>Frequently asked questions</h2>
