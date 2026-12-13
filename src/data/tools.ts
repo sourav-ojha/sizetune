@@ -1,12 +1,13 @@
 // The single list of published tools (FEATURE-012 FR-5). The hub page, the related-tools block and the tests read it.
 // Add a tool here once its page exists; the hub and the sitemap pick it up. No URLs to other sites belong in this file.
-export type FamilyKey = 'size' | 'dimensions' | 'signature' | 'convert' | 'social' | 'calculators' | 'text' | 'generators';
+export type FamilyKey = 'size' | 'dimensions' | 'signature' | 'convert' | 'pdf' | 'social' | 'calculators' | 'text' | 'generators';
 
 export const FAMILIES: Record<FamilyKey, { label: string; blurb: string }> = {
   size: { label: 'Resize a photo to a size in KB', blurb: 'For forms that name a maximum file size.' },
   dimensions: { label: 'Resize a photo to exact dimensions', blurb: 'For forms and prints that name a width and height.' },
   signature: { label: 'Signatures', blurb: 'Crop to the ink and fit a small limit.' },
   convert: { label: 'Convert, rotate and check', blurb: 'Change a format, fix the direction or test a file before you upload.' },
+  pdf: { label: 'PDF tools', blurb: 'Make, join, split, turn and number PDFs without uploading them.' },
   social: { label: 'Social images and icons', blurb: 'Sizes for feeds, thumbnails and websites.' },
   text: { label: 'Text tools', blurb: 'Count words and characters, change case or make filler text.' },
   generators: { label: 'Generators', blurb: 'Make a code you can print or share.' },
@@ -64,7 +65,11 @@ export const TOOLS: Tool[] = [
   { href: '/text-to-handwriting/', title: 'Text to handwriting', family: 'text', blurb: 'Write typed text out in a handwriting font on plain, ruled or squared paper, one image per page.', related: ['/signature-maker/', '/text-tools/', '/qr-code-generator/', '/'] },
   { href: '/add-name-date-to-photo/', title: 'Add name and date to a photo', family: 'convert', blurb: 'Put a name and date on a strip under a photo or on the photo, then save a JPG or resize it to a size in KB.', related: ['/photo-effects/', '/colour-picker-from-image/', '/rotate-image/', '/check-image-size/'] },
   { href: '/merge-photo-and-signature/', title: 'Merge photo and signature', family: 'signature', blurb: 'Put a photo and a signature on one picture, stacked or side by side, and shrink it to a size limit.', related: ['/resize-signature/', '/signature-maker/', '/join-images/', '/'] },
-  { href: '/image-to-pdf/', title: 'Image to PDF and JPG to PDF', family: 'convert', blurb: 'Put one or more JPG, PNG or WebP pictures into a single PDF, in the order you choose, built in your browser.', related: ['/join-images/', '/', '/image-to-jpg/', '/check-image-size/'] },
+  { href: '/image-to-pdf/', title: 'Image to PDF and JPG to PDF', family: 'pdf', blurb: 'Put one or more JPG, PNG or WebP pictures into a single PDF, in the order you choose, built in your browser.', related: ['/join-images/', '/', '/image-to-jpg/', '/check-image-size/'] },
+  { href: '/merge-pdf/', title: 'Merge PDF', family: 'pdf', blurb: 'Join two or more PDF files into one, in the order you choose, built in your browser.', related: ['/split-pdf/', '/rotate-pdf/', '/add-page-numbers-to-pdf/', '/image-to-pdf/'] },
+  { href: '/split-pdf/', title: 'Split PDF and extract pages', family: 'pdf', blurb: 'Keep the pages you type, such as 1-3, 5, as one PDF or as one file for each range.', related: ['/merge-pdf/', '/rotate-pdf/', '/add-page-numbers-to-pdf/', '/image-to-pdf/'] },
+  { href: '/rotate-pdf/', title: 'Rotate PDF pages', family: 'pdf', blurb: 'Turn all, odd, even or chosen pages of a PDF by 90, 180 or 270 degrees.', related: ['/merge-pdf/', '/split-pdf/', '/add-page-numbers-to-pdf/', '/rotate-image/'] },
+  { href: '/add-page-numbers-to-pdf/', title: 'Add page numbers to a PDF', family: 'pdf', blurb: 'Number the pages of a PDF from a page you choose, at the position and size you choose.', related: ['/merge-pdf/', '/split-pdf/', '/rotate-pdf/', '/image-to-pdf/'] },
   { href: '/crop-shapes/', title: 'Crop shapes and aspect ratio', family: 'convert', blurb: 'Cut a photo out along a drawn line, round the corners of a square, or change the aspect ratio by cropping or adding a border.', related: ['/join-images/', '/blur-pixelate-censor/', '/photo-effects/', '/colour-picker-from-image/'] },
   { href: '/join-images/', title: 'Join images', family: 'convert', blurb: 'Join several pictures into one, side by side, one under another or in a grid, then shrink it to a KB limit.', related: ['/merge-photo-and-signature/', '/crop-shapes/', '/blur-pixelate-censor/', '/'] },
   { href: '/blur-pixelate-censor/', title: 'Blur, pixelate or black out', family: 'convert', blurb: 'Hide a face, number or text in a photo with a rectangle or brush, then pixelate, blur or black it out.', related: ['/crop-shapes/', '/join-images/', '/photo-effects/', '/add-name-date-to-photo/'] },
