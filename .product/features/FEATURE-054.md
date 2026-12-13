@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-054
 opportunity: OPP-081
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -109,3 +110,8 @@ No new data or trust boundary.
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-1 e2e; AC-2 and AC-3 build and review checks; `CI=1 pnpm run verify`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-13 | feat/feature-054-standard-dimension-landing-pages-600x600 | AC-1, AC-2, AC-3 | none | Owner review of copy; confirm the inch and mm variant list; Search Console impressions per new URL gate further variants | Tier T1, no sub-agents, so no independent review. 6 pages: 600x600 px, A4 (210x297 mm), 6x2 cm, 50x20 mm (all 300 DPI), 2x2 inch, 4x6 inch. Data-driven (src/data/dimensionPages.ts); ImageTool gained a defaultSize prop that opens the Advanced block. Rulings: unresolved variant list took the spec Suggestion (2x2 and 4x6 inch, as OPP-008 has not shipped); pages set no KB limit (No limit selected) so dimensions are not degraded; pixel figures on pages are computed with the tool's own code (toPixels, resolveGeometry), not typed; copy avoids the words official, passport and visa and says it does not claim any form requires the size, so no source is needed (AC-3). Tier T1 batch is 6 pages against 'about 5'. |

@@ -310,7 +310,7 @@ Widened pass: 12 candidates considered, 2 admitted (OPP-078, OPP-079), 10 droppe
 | OPP-078 | Sourced exam photo and signature spec reference (dated, cited, with links to the matching tool) | Deferred | 69 | Low | Needs evidence | M | 2026-12-08 | - |
 | OPP-079 | YouTube thumbnail tool: add a 1280x720 preset beside the 3840x2160 recommendation | Implemented | 62 | Low | Needs evidence | S | 2026-12-08 | FEATURE-052 |
 | OPP-080 | Exact-size ladder pages (extends OPP-001): image to 10, 15, 25, 30, 40 KB and 1, 2 MB first, later 5, 60 to 90, 150, 300, 500 KB | Implemented | 74 | Low | Needs evidence | M | 2026-12-13 | FEATURE-053 |
-| OPP-081 | Standard-dimension landing pages: 600x600 px, A4, signature 6x2 cm and 50x20 mm, inch and mm sizes not covered by OPP-008 | Ready for Implementation | 72 | Low | Needs evidence | M | 2026-12-13 | FEATURE-054 |
+| OPP-081 | Standard-dimension landing pages: 600x600 px, A4, signature 6x2 cm and 50x20 mm, inch and mm sizes not covered by OPP-008 | Implemented | 72 | Low | Needs evidence | M | 2026-12-13 | FEATURE-054 |
 | OPP-082 | Reverse and generic converters: JPG to PNG, PNG to JPEG, WebP to PNG, JPEG to JPG, any image to JPG or JPEG, JPG to KB | Ready for Implementation | 68 | Low | Needs evidence | S | 2026-12-13 | FEATURE-055 |
 | OPP-083 | LaTeX to image | Ready for Implementation | 48 | Low | Backlog | S | 2026-12-13 | FEATURE-056 |
 | OPP-084 | Image adjust and fun filters: contrast, brightness, motion blur, deep fry | Ready for Implementation | 61 | Low | Needs evidence | S | 2026-12-13 | FEATURE-057 |

@@ -1,9 +1,10 @@
 // The single list of published tools (FEATURE-012 FR-5). The hub page, the related-tools block and the tests read it.
 // Add a tool here once its page exists; the hub and the sitemap pick it up. No URLs to other sites belong in this file.
-export type FamilyKey = 'size' | 'signature' | 'convert' | 'social' | 'calculators' | 'text' | 'generators';
+export type FamilyKey = 'size' | 'dimensions' | 'signature' | 'convert' | 'social' | 'calculators' | 'text' | 'generators';
 
 export const FAMILIES: Record<FamilyKey, { label: string; blurb: string }> = {
   size: { label: 'Resize a photo to a size in KB', blurb: 'For forms that name a maximum file size.' },
+  dimensions: { label: 'Resize a photo to exact dimensions', blurb: 'For forms and prints that name a width and height.' },
   signature: { label: 'Signatures', blurb: 'Crop to the ink and fit a small limit.' },
   convert: { label: 'Convert, rotate and check', blurb: 'Change a format, fix the direction or test a file before you upload.' },
   social: { label: 'Social images and icons', blurb: 'Sizes for feeds, thumbnails and websites.' },
@@ -33,6 +34,12 @@ export const TOOLS: Tool[] = [
   { href: '/resize-image-to-40kb/', title: 'Resize to 40 KB', family: 'size', blurb: 'Opens the resizer with 40 KB as the maximum, just under 50 KB, with room for a simple scan.', related: ['/resize-image-to-30kb/', '/resize-image-to-50kb/', '/'] },
   { href: '/resize-image-to-1mb/', title: 'Resize to 1 MB', family: 'size', blurb: 'Opens the resizer with 1 MB (1,000 KB) as the maximum, for email and portals that cap files at one megabyte.', related: ['/resize-image-to-100kb/', '/resize-image-to-2mb/', '/'] },
   { href: '/resize-image-to-2mb/', title: 'Resize to 2 MB', family: 'size', blurb: 'Opens the resizer with 2 MB (2,000 KB) as the maximum, for large phone photos and scans that need to stay sharp.', related: ['/resize-image-to-1mb/', '/'] },
+  { href: '/resize-image-to-600x600-pixel/', title: 'Resize to 600 x 600 pixels', family: 'dimensions', blurb: 'Opens the resizer with 600 x 600 pixels typed in, with advice on fitting a wide or tall photo to a square.', related: ['/resize-image-to-2x2-inch/', '/resize-image-to-a4-size/', '/'] },
+  { href: '/resize-image-to-a4-size/', title: 'Resize to A4 size', family: 'dimensions', blurb: 'Opens the resizer with A4 (210 x 297 mm at 300 DPI) typed in, with the pixel count worked out.', related: ['/resize-image-to-4x6-inch/', '/resize-image-to-600x600-pixel/', '/'] },
+  { href: '/resize-image-to-2x2-inch/', title: 'Resize to 2 x 2 inches', family: 'dimensions', blurb: 'Opens the resizer with 2 x 2 inches at 300 DPI typed in, a 600 x 600 pixel square.', related: ['/resize-image-to-600x600-pixel/', '/resize-image-to-4x6-inch/', '/'] },
+  { href: '/resize-image-to-4x6-inch/', title: 'Resize to 4 x 6 inches', family: 'dimensions', blurb: 'Opens the resizer with 4 x 6 inches at 300 DPI typed in, with advice on the shape of the print.', related: ['/resize-image-to-a4-size/', '/resize-image-to-2x2-inch/', '/'] },
+  { href: '/resize-signature-to-6x2-cm/', title: 'Signature to 6 x 2 cm', family: 'dimensions', blurb: 'Opens the resizer with 6 x 2 cm at 300 DPI typed in, for a flat signature strip.', related: ['/resize-signature-to-50x20-mm/', '/resize-signature/', '/'] },
+  { href: '/resize-signature-to-50x20-mm/', title: 'Signature to 50 x 20 mm', family: 'dimensions', blurb: 'Opens the resizer with 50 x 20 mm at 300 DPI typed in, for a compact signature box.', related: ['/resize-signature-to-6x2-cm/', '/resize-signature/', '/'] },
   { href: '/resize-signature/', title: 'Resize a signature (20 KB)', family: 'signature', blurb: 'Crop a signature to the ink, put it on white and shrink it to your limit.' },
   { href: '/resize-signature-to-10kb/', title: 'Signature to 10 KB', family: 'signature', blurb: 'The signature tool with a 10 KB maximum already set.' },
   { href: '/webp-to-jpg/', title: 'WebP to JPG', family: 'convert', blurb: 'Turn a WebP picture into a JPG, with an optional size limit.', related: ['/png-to-jpg/', '/check-image-size/', '/', '/avif-jfif-to-jpg/'] },
