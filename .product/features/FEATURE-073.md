@@ -3,6 +3,7 @@ type: feature-spec
 id: FEATURE-073
 opportunity: OPP-086
 status: ready
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -114,3 +115,8 @@ None.
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-1 to AC-4 and AC-6 unit tests; AC-5 e2e; `CI=1 pnpm run verify`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-15 | feat/feature-073-dpi-checker-and-converter-page-read-dpi- (commits 4f8eb3c, then the review-fix commit) | AC-1, AC-2, AC-3, AC-4, AC-5, AC-6 (FR-1 to FR-5, NFR-1 to NFR-3) | none | PR and merge; owner review of copy; Search Console impressions after 28 days | Route /image-dpi-checker-converter/. Reuses stampDpi and the checker readDpi. stampDpi now also syncs EXIF resolution and refuses JFIF insertion for RGB/CMYK JPEGs. No ledger used (small change). |
