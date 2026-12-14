@@ -99,3 +99,42 @@ describe('fancy text page (FEATURE-067 AC-6, AC-11)', () => {
     expect(TOOLS.filter((x) => /username|bio|emoji/i.test(x.href))).toEqual([]);
   });
 });
+
+describe('data converter and code formatter pages (FEATURE-068 AC-14, AC-15)', () => {
+  const pages = ['/data-converter/', '/code-formatter/'];
+  const words = (src: string) => src.slice(src.indexOf('<Prose>'), src.indexOf('</Prose>')).replace(/<[^>]+>/g, ' ').replace(/\{[^}]*\}/g, ' ').split(/\s+/).filter((w) => /\w/.test(w)).length;
+  for (const href of pages) {
+    it(`${href}: one hub entry, a real page, two or more related tools, its own title and description, and 300 or more words of prose`, () => {
+      expect(TOOLS.filter((x) => x.href === href)).toHaveLength(1);
+      expect(TOOLS.find((x) => x.href === href)!.family).toBe('developer');
+      expect(existsSync(pageFile(href))).toBe(true);
+      expect(relatedTools(href).length).toBeGreaterThanOrEqual(2);
+      const src = readFileSync(pageFile(href), 'utf8');
+      const pageTitle = src.match(/const title =\s*'([^']+)'/)?.[1];
+      const pageDesc = src.match(/const description =\s*'([^']+)'/)?.[1];
+      expect(pageTitle && pageDesc).toBeTruthy();
+      expect(src).toContain('webApplicationLd(');
+      expect(src).toContain('<Hero');
+      expect(src).toMatch(/path="\/[a-z-]+\/"/);
+      expect(words(src)).toBeGreaterThanOrEqual(300);
+      const file = href === pages[0] ? 'data-converter.astro' : 'code-formatter.astro';
+      const others = readdirSync('src/pages').filter((f) => f.endsWith('.astro') && f !== file).map((f) => readFileSync(`src/pages/${f}`, 'utf8'));
+      expect(others.some((o) => o.includes(`'${pageTitle}'`) || o.includes(`'${pageDesc}'`))).toBe(false);
+    });
+  }
+  it('AC-15: the CSV and YAML libraries sit in chunks that only the converter page loads', () => {
+    const dir = 'dist/_astro';
+    const chunks = readdirSync(dir).filter((f) => f.endsWith('.js'));
+    const lib = chunks.filter((f) => /UndetectableDelimiter|parseAllDocuments/.test(readFileSync(`${dir}/${f}`, 'utf8')) && !/^DataConverter\./.test(f));
+    expect(lib.length).toBeGreaterThanOrEqual(2);
+    const htmlFiles = readdirSync('dist', { recursive: true }).map(String).filter((f) => f.endsWith('.html'));
+    for (const f of lib) {
+      for (const h of htmlFiles) {
+        if (h === 'data-converter/index.html') continue;
+        expect(readFileSync(`dist/${h}`, 'utf8').includes(f), `${h} must not load ${f}`).toBe(false);
+      }
+      const users = chunks.filter((c) => c !== f && readFileSync(`${dir}/${c}`, 'utf8').includes(f));
+      expect(users.every((c) => /^DataConverter\./.test(c)), `${f} is used by ${users.join(', ')}`).toBe(true);
+    }
+  });
+});

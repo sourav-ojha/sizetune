@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import DataConverter from '../components/DataConverter.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'CSV, JSON, XML and YAML Converter | SizeTune';
+const description =
+  'Convert between CSV, JSON, XML and YAML online. Paste data or pick a file, choose From and To, then copy or download the result. Runs in your browser.';
+const jsonLd = webApplicationLd('SizeTune: CSV, JSON, XML and YAML converter', '/data-converter/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/data-converter/" jsonLd={jsonLd}>
+  <Hero badge="Free · Your data stays on this device · No sign-up" title="CSV, JSON, XML and YAML converter" lead="Paste data or choose a file, pick the format you have and the one you want, and copy or download the result. The conversion runs in your browser, so a customer list or a config file is never uploaded." />
+
+  <DataConverter client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This converter runs inside your browser, so it will not work while JavaScript is turned off. Enable JavaScript and
+      reload to use it. The notes below explain how each conversion works.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>How to convert data</h2>
+    <ol>
+      <li>Pick the format you have in <strong>From</strong> and the one you want in <strong>To</strong>.</li>
+      <li>Paste the data into the box, or choose a text file from your device. The file is read in your browser and goes nowhere.</li>
+      <li>The result appears as you type. Press Copy, or download it as a file named after the format.</li>
+      <li>If the data is not valid, a message names the format and gives the line and column or the record number when the parser knows it. The result is left empty until the data is fixed.</li>
+    </ol>
+    <p>
+      Every conversion goes through the same plain value: the page reads your data into lists, objects, text and
+      numbers, then writes that value in the format you chose. That is why any format can be turned into any other.
+    </p>
+
+    <h2>CSV in and out</h2>
+    <p>
+      The first row is read as the column names unless you untick the box, and the comma, semicolon, tab or pipe
+      between values is found for you. A value in quotes can hold a comma or a line break, and a doubled quote stands
+      for one quote. A byte order mark, mixed line endings and an empty last line are handled. A repeated column name
+      gets a number added (<code>name</code>, <code>name_2</code>) and the page tells you.
+    </p>
+    <p>
+      Values stay as text by default, so a code such as <code>007</code> keeps its zeros. Tick the box to turn plain
+      numbers and the words true and false into real numbers and booleans.
+    </p>
+
+    <h2>JSON to CSV with nested data</h2>
+    <p>
+      CSV is flat, so a nested value has to be flattened. Each item of a list becomes a row. A value inside an object is
+      written in a column named with dots, such as <code>address.city</code>, and a list inside an item uses the position,
+      such as <code>tags.0</code> and <code>tags.1</code>. The columns are every key found in any row, in the order they
+      first appear, and a row that lacks a key leaves that cell empty. A list of lists is written row by row as it is.
+    </p>
+
+    <h2>XML shape</h2>
+    <p>
+      XML has attributes and text where JSON has only keys, so the page uses a fixed shape. An attribute becomes a key
+      that starts with <code>@</code>, and the text of an element that also has attributes or child elements becomes
+      <code>#text</code>. An element with only text is just a string, and repeated elements become a list. For example
+      <code>&lt;i id="1"&gt;a&lt;/i&gt;</code> becomes <code>{'{'}"@id": "1", "#text": "a"{'}'}</code>, and the same shape
+      turns back into the same XML. Comments and processing instructions are dropped, CDATA is kept as text, and
+      namespace prefixes stay part of the name. XML values come out as text, because XML has no numbers.
+    </p>
+
+    <h2>YAML, safely</h2>
+    <p>
+      YAML is read with a parser that builds plain data only, so a custom tag cannot create objects or run code, and
+      such a tag is reported instead. Anchors and aliases are expanded. A file with several documents separated by
+      <code>---</code> is rejected with a message, so paste one document at a time. Dates and times stay as text.
+    </p>
+
+    <h2>Limits</h2>
+    <ul>
+      <li>Up to 5 MB of text. A larger file is not read, and the page says so.</li>
+      <li>Text formats only. Excel files (xlsx and xls) and other binary files are not supported.</li>
+      <li>XML with a DOCTYPE that defines entities is refused, so nothing is expanded or fetched from outside.</li>
+      <li>Very large data is converted on your device, so a slow phone may take a moment.</li>
+    </ul>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is my data uploaded or saved?</h3>
+    <p>
+      No. The conversion is done by code that runs in your browser, nothing is stored, and the text is gone when you close
+      or reload the page. Read the{' '}<a href="/privacy/">privacy page</a> for details.
+    </p>
+    <h3>Can I tidy JSON, SQL or HTML as well?</h3>
+    <p>
+      Yes. Choose the same format in From and To to re-indent JSON, or open the{' '}<a href="/code-formatter/">code formatter</a>{' '}
+      for SQL, HTML, minifiers, URL encoding and px to rem.
+    </p>
+    <h3>Why did my numbers become text?</h3>
+    <p>
+      CSV has no types, so values are kept as written. Tick the box beside the input to convert numbers and booleans.
+    </p>
+  </Prose>
+  <RelatedTools path="/data-converter/" />
+</Base>

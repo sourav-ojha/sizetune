@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-068
 opportunity: OPP-064
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -155,3 +156,8 @@ Pasted data may be sensitive (customer lists, configs); it stays in the browser 
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-1 to AC-11 as unit tests in `tests/dataconv.test.ts`; AC-12 by reviewing `package.json`; AC-13 via `pnpm run verify:privacy`; AC-14 via `tests/tools-data.test.ts`; AC-15 by build output check; `CI=1 pnpm run verify`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-14 | feat/feature-068-data-converters-and-formatters-csv-json- | AC-1 to AC-15 | none | `pi transition OPP-064 Implemented` (pi not run); Search Console impressions after 28 days; optional follow-up: a JS minifier (FR-9, left out per Suggestion) | Tier T2. New npm dependencies: papaparse 5.7.1 (MIT) and yaml 2.9.1 (ISC) at runtime, @types/papaparse 5.5.2 (MIT, dev only); no xlsx. XML reader, SQL and HTML formatters and minifiers are hand-written. Unresolved decisions took the spec Suggestions: `/data-converter/` and `/code-formatter/` (URL and px to rem as tabs), JSON, HTML and CSS minifiers only, dot-key flattening, `@attr` and `#text`, multi-document YAML rejected, built independently of FEATURE-069 (no JSON formatter reused). Added hub family `developer`. `scripts/verify-lib.mjs` pins the converter chunk's three literal `import()` calls and papaparse's unused XMLHttpRequest (URL downloader), proof-checked. Independent review by a reviewer sub-agent: 0 Critical or High, 6 Medium (XML built-in property names, namespace round trip, comment-only YAML, `href=/`, SQL Server brackets, blank line after a SQL comment) and several Low, all fixed with tests. |

@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import CodeFormatter from '../components/CodeFormatter.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'SQL and HTML Formatter, URL Encoder, px to rem | SizeTune';
+const description =
+  'Format SQL and HTML, minify JSON, HTML and CSS, encode and decode URLs, and convert px to rem. Free, with copy and download. Runs in your browser.';
+const jsonLd = webApplicationLd('SizeTune: SQL and HTML formatter, minifier, URL encoder and px to rem converter', '/code-formatter/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/code-formatter/" jsonLd={jsonLd}>
+  <Hero badge="Free · Your code stays on this device · No sign-up" title="SQL and HTML formatter, minifier, URL encoder and px to rem" lead="Pick a tab, paste your code, and get a tidy result with a Copy button. Format SQL or HTML, shrink JSON, HTML or CSS, encode or decode a URL, or turn pixels into rem. Nothing you paste leaves your browser." />
+
+  <CodeFormatter client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      These tools run inside your browser, so they will not work while JavaScript is turned off. Enable JavaScript and
+      reload to use them. The notes below explain what each tab does.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>What each tab does</h2>
+    <ul>
+      <li><strong>SQL formatter.</strong> Puts each clause (SELECT, FROM, WHERE, GROUP BY and so on) on its own line, one column or condition per line, and indents joins, subqueries and AND or OR. Keywords can be upper case or left as you typed them. Names, numbers and text in quotes are never changed, and formatting a result again gives the same result.</li>
+      <li><strong>HTML formatter.</strong> Puts child tags on separate indented lines and keeps a paragraph of text and inline tags such as links and bold on one line. The markup is shown as text and never run. Script, style and pre content is left exactly as written.</li>
+      <li><strong>Minify.</strong> Removes comments and spaces that do not change meaning from JSON, HTML or CSS, and shows how many characters were saved. JSON is checked first, so an error means it would not parse.</li>
+      <li><strong>URL encode and decode.</strong> Turns text into a form that is safe inside a web address, and back.</li>
+      <li><strong>px to rem.</strong> Converts both ways from a root font size you choose, with a table of common sizes.</li>
+    </ul>
+
+    <h2>Formatting SQL</h2>
+    <p>
+      The formatter reads your query as a list of words, strings, numbers and symbols, then lays it out again. It does
+      not run the query, connect to a database or check that the names exist, and it does not know every dialect, so
+      it keeps anything it does not recognise as it is. If a quote or comment is never closed, a message gives the
+      position instead of guessing. Choose 2 spaces, 4 spaces or a tab for the indent.
+    </p>
+
+    <h2>Encoding a URL</h2>
+    <p>
+      Component mode is for one value, such as a search term or a part of a path: it changes every character that is not
+      a letter, a digit or one of a few safe symbols, so a space becomes <code>%20</code> and an ampersand becomes
+      <code>%26</code>. Full URI mode is for a whole address: it keeps the characters that give an address its shape,
+      such as the slashes, the question mark and the equals sign, and changes the rest. When you decode, a percent sign
+      that is not followed by two hex digits is reported with its position. A plus sign is left as a plus unless you
+      tick the box that treats it as a space, which is how form data is written.
+    </p>
+
+    <h2>px to rem</h2>
+    <p>
+      One rem is the root font size of the page, which is 16 pixels in most browsers. Divide a pixel size by the root
+      size to get rem, so 24 px is 1.5 rem. Multiply to go back, so 0.75 rem is 12 px. Using rem lets text follow the
+      size a person sets in their browser. The root size must be above zero, and results are rounded to four decimals.
+    </p>
+
+    <h2>Limits</h2>
+    <ul>
+      <li>Up to 1,000,000 characters at a time.</li>
+      <li>The minifiers are cautious. They do not rename anything or rewrite JavaScript, and a JavaScript minifier is not included.</li>
+      <li>The HTML formatter is forgiving, so a stray or missing tag is kept as written rather than fixed.</li>
+    </ul>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is my code uploaded or saved?</h3>
+    <p>
+      No. Everything is worked out in your browser, nothing is stored, and the text is gone when you close or reload the
+      page. Read the{' '}<a href="/privacy/">privacy page</a> for details.
+    </p>
+    <h3>Can I convert data between formats?</h3>
+    <p>
+      Yes, with the{' '}<a href="/data-converter/">CSV, JSON, XML and YAML converter</a>. For counting, changing case or
+      comparing text, try the{' '}<a href="/text-tools/">text tools</a>.
+    </p>
+    <h3>Why is my SQL laid out differently from my team's style?</h3>
+    <p>
+      There is one house style here: clause keywords on their own lines, one item per line, and indented joins. Choose
+      the indent and the keyword case, and copy the result.
+    </p>
+  </Prose>
+  <RelatedTools path="/code-formatter/" />
+</Base>
