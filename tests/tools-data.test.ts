@@ -11,7 +11,7 @@ describe('tools data (FEATURE-012)', () => {
     for (const h of hrefs) expect(h).toMatch(/^\/([a-z0-9-]+\/)?$/);
   });
 
-  it('every listed tool has a real page (no coming-soon entries)', () => {
+  it('every listed tool has a real page (no coming-soon entries; FEATURE-072 AC-6)', () => {
     for (const t of TOOLS) expect(existsSync(pageFile(t.href)), t.href).toBe(true);
   });
 
@@ -42,13 +42,29 @@ describe('tools data (FEATURE-012)', () => {
     expect(groups.flatMap((g) => g.tools).length).toBe(TOOLS.length);
   });
 
-  it('every tool or home page is listed (a new tool page cannot be forgotten)', () => {
-    const listed = new Set(TOOLS.map((t) => pageFile(t.href)));
-    const pages = readdirSync('src/pages').filter((f) => f.endsWith('.astro'));
-    for (const f of pages) {
-      const src = readFileSync(`src/pages/${f}`, 'utf8');
-      if (/pageType="(tool|home)"/.test(src)) expect(listed.has(`src/pages/${f}`), f).toBe(true);
-    }
+});
+
+// FEATURE-072 FR-3: EVERY page file is a registered tool or on a short allowlist of non-tool pages.
+const NON_TOOL_PAGES = ['src/pages/404.astro', 'src/pages/about.astro', 'src/pages/privacy.astro', 'src/pages/terms.astro', 'src/pages/tools.astro'];
+const NON_TOOL_DIRS = ['src/pages/guides/'];
+const pageFiles = (hrefs: string[]) => hrefs.map(pageFile);
+const allPages = () => readdirSync('src/pages', { recursive: true, encoding: 'utf8' }).filter((f) => /\.(astro|mdx?)$/.test(f)).map((f) => `src/pages/${f.replace(/\\/g, '/')}`);
+function unlistedPages(files: string[], hrefs: string[]) {
+  const listed = new Set(pageFiles(hrefs));
+  return files.filter((f) => !listed.has(f) && !NON_TOOL_PAGES.includes(f) && !NON_TOOL_DIRS.some((d) => f.startsWith(d)));
+}
+
+describe('completeness (FEATURE-072 AC-5)', () => {
+  it('every page in src/pages is a registered tool or an allowed non-tool page', () => {
+    expect(unlistedPages(allPages(), TOOLS.map((t) => t.href))).toEqual([]);
+  });
+  it('a new page that is not in TOOLS or the allowlist is reported (the check can fail)', () => {
+    expect(unlistedPages([...allPages(), 'src/pages/brand-new-tool.astro', 'src/pages/sub/other.mdx'], TOOLS.map((t) => t.href))).toEqual(['src/pages/brand-new-tool.astro', 'src/pages/sub/other.mdx']);
+  });
+  it('the allowlist has no stale entries', () => {
+    for (const f of NON_TOOL_PAGES) expect(existsSync(f), f).toBe(true);
+    for (const d of NON_TOOL_DIRS) expect(existsSync(d), d).toBe(true);
+    for (const f of NON_TOOL_PAGES) expect(TOOLS.some((t) => pageFile(t.href) === f), `${f} is allowlisted but also in TOOLS`).toBe(false);
   });
 });
 

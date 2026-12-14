@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-072
 opportunity: OPP-085
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -117,3 +118,8 @@ No data collected; search stays in the browser and is not sent or stored.
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-1 to AC-3 e2e on `/tools/`; AC-4 e2e on `/`; AC-5 and AC-6 unit; `CI=1 pnpm run verify`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-15 | feat/feature-072-home-page-tool-directory-and-search-on-t (commits 1881d3e, aca63a1) | AC-1, AC-2, AC-3, AC-4, AC-5, AC-6 | none | owner review of the hub as a `tool` page type; push and PR; `pi transition OPP-085 Implemented` | No new families: pdf and developer already exist, and no video or GIF tool is registered. Home block caps 4 tools per family. /tools/ became pageType tool (it now runs a script, which the HTML verifier allows only on tool pages) with WebApplication JSON-LD. |
