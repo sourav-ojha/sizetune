@@ -44,8 +44,11 @@ test('a non-image file is refused with a message', async ({ page }) => {
 test('an image over 5 MB still encodes and shows a warning about the long string', async ({ page }) => {
   await page.getByTestId('dev-tab-image').click();
   await page.getByTestId('file').setInputFiles({ name: 'big.png', mimeType: 'image/png', buffer: Buffer.alloc(5 * 1024 * 1024 + 10, 1) });
-  await expect(page.getByTestId('img-long')).toBeVisible();
-  await expect.poll(() => page.getByTestId('img-url').inputValue().then((v) => v.length)).toBeGreaterThan(5_000_000);
+  // 5 MB read + base64 on a loaded WebKit runner can exceed the 5 s default.
+  await expect(page.getByTestId('img-long')).toBeVisible({ timeout: 30_000 });
+  await expect
+    .poll(() => page.getByTestId('img-url').inputValue().then((v) => v.length), { timeout: 30_000 })
+    .toBeGreaterThan(5_000_000);
 });
 
 test('AC-5: hex converts to rgb and rgba, a bad length shows an error, and RGBA converts back', async ({ page }) => {
