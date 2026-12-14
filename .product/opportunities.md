@@ -314,7 +314,7 @@ Widened pass: 12 candidates considered, 2 admitted (OPP-078, OPP-079), 10 droppe
 | OPP-082 | Reverse and generic converters: JPG to PNG, PNG to JPEG, WebP to PNG, JPEG to JPG, any image to JPG or JPEG, JPG to KB | Implemented | 68 | Low | Needs evidence | S | 2026-12-13 | FEATURE-055 |
 | OPP-083 | LaTeX to image | Implemented | 48 | Low | Backlog | S | 2026-12-13 | FEATURE-056 |
 | OPP-084 | Image adjust and fun filters: contrast, brightness, motion blur, deep fry | Implemented | 61 | Low | Needs evidence | S | 2026-12-13 | FEATURE-057 |
-| OPP-085 | Home-page tool directory and search on /tools/ (builds on the existing hub, OPP-034) | Ready for Implementation | 65 | Low | Needs evidence | S | 2026-12-13 | FEATURE-072 |
+| OPP-085 | Home-page tool directory and search on /tools/ (builds on the existing hub, OPP-034) | Implemented | 65 | Low | Needs evidence | S | 2026-12-15 | FEATURE-072 |
 | OPP-086 | DPI checker and converter page (read DPI, set 200, 300 or 600 DPI in the saved file) | Ready for Implementation | 61 | Low | Needs evidence | S | 2026-12-13 | FEATURE-073 |
 | OPP-087 | WhatsApp profile picture preset (no official size published; needs an owner decision) | Rejected | 47 | Low | Backlog | S | 2026-12-13 | - |
 
