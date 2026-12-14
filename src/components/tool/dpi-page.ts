@@ -42,8 +42,8 @@ const one = (n: number) => n.toFixed(1);
 const two = (n: number) => n.toFixed(2);
 
 /** "21.0 x 29.7 cm (8.27 x 11.69 in)" for a pixel size printed at `dpi`. */
-export function printSize(width: number, height: number, dpi: number): string {
-  const wi = width / dpi; const hi = height / dpi;
+export function printSize(width: number, height: number, dpi: number, dpiY: number = dpi): string {
+  const wi = width / dpi; const hi = height / dpiY;
   return `${one(wi * 2.54)} x ${one(hi * 2.54)} cm (${two(wi)} x ${two(hi)} in)`;
 }
 
@@ -54,7 +54,7 @@ export function setDpi(bytes: Uint8Array, dpi: number): SetResult {
   const kind = sniffDpiKind(bytes);
   if (kind !== 'image/jpeg' && kind !== 'image/png') return { ok: false, error: 'DPI can only be written to JPEG and PNG files.' };
   const out = stampDpi(bytes, kind, dpi);
-  if (!out) return { ok: false, error: 'The DPI could not be written to this file. It may be damaged.' };
+  if (!out) return { ok: false, error: 'The DPI could not be written to this file. It may be damaged, or stored in a way (such as CMYK or RGB without a standard header) where a DPI tag would change its colours.' };
   return { ok: true, bytes: out, mime: kind, ext: kind === 'image/jpeg' ? 'jpg' : 'png' };
 }
 

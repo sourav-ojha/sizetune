@@ -22,15 +22,17 @@ const webp = async () => new Uint8Array(await sharp({ create: base }).webp().toB
 const pixels = async (b: Uint8Array) => (await sharp(Buffer.from(b)).raw().toBuffer({ resolveWithObject: true }));
 
 /** EXIF with only XResolution, YResolution and ResolutionUnit (2 = inch), little endian. */
-function exifDensity(dpi: number): [number, Buffer] {
+function exifDensity(dpi: number, { be = false, unit = 2, ifdAt = 8 }: { be?: boolean; unit?: number; ifdAt?: number } = {}): [number, Buffer] {
   const b = Buffer.alloc(8 + 2 + 36 + 4 + 16);
-  b.write('II', 0); b.writeUInt16LE(42, 2); b.writeUInt32LE(8, 4);
-  b.writeUInt16LE(3, 8);
+  const w16 = (v: number, o: number) => (be ? b.writeUInt16BE(v, o) : b.writeUInt16LE(v, o));
+  const w32 = (v: number, o: number) => (be ? b.writeUInt32BE(v, o) : b.writeUInt32LE(v, o));
+  b.write(be ? 'MM' : 'II', 0); w16(42, 2); w32(ifdAt, 4);
+  w16(3, 8);
   const at = 8 + 2 + 36 + 4;
-  b.writeUInt16LE(0x11a, 10); b.writeUInt16LE(5, 12); b.writeUInt32LE(1, 14); b.writeUInt32LE(at, 18);
-  b.writeUInt16LE(0x11b, 22); b.writeUInt16LE(5, 24); b.writeUInt32LE(1, 26); b.writeUInt32LE(at + 8, 30);
-  b.writeUInt16LE(0x128, 34); b.writeUInt16LE(3, 36); b.writeUInt32LE(1, 38); b.writeUInt16LE(2, 42);
-  b.writeUInt32LE(dpi, at); b.writeUInt32LE(1, at + 4); b.writeUInt32LE(dpi, at + 8); b.writeUInt32LE(1, at + 12);
+  w16(0x11a, 10); w16(5, 12); w32(1, 14); w32(at, 18);
+  w16(0x11b, 22); w16(5, 24); w32(1, 26); w32(at + 8, 30);
+  w16(0x128, 34); w16(3, 36); w32(1, 38); w16(unit, 42);
+  w32(dpi, at); w32(1, at + 4); w32(dpi, at + 8); w32(1, at + 4 + 8);
   return [0xe1, Buffer.concat([Buffer.from('Exif\0\0'), b])];
 }
 
@@ -75,6 +77,33 @@ describe('setDpi writes the density and leaves the pixels alone', () => {
     expect(Buffer.compare((await pixels(src)).data, (await pixels(r.bytes)).data)).toBe(0);
   });
 
+  it('a big-endian EXIF in centimetres is rewritten to the new DPI in inches, also when the JPEG already has a JFIF segment', async () => {
+    const withJfif = Buffer.from((setDpi(await jpeg(), 72) as { bytes: Uint8Array }).bytes);
+    expect(withJfif[3]).toBe(0xe0); // a JFIF segment
+    const src = new Uint8Array(jpegWith(withJfif, [exifDensity(100, { be: true, unit: 3 })])); // EXIF first, JFIF second
+    expect(readFileDpi(src)).toEqual({ x: 254, y: 254 }); // 100 per cm
+    const r = setDpi(src, 450);
+    if (!r.ok) throw new Error(r.error);
+    expect(readFileDpi(r.bytes)).toEqual({ x: 450, y: 450 });
+    // every density in the file now says 450: the new JFIF, the old JFIF behind the EXIF, and the EXIF itself
+    const exifOnly = new Uint8Array(Buffer.concat([r.bytes.subarray(0, 2), r.bytes.subarray(2 + 18)]));
+    expect(readFileDpi(exifOnly)).toEqual({ x: 450, y: 450 });
+  });
+
+  it('malformed EXIF (bad IFD offset) is left byte for byte as it was; only the JFIF segment is added', async () => {
+    const [m, data] = exifDensity(72, { ifdAt: 3 });
+    const src = new Uint8Array(jpegWith(Buffer.from(await jpeg()), [[m, data]]));
+    const r = setDpi(src, 300);
+    if (!r.ok) throw new Error(r.error);
+    expect(Buffer.compare(Buffer.from(r.bytes.subarray(2 + 18)), Buffer.from(src.subarray(2)))).toBe(0);
+  });
+
+  it('an RGB-stored JPEG (Adobe transform 0) gets no JFIF, because that would change how decoders read its colours', async () => {
+    const adobe = Buffer.concat([Buffer.from('Adobe'), Buffer.from([0, 100, 0, 0, 0, 0, 0])]);
+    const src = new Uint8Array(jpegWith(Buffer.from(await jpeg()), [[0xee, adobe]]));
+    expect(setDpi(src, 300).ok).toBe(false);
+  });
+
   it('shows both values when the file is not square, and a copy is square again', async () => {
     const src = new Uint8Array(Buffer.concat([Buffer.from([0xff, 0xd8]), Buffer.from([0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 1, 0x01, 0x2c, 0, 0x96, 0, 0]), Buffer.from(await jpeg()).subarray(2)]));
     expect(describeDpi(readFileDpi(src))).toBe('300 x 150 DPI');
@@ -105,6 +134,7 @@ describe('input checks and wording', () => {
 
   it('AC-5: A4 at 300 DPI prints 21.0 x 29.7 cm', () => {
     expect(printSize(2480, 3508, 300)).toBe('21.0 x 29.7 cm (8.27 x 11.69 in)');
+    expect(printSize(1000, 1000, 100, 200)).toBe('25.4 x 12.7 cm (10.00 x 5.00 in)'); // a different DPI down the page
     expect(printSize(2480, 3508, 600)).toBe('10.5 x 14.9 cm (4.13 x 5.85 in)');
   });
 
@@ -122,7 +152,7 @@ describe.skipIf(!existsSync('dist/sitemap-0.xml'))('built page', () => {
     expect(html).toContain(`<link rel="canonical" href="https://sizetune.com${route}"`);
     expect(html.match(/<h1[ >]/g)).toHaveLength(1);
     expect(html).toContain('application/ld+json');
-    const prose = html.slice(html.indexOf('<h2>How to check')).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
+    const prose = html.slice(html.indexOf('How to check and change')).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
     expect(prose.split(/\s+/).filter(Boolean).length).toBeGreaterThanOrEqual(300);
   });
 });

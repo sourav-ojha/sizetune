@@ -21,6 +21,7 @@ export default function DpiTool() {
   const [choice, setChoice] = useState<string>('300');
   const [custom, setCustom] = useState('');
   const [status, setStatus] = useState('');
+  const [saveError, setSaveError] = useState('');
   const madeRef = useRef<Made | null>(null);
   madeRef.current = made;
   const cap = getLimits().maxFileBytes;
@@ -30,10 +31,12 @@ export default function DpiTool() {
   const parsed = choice === 'custom' ? parseDpi(custom) : { ok: true as const, dpi: Number(choice) };
   const customError = choice === 'custom' && custom !== '' && !parsed.ok ? parsed.error : '';
   const target = parsed.ok ? parsed.dpi : null;
+  const targetRef = useRef<number | null>(null);
+  targetRef.current = target;
 
   const pick = async (file: File, extra = 0) => {
     const mine = ++serial.current;
-    drop(); setError(null); setPicked(null); setStatus('Reading the file…');
+    drop(); setError(null); setSaveError(''); setPicked(null); setStatus('Reading the file…');
     try {
       const size = await inspectSize(file); // the engine's header-only size, pixel and completeness checks
       const head = new Uint8Array(await file.slice(0, HEAD_BYTES).arrayBuffer()); // only the header is scanned for the DPI
@@ -50,7 +53,7 @@ export default function DpiTool() {
     } catch (e) {
       if (mine !== serial.current) return;
       setStatus('');
-      if (e instanceof EngineError && e.code === 'unsupported_type') setError({ message: 'This tool reads the DPI of JPEG and PNG files.', convert: true });
+      if (e instanceof EngineError && e.code === 'unsupported_type') setError({ message: 'This file type is not supported. DPI can be read and written for JPEG and PNG files only.', convert: true });
       else setError({ message: toToolError(e, { maxFileBytes: cap }).message });
     }
   };
@@ -58,17 +61,17 @@ export default function DpiTool() {
   const save = async () => {
     if (!picked || target === null) return;
     const mine = ++serial.current;
-    drop(); setError(null);
+    drop(); setSaveError('');
     try {
       const r = setDpi(new Uint8Array(await picked.file.arrayBuffer()), target);
-      if (mine !== serial.current) return;
-      if (!r.ok) { setError({ message: r.error }); return; }
+      if (mine !== serial.current || targetRef.current !== target) return; // the choice changed while the file was being read
+      if (!r.ok) { setSaveError(r.error); return; }
       const name = outputName(picked.file.name, target, r.ext);
       const url = URL.createObjectURL(new Blob([r.bytes as BlobPart], { type: r.mime }));
       setMade({ url, name, dpi: target, bytes: r.bytes.length });
       setStatus(`Copy ready at ${target} DPI. The pixels are unchanged.`);
     } catch {
-      if (mine === serial.current) setError({ message: 'This file could not be read again. Choose it again and retry.' });
+      if (mine === serial.current) setSaveError('This file could not be read again. Choose it again and retry.');
     }
   };
 
@@ -86,7 +89,7 @@ export default function DpiTool() {
   }, []);
   useEffect(() => () => { serial.current++; if (madeRef.current) URL.revokeObjectURL(madeRef.current.url); }, []);
 
-  const reset = () => { serial.current++; drop(); setPicked(null); setError(null); setStatus(''); };
+  const reset = () => { serial.current++; drop(); setPicked(null); setError(null); setSaveError(''); setStatus(''); };
 
   return (
     <div className="space-y-8">
@@ -109,12 +112,12 @@ export default function DpiTool() {
                 <dt className="font-semibold">File</dt><dd>{picked.file.name}, {formatSize(picked.file.size)}</dd>
                 <dt className="font-semibold">DPI stored in the file</dt><dd data-testid="dpi-current">{describeDpi(picked.dpi)}</dd>
                 <dt className="font-semibold">Size in pixels</dt><dd data-testid="dpi-pixels">{formatDims(picked.width, picked.height)}</dd>
-                {picked.dpi && <><dt className="font-semibold">Print size now</dt><dd data-testid="dpi-print-now">{printSize(picked.width, picked.height, Math.max(1, picked.dpi.x))}{picked.dpi.x !== picked.dpi.y ? ` (using ${picked.dpi.x} DPI across)` : ''}</dd></>}
+                {picked.dpi && <><dt className="font-semibold">Print size now</dt><dd data-testid="dpi-print-now">{printSize(picked.width, picked.height, picked.dpi.x, picked.dpi.y)}</dd></>}
               </dl>
 
               <fieldset className={fieldsetCls}>
                 <legend className={legendCls}>Set DPI to</legend>
-                <div role="radiogroup" aria-label="Target DPI" className="flex flex-wrap gap-x-5 gap-y-1">
+                <div className="flex flex-wrap gap-x-5 gap-y-1">
                   {DPI_PRESETS.map((d) => (
                     <label key={d} className="flex min-h-11 items-center gap-2"><input type="radio" name={`${uid}-dpi`} data-testid={`dpi-${d}`} className="size-4 accent-teal-700" checked={choice === String(d)} onChange={() => choose(String(d))} />{d} DPI</label>
                   ))}
@@ -132,6 +135,8 @@ export default function DpiTool() {
               {target !== null && <p className="text-slate-900" data-testid="dpi-print-new">Printed at {target} DPI, this picture is <span className="font-semibold">{printSize(picked.width, picked.height, target)}</span>.</p>}
               <p className={hintCls} data-testid="dpi-label-note">DPI is a label stored in the file. It tells a printer how large to print the pixels. It does not add detail, and the pixels are not changed.</p>
 
+              {saveError && <p role="alert" data-testid="dpi-save-error" className={errCls}>{saveError}</p>}
+              {target === null && choice === 'custom' && !customError && <p className={hintCls}>Type a DPI to enable saving.</p>}
               {!picked.writable ? <p className={errCls}>This file type cannot take a DPI tag.</p> : (
                 <div className="flex flex-wrap gap-3">
                   <button type="button" data-testid="make" className={btnPrimary} disabled={target === null} onClick={() => { void save(); }}>Set DPI and save a copy</button>
@@ -144,7 +149,7 @@ export default function DpiTool() {
           {made && (
             <div data-testid="dpi-result" className="space-y-3 rounded-xl border border-teal-700 bg-teal-50 p-4">
               <h3 className="text-lg font-semibold text-slate-950">Your copy is ready at {made.dpi} DPI</h3>
-              <p className="text-slate-900">The pixels are unchanged. Size: {formatSize(made.bytes)}.</p>
+              <p className="text-slate-900">The pixels are unchanged. Size: {formatSize(made.bytes)}.{made.dpi < 10 ? ' Some programs treat a DPI below 10 as no DPI at all.' : ''}</p>
               <a data-testid="dpi-download" className={btnPrimary} href={made.url} download={made.name}>Download {made.name}</a>
             </div>
           )}
