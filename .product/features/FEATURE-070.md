@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-070
 opportunity: OPP-067
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -142,3 +143,8 @@ No new data or trust boundary: images and text stay in memory in the browser, wi
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-2 unit test on `src/lib/meme.ts`; AC-1, AC-3, AC-4, AC-7 by component or e2e test; AC-5 via `CI=1 pnpm run verify`; AC-6 and AC-8 by a build or page test.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-14 | feat/feature-070-meme-maker-canvas-text-on-an-image | AC-1 to AC-8 | none | `pi transition OPP-067 Implemented` (pi not run); Search Console impressions after 28 days; NFR-2 (12 MP timing) and NFR-4 (360 px) not measured manually | Tier T2, single agent, no independent reviewer. Slug `/meme-maker/`, family `convert`. Logic in `src/lib/meme.ts`, island `src/components/MemeTool.tsx`. System font stack (Arial Black, Impact), no new dependency, no verify-lib change. GIF read as first frame. Over-cap pictures are scaled down with a notice. |

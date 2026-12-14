@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import MemeTool from '../components/MemeTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'Free Meme Maker: Add Text to a Picture | SizeTune';
+const description =
+  'Make a meme in your browser: add top and bottom text in the classic white-and-black style to any picture, change size and colour, then download a JPG or PNG.';
+const jsonLd = webApplicationLd('SizeTune: meme maker', '/meme-maker/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/meme-maker/" jsonLd={jsonLd}>
+  <Hero title="Meme maker" lead="Choose a picture, type a line for the top and a line for the bottom, and watch the meme take shape. No account, no watermark, and the picture never leaves this device." />
+
+  <MemeTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This tool works inside your browser, so it will not run while JavaScript is turned off. Enable JavaScript and
+      reload to make a meme. The notes below explain how the text is placed.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>How to make a meme here</h2>
+    <p>
+      Drop a picture onto the box above, or choose one from your device. Type something into the top text field, the
+      bottom text field, or both. The words appear on the picture straight away in the classic meme style: bold capital
+      letters, white with a black outline, centred along the top and bottom edges. When it looks right, press the
+      download button and share the file wherever you like.
+    </p>
+
+    <h2>Size, colour and outline</h2>
+    <ul>
+      <li><strong>Text size.</strong> The slider sets the height of the letters as a share of the picture's height, so a small picture and a large one look alike.</li>
+      <li><strong>Text colour.</strong> White is the traditional choice. Yellow, red and black are there when the picture is pale or busy.</li>
+      <li><strong>Outline colour.</strong> The outline keeps the letters readable on any background. Black suits white text; pick white when the text is dark.</li>
+    </ul>
+
+    <h2>Long lines and small pictures</h2>
+    <p>
+      A line that is wider than the picture wraps onto a second and a third line, kept inside the picture on both sides.
+      If a line still cannot fit, the letters shrink a little at a time. When even the smallest size will not hold the
+      words, the extra lines are cut off and a note asks you to shorten the text, so you never download something
+      silently half-finished. An empty field simply leaves that edge bare, and with no text at all the picture is saved
+      unchanged.
+    </p>
+
+    <h2>Files and size</h2>
+    <p>
+      The download has the same width and height as the picture you chose. It is made smaller only when the picture is
+      so large that the browser could not draw it safely, and the page tells you when that happens. Choose JPG for a
+      small file or PNG for a lossless one. An animated GIF is read as its first frame only.
+    </p>
+    <p>
+      Many sites limit how big an upload may be. If your meme is too heavy, shrink it to a size in KB with the
+      {' '}<a href="/">image resizer on the home page</a>, which works the same way, in your browser.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is my picture uploaded anywhere?</h3>
+    <p>
+      No. The text is drawn onto a canvas inside your browser and the file is made on your device. Nothing is sent, and
+      nothing is stored once you close the page. Read the {' '}<a href="/privacy/">privacy page</a> for details.
+    </p>
+    <h3>Can I use emoji or other alphabets?</h3>
+    <p>
+      Yes, the browser's own fonts draw them. The outline may look less neat on some symbols, because those fonts differ
+      from one device to another.
+    </p>
+    <h3>Does it add a watermark?</h3>
+    <p>
+      No. The only thing added to your picture is the text you type. If you want a mark of your own on a photo, the
+      {' '}<a href="/add-watermark-to-photo/">watermark tool</a> does that.
+    </p>
+  </Prose>
+  <RelatedTools path="/meme-maker/" />
+</Base>
