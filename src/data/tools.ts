@@ -112,3 +112,10 @@ export function toolsByFamily() {
     .map((k) => ({ key: k, ...FAMILIES[k], tools: TOOLS.filter((t) => t.family === k) }))
     .filter((g) => g.tools.length > 0);
 }
+
+/** The first `cap` tools of every family, for the compact directory on the home page (the home page itself is left out). */
+export function featuredByFamily(cap: number) {
+  return toolsByFamily()
+    .map((g) => ({ ...g, tools: g.tools.filter((t) => t.href !== '/').slice(0, cap) }))
+    .filter((g) => g.tools.length > 0);
+}
