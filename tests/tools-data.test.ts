@@ -138,3 +138,29 @@ describe('data converter and code formatter pages (FEATURE-068 AC-14, AC-15)', (
     }
   });
 });
+
+describe('developer converters page (FEATURE-069 AC-1, AC-9)', () => {
+  const href = '/developer-converters/';
+  const src = () => readFileSync(pageFile(href), 'utf8');
+  const prose = () => { const s = src(); return s.slice(s.indexOf('<Prose>'), s.indexOf('</Prose>')); };
+  it('AC-1: one hub entry in the developer family, one page that mounts the island, unique title and description, 300+ words', () => {
+    expect(TOOLS.filter((x) => x.href === href)).toHaveLength(1);
+    expect(TOOLS.find((x) => x.href === href)!.family).toBe('developer');
+    expect(relatedTools(href).length).toBeGreaterThanOrEqual(2);
+    const users = readdirSync('src/pages').filter((f) => f.endsWith('.astro') && /components\/DevTools/.test(readFileSync(`src/pages/${f}`, 'utf8')));
+    expect(users).toEqual(['developer-converters.astro']);
+    expect(TOOLS.filter((x) => /base64|uuid|hash|json-format|hex/i.test(x.href))).toEqual([]);
+    const pageTitle = src().match(/const title =\s*'([^']+)'/)?.[1];
+    const pageDesc = src().match(/const description =\s*'([^']+)'/)?.[1];
+    expect(pageTitle && pageDesc).toBeTruthy();
+    expect(src()).toContain('webApplicationLd(');
+    const others = readdirSync('src/pages').filter((f) => f.endsWith('.astro') && f !== 'developer-converters.astro').map((f) => readFileSync(`src/pages/${f}`, 'utf8'));
+    expect(others.some((o) => o.includes(`'${pageTitle}'`) || o.includes(`'${pageDesc}'`))).toBe(false);
+    const words = prose().replace(/<[^>]+>/g, ' ').replace(/\{[^}]*\}/g, ' ').split(/\s+/).filter((w) => /\w/.test(w)).length;
+    expect(words).toBeGreaterThanOrEqual(300);
+  });
+  it('AC-9: no timestamp converter, a link to the date calculators instead', () => {
+    expect(readFileSync('src/components/DevTools.tsx', 'utf8')).not.toMatch(/timestamp|unix/i);
+    expect(prose()).toContain('href="/date-calculators/"');
+  });
+});

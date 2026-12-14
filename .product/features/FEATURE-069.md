@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-069
 opportunity: OPP-029
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -153,3 +154,8 @@ No new data or trust boundary: input stays in browser memory, nothing is sent, s
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-3 to AC-8 as unit tests on `src/lib/devconv.ts`; AC-1 and AC-9 as a build or page test like `tests/text-page.test.ts`; AC-2 via `CI=1 pnpm run verify`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-14 | feat/feature-069-developer-and-encoder-converters-base64- | AC-1 to AC-9 | none | `pi transition OPP-029 Implemented` (pi not run); Search Console impressions after 28 days; confirm developer audience is wanted if PRODUCT.md is revised | Tier T2, single agent plus an independent reviewer sub-agent (0 Critical or High; Mediums fixed: stale JSON result, 16+ digit integer warning, announced results, copy assertion). No new dependency. Slug `/developer-converters/`, family `developer` (reused). Pure logic in `src/lib/devconv.ts`, island `src/components/DevTools.tsx`. No `verify-lib` allowlist change. MD5 not offered. Duplicate JSON keys are not warned about. |
