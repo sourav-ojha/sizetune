@@ -14,16 +14,55 @@ function isJfif(b: Uint8Array, o: number) { // o = start of an APP0 marker (FF E
   return b[o] === 0xff && b[o + 1] === 0xe0 && b[o + 4] === 0x4a && b[o + 5] === 0x46 && b[o + 6] === 0x49 && b[o + 7] === 0x46 && b[o + 8] === 0;
 }
 
+/**
+ * Rewrites an existing EXIF XResolution / YResolution in place (same byte count), so a reader that prefers EXIF over JFIF
+ * sees the new value too. Bounds-checked; anything unexpected is left untouched.
+ */
+function syncExifDpi(b: Uint8Array, dpi: number): void {
+  let p = 2;
+  while (p + 4 <= b.length && b[p] === 0xff && b[p + 1] !== 0xda && b[p + 1] !== 0xd9) {
+    const len = u16(b, p + 2);
+    if (len < 2) return;
+    const end = Math.min(b.length, p + 2 + len);
+    const t = p + 10; // the TIFF block, after "Exif\0\0"
+    if (b[p + 1] === 0xe1 && b[p + 4] === 0x45 && b[p + 5] === 0x78 && b[p + 6] === 0x69 && b[p + 7] === 0x66 && end - t >= 8) {
+      const le = b[t] === 0x49;
+      if (!le && b[t] !== 0x4d) return;
+      const r16 = (o: number) => (le ? b[o] | (b[o + 1] << 8) : (b[o] << 8) | b[o + 1]);
+      const r32 = (o: number) => (le ? (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0 : u32(b, o));
+      const w32 = (o: number, v: number) => { for (let i = 0; i < 4; i++) b[o + i] = le ? (v >>> (8 * i)) & 255 : (v >>> (8 * (3 - i))) & 255; };
+      const ifd = t + r32(t + 4);
+      if (ifd + 2 > end) return;
+      const n = Math.min(r16(ifd), 200);
+      for (let k = 0; k < n; k++) {
+        const e = ifd + 2 + 12 * k;
+        if (e + 12 > end) return;
+        const tag = r16(e);
+        if ((tag === 0x11a || tag === 0x11b) && r16(e + 2) === 5) {
+          const at = t + r32(e + 8);
+          if (at + 8 <= end) { w32(at, dpi); w32(at + 4, 1); }
+        } else if (tag === 0x128 && r16(e + 2) === 3) {
+          if (le) { b[e + 8] = 2; b[e + 9] = 0; } else { b[e + 8] = 0; b[e + 9] = 2; } // 2 = inch
+        }
+      }
+      return;
+    }
+    p += 2 + len;
+  }
+}
+
 function stampJpeg(bytes: Uint8Array, dpi: number): Uint8Array | null {
   if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+  let out: Uint8Array;
   if (isJfif(bytes, 2)) {
-    const out = bytes.slice();
+    out = bytes.slice();
     out[13] = 1; out[14] = dpi >> 8; out[15] = dpi & 255; out[16] = dpi >> 8; out[17] = dpi & 255; // units 1 = dots per inch
-    return out;
+  } else {
+    const seg = new Uint8Array([0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 1, dpi >> 8, dpi & 255, dpi >> 8, dpi & 255, 0, 0]);
+    out = new Uint8Array(bytes.length + seg.length);
+    out.set(bytes.subarray(0, 2), 0); out.set(seg, 2); out.set(bytes.subarray(2), 2 + seg.length);
   }
-  const seg = new Uint8Array([0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 1, dpi >> 8, dpi & 255, dpi >> 8, dpi & 255, 0, 0]);
-  const out = new Uint8Array(bytes.length + seg.length);
-  out.set(bytes.subarray(0, 2), 0); out.set(seg, 2); out.set(bytes.subarray(2), 2 + seg.length);
+  syncExifDpi(out, dpi);
   return out;
 }
 

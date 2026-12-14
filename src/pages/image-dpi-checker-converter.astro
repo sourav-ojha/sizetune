@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import DpiTool from '../components/DpiTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'Image DPI Checker and Converter: 200, 300, 600 | SizeTune';
+const description =
+  'See the DPI stored in a JPG or PNG and save a copy at 200, 300, 600 or your own DPI. Only the label changes, not the pixels. Nothing is uploaded.';
+const jsonLd = webApplicationLd('SizeTune: image DPI checker and converter', '/image-dpi-checker-converter/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/image-dpi-checker-converter/" jsonLd={jsonLd}>
+  <Hero badge="Free · Your photo stays on this device · No sign-up" title="Image DPI checker and converter" lead="Add a JPG or PNG to see the DPI stored in it, then save a copy at 200, 300, 600 or any DPI you type. The pixels stay exactly as they are, and the picture never leaves your device." />
+
+  <DpiTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This tool works inside your browser, so it will not run while JavaScript is turned off. Enable JavaScript and
+      reload to check or set a DPI. The notes below explain what DPI is and what it is not.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>How to check and change the DPI of an image</h2>
+    <ol>
+      <li>Choose a JPG or PNG, or drop it on the box. The page shows the DPI stored in the file, or says it is not stored, along with the width and height in pixels.</li>
+      <li>Pick 200, 300 or 600 DPI, or choose Custom and type a number from 1 to 65535. The page shows how large the picture prints at that DPI, in centimetres and inches.</li>
+      <li>Press Set DPI and save a copy, then Download. Keep the original at home and send the copy.</li>
+    </ol>
+
+    <h2>DPI is a label, not detail</h2>
+    <p>
+      A photo is a grid of pixels. DPI, short for dots per inch, is a number saved in the file that tells a printer or a
+      layout program how many of those pixels to place on one inch of paper. A grid of 2480 by 3508 pixels printed at 300
+      DPI covers about 21 by 29.7 cm, which is an A4 sheet. The same grid labelled 600 DPI covers half that width and
+      height. Changing the label never adds sharpness, because no pixel is created or removed. If a print shop wants
+      more detail, you need a photo with more pixels, not a bigger DPI number.
+    </p>
+
+    <h2>Why a form or print shop asks for 200, 300 or 600 DPI</h2>
+    <p>
+      Many application portals, passport photo rules and print shops state a resolution such as 200 DPI for a scanned
+      document or 300 DPI for a photo. Some systems only read the number stored in the file, so a picture with the right
+      pixels but a label of 72 is turned away. Writing the right label fixes that case. Other systems check the pixel
+      size instead, and for those the <a href="/">image resizer</a> can set exact pixels, and its print units work out
+      the pixels for a given paper size and DPI.
+    </p>
+
+    <h2>What this page changes and what it keeps</h2>
+    <ul>
+      <li><strong>Changed.</strong> The density field in the file header. For a JPG that is the JFIF field, and any EXIF resolution in the file is updated to match. For a PNG it is the pHYs chunk.</li>
+      <li><strong>Not changed.</strong> The pixels. The picture is not decoded or saved again, so there is no loss of quality and the decoded pixels are identical.</li>
+      <li><strong>Not supported.</strong> WebP has no standard DPI field, so the page cannot write one. Convert it with the <a href="/webp-to-jpg/">WebP to JPG converter</a> or the <a href="/webp-to-png/">WebP to PNG converter</a> first.</li>
+    </ul>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Why does my file say DPI is not stored?</h3>
+    <p>
+      Many images carry no print resolution at all, for example screenshots and pictures saved by some apps. That is
+      normal. A printer then assumes its own default. Pick a DPI above and save a copy to add one.
+    </p>
+    <h3>Why do the horizontal and vertical DPI differ?</h3>
+    <p>
+      A file can store one value for each direction. They are almost always equal. When they are not, the page shows both
+      values. Saving a copy writes the same number in both directions.
+    </p>
+    <h3>Is my photo uploaded?</h3>
+    <p>
+      No. The file is read and rewritten in your browser, and nothing is stored. Read the <a href="/privacy/">privacy page</a> for details.
+    </p>
+    <h3>Can I check the pixels and file size too?</h3>
+    <p>
+      Yes. The <a href="/check-image-size/">image checker</a> tests a file against the size, pixel and type rules of a form before you upload it.
+    </p>
+  </Prose>
+  <RelatedTools path="/image-dpi-checker-converter/" />
+</Base>
