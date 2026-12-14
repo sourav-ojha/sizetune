@@ -21,6 +21,11 @@ describe('tool search matching (FEATURE-072 AC-1)', () => {
   it('a title-only match is enough', () => {
     expect(matchesQuery('generator', { title: 'QR code generator', blurb: 'Something else entirely.' })).toBe(true);
   });
+  it('separators do not matter: "20kb" finds "20 KB" and "wifi" finds "Wi-Fi"', () => {
+    expect(matchesQuery('20kb', { title: 'Resize to 20 KB', blurb: 'x' })).toBe(true);
+    expect(matchesQuery('wifi', qr)).toBe(true);
+    expect(matchesQuery('20kb', { title: 'Resize to 25 KB', blurb: 'x' })).toBe(false);
+  });
   it('the real catalogue: "qr" finds the QR page and not the PDF merger', () => {
     const hit = (href: string) => { const t = TOOLS.find((x) => x.href === href)!; return matchesQuery('qr', t); };
     expect(hit('/qr-code-generator/')).toBe(true);
