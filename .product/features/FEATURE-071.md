@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-071
 opportunity: OPP-073
-status: ready
+status: implemented
+delivery: complete
 product_revision: 4
 created: 2026-12-13
 ---
@@ -151,3 +152,8 @@ The only data stored is the notepad text, in the user's own browser local storag
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-3, AC-5, AC-7 as unit tests on `src/lib/timers.ts` with fake timers; AC-2, AC-4, AC-6, AC-8, AC-9, AC-11 as component or e2e tests; AC-1 as a build or page test; AC-10 via `CI=1 pnpm run verify` plus a negative-fixture test.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-15 | feat/feature-071-timers-and-bookmarkable-daily-tools-coun | AC-1 to AC-11 | none | Search Console data after 28 days; manual NFR-1 background-tab check and NFR-4 360 px check | `delivery: complete`. Notepad is its own island and chunk; slug /timers-and-notepad/; save on by default. Beep and title can lag in a hidden tab (browser throttling), the readout is exact on return. |
