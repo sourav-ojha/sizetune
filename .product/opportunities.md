@@ -302,7 +302,7 @@ Widened pass: 12 candidates considered, 2 admitted (OPP-078, OPP-079), 10 droppe
 | OPP-070 | Browser recorders and text to speech (text to speech, screen recorder, voice recorder) | Discovered | 52 | Low | Backlog | S | 2026-11-29 | - |
 | OPP-071 | QR extra modes (vCard, UPI), barcode generator and WhatsApp link generator | Ready for Implementation | 59 | Low | Needs evidence | S | 2026-12-13 | FEATURE-066 |
 | OPP-072 | SEO and marketing toolkit (meta tags, robots.txt, OG preview, UTM builder, schema JSON-LD, keyword density) | Deferred | 55 | Low | Needs evidence | M | 2026-11-29 | - |
-| OPP-073 | Timers and bookmarkable daily tools (countdown, pomodoro, stopwatch, notepad) | Ready for Implementation | 46 | Low | Backlog | S | 2026-12-13 | FEATURE-071 |
+| OPP-073 | Timers and bookmarkable daily tools (countdown, pomodoro, stopwatch, notepad) | Implemented | 46 | Low | Backlog | S | 2026-12-15 | FEATURE-071 |
 | OPP-074 | Income tax, salary and loan workbench (India tax regimes, in-hand salary, EMI amortisation, FD and RD) | Discovered | 50 | Low | Backlog | M | 2026-11-29 | - |
 | OPP-075 | Query-led titles and Hinglish phrasing on existing tool pages (SEO edit, not a new tool) | Ready for Implementation | 72 | Low | Needs evidence | S | 2026-11-29 | FEATURE-043 |
 | OPP-076 | Indonesian exam-season pack (CPNS selfie and document sizes, pas foto 3x4 and 4x6) | Approved | 64 | Low | Needs evidence | M | 2026-11-29 | FEATURE-046 |
