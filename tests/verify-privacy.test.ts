@@ -33,6 +33,7 @@ describe('verify-privacy: real build', () => {
       else if (/_astro\/preact\./.test(line)) expect(line, line).toMatch(/: external-urlx6$/);
       else if (/_astro\/qr\./.test(line)) expect(line, line).toMatch(/: external-urlx2$/); // shared QR lib chunk: the library's SVG helper and our SVG xmlns
       else if (/_astro\/QrTool\./.test(line)) expect(line, line).toMatch(/no flagged primitives|: external-urlx2$/);
+      else if (/_astro\/Notepad\./.test(line)) expect(line, line).toMatch(/: storagex1$/); // window.localStorage, read once for the notepad (FEATURE-071)
       else if (/_astro\/BarcodeTool\./.test(line)) expect(line, line).toMatch(/: external-urlx1$/); // the xmlns of the downloadable SVG
       else if (/_astro\/WhatsAppTool\./.test(line)) expect(line, line).toMatch(/: external-urlx1$/); // the https://wa.me/ prefix of the generated link text
       else if (/_astro\/LatexTool\./.test(line)) expect(line, line).toMatch(/: fetchx28 dyn-importx1 external-urlx8$/); // KaTeX's fetch() token method, its own assets import, XML namespaces
@@ -145,6 +146,44 @@ describe('P4 _headers', () => {
   });
   it('weak CSP header (unsafe / host source)', () => has(headers((s) => s.replace("frame-ancestors 'none'", "frame-ancestors 'none'; script-src https://x.example 'unsafe-inline'")), /weak/));
   it('workers.dev preview not noindex / /_astro not immutable', () => { has(headers((s) => s.replace('X-Robots-Tag: noindex', 'X-Robots-Tag: all')), /noindex/); has(headers((s) => s.replace('immutable', 'no-cache')), /immutable/); });
+});
+
+describe('notepad storage allowance (FEATURE-071 AC-10)', () => {
+  const notepadChunk = (d: string) => jsChunks(d).find((f) => /_astro\/Notepad\./.test(f))!;
+  it('the only storage allowlist entry is pinned to the notepad chunk and one use', () => {
+    const rules = JS_PRIMITIVE_ALLOWLIST.filter((r: { id: string }) => r.id === 'storage');
+    expect(rules).toHaveLength(1);
+    expect(rules[0].file.test('_astro/Notepad.AbC123.js')).toBe(true);
+    for (const other of ['_astro/TimerTools.x.js', '_astro/TextTools.x.js', '_astro/index.x.js', '_astro/NotepadX.js']) expect(rules[0].file.test(other), other).toBe(false);
+    expect(rules[0].max).toBe(1);
+  });
+  it('the real notepad chunk holds exactly one localStorage use and passes', () => {
+    const d = copyDist();
+    try {
+      const src = read(d, notepadChunk(d));
+      expect(scanJs(src).find((f) => f.id === 'storage')?.items).toEqual(['localStorage']);
+      expect(jsIssues(notepadChunk(d), src, d)).toEqual([]);
+    } finally { rmSync(d, { recursive: true, force: true }); }
+  });
+  it('a second localStorage, or a cookie, sessionStorage or IndexedDB, in the notepad chunk still fails', () => {
+    has(vp((d) => edit(d, notepadChunk(d), (s) => s + '\n;window.localStorage.setItem("x","1");')), /re-audit/);
+    has(vp((d) => edit(d, notepadChunk(d), (s) => s + '\n;document.cookie="a=1";')), /storage/);
+    has(vp((d) => edit(d, notepadChunk(d), (s) => s + '\n;sessionStorage.x=1;')), /storage/);
+    has(vp((d) => edit(d, notepadChunk(d), (s) => s + '\n;indexedDB.open("a");')), /storage/);
+  });
+  it('localStorage planted in any other chunk still fails, even one that copies the notepad key', () => {
+    has(vp((d) => edit(d, appChunk(d), (s) => s + '\n;localStorage.x=1;')), /storage/);
+    has(vp((d) => edit(d, appChunk(d), (s) => s + '\n;var k="sizetune-notepad",e="pagehide";localStorage.x=1;')), /storage/);
+  });
+  it('the privacy page names the notepad as the one use of local storage', () => {
+    const d = copyDist();
+    try {
+      const text = read(d, PRIV).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+      expect(text).toMatch(/only use of localStorage is the notepad/);
+      expect(text).toMatch(/notepad on the timers page\s*,\s*which keeps the text you type/);
+      expect(text).not.toMatch(/writes nothing to your browser's storage\.\s/);
+    } finally { rmSync(d, { recursive: true, force: true }); }
+  });
 });
 
 describe('P5 network primitives in JS loaded by tool pages', () => {

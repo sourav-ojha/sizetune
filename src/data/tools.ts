@@ -90,6 +90,7 @@ export const TOOLS: Tool[] = [
   { href: '/colour-picker-from-image/', title: 'Colour picker from an image', family: 'convert', blurb: 'Click any spot on a picture to read its colour as HEX, RGB and HSL, then copy it.', related: ['/photo-effects/', '/crop-shapes/', '/blur-pixelate-censor/', '/add-name-date-to-photo/'] },
   { href: '/add-watermark-to-photo/', title: 'Add a watermark, text or logo to a photo', family: 'convert', blurb: 'Tile a text watermark over a photo, write a line of text on it or place your logo, then save a JPG or PNG or resize it to a size in KB.', related: ['/photo-effects/', '/add-name-date-to-photo/', '/blur-pixelate-censor/', '/crop-shapes/'] },
   { href: '/meme-maker/', title: 'Meme maker', family: 'convert', blurb: 'Put top and bottom text on a picture in the classic meme style, preview it live and download a JPG or PNG.', related: ['/add-watermark-to-photo/', '/deep-fry-image/', '/add-name-date-to-photo/', '/'] },
+  { href: '/timers-and-notepad/', title: 'Timers and notepad', family: 'calculators', blurb: 'A countdown timer, pomodoro timer and stopwatch with laps, plus a notepad that keeps your text on this device.', related: ['/date-calculators/', '/text-tools/', '/kb-mb-size-converter/'] },
   { href: '/kb-mb-size-converter/', title: 'KB and MB size converter', family: 'size', blurb: 'Convert bytes, KB, MB and GB and see the 1,000 and 1,024 answers side by side.', related: ['/', '/check-image-size/', '/resize-image-to-100kb/'] },
 ];
 

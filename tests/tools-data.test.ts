@@ -164,3 +164,29 @@ describe('developer converters page (FEATURE-069 AC-1, AC-9)', () => {
     expect(prose()).toContain('href="/date-calculators/"');
   });
 });
+
+describe('timers and notepad page (FEATURE-071 AC-1)', () => {
+  const href = '/timers-and-notepad/';
+  const src = () => readFileSync(pageFile(href), 'utf8');
+  it('one hub entry, one page with a unique title and description and 300+ words, no per-timer or per-duration pages', () => {
+    expect(TOOLS.filter((x) => x.href === href)).toHaveLength(1);
+    expect(relatedTools(href).length).toBeGreaterThanOrEqual(2);
+    expect(TOOLS.filter((x) => /timer|stopwatch|pomodoro|countdown|notepad/i.test(x.href) && x.href !== href)).toEqual([]);
+    const pageTitle = src().match(/const title =\s*'([^']+)'/)?.[1];
+    const pageDesc = src().match(/const description =\s*'([^']+)'/)?.[1];
+    expect(pageTitle && pageDesc).toBeTruthy();
+    expect(pageTitle!.length).toBeLessThanOrEqual(60);
+    expect(src()).toContain('webApplicationLd(');
+    const others = readdirSync('src/pages').filter((f) => f.endsWith('.astro') && f !== 'timers-and-notepad.astro').map((f) => readFileSync(`src/pages/${f}`, 'utf8'));
+    expect(others.some((o) => o.includes(`'${pageTitle}'`) || o.includes(`'${pageDesc}'`))).toBe(false);
+    const s = src(), prose = s.slice(s.indexOf('<Prose>'), s.indexOf('</Prose>'));
+    const words = prose.replace(/<[^>]+>/g, ' ').split(/\s+/).filter((w) => /\w/.test(w)).length;
+    expect(words).toBeGreaterThanOrEqual(300);
+  });
+  it('the notepad component is the only code that touches browser storage (the privacy page only names it)', () => {
+    for (const f of readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((x) => /\.(tsx?|astro)$/.test(x))) {
+      const code = readFileSync(`src/${f}`, 'utf8');
+      if (/\blocalStorage\b/.test(code)) expect(f, f).toMatch(/^(components[\\/]Notepad\.tsx|pages[\\/]privacy\.astro)$/);
+    }
+  });
+});

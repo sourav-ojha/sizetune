@@ -20,12 +20,12 @@ const desc = adsOn
         <>
           <li>There are no accounts and no analytics scripts. Some guide pages show ads from Google AdSense. The tool pages, where you choose an image, never contain ads or any ad or consent script.</li>
           <li>If you are in the European Economic Area, the United Kingdom or Switzerland, a consent message from Google appears on guide pages before ads that need your consent load. If you decline, those ads do not load.</li>
-          <li>The code of this site sets no cookies of its own. On guide pages with ads, Google and its partners may set cookies or similar identifiers, as explained below.</li>
+          <li>The code of this site sets no cookies of its own. On guide pages with ads, Google and its partners may set cookies or similar identifiers, as explained below. The one thing the code stores is the notepad on the <a href="/timers-and-notepad/">timers page</a>, which keeps your text in your own browser's local storage, on your device only.</li>
         </>
       ) : (
         <>
           <li>There are no accounts, no advertising and no analytics scripts in SizeTune's code today.</li>
-          <li>The code of this site sets no cookies and writes nothing to your browser's storage.</li>
+          <li>The code of this site sets no cookies and writes nothing to your browser's storage, with one exception: the notepad on the <a href="/timers-and-notepad/">timers page</a> keeps the text you type in your own browser's local storage, on your device only.</li>
         </>
       )}
       <li>Like any website, the hosting provider receives ordinary request details when you open a page. These are explained below.</li>
@@ -71,7 +71,7 @@ const desc = adsOn
 
     <h2>Cookies and browser storage</h2>
     <p>
-      The code of this site sets no cookies and does not use localStorage, sessionStorage, IndexedDB or the Cache API.{adsOn ? ' This holds for every tool page. On guide pages that show ads, the Google services described under advertising below may set cookies or use similar storage, for example to remember your consent choice and to serve and measure ads.' : ' When we tested the site\'s code on a local copy, no cookies were set.'} Your browser may keep ordinary cached copies of the site's files so pages
+      The code of this site sets no cookies and does not use sessionStorage, IndexedDB or the Cache API. The only use of localStorage is the notepad on the <a href="/timers-and-notepad/">timers page</a>, which keeps the text you type in your own browser's local storage so it is there when you return. That text stays on your device, is never sent to us or anyone else, and is removed with the Clear button or by clearing the site's data in your browser. It is not encrypted. Nothing else on the site, including the timers, is stored.{adsOn ? ' Apart from that notepad, this holds for every tool page. On guide pages that show ads, the Google services described under advertising below may set cookies or use similar storage, for example to remember your consent choice and to serve and measure ads.' : ' When we tested the site\'s code on a local copy, no cookies were set.'} Your browser may keep ordinary cached copies of the site's files so pages
       load faster, which is normal and not tracking. Security or network features on the hosting layer may use their own
       cookies or reports, and those are governed by Cloudflare's policies. For example, Cloudflare may add network error reporting (NEL)
       headers to responses, which let your browser report failed connections to Cloudflare. These are not set by this site's code.
