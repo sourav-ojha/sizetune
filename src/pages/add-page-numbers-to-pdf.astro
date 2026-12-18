@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import PageNumbersTool from '../components/PageNumbersTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'Add Page Numbers to a PDF, From Any Page | SizeTune';
+const description =
+  'Number the pages of a PDF. Choose the start page, first number, position and size, then download it. Runs in your browser; nothing is uploaded.';
+const jsonLd = webApplicationLd('SizeTune: add page numbers to PDF', '/add-page-numbers-to-pdf/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/add-page-numbers-to-pdf/" jsonLd={jsonLd}>
+  <Hero badge="Free · Your PDF stays on this device · No sign-up" title="Add page numbers to a PDF" lead="Add a PDF, choose the page where numbering starts, the first number and where it sits on the page, and download the numbered file. It is done in your browser, so the document is never uploaded." />
+
+  <PageNumbersTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This tool works inside your browser, so it will not run while JavaScript is turned off. Enable JavaScript and
+      reload to number your file. The notes below explain how it works.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>How to add page numbers to a PDF</h2>
+    <ol>
+      <li>Choose a PDF or drop it on the box. The page count appears under the box.</li>
+      <li>Set Start on page to the first page that should carry a number, and First number to the number that page should show.</li>
+      <li>Choose the position and the size, then press Add page numbers.</li>
+      <li>Read the note under the button, which says which pages get which numbers, then download the file.</li>
+    </ol>
+
+    <h2>Numbering from a chosen page</h2>
+    <p>
+      Many documents should not number their first pages. A report often has a title page and a contents page that are left
+      blank, and the numbering begins on the page after. Set Start on page to 3 and First number to 1, and pages 1 and 2
+      stay clean while page 3 shows 1, page 4 shows 2 and so on. To carry on from an earlier document, set First number
+      to the number that should follow it. For a five page file with Start on page 2 and First number 1, page 1 has no
+      number and pages 2 to 5 show 1 to 4.
+    </p>
+
+    <h2>Position, size and turned pages</h2>
+    <ul>
+      <li>Six positions are offered: bottom or top, and left, centre or right. Bottom centre is the usual choice for forms and reports.</li>
+      <li>The number is placed about a centimetre from the edge, so it stays clear of most printers' unprinted border.</li>
+      <li>Three sizes are offered. The numbers are plain black text in Helvetica, a font that every PDF viewer already has, so nothing is downloaded.</li>
+      <li>On a page that is turned sideways, the number is placed relative to the page as it is shown, so bottom centre is at the bottom of what you see.</li>
+      <li>Pages of different sizes each get their number at the chosen position of their own size.</li>
+    </ul>
+
+    <h2>Limits and notes</h2>
+    <p>
+      The PDF can be up to 25 MB and 500 pages. A PDF protected with a password is refused with a message that names the
+      file. The number is written on top of the page, so if the page already has content at that spot the two overlap; choose
+      another position in that case. Your original file is never changed. This tool does not add text such as
+      "Page 1 of 5", only the number.
+    </p>
+
+    <h2>Other PDF tools</h2>
+    <p>
+      Number the pages last. First join files with <a href="/merge-pdf/">merge PDF</a>, drop the pages you do not need with <a href="/split-pdf/">split or extract pages</a>, and straighten any sideways page with <a href="/rotate-pdf/">rotate PDF</a>.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Can I leave the first page without a number?</h3>
+    <p>
+      Yes. Set Start on page to 2, and page 1 is left as it is.
+    </p>
+    <h3>Is my PDF uploaded?</h3>
+    <p>
+      No. The numbers are drawn by code running in this browser tab. See the <a href="/privacy/">privacy page</a> for
+      details.
+    </p>
+    <h3>Can I remove the numbers later?</h3>
+    <p>
+      Not with this tool. The numbers become part of the page, so keep your original file, which this tool never changes.
+    </p>
+  </Prose>
+  <RelatedTools path="/add-page-numbers-to-pdf/" />
+</Base>

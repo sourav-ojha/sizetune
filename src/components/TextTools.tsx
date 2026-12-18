@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { countText, convertCase, generateFiller, FILLER_MAX, type CaseKind, type FillerUnit } from '../lib/textcalc';
+import TextToolkit from './TextToolkit';
 import { btnPrimary, btnToggleOff, btnToggleOn, hintCls, inputCls, labelCls, legendCls, fieldsetCls, panelCls } from './tool/ui';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -16,7 +17,7 @@ function Stat({ id, label, value }: { id: string; label: string; value: number }
   );
 }
 
-/** Counts, case conversion and filler text on one page. The text stays in the page: it is never stored or sent. */
+/** Counts, case conversion, filler text and the line tools on one page. The text stays in the page: it is never stored or sent. */
 export default function TextTools() {
   const [text, setText] = useState('');
   const [kind, setKind] = useState<CaseKind>('title');
@@ -96,6 +97,10 @@ export default function TextTools() {
           <textarea id="filler-out" data-testid="filler-out" rows={6} readOnly className={`${inputCls} resize-y bg-slate-50`} value={filler} />
         </div>
       </section>
+
+      <hr className="border-slate-200" />
+
+      <TextToolkit />
     </section>
   );
 }

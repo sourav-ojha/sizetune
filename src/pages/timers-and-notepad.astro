@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import TimerTools from '../components/TimerTools.tsx';
+import Notepad from '../components/Notepad.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'Online Timer: Countdown, Pomodoro, Stopwatch, Notepad';
+const description =
+  'A free countdown timer, pomodoro timer and stopwatch with laps, plus a notepad that keeps your text on your device. No sign-up, nothing is sent anywhere.';
+const jsonLd = webApplicationLd('SizeTune: countdown timer, pomodoro timer, stopwatch and notepad', '/timers-and-notepad/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/timers-and-notepad/" jsonLd={jsonLd}>
+  <Hero badge="Free · Nothing leaves this device · No sign-up" title="Timers and a notepad for your day" lead="Set a countdown, work in pomodoro rounds or time something with a stopwatch, then jot notes in a notepad that is still there when you come back. Bookmark this page and use it whenever you need it." />
+
+  <div class="space-y-6">
+    <TimerTools client:load />
+    <Notepad client:load />
+  </div>
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      The timers and the notepad run inside your browser, so they will not work while JavaScript is turned off. Enable
+      JavaScript and reload to use them. The notes below explain how each one behaves.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>How the countdown works</h2>
+    <p>
+      Type hours, minutes and seconds, press Start, and the large readout counts down to zero. Pause stops the clock
+      where it is and Start carries on from that point; Reset puts the time you set back. When the time reaches zero the
+      page shows "Time is up" and plays a short beep, which you can switch off with the mute box. If your browser blocks
+      sound until you have clicked on the page, the message still appears. The longest time you can set is 99 hours, 59
+      minutes and 59 seconds, and a time of zero cannot be started.
+    </p>
+
+    <h2>The pomodoro timer</h2>
+    <p>
+      The pomodoro method splits work into short, focused rounds with breaks between them. By default a round is 25
+      minutes of work followed by a 5 minute break, and after the fourth round the break is a longer 15 minutes. Then the
+      cycle begins again. You can change the three lengths before you start; they lock while a cycle is under way so the
+      schedule cannot shift beneath you, and Reset unlocks them. The label above the readout always says whether you are
+      working or resting and which round you are in, and the beep sounds each time the phase changes.
+    </p>
+
+    <h2>Stopwatch and laps</h2>
+    <p>
+      The stopwatch shows hours, minutes, seconds and hundredths of a second. Press Lap while it runs to mark a point.
+      Each lap lists its split, which is the time since the previous lap, and the total time since you started, so you can
+      compare the parts of a run, a swim or a long job. Stop pauses the clock without losing the laps, and Reset clears
+      both the time and the list.
+    </p>
+
+    <h2>Keeping time in a background tab</h2>
+    <p>
+      Browsers slow down the timers of tabs you are not looking at, which makes a naive timer fall behind. These timers
+      do not count ticks. They note when you pressed Start, read the browser's clock each time they update, and work out
+      the time from the difference. If an update is delayed by a minute, the next one simply shows a minute more, and the
+      readout refreshes the moment you come back to the tab. The limit is the moment of the beep and the title: some
+      browsers wake a hidden tab only about once a minute, so the sound can come up to a minute late. While a countdown or
+      pomodoro runs, the remaining time is also written into the page title, so you can read it from the tab strip.
+      Screen readers hear the time left at most once a minute, and when it ends.
+    </p>
+
+    <h2>The notepad and what it stores</h2>
+    <p>
+      The notepad saves what you type a moment after you stop typing and shows "Saved on this device". The text is kept in
+      your own browser's local storage, under a single entry, and is never sent to a server. That makes it the only part of
+      this site that stores anything on your device. Closing the tab or restarting the browser does not remove it;
+      the Clear button, after a confirmation, or clearing the site's data in your browser settings does. The text is not
+      encrypted, so anyone who can use the same browser profile can read it, and a private window or a browser that blocks
+      storage will not keep it. In that case the page tells you so and the notepad keeps working until you leave. The note
+      is limited to 100,000 characters.
+    </p>
+    <p>
+      Timers are different: their settings and progress are not saved at all. If you close the page while a timer runs, it
+      is gone when you return.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Will the timer keep going if I switch to another tab?</h3>
+    <p>
+      Yes. The page keeps counting and shows the remaining time in its title. Some phones pause a browser completely when
+      the screen is locked, in which case the timer catches up the next time you open the page, but the beep may come late.
+    </p>
+    <h3>Can I run a countdown and a pomodoro at the same time?</h3>
+    <p>
+      Each timer keeps its own state while you move between the tabs, so yes. Only one of them can show in the page title,
+      and the countdown takes priority.
+    </p>
+    <h3>Is my note private?</h3>
+    <p>
+      It never leaves your device and we cannot read it. It is not locked, though, so keep passwords and other secrets
+      elsewhere. The <a href="/privacy/">privacy page</a> explains this one use of local storage.
+    </p>
+  </Prose>
+  <RelatedTools path="/timers-and-notepad/" />
+</Base>

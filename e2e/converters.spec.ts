@@ -60,3 +60,50 @@ test('AC-4: each converter page links into the KB resizer, visible before any fi
     await expect(link).toBeVisible();
   }
 });
+
+// FEATURE-055: reverse and generic converter pages.
+async function convertTo(page: Page, url: string, format: 'png' | 'jpeg', f: string | { name: string; mimeType: string; buffer: Buffer }) {
+  await page.goto(url);
+  await expect(page.getByTestId('tool').first()).toBeVisible();
+  await expect(async () => {
+    await page.getByTestId('file').first().setInputFiles(f);
+    await expect(page.getByTestId('result')).toBeVisible({ timeout: 4000 });
+  }).toPass({ timeout: 40_000 });
+  await expect(page.getByTestId(`format-${format}`)).toBeChecked(); // the converter opens with its target format selected
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download').click()]);
+  return { buf: fs.readFileSync((await dl.path())!), name: dl.suggestedFilename() };
+}
+
+test('FEATURE-055 AC-1: JPG to PNG downloads a PNG with the same dimensions', async ({ page }) => {
+  const { buf, name } = await convertTo(page, '/jpg-to-png/', 'png', path.join(FIX, 'photo-1200x800.jpg'));
+  const meta = await sharp(buf).metadata();
+  expect(meta.format).toBe('png');
+  expect([meta.width, meta.height]).toEqual([1200, 800]);
+  expect(name).toMatch(/\.png$/);
+});
+
+test('FEATURE-055 AC-2: PNG to JPEG puts a transparent PNG on a white background', async ({ page }) => {
+  const { buf } = await convertTo(page, '/png-to-jpeg/', 'jpeg', { name: 't.png', mimeType: 'image/png', buffer: transparentPng() });
+  expect((await sharp(buf).metadata()).format).toBe('jpeg');
+  const { data } = await sharp(buf).raw().toBuffer({ resolveWithObject: true });
+  expect(data[0]).toBeGreaterThan(235); // top-left pixel was transparent: now white
+});
+
+test('FEATURE-055: WebP to PNG keeps transparency', async ({ page }) => {
+  const { buf } = await convertTo(page, '/webp-to-png/', 'png', path.join(FIX, 'alpha-400x300.webp'));
+  expect((await sharp(buf).metadata()).format).toBe('png');
+  const { data, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  expect(Math.min(...Array.from({ length: info.width * info.height }, (_, i) => data[i * 4 + 3]))).toBeLessThan(40);
+});
+
+test('FEATURE-055: JPEG to JPG and any image to JPG produce a .jpg JPEG; a corrupt file shows an error and no download', async ({ page }) => {
+  const a = await convertTo(page, '/jpeg-to-jpg/', 'jpeg', path.join(FIX, 'photo-1200x800.jpg'));
+  expect((await sharp(a.buf).metadata()).format).toBe('jpeg');
+  expect(a.name).toMatch(/\.jpg$/);
+  const b = await convertTo(page, '/image-to-jpg/', 'jpeg', WEBP);
+  expect((await sharp(b.buf).metadata()).format).toBe('jpeg');
+  await page.reload();
+  await page.getByTestId('file').first().setInputFiles(path.join(FIX, 'svg-renamed.png'));
+  await expect(page.getByTestId('error')).toBeVisible();
+  await expect(page.getByTestId('result')).toHaveCount(0);
+});

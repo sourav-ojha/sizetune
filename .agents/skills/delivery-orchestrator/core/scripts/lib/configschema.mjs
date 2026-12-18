@@ -5,7 +5,7 @@
 import { CLASSIFIER_STATUS } from './limits.mjs';
 
 // Walk order of the wizard.
-export const GROUPS = ['repo', 'merge', 'ci', 'app', 'tests', 'budgets', 'verification', 'readiness', 'notes', 'local'];
+export const GROUPS = ['repo', 'merge', 'ci', 'app', 'tests', 'budgets', 'verification', 'review', 'readiness', 'notes', 'local'];
 
 const P = 'project';
 const L = 'local';
@@ -37,7 +37,7 @@ export const SCHEMA = [
   e('checks.allow_without_ci', 'ci', 'bool', { default: false, sensitive: true, what: 'Allow merging on local evidence when no CI check exists.', why: 'Without CI there is no independent check on the change. Leave off unless the project truly has no CI.', readBy: ['deliver init', 'factory run'] }),
   e('local_checks', 'ci', 'local_checks', { default: [], max: 10, sensitive: true, children: ['name', 'command', 'timeout_s'], what: 'Commands the orchestrator runs itself before a PR is opened.', why: 'Each is a name, an argument list and a timeout of 1-3600 seconds (default 900). They run as you, outside the sandbox, so read them like a CI script.', readBy: ['deliver init'], factory: 'must be empty; run them in CI instead' }),
   int('limits.max_fix_rounds', 'ci', 0, 5, 2, { what: 'CI fix rounds allowed per feature.', why: 'After this many failed fix attempts the feature is held for a person.', readBy: ['deliver init', 'factory run'] }),
-  int('limits.max_failures', 'ci', 1, 10, 2, { what: 'Blocked features in a row before the run stops.', why: 'Stops a run that keeps failing from burning more budget.', readBy: ['deliver init', 'factory run'] }),
+  int('limits.max_failures', 'ci', 1, 10, 2, { what: 'Blocked features in a row before the run stops (a convergence hold, `hold_kind: no_progress`, counts as blocked here).', why: 'Stops a run that keeps failing from burning more budget.', readBy: ['deliver init', 'factory run'] }),
   int('limits.ci_budget_s', 'ci', 1, 86400, 1800, { what: 'Total seconds to wait for CI per feature.', why: 'A feature whose CI does not finish in this time is held.', readBy: ['deliver init', 'factory run'] }),
 
   // app
@@ -49,7 +49,10 @@ export const SCHEMA = [
   e('app.cli', 'app', 'cli', { default: null, nullable: true, sensitive: true, example: { command: ['node', './src/cli.ts'], timeout_s: 30 }, children: ['command', 'timeout_s'], what: 'The command verification runs to exercise a CLI, as an argument list, plus a timeout.', why: 'The command is a program on PATH or a path starting with ./ inside the repository, up to 10 arguments, never an absolute path or a ".." segment. Scenarios append their own arguments. timeout_s is 1-120 and defaults to 30.', readBy: T.run, factory: 'a command-line project sets this instead of app.start, base_url and ready' }),
   e('app.ui', 'app', 'ui', { default: null, nullable: true, example: { entry: '/' }, children: ['entry'], what: 'Opts in to browser verification of a web UI, with the page the app opens on.', why: 'entry is a page path starting with "/" (default "/"), up to 256 characters, with no "//", "..", query, fragment or placeholder. The browser is only ever sent to the app at app.base_url.', readBy: T.run, factory: 'needs app.start, app.base_url and app.ready' }),
   e('app.logs_dir', 'app', 'relpath', { default: null, nullable: true, example: 'logs', what: 'Folder inside the repository where the app writes logs.', why: 'A relative path with no "..". Verification reads app logs from here.', readBy: T.run }),
-  argv('app.seed', 'Command that seeds the app with data, as an argument list.', 'Run after the app is up so scenarios start from known data.', ['npm', 'run', 'seed'], T.run),
+  argv('app.seed', 'Command that seeds the app with data, as an argument list, or { argv, env }.', 'Runs before the app starts, once per scenario run (with app.services: after app.migrate and the per-run database reset), so every run starts from known data.', ['npm', 'run', 'seed'], T.run),
+  e('app.services', 'app', 'json', { default: null, nullable: true, sensitive: true, example: { postgres: { image: `postgres@sha256:${'0'.repeat(64)}`, version: '17', extensions: ['pgcrypto'] }, redis: { image: `redis@sha256:${'0'.repeat(64)}`, version: '7' } }, children: ['postgres', 'redis'], what: 'Containers the factory starts per run: postgres and redis, each pinned by image digest.', why: 'Each image must be name@sha256:<64 hex>; a tag can be re-pointed, so a tag-only reference is an error. postgres may list allowed extensions. Verification connects only to these per-run instances.', readBy: ['factory run'] }),
+  e('app.migrate', 'app', 'json', { default: null, nullable: true, sensitive: true, example: { argv: ['npm', 'run', 'migrate'] }, children: ['argv', 'env'], what: 'Command that migrates the database, as { argv, env }.', why: 'Runs twice per verification as the database owner, before the template snapshot and before the app starts; the second run must succeed too (a failure is a fail verdict). env values may use {postgres.owner_url}; {{ and }} are literal braces.', readBy: ['factory run'] }),
+  e('app.processes', 'app', 'json', { default: null, nullable: true, sensitive: true, example: [{ name: 'app', start: ['npm', 'start'], ready: { url: 'http://127.0.0.1:{port}/health', timeout_s: 120 }, env: { PORT: '{port}' } }], children: ['name', 'start', 'ready', 'env', 'depends_on', 'connects', 'entry'], what: 'The app as several processes, each with its own port, readiness check and env.', why: 'Replaces app.start. With more than one process exactly one needs "entry": true; a single process is the entry. Placeholders: {port}, {process.NAME.url}, {postgres.app_url}, {redis.url}.', readBy: ['factory run'], factory: 'cannot be combined with app.start' }),
   e('app.env_example', 'app', 'relpath', { default: null, nullable: true, example: '.env.example', what: 'Path of the example environment file inside the repository.', why: 'A relative path with no "..". Used to tell the app which variables it needs.', readBy: T.run }),
 
   // tests
@@ -75,6 +78,10 @@ export const SCHEMA = [
   e('verification.model.builder', 'verification', 'text', { default: null, nullable: true, example: 'claude-sonnet-4-5', maxLen: 80, what: 'Model name for the builder session, or empty for the default.', why: 'Letters, digits and . _ : - only, up to 80 characters.', readBy: ['factory run'] }),
   e('verification.model.author', 'verification', 'text', { default: null, nullable: true, example: 'claude-sonnet-4-5', maxLen: 80, what: 'Model name for the scenario author session, or empty for the default.', why: 'Letters, digits and . _ : - only, up to 80 characters.', readBy: ['factory run'] }),
   e('verification.model.evaluator', 'verification', 'text', { default: null, nullable: true, example: 'claude-sonnet-4-5', maxLen: 80, what: 'Model name for the browser evaluator session, or empty for the default.', why: 'Letters, digits and . _ : - only, up to 80 characters.', readBy: ['factory run'] }),
+
+  // review
+  e('review.required', 'review', 'bool', { default: false, sensitive: true, what: 'Whether a feature needs an independent review verdict before it merges.', why: 'With it on, `deliver merge` refuses until `deliver reviewed` recorded a pass bound to the exact commit that passed CI; a fail sends the feature back to fix. The verdict is recorded by the lead process, which can also skip the review on purpose, so this guards against skipping it by mistake; it is not access control. Turning it off removes the gate.', readBy: ['deliver merge', 'deliver reviewed'], factory: 'must be false (the factory driver has no reviewer yet)' }),
+  int('review.max_rounds', 'review', 0, 5, 2, { what: 'Review fix rounds allowed per feature.', why: 'After this many failed reviews, or when two reviews report the same findings, the feature is held for a person.', readBy: ['deliver reviewed'] }),
 
   // readiness
   e('readiness', 'readiness', 'object-null', { default: null, nullable: true, example: {}, what: 'Opt-in switch for readiness checks; absent means the project has not opted in.', why: 'Present, even as an empty object, turns readiness checks on with the defaults below.', readBy: ['deliver readiness', 'factory run'] }),
@@ -117,7 +124,7 @@ const range = (e) => (e.type === 'int' ? `an integer, ${e.min} to ${e.max}` : e.
 // Why a key cannot be set in this build, or null. Only wait_for_reset: the parser refuses true until the classifier is real.
 export const unavailable = (e) => (e.file === L && e.path === 'wait_for_reset' && CLASSIFIER_STATUS !== 'real'
   ? 'the usage-limit classifier is fixtures only (not yet validated against a real limit event)' : null);
-const TYPES = { bool: 'true or false', enum: 'one of the values below', text: 'text', relpath: 'a relative path inside the repository', url: 'a local http URL', argv: 'an argument list (array of strings)', cli: 'an object { command, timeout_s }', ui: 'an object { entry }', list: 'a list of strings', local_checks: 'a list of { name, command, timeout_s }', ready: '{ url or log_pattern, timeout_s }', 'object-null': 'an object, or absent' };
+const TYPES = { bool: 'true or false', enum: 'one of the values below', text: 'text', relpath: 'a relative path inside the repository', url: 'a local http URL', argv: 'an argument list (array of strings)', cli: 'an object { command, timeout_s }', ui: 'an object { entry }', list: 'a list of strings', local_checks: 'a list of { name, command, timeout_s }', ready: '{ url or log_pattern, timeout_s }', 'object-null': 'an object, or absent', json: 'a JSON object or list' };
 const typeText = (e) => range(e) || (e.maxLen ? `${TYPES[e.type]}, up to ${e.maxLen} characters` : e.max && e.type === 'list' ? `${TYPES[e.type]}, up to ${e.max} items` : TYPES[e.type] || e.type);
 
 // Plain-text description of one key, for `config explain <key>`.

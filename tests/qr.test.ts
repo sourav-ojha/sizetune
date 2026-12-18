@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import jsQR from 'jsqr';
-import { buildMatrix, escapeWifi, toPixels, toSvg, urlPayload, wifiPayload, MAX_QR_CHARS } from '../src/lib/qr';
+import { buildMatrix, escapeWifi, toPixels, toSvg, upiPayload, urlPayload, vcardPayload, wifiPayload, MAX_QR_CHARS } from '../src/lib/qr';
 
 /** Decodes a matrix with an independent QR reader (jsQR), the way a phone camera app would. */
 function decode(matrix: boolean[][]): string | null {
@@ -71,5 +71,58 @@ describe('limits and output', () => {
     expect(px.width).toBe((m.length + 8) * 3);
     expect(px.data.length).toBe(px.width * px.height * 4);
     expect([px.data[0], px.data[1], px.data[2], px.data[3]]).toEqual([255, 255, 255, 255]); // corner is white
+  });
+});
+
+describe('vCard payload (FEATURE-066 AC-2, AC-3)', () => {
+  const blank = { first: '', last: '', org: '', title: '', phone: '', email: '', url: '', address: '' };
+  it('builds a vCard 3.0 block a phone offers to save', () => {
+    const p = vcardPayload({ ...blank, first: 'Asha', last: 'Rao', phone: '+919876543210', email: 'a@x.com' })!;
+    const lines = p.split('\r\n');
+    expect(lines[0]).toBe('BEGIN:VCARD');
+    expect(lines[1]).toBe('VERSION:3.0');
+    expect(lines).toContain('N:Rao;Asha;;;');
+    expect(lines).toContain('FN:Asha Rao');
+    expect(lines).toContain('TEL:+919876543210');
+    expect(lines).toContain('EMAIL:a@x.com');
+    expect(lines.at(-1)).toBe('END:VCARD');
+  });
+  it('backslash-escapes commas, semicolons, backslashes and newlines', () => {
+    const p = vcardPayload({ ...blank, first: 'Rao, Asha;', last: 'A\\B', address: '1 Main St,\nPune' })!;
+    expect(p).toContain('FN:Rao\\, Asha\\; A\\\\B');
+    expect(p).toContain('ADR;TYPE=WORK:;;1 Main St\\,\\nPune;;;;');
+  });
+  it('needs a name or an organisation; an organisation alone is enough', () => {
+    expect(vcardPayload({ ...blank, phone: '123' })).toBeNull();
+    expect(vcardPayload({ ...blank, org: 'Acme' })).toContain('FN:Acme');
+  });
+  it('round-trips through a QR reader with non-Latin text', () => {
+    const p = vcardPayload({ ...blank, first: 'आशा', last: 'राव', org: 'Café' })!;
+    expect(decode(buildMatrix(p, 'M')!)).toBe(p);
+  });
+});
+
+describe('UPI payload (FEATURE-066 AC-4, AC-5)', () => {
+  it('encodes each value and omits am when the amount is empty', () => {
+    expect(upiPayload({ pa: 'shop@upi', pn: 'Raj Store', am: '250.50', tn: 'Order 12' }).payload)
+      .toBe('upi://pay?pa=shop%40upi&pn=Raj%20Store&am=250.50&cu=INR&tn=Order%2012');
+    expect(upiPayload({ pa: 'shop@upi', pn: 'Raj Store', am: '', tn: '' }).payload).toBe('upi://pay?pa=shop%40upi&pn=Raj%20Store&cu=INR');
+  });
+  it('names the field that is wrong and draws no code', () => {
+    expect(upiPayload({ pa: 'shopupi', pn: 'Raj', am: '', tn: '' })).toMatchObject({ payload: null, errors: { pa: expect.any(String) } });
+    expect(upiPayload({ pa: 'shop@upi', pn: ' ', am: '5', tn: '' })).toMatchObject({ payload: null, errors: { pn: expect.any(String) } });
+    for (const am of ['0', '-5', '1.234', '1,250', 'abc', '0.00']) {
+      const r = upiPayload({ pa: 'shop@upi', pn: 'Raj', am, tn: '' });
+      expect(r.payload, am).toBeNull();
+      expect(r.errors.am, am).toBeTruthy();
+    }
+  });
+  it('is quiet (no errors) while every field is still empty, and accepts 1 or 2 decimals', () => {
+    expect(upiPayload({ pa: '', pn: '', am: '', tn: '' })).toEqual({ payload: null, errors: {} });
+    expect(upiPayload({ pa: 'a.b-c_1@okbank', pn: 'X', am: '10.5', tn: '' }).payload).toContain('am=10.5');
+  });
+  it('a UPI payload decodes back exactly, including non-Latin names', () => {
+    const p = upiPayload({ pa: 'shop@upi', pn: 'राज स्टोर', am: '99', tn: 'a&b=c' }).payload!;
+    expect(decode(buildMatrix(p, 'Q')!)).toBe(p);
   });
 });

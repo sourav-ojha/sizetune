@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import GridSplitTool from '../components/GridSplitTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'Instagram Grid Splitter: 3, 6 or 9 Tiles | SizeTune';
+const description =
+  'Split one picture into 3, 6 or 9 square tiles for an Instagram profile grid, preview the cut lines and download every tile in one ZIP. Nothing is uploaded.';
+const jsonLd = webApplicationLd('SizeTune: Instagram grid splitter', '/instagram-grid-splitter/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/instagram-grid-splitter/" jsonLd={jsonLd}>
+  <Hero title="Instagram grid splitter" lead="Cut one picture into 3, 6 or 9 square tiles that join up as a single picture on a profile grid. See the cut lines on your picture, then download every tile in one ZIP. Your picture stays on this device." />
+
+  <GridSplitTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This tool works inside your browser, so it will not run while JavaScript is turned off. Enable JavaScript and
+      reload to split a picture. The notes below explain how the tiles are cut and posted.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>How the grid is cut</h2>
+    <p>
+      A profile grid shows posts in rows of three. This page splits your picture into three columns and one, two or
+      three rows, which gives 3, 6 or 9 tiles. Every tile is a square, and the tiles are cut so that they meet exactly:
+      there is no gap and no overlap, so when the posts sit next to each other they read as the one picture you started
+      with. The preview draws the cut lines and the number of each tile on top of your picture before you save anything.
+    </p>
+
+    <h2>Crop or add a border</h2>
+    <p>
+      Most pictures are not the exact shape of the grid. A 4000 by 3000 photo cut into nine squares needs a square
+      area, so you have two choices. "Crop the edges" keeps the largest centred area of the right shape and drops the
+      strips at the sides, so the tiles are sharp and the picture fills them. "Add a border instead of cutting" keeps the
+      whole picture and adds space above and below, or at the sides, so nothing is lost but the outer tiles carry some
+      empty border. A JPG fills the border with white; a PNG keeps it transparent.
+    </p>
+
+    <h2>The order to post the tiles</h2>
+    <p>
+      Instagram shows the newest post first, at the top left of the grid. To rebuild the picture you therefore post the
+      bottom row first and finish with the top row. The tiles are numbered in that order: post tile 1 first, then 2, 3
+      and so on, and the last tile you post lands at the top left. Each file is named tile-01, tile-02 and so on, so a
+      list sorted by name is already in posting order. If you only need one piece, press its number under "Or save one
+      tile" to download it alone.
+    </p>
+    <p>
+      Posts you add later push the earlier ones down and along, so a grid made this way is easiest to keep intact when
+      you post all the tiles in one go. Tile sizes here are plain squares; this page does not claim a size that Instagram
+      requires. For the sizes of single posts, stories and profile pictures, use the{' '}
+      <a href="/instagram-image-resizer/">Instagram image resizer</a>.
+    </p>
+
+    <h2>Saving as JPG or PNG</h2>
+    <p>
+      JPG files are smaller and are what most people post. Choose PNG if your picture has transparent parts or if you
+      want to keep every pixel unchanged. The tiles are saved at the size they are cut from your picture, so a larger
+      source gives sharper tiles. A very small picture is refused with a message that names the smallest size, because
+      each tile needs a few pixels to be a picture at all. To trim a picture to a shape first, try{' '}
+      <a href="/crop-shapes/">crop shapes</a>, and to put several pictures on one canvas use{' '}
+      <a href="/join-images/">join images</a>.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is my picture uploaded?</h3>
+    <p>
+      No. The picture is read and cut by your browser, and the ZIP is built there too. Nothing is sent to a server, and
+      everything is gone when you close or reload the page. Read the <a href="/privacy/">privacy page</a> for details.
+    </p>
+    <h3>Which files can I use?</h3>
+    <p>
+      JPEG, PNG and WebP pictures. A photo taken on its side is turned upright first, the way your phone shows it. Very
+      large pictures are refused with a message so that the page does not run out of memory.
+    </p>
+    <h3>Can I split a picture into 4 or 12 tiles?</h3>
+    <p>
+      Not here. This page makes 3, 6 or 9 tiles, always three tiles wide, to match the three-column profile grid.
+    </p>
+  </Prose>
+  <RelatedTools path="/instagram-grid-splitter/" />
+</Base>

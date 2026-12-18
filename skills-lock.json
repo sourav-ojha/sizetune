@@ -1,40 +1,40 @@
 {
-  "version": 2,
   "skills": {
     "delivery-orchestrator": {
-      "source": "sourav-ojha/agent-skills",
-      "commit": "3ba41613e8700080872c16291174e0d4d26e4236",
-      "sourceType": "github",
+      "commit": "d323f719eceea0cd323229880c1088354dcc267c",
+      "computedHash": "5dff87217efd1cf60a79604f6763cfadddbaa2db9393e70bc39b3254fa6a8d07",
       "skillPath": "skills/delivery-orchestrator/SKILL.md",
-      "computedHash": "4a1dfe7cbdd90bbae5ff5321269a3212f0765f50ceebf0bd8a6ca41033dbe259"
+      "source": "sourav-ojha/agent-skills",
+      "sourceType": "github"
     },
     "growth-strategy": {
-      "source": "sourav-ojha/agent-skills",
       "commit": "e8ddd90462668d775ca049d74502c5622f3d5d0e",
-      "sourceType": "github",
+      "computedHash": "431855718861d4b80be77fe152855f827ea8dac6f868c87328163c4fdd5c5689",
       "skillPath": "skills/growth-strategy/SKILL.md",
-      "computedHash": "431855718861d4b80be77fe152855f827ea8dac6f868c87328163c4fdd5c5689"
+      "source": "sourav-ojha/agent-skills",
+      "sourceType": "github"
     },
     "implementer": {
-      "source": "sourav-ojha/agent-skills",
-      "commit": "3ba41613e8700080872c16291174e0d4d26e4236",
-      "sourceType": "github",
+      "commit": "dc5daec57dfc163c17622d1a8cb29b3cde0716d2",
+      "computedHash": "d74b0f5f4583709d074bcf4cb402a0ee3b5cb26829c0836af22487e24a68a70b",
       "skillPath": "skills/implementer/SKILL.md",
-      "computedHash": "59d0f62a10ee14c805726b0447e11ddd26902e15097eb6d7cd252dff9d16fadc"
+      "source": "sourav-ojha/agent-skills",
+      "sourceType": "github"
     },
     "product-intelligence": {
-      "source": "sourav-ojha/agent-skills",
-      "commit": "3ba41613e8700080872c16291174e0d4d26e4236",
-      "sourceType": "github",
+      "commit": "dc5daec57dfc163c17622d1a8cb29b3cde0716d2",
+      "computedHash": "fcb8de51eb51e44b796f9f82dd7a14d3639bf9a1153ecf6916aaae96ba367256",
       "skillPath": "skills/product-intelligence/SKILL.md",
-      "computedHash": "156ee5de3deaed12d8a0efce273800b99526697cb78ceec5be772ecbf093d889"
+      "source": "sourav-ojha/agent-skills",
+      "sourceType": "github"
     },
     "skill-insights": {
-      "source": "sourav-ojha/agent-skills",
-      "commit": "3ba41613e8700080872c16291174e0d4d26e4236",
-      "sourceType": "github",
+      "commit": "d4dccfde67fe3c3670ea7c171fcbacdcb9305e98",
+      "computedHash": "26b35873ca82d96cc072d7ed426bd5dc4b3e3f2a785c3e9e534c575430d42079",
       "skillPath": "skills/skill-insights/SKILL.md",
-      "computedHash": "754f37aa4a750b53d3fd07332a7f5a2071e8ff69037bd7ff84a2fbcf6bdaded3"
+      "source": "sourav-ojha/agent-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

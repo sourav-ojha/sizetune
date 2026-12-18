@@ -10,7 +10,7 @@ async function expectClean(page: Page, label: string, scope?: string) {
 }
 
 const expectCleanIn = expectClean;
-const PAGES = ['/', '/resize-image-to-20kb/', '/resize-image-to-100kb/', '/resize-signature/', '/resize-signature-to-10kb/', '/rotate-image/', '/check-image-size/', '/webp-to-jpg/', '/png-to-jpg/', '/instagram-image-resizer/', '/linkedin-image-resizer/', '/youtube-thumbnail-resizer/', '/guides/photo-size-for-online-forms/', '/guides/reduce-pdf-to-100kb/', '/guides/social-image-sizes/', '/favicon-generator/', '/guides/icon-sizes-and-sources/', '/guides/reduce-pdf-to-200kb/', '/tools/', '/date-calculators/', '/text-tools/', '/qr-code-generator/', '/signature-maker/', '/add-name-date-to-photo/', '/merge-photo-and-signature/', '/crop-shapes/', '/join-images/', '/blur-pixelate-censor/', '/photo-effects/', '/colour-picker-from-image/', '/kb-mb-size-converter/', '/avif-jfif-to-jpg/', '/text-to-handwriting/', '/privacy/', '/about/', '/terms/', '/definitely-missing/'];
+const PAGES = ['/', '/resize-image-to-20kb/', '/resize-image-to-100kb/', '/resize-image-to-25kb/', '/resize-image-to-1mb/', '/resize-image-to-a4-size/', '/resize-signature/', '/resize-signature-to-10kb/', '/rotate-image/', '/check-image-size/', '/remove-exif-data/', '/image-dpi-checker-converter/', '/webp-to-jpg/', '/png-to-jpg/', '/jpg-to-png/', '/image-to-jpg/', '/instagram-image-resizer/', '/instagram-grid-splitter/', '/linkedin-image-resizer/', '/youtube-thumbnail-resizer/', '/guides/photo-size-for-online-forms/', '/guides/reduce-pdf-to-100kb/', '/guides/social-image-sizes/', '/favicon-generator/', '/guides/icon-sizes-and-sources/', '/guides/reduce-pdf-to-200kb/', '/tools/', '/date-calculators/', '/text-tools/', '/fancy-text-generator/', '/data-converter/', '/code-formatter/', '/developer-converters/', '/qr-code-generator/', '/barcode-generator/', '/whatsapp-link-generator/', '/latex-to-image/', '/image-to-pdf/', '/merge-pdf/', '/split-pdf/', '/rotate-pdf/', '/add-page-numbers-to-pdf/', '/signature-maker/', '/add-name-date-to-photo/', '/meme-maker/', '/timers-and-notepad/', '/merge-photo-and-signature/', '/crop-shapes/', '/join-images/', '/blur-pixelate-censor/', '/photo-effects/', '/add-watermark-to-photo/', '/adjust-image-contrast/', '/adjust-image-brightness/', '/motion-blur-image/', '/deep-fry-image/', '/colour-picker-from-image/', '/kb-mb-size-converter/', '/avif-jfif-to-jpg/', '/text-to-handwriting/', '/privacy/', '/about/', '/terms/', '/definitely-missing/'];
 const VIEWPORTS = [{ name: 'desktop', width: 1280, height: 800 }, { name: 'mobile 375', width: 375, height: 800 }];
 
 for (const vp of VIEWPORTS) {
@@ -177,3 +177,93 @@ test('axe harness self-test: it really detects missing names, missing alt, low c
   const ids = (await runAxe(page)).map((v) => v.id);
   for (const id of ['button-name', 'image-alt', 'color-contrast', 'target-size']) expect(ids, `axe must report ${id}`).toContain(id);
 });
+
+for (const vp of VIEWPORTS) {
+  test(`axe: data converter and code formatter states, ${vp.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    const ready = () => page.waitForFunction(() => { const i = document.querySelector('astro-island'); return !!i && !i.hasAttribute('ssr'); });
+    const scope = '[data-testid=tool]';
+    await page.goto('/data-converter/');
+    await ready();
+    await page.getByTestId('dc-in').fill('name,age\nAsha,30');
+    await expect(page.getByTestId('dc-out')).not.toHaveValue('');
+    await expectClean(page, 'converter result', scope);
+    await page.getByTestId('dc-in').fill('a,"b');
+    await expect(page.getByTestId('dc-error')).toContainText('not valid CSV');
+    await expectClean(page, 'converter error', scope);
+    await page.goto('/code-formatter/');
+    await ready();
+    await page.getByTestId('fmt-in').fill('select a from t');
+    await expect(page.getByTestId('fmt-out')).not.toHaveValue('');
+    await expectClean(page, 'sql result', scope);
+    await page.getByTestId('fmt-tab-url').click();
+    await page.getByTestId('urlaction-decode').click();
+    await page.getByTestId('fmt-in').fill('%E0%A4%A');
+    await expect(page.getByTestId('fmt-error')).toContainText('Malformed');
+    await expectClean(page, 'url error', scope);
+    await page.getByTestId('fmt-tab-rem').click();
+    await page.getByTestId('fmt-in').fill('24');
+    await expect(page.getByTestId('rem-result')).toHaveText('24 px = 1.5 rem');
+    await expectClean(page, 'rem result', scope);
+  });
+}
+
+for (const vp of VIEWPORTS) {
+  test(`axe: developer converters states, ${vp.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto('/developer-converters/');
+    await page.waitForFunction(() => { const i = document.querySelector('astro-island'); return !!i && !i.hasAttribute('ssr'); });
+    const scope = '[data-testid=tool]';
+    await page.getByTestId('b64-in').fill('héllo');
+    await expect(page.getByTestId('b64-out')).not.toHaveValue('');
+    await expectClean(page, 'base64 result', scope);
+    await page.getByTestId('b64action-decode').click();
+    await page.getByTestId('b64-in').fill('!!!');
+    await expect(page.getByTestId('b64-in-error')).toContainText('not valid base64');
+    await expectClean(page, 'base64 error', scope);
+    await page.getByTestId('dev-tab-image').click();
+    await expectClean(page, 'image empty', scope);
+    await page.getByTestId('dev-tab-hex').click();
+    await page.getByTestId('hex-in').fill('#f80c');
+    await expect(page.getByTestId('hex-css')).toHaveValue('rgba(255, 136, 0, 0.8)');
+    await expectClean(page, 'hex result', scope);
+    await page.getByTestId('dev-tab-json').click();
+    await page.getByTestId('json-in').fill('{"a":1}');
+    await page.getByTestId('json-format').click();
+    await expect(page.getByTestId('json-out')).not.toHaveValue('');
+    await expectClean(page, 'json result', scope);
+    await page.getByTestId('dev-tab-uuid').click();
+    await page.getByTestId('uuid-generate').click();
+    await expect(page.getByTestId('uuid-out')).not.toHaveValue('');
+    await expectClean(page, 'uuid result', scope);
+    await page.getByTestId('dev-tab-hash').click();
+    await page.getByTestId('hash-in').fill('abc');
+    await expect(page.getByTestId('hash-out')).not.toHaveValue('');
+    await expectClean(page, 'hash result', scope);
+  });
+}
+
+for (const vp of VIEWPORTS) {
+  test(`axe: fancy text results in every mode, ${vp.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto('/fancy-text-generator/');
+    await page.waitForFunction(() => { const i = document.querySelector('astro-island'); return !!i && !i.hasAttribute('ssr'); });
+    const scope = '[data-testid=tool]';
+    await page.getByTestId('fancy-in').fill('Hello');
+    await expect(page.getByTestId('fancy-out-bold')).toHaveText('𝐇𝐞𝐥𝐥𝐨');
+    await expectClean(page, 'fancy results', scope);
+    await page.getByTestId('mode-emoji').click();
+    await expect(page.getByTestId('emoji-out')).not.toHaveValue('');
+    await expectClean(page, 'emoji results', scope);
+    await page.getByTestId('mode-username').click();
+    await page.getByTestId('user-keywords').fill('sky, photo');
+    await expect(page.getByTestId('user-list')).toBeVisible();
+    await expectClean(page, 'username results', scope);
+    await page.getByTestId('mode-bio').click();
+    await page.getByTestId('bio-name').fill('Asha');
+    await page.getByTestId('bio-work').fill('Photographer');
+    await page.getByTestId('bio-text').fill('a'.repeat(160));
+    await expect(page.getByTestId('bio-count')).toContainText('10 over');
+    await expectClean(page, 'bio results', scope);
+  });
+}

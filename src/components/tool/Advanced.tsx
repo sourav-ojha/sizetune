@@ -179,11 +179,11 @@ export function DimensionFields({ form, errors, update, basis, showMax, legend, 
 }
 
  /** `forceOpen`: a field inside has an error, so the section must not hide it. */
-export function AdvancedBlock({ children, forceOpen }: { children: ComponentChildren; forceOpen?: boolean }) {
+export function AdvancedBlock({ children, forceOpen, defaultOpen }: { children: ComponentChildren; forceOpen?: boolean; defaultOpen?: boolean }) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => { if (forceOpen && ref.current) ref.current.open = true; }, [forceOpen]);
   return (
-    <details ref={ref} data-testid="advanced" className="rounded-2xl border border-slate-300 bg-white open:pb-4">
+    <details ref={ref} open={defaultOpen} data-testid="advanced" className="rounded-2xl border border-slate-300 bg-white open:pb-4">
       <summary className="flex min-h-11 cursor-pointer items-center px-4 py-2 text-base font-semibold text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
         Advanced options
       </summary>

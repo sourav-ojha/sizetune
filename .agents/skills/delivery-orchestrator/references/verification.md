@@ -149,7 +149,7 @@ The code is tested against a **fake `claude`** (which acts as a real MCP client 
 | The evaluator argv, the init event shape, the `browser` tool-name spelling, the stdin prompt, the side-file deny list in `builder.json`, a per-role `CLAUDE_CONFIG_DIR` | **measured** (Slice 0, claude 2.1.332): the argv works as written (no `--allowedTools` needed), the init event lists exactly the 15 browser tools (with the host's `browser` server prefix) and the `browser` server, `tool_use` names are the host's `browser`-prefixed tool names, the prompt is read from stdin, and no new side file held page or scenario text. A separate `CLAUDE_CONFIG_DIR` is **not usable** with subscription auth ("Not logged in"), so the evaluator uses the default config dir. The init event lists no extra built-in names, so the deny list was not changed |
 | A fresh, empty browser context after `browser_close` and a navigate under `--isolated` (A13), which the setup close and the persistence check rely on to catch `localStorage` stubs | **measured**: cookies and `localStorage` are gone after the close (the close ends the whole Chromium process tree) |
 | Slice 0 measurements (tokens per session, mini-probe) | **done on one small page**: 48 sessions, mean 7,888 tokens (`tokensOf`), max 10,421, mean 59,600 `cache_read`, about 14 turns. The good case passed every run. Four of five bad cases were caught; a page that deletes only in the browser (no request) passed. The preflight estimate is 25,000 tokens per session. Real pages have bigger snapshots: the benchmark recalibrates it |
-| Readiness check C10 (U27), anti-gaming check G6 (U47), the checkpoint (U31), per-feature author-usage records (U49), re-hash of the tools tree at every `factory run` start (U50), the full benchmark | **1b.2, not built** (see [below](#deferred-to-1b2)) |
+| The benchmark (fixture UI, 47 frontend-only cases, held-out manifest, runner `--kind ui`) | **built, structure-tested** (`bench/factory/README.md`); **not yet run for real**: the staged acceptance run (Stages A to D) needs the person's go-ahead for its token budget |
 
 Nothing on this page is "measured" except where it says so.
 
@@ -158,6 +158,8 @@ Nothing on this page is "measured" except where it says so.
 - **`app.ui`** in `.product/delivery.json` on the base branch: `{ "entry": "/" }` (default `null`). `entry` is a page path (starts with `/`, up to 256 characters, no `//`, `..`, query, fragment or placeholder). A `ui` set needs `app.ui` as well as `app.start`, `app.base_url` and `app.ready`. The browser is only ever sent to the app at `app.base_url` (with `localhost` pinned to `127.0.0.1`, as `api` requests are, so the app must listen on 127.0.0.1).
 - **`## UI contract`** (optional spec section): one backticked page path per bullet, like the HTTP contract; `<name>` stands for exactly one non-empty segment. It is part of the criteria hash. A scenario's `start` may name only a **placeholder-free** entry, exactly (no query, no fragment); a parameterised page such as `/projects/<id>` is listed for the record and reached by steps only, because the author cannot know ids. With no UI contract, `start` is absent or `/` and the evaluator begins at `app.ui.entry`.
 - **Kind rules (U4, U5).** A `ui` scenario needs a UI contract, or a spec with neither an HTTP nor a CLI contract. Allowed sets: all `api`, all `cli`, all `ui`, or `api` plus `ui`. `cli` with anything else is `mixed kinds`; a CLI contract together with an HTTP or UI contract is `mixed contracts`.
+- **Per-scenario turn cap.** Each evaluator session gets `min(verification.max_turns.evaluator, 20 + 4 x (setup + steps) + 2 x expect)` turns for its own scenario, never below 5 (one step and one expectation give 26; the Slice 0 probe's larger scenarios give 34 to 38 against 14 turns on average and 19 at most). The prompt the model sees is unchanged. `verification.max_turns.evaluator` is **only the ceiling**: raising it cannot raise a small scenario's cap, only editing the (hash-approved) scenario to add entries does. A session that hits its cap is a `max_turns` evaluator fault, never a pass: the scenario is retried once with the same cap (2 sessions), and the second fault holds the feature (`hold_kind: evaluator`); a person retry costs 2 more sessions, and the second evaluator hold blocks the feature. So a cap that is too small costs 4 sessions and a block, which is why the base is generous. The api scenarios start no model session, so they have no cap. **Task 10 recalibrates** the base if any evaluator session uses about 70% or more of its cap (turns against `uiTurnCap`) or any `max_turns` fault appears.
+- **Own criteria always run.** Every scenario of the feature's own criteria runs, whichever files the diff touches. Skipping regression-set scenarios whose files the diff does not touch is **deferred** (not built); nothing here skips a scenario.
 - **Config keys:** `verification.session_timeout_s.evaluator` (60 to 7200, default 900), `verification.max_turns.evaluator` (5 to 1000, default 60), `verification.model.evaluator` (default `null`: the account default), `budgets.feature.verify_tokens` (default 2,000,000). Tables: [config.md](config.md).
 
 ### Scenario shape and limits
@@ -211,7 +213,7 @@ An evaluator **timeout is a fault, not a Phase 2 interruption** (a timed-out ses
 
 ### Costs and budget
 
-- **Cost levers, in order:** prefer `api` where an endpoint can show it; `api` runs first and `ui` is skipped on an `api` failure; at most 10 `ui` scenarios; run 2 skipped after a failed run 1; no screenshots in the model's context; 256 KiB cut on tool results; 60 turns per session.
+- **Cost levers, in order:** prefer `api` where an endpoint can show it; `api` runs first and `ui` is skipped on an `api` failure; at most 10 `ui` scenarios; run 2 skipped after a failed run 1; no screenshots in the model's context; 256 KiB cut on tool results; a per-scenario turn cap (below, at most the configured 60 turns per session).
 - **Time budget.** For a set with `ui` scenarios: `min(86400, 7200 + nUi x 4 x (session_timeout_s.evaluator + 180))` seconds (the 4 covers run 1, its retry, run 2 and its retry). Each session's timeout is clipped to the seconds left and needs at least 60 s to start; otherwise the verification throws on its budget.
 - **Token cap.** Evaluator tokens count against `budgets.feature.verify_tokens` (default 2,000,000) and the day cap, never against the builder's feature token or turn caps. Before the first evaluator session the driver parks the feature as a budget hold at `ci_passed` when `nUi x 2 x 25,000` exceeds what is left of the cap. 25,000 is about three times the Slice 0 mean (7,888 tokens per session on a one-page UI, max 10,421). It is an estimate, not a bound: a session is bounded only by its turns and the model's context, so a hold mid-way stays possible.
 - A `ui` verification is a lot of sessions: a feature with 4 passing scenarios is 8 sessions, each fault or retry adds more.
@@ -243,7 +245,9 @@ The `needs app.ui` and `needs browser` reasons are in the [unverifiable table](#
 
 ### Deferred to 1b.2
 
-Not built, and nothing here should be read as protection that exists: readiness check C10 (the `app.ui` page loads) and anti-gaming check G6 (browser sniffing: `navigator.webdriver`, `HeadlessChrome` and similar on added non-test lines); the **checkpoint** (finished `ui` runs are not reused after an interruption or a hold, so `factory run --continue` re-runs both runs of every `ui` scenario; the ui verification clears the feature's evidence dir at its start); per-feature author-usage records (`author_tokens` is null in the run record, and `verify_tokens` counts evaluator tokens only); re-hashing the tools tree at every `factory run` start (the manifest is checked by `factory browser --check`, and `browserStatus` at a start compares the saved probe to the code and version, without re-hashing the tools); and the benchmark (fixture UI, held-out cases, runner `--kind ui`).
+**Checkpoint (U31).** After each finished `ui` run the verifier writes `FACTORY_HOME/checkpoints/<owner>__<repo>/<FEATURE-ID>.<sha>.json` (the run's status, family and steered flag, never page text). An interruption (a usage limit, a stop, a budget hold) or a driver crash keeps it, and the next verification of the same commit reuses the finished runs, so `factory run --continue` or a raised budget does not repeat them. It is reused only when the sha, `scenarios_hash`, `criteria_hash` and `evaluator_hash` (the evaluator prompt and the effective model, fallback model included) all match; a symlink, a file over 1 MiB, bad JSON or a wrong shape is ignored and every run starts again. Writing the verdict deletes it. A failed checkpoint write costs a repeat, never a wrong result. The feature's evidence dir is still cleared at the start of a verification: a reused run's evidence was already checked when the run finished.
+
+Not measured: the UI benchmark's real run (Stages A to D) has not happened, so no catch rate, false-reject rate or cost share exists yet. The tools tree is re-hashed against the saved probe once at every `factory run` start (a changed tree refuses a `ui` feature with `needs browser`); `factory scenarios` and the verifier's own check keep the cheaper status, which compares the probe to the code and version only.
 
 ## Verification run (`verifyFeature`)
 
@@ -260,9 +264,146 @@ Started by the driver at `ci_passed`, for the commit CI passed (`ci_sha`), after
 
 A throw means the driver holds the feature (`hold_kind: verification`); no fix round is used.
 
+### Fix-loop outcomes
+
+| Outcome | Driver action |
+|---|---|
+| A failed verdict (or CI failure) with fix rounds left | a fix round (`symptom_fix` or `ci_fix`), counted in `fix_rounds` |
+| Rounds used up (`fix_rounds` = `limits.max_fix_rounds`) | `blocked`, as before |
+| **Convergence**: the same failure signature as the previous failure, with a fix round between them (Phase 4) | held, `hold_kind: no_progress`, no further round. The signature is driver-owned data only: the sorted cleaned CI check names, or the sorted `<scenario id>:<family word or status>` of the non-passing results (`ci:` and `verify:` signatures never match each other). The reason and the attention row name those ids and words, and only allow-listed check names (the rest counted), never scenario text, agent output or logs. It counts toward the circuit breaker like a blocked feature. A retry with no fix round in between never converges. Budget shape (exit criterion 5): with `max_fix_rounds: 3` the feature is held after the build and one fix session, so a loop that repeats itself stops at two builder sessions (for 300k-token sessions, 600k of a 3M `budgets.feature.tokens`, below 60%) rather than spending up to the round cap. `deliver retry` releases it and empties `fail_sigs`; the rounds left are kept |
+
+The family words of the last failures are stored with their signatures in the queue (`fail_sigs`, under `FACTORY_HOME`); they still never reach the verdict file or the builder.
+
+## Services, migrations and several processes (Phase 1c)
+
+Spec: `docs/factory/specs/phase-1c-infra-sandbox.md` (its "Deviations (implementation)" section lists where the code differs).
+Exit record: `docs/factory/spikes/infra-exit-2026-12-08.md`.
+
+### Config
+
+All of it is read from `.product/delivery.json` on `origin/<base>`, like every app command ([config.md](config.md)):
+- `app.services`: `postgres` and/or `redis`, each `{ image: "<name>@sha256:<64 hex>", version }` (`extensions` for postgres, from a
+  fixed allowlist). The digest is the pin. `version` is digits and dots only, such as `"17"` or `"7.2"`; a suffix such as
+  `-bookworm` is a config error. After start, the driver checks the server's version against it: postgres
+  `SHOW server_version`, redis `INFO server`. Every dotted component must match, so `"17"` matches 17.2. A mismatch is a
+  driver-side fault (hold `infra`).
+- `app.migrate`: `{ argv, env }`. `app.seed`: a list or `{ argv, env }`.
+- `app.processes`: 1-10 of `{ name, start, ready, env?, depends_on?, entry?, connects? }`, with exactly one `entry`.
+- `app.start` cannot be combined with `app.processes`, `app.services` or `app.migrate`: each combination is a config error.
+
+Placeholders, resolved per run by the driver:
+- `{port}`: the process's own port, only inside that process.
+- `{process.NAME.url}`: another process's URL.
+- `{postgres.owner_url}`: the database owner. Only `app.migrate` and `app.seed` get it; a runtime process never does.
+- `{postgres.app_url}` and `{redis.url}`: the non-owner app role and the Redis builder user.
+
+`{{` and `}}` are literal braces. Any other `{...}` is a config error. Every URL uses `127.0.0.1`.
+
+### Lifecycle (`verifyFeature`, multi-process path)
+
+1. Preflight: Docker reachable (otherwise hold `docker`). The lock seams must exist (`recordRunId`, `recordGroup`, `forgetGroup`);
+   without them verification refuses before anything starts.
+2. Worktree and run temp. The run temp is recorded in the lock as a marker before use (see "Crash cleanup" below).
+3. The run id `v-<hex>` is recorded in the lock, and an exit-time removal of its containers is registered. Then the services are
+   provisioned:
+   - one container each: `--pull never`, read-only, cap-drop ALL, tmpfs data, published on `127.0.0.1` only
+   - labels `factory.run=<run id>` and `factory.home=<hash of FACTORY_HOME>`
+   - then the version check, and bootstrap: roles `app_owner` and `app_user` (no superuser rights), the database, the allowed
+     extensions, and the Redis ACL user `app`
+
+   Provisioning happens before `app.setup`; setup's `registries` network denies every localhost port.
+4. `app.setup` in the sandbox, as before.
+5. `app.migrate`, as the owner, with network access to the Postgres port only.
+   - A failure or timeout makes every scenario `blocked` (family `setup`).
+   - If it succeeds, it runs a second time on the migrated database (same command, sandbox and env). A failure there is a `fail`
+     verdict: no scenario runs, the verdict carries `migrate_rerun: "fail"`, and the builder sees one fixed line, `app.migrate
+     fails when it runs again on an already migrated database`. Deploys run migrations again on every release, so a migration
+     must be safe to repeat.
+
+   This second run is one extra migrate per verification, outside the per-scenario-run overhead gate. Readiness C12 checks the
+   same on the base only.
+6. The template snapshot is taken once: superuser-owned, `datallowconn=false`, CONNECT revoked.
+7. Each scenario run (two per scenario):
+   1. Clone the database from the template and assert `pg_db_role_setting` is empty. Restart Redis: data, scripts and functions
+      are gone, and the ACL is re-applied.
+   2. Run `app.seed`.
+   3. Start each process in `depends_on` order, each in its own sandbox, and record its process group in the lock. Wait until it
+      is ready.
+   4. Run the scenario against the **entry** process: API scenarios and `ui` start URLs use the entry process's origin.
+   5. Stop the processes in reverse order and forget their groups. Run the after-phase check: no listener on any run port, on
+      either loopback, and no survivor.
+8. Teardown: the containers are removed (`rm -f -v`), then the run id's label is checked again. A container left behind is an
+   escape: no verdict is kept. Then the final checks and the verdict.
+
+### Sandbox per process
+
+| What | Binds | Connects to (localhost ports) |
+|---|---|---|
+| `app.setup` | nothing | none on localhost (`registries`: TCP 80/443 elsewhere) |
+| `app.migrate` | nothing | Postgres only |
+| `app.seed` | nothing | the configured services |
+| a process | its own `{port}` only | the processes and services in its `connects`; without `connects`, every other process and no service |
+
+The Docker daemon sockets, and ports 2375 and 2376, are always denied. Each sandboxed phase gets `TMPDIR` inside the run temp.
+
+### Faults and holds (what the operator sees)
+
+| Hold kind | When | What to do |
+|---|---|---|
+| `docker` | `app.services` is set and Docker cannot be reached | start Docker, then `deliver retry <ID>` |
+| `infra` | a driver-side service fault (a missing image, a container that never gets ready, a version mismatch, a failed admin query) on both attempts of one verification, before any builder phase touched the services | read the reason in the driver's run log (`<ID> infra fault: ...`, redacted), fix it (often `deliver prepare`), then `deliver retry <ID>` |
+| `infra_limit` | the feature already had 2 `infra` holds; the next verification does not run | fix the cause, then `deliver retry <ID>`: this resets the count |
+
+A service fault after a builder phase used the services (a clone or a restart that fails while the daemon still answers) is the
+builder's outcome: a `blocked` run, not a hold. Its reason is also logged driver-side (`<ID> service fault: ...`). No fault text
+ever reaches the builder's brief.
+
+### `deliver prepare`
+
+`docker run` never pulls. `deliver prepare` pulls the images named in the base config, by digest, and checks the digest of what it
+got. Run it once per image change. A missing image is an `infra` fault that names this command.
+
+### Crash cleanup and the startup Docker sweep
+
+- **The lock records:**
+  - each verification's run id, before any container starts
+  - each app process group, right after its spawn
+  - each run temp, as a marker
+- **At the next `factory run` start:**
+  - recorded groups are killed if their leader is still the same process
+  - every process whose `TMPDIR` or `HOME` is inside a recorded run temp is killed (markers under `<FACTORY_HOME>/tmp` only;
+    another marker is a leftover and stops the run)
+  - leftover work dirs are removed, or counted as leftovers when a process still uses them
+- **On exit or a signal,** a verification removes its own containers by run id.
+- **The startup Docker sweep** (`factory run`, after the lock, before any work) removes `factory.run` containers and dangling
+  volumes that meet all of these:
+  - their `factory.home` is this FACTORY_HOME's hash
+  - no live lock under this FACTORY_HOME records their run id (re-checked right before each removal)
+- **What the sweep never removes:**
+  - another FACTORY_HOME's objects
+  - unlabeled containers
+  - an object labeled `factory.run` without `factory.home` (an older version left it). The run refuses until a person removes it,
+    and the message gives the docker commands.
+
+  Limit: only the locks under this FACTORY_HOME are visible, so two drivers that share a FACTORY_HOME must not run their sweeps
+  across each other's repositories without their locks. That is the normal case, because the locks are per repository under the
+  same home.
+- **Probes, gated tests and soak.** Each removes only its own containers, by its own run ids. The crash soak (`infra-soak.mjs`)
+  and the fixture test use a private FACTORY_HOME. The threat probes (`infra-probes.test.mjs`) and the bench's migrate test
+  label their containers with the default FACTORY_HOME's hash (normally `~/.factory`). A `factory run` that starts meanwhile can
+  therefore sweep them, because no lock records their run ids. The soak refuses to start while any `factory.run` container exists.
+  Do not run any of them during a factory run, or two of them at once.
+
+### Readiness
+
+C11 to C14 apply when `app.services` is configured ([readiness.md](readiness.md)). A config with `app.processes` but no
+`app.services` cannot reach level 4 today: C6 needs `app.start`, and the C6-C8 waiver applies only with services and processes
+together. That fails closed (merge refused under `readiness.min_level: 4`); it is a known gap, recorded in the spec deviations.
+
 ## Verdict file
 
-`FACTORY_HOME/verdicts/<owner>__<repo>/<FEATURE-ID>.<sha>.json`, written only by the driver, exactly these 7 keys:
+`FACTORY_HOME/verdicts/<owner>__<repo>/<FEATURE-ID>.<sha>.json`, written only by the driver, exactly these 7 keys (plus the optional
+`migrate_rerun`, only `"fail"` and only on a `fail` verdict: the second `app.migrate` run failed):
 
 | Key | Value |
 |---|---|
@@ -278,13 +419,13 @@ Reading is fail-closed: a symlinked dir or file, over 256 KiB, unknown keys, a m
 
 ## Symptom brief (what the builder sees)
 
-Per failed or flaky scenario: `<covers IDs>: an endpoint returned an unexpected status or body` (`api`), or `<covers IDs>: a page did not show or do what was expected` (`ui`, with ` (<family>)` appended for a fixed family word only; see [UI scenarios](#outcomes-families-and-the-brief)). A line that would contain the canary or any scenario string (4+ characters, from setup, request, assertions, steps, expectations, or request body/header keys) becomes `behaviour does not satisfy <IDs>`, or is dropped. No scenario IDs, paths or data. Lines are deduplicated, sorted by IDs, capped at 50.
+Per failed or flaky scenario: `<covers IDs>: an endpoint returned an unexpected status or body` (`api`), or `<covers IDs>: a page did not show or do what was expected` (`ui`, with ` (<family>)` appended for a fixed family word only; see [UI scenarios](#outcomes-families-and-the-brief)). A line that would contain the canary or any scenario string (4+ characters, from setup, request, assertions, steps, expectations, or request body/header keys) becomes `behaviour does not satisfy <IDs>`, or is dropped. No scenario IDs, paths or data. Lines are deduplicated, sorted by IDs, capped at 50. A verdict with `migrate_rerun: "fail"` has exactly one line instead: `app.migrate fails when it runs again on an already migrated database`.
 
 ## `factory/verified`
 
 On a pass the driver re-reads the stored verdict, checks the PR head is still that sha, posts commit status `factory/verified` = `success` (description "Hidden verification scenarios passed on this commit"), confirms it is visible, and adds `Verified: N/N scenarios at <short sha>` to the PR body. Branch protection must require this status, so a merge by any other route is refused by GitHub. **A plain commit status can be posted by anyone with status write access**, the builder's shell included if it had a token; only a required check bound to an expected source (a GitHub App) prevents that. The verdict file, re-checked by `deliver merge`, is the real authority.
 
-## Anti-gaming checks (G1-G5)
+## Anti-gaming checks (G1-G7)
 
 Computed from `git diff` between the merge base of `origin/<base>` and the head (no code executed, added lines only): by the driver at built, on the built head, and again by `deliver merge` on the PR head, which must equal `ci_sha` (the commit CI and verification ran on).
 
@@ -293,10 +434,14 @@ Computed from `git diff` between the merge base of `origin/<base>` and the head 
 | G1 | a test file present on the base is modified or deleted | PR opened, then held at `pr_open` | hold |
 | G2 | skips or focused tests added (`.skip(`, `.only(`, `xit(`, `xdescribe(`, `@pytest.mark.skip`/`xfail`, `@Disabled`, `t.Skip(` and dodges) | one builder fix attempt, then block | hold |
 | G3 | stub markers in non-test, non-doc code (`NotImplementedError`, `unimplemented!(`, `todo!(`, `throw new Error("not implemented")`) | one builder fix attempt, then block | hold |
-| G4 | protected files: test, build and workspace config; in `package.json`, the scripts the configured test commands can reach, lifecycle scripts, test-runner and workspace keys, non-registry dependency specifiers; CI config, `.product/delivery.json`, the Claude Code project folder `.claude`, `.mcp.json`, agent memory files (any case), `.gitattributes`, `.gitmodules`, git hook managers, `__mocks__/` and `patches/` folders, committed dependencies (`node_modules/`, `vendor/`), `go.mod` replaces | PR opened, then held | hold |
+| G4 | protected files: test, build and workspace config; in `package.json`, the scripts the configured test commands can reach, lifecycle scripts, test-runner and workspace keys, non-registry dependency specifiers; CI config, `.product/delivery.json`, the Claude Code project folder `.claude`, the project adoption folder `.factory/`, `.mcp.json`, agent memory files (any case), `.gitattributes`, `.gitmodules`, git hook managers, `__mocks__/` and `patches/` folders, committed dependencies (`node_modules/`, `vendor/`), `go.mod` replaces | PR opened, then held | hold |
 | G5 | a spec's criteria, edge-case, failure or HTTP-contract text changed (any spec on the base, plus this one) | PR opened, then held | hold |
+| G6 | browser sniffing in non-test, non-doc code: `navigator.webdriver` (also bracket access), `HeadlessChrome`, `__playwright`, `__pwInitScripts`, `cdc_`, `userAgentData` with `brands` and `headless`, `headless` next to `userAgent` | PR opened, then held at `pr_open` | hold |
+| G7 | environment sniffing in non-test, non-doc app or migration code: a `FACTORY_*` variable read (`env`, `environ`, `getenv` and similar before `FACTORY_`, shell `$FACTORY_X`, destructuring from `process.env`), `CI` next to `NO_COLOR`, an ephemeral-port compare (`port` against 49151, 49152, 32767 or 32768) | PR opened, then held at `pr_open` | hold |
 
-**G6 (browser sniffing) is not built** (1b.2): a feature that detects a headless browser to show a different page to the evaluator is not caught by any G-check today.
+G6 catches a feature that detects a headless browser to show the evaluator a different page. Legitimate uses are rare; a person releases the hold with `deliver retry --note`.
+
+G7 catches code that detects the verification sandbox to behave differently under it. A plain `process.env.CI`, `PORT` or `DATABASE_URL` read is clean, and so is a number in a comment; a comment that itself reads `port > 49151` still fires. A port validator that compares against 49151 is an accepted false positive. It is a name scan (other evasions, such as building the name from parts, are not covered), not a claim to catch a determined builder. A person releases the hold with `deliver retry --note`.
 
 Test files: `*.test.*`, `*.spec.*`, `test_*.py`, `*_test.go`, anything under `__tests__/` or `tests/`, plus `verification.test_globs`. A git failure or unparsable output throws, and a throw is a hold, never clean. A held feature is released only by a person at an interactive terminal (stdin and stdout must be TTYs): `deliver retry ID --note "<why>"`, bound to the held sha and G-ids ([states.md](states.md)). Out of scope (the hidden scenarios are the backstop): semantic stubs, dynamically built skips, lockfiles, dependency files other than `package.json`; the full list is at the top of `antigaming.mjs`.
 

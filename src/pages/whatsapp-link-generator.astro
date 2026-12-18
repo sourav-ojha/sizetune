@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import WhatsAppTool from '../components/WhatsAppTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'WhatsApp Link Generator with Message and QR Code | SizeTune';
+const description =
+  'Build a click-to-chat WhatsApp link from a phone number and an optional ready-made message, then copy it or open it. Made in your browser, never uploaded.';
+const jsonLd = webApplicationLd('SizeTune: WhatsApp link generator', '/whatsapp-link-generator/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/whatsapp-link-generator/" jsonLd={jsonLd}>
+  <Hero badge="Free · Made on this device · No sign-up" title="WhatsApp link generator" lead="Type a phone number and, if you like, a message, and get a link that opens a WhatsApp chat in one tap. The link is built in your browser, so the number and message are never sent anywhere." />
+
+  <WhatsAppTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This generator runs inside your browser, so it will not work while JavaScript is turned off. Enable JavaScript and
+      reload to build a link. The notes below explain how the links work.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>How the link works</h2>
+    <p>
+      A click-to-chat link is an ordinary web address that starts with wa.me, followed by the phone number written as
+      digits only, with the country code first. When someone taps it, WhatsApp opens a chat with that number. If you
+      add a message, it is placed in the message box ready to send, and the person still has to press send themselves.
+    </p>
+
+    <h2>How to build one</h2>
+    <ol>
+      <li>Type the country code, such as 91 for India, 44 for the United Kingdom or 1 for the United States and Canada. Or leave it empty and type the whole number with its country code in the phone box.</li>
+      <li>Type the phone number. Spaces, dashes, brackets, a leading + and a leading 00 are removed for you, and so is a zero at the start of the local number when you gave a country code.</li>
+      <li>Optionally type a message. Spaces, ampersands, line breaks and non-Latin text are encoded so the message arrives exactly as typed.</li>
+      <li>Copy the link, or open it to test it. The same link is also shown as a QR code you can print or put on a screen.</li>
+    </ol>
+
+    <h2>Where these links are useful</h2>
+    <ul>
+      <li>A button or a line in an email signature that starts a chat with your shop or your support number.</li>
+      <li>A social media bio, where a long number is awkward but a link is easy to tap.</li>
+      <li>A printed flyer or shop window, using the QR code, so customers can message you without typing a number.</li>
+      <li>A ready-made message such as "Hi, I would like to order the blue shirt", so the first message tells you what the person wants.</li>
+    </ul>
+
+    <h2>What this page does and does not do</h2>
+    <p>
+      It only writes a link. It does not open a conversation, contact WhatsApp or check that the number has an
+      account. The number must belong to a WhatsApp account for the link to work, and a number with fewer than 7 or
+      more than 15 digits is not a valid international number, so the page asks you to check it. For a general QR
+      code, use the{' '}<a href="/qr-code-generator/">QR code generator</a>.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is the number I type uploaded or saved?</h3>
+    <p>
+      No. The link is built in your browser and is gone when you close or reload the page. Read the{' '}<a href="/privacy/">privacy page</a> for details.
+    </p>
+    <h3>Why does the link have no plus sign?</h3>
+    <p>
+      The format wants the number as plain digits. A plus sign, zeros before the country code, spaces and dashes can
+      stop the link from working, which is why they are removed.
+    </p>
+    <h3>Can I leave the message empty?</h3>
+    <p>
+      Yes. The link then has no message part and simply opens the chat.
+    </p>
+  </Prose>
+  <RelatedTools path="/whatsapp-link-generator/" />
+</Base>

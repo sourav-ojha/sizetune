@@ -68,7 +68,7 @@ Every key is optional. An unknown key or a wrong type is an error, so a typo can
 | `checks.allow_without_ci` (sensitive) | Allow merging on local evidence when no CI check exists. Without CI there is no independent check on the change. Leave off unless the project truly has no CI. | true or false | `false` |
 | `local_checks` (sensitive) | Commands the orchestrator runs itself before a PR is opened. Each is a name, an argument list and a timeout of 1-3600 seconds (default 900). They run as you, outside the sandbox, so read them like a CI script. factory run: must be empty; run them in CI instead. | a list of { name, command, timeout_s } | `[]` |
 | `limits.max_fix_rounds` | CI fix rounds allowed per feature. After this many failed fix attempts the feature is held for a person. | an integer, 0 to 5 | `2` |
-| `limits.max_failures` | Blocked features in a row before the run stops. Stops a run that keeps failing from burning more budget. | an integer, 1 to 10 | `2` |
+| `limits.max_failures` | Blocked features in a row before the run stops (a convergence hold, `hold_kind: no_progress`, counts as blocked here). Stops a run that keeps failing from burning more budget. | an integer, 1 to 10 | `2` |
 | `limits.ci_budget_s` | Total seconds to wait for CI per feature. A feature whose CI does not finish in this time is held. | an integer, 1 to 86400 | `1800` |
 
 **app**
@@ -83,7 +83,10 @@ Every key is optional. An unknown key or a wrong type is an error, so a typo can
 | `app.cli` (sensitive) | The command verification runs to exercise a CLI, as an argument list, plus a timeout. The command is a program on PATH or a path starting with ./ inside the repository, up to 10 arguments, never an absolute path or a ".." segment. Scenarios append their own arguments. timeout_s is 1-120 and defaults to 30. factory run: a command-line project sets this instead of app.start, base_url and ready. | an object { command, timeout_s } | `null` |
 | `app.ui` | Opts in to browser verification of a web UI, with the page the app opens on. entry is a page path starting with "/" (default "/"), up to 256 characters, with no "//", "..", query, fragment or placeholder. The browser is only ever sent to the app at app.base_url. factory run: needs app.start, app.base_url and app.ready. | an object { entry } | `null` |
 | `app.logs_dir` | Folder inside the repository where the app writes logs. A relative path with no "..". Verification reads app logs from here. | a relative path inside the repository | `null` |
-| `app.seed` (sensitive) | Command that seeds the app with data, as an argument list. Run after the app is up so scenarios start from known data. | an argument list (array of strings) | `null` |
+| `app.seed` (sensitive) | Command that seeds the app with data, as an argument list, or { argv, env }. Runs before the app starts, once per scenario run (with app.services: after app.migrate and the per-run database reset), so every run starts from known data. | an argument list (array of strings) | `null` |
+| `app.services` (sensitive) | Containers the factory starts per run: postgres and redis, each pinned by image digest. Each image must be name@sha256:<64 hex>; a tag can be re-pointed, so a tag-only reference is an error. postgres may list allowed extensions. Verification connects only to these per-run instances. | a JSON object or list | `null` |
+| `app.migrate` (sensitive) | Command that migrates the database, as { argv, env }. Runs twice per verification as the database owner, before the template snapshot and before the app starts; the second run must succeed too (a failure is a fail verdict). env values may use {postgres.owner_url}; {{ and }} are literal braces. | a JSON object or list | `null` |
+| `app.processes` (sensitive) | The app as several processes, each with its own port, readiness check and env. Replaces app.start. With more than one process exactly one needs "entry": true; a single process is the entry. Placeholders: {port}, {process.NAME.url}, {postgres.app_url}, {redis.url}. factory run: cannot be combined with app.start. | a JSON object or list | `null` |
 | `app.env_example` | Path of the example environment file inside the repository. A relative path with no "..". Used to tell the app which variables it needs. | a relative path inside the repository | `null` |
 
 **tests**
@@ -119,6 +122,13 @@ Every key is optional. An unknown key or a wrong type is an error, so a typo can
 | `verification.model.author` | Model name for the scenario author session, or empty for the default. Letters, digits and . _ : - only, up to 80 characters. | text, up to 80 characters | `null` |
 | `verification.model.evaluator` | Model name for the browser evaluator session, or empty for the default. Letters, digits and . _ : - only, up to 80 characters. | text, up to 80 characters | `null` |
 
+**review**
+
+| Key | Meaning | Allowed | Default |
+|---|---|---|---|
+| `review.required` (sensitive) | Whether a feature needs an independent review verdict before it merges. With it on, `deliver merge` refuses until `deliver reviewed` recorded a pass bound to the exact commit that passed CI; a fail sends the feature back to fix. The verdict is recorded by the lead process, which can also skip the review on purpose, so this guards against skipping it by mistake; it is not access control. Turning it off removes the gate. factory run: must be false (the factory driver has no reviewer yet). | true or false | `false` |
+| `review.max_rounds` | Review fix rounds allowed per feature. After this many failed reviews, or when two reviews report the same findings, the feature is held for a person. | an integer, 0 to 5 | `2` |
+
 **readiness**
 
 | Key | Meaning | Allowed | Default |
@@ -142,6 +152,8 @@ All optional. `readiness` absent (`null`) means the project has not opted in to 
 
 Optional object; absent means `required: false`. Unknown keys inside it are errors.
 
+`verification.model.<role>` is the model-routing switch: the model each role (builder, author, evaluator) runs on, which `si runs-factory` reports as the run's route string. Compare a route against the current one with `node bench/factory/cost.mjs routes` (see `bench/factory/README.md`, "Comparing model routes") and ship it only when it is picked. The implementer's own `reasoning|standard|fast` tiers are not set here: they live in `skills/implementer/core/config.default.json` (Claude Code aliases `opus`, `sonnet`, `haiku`).
+
 `factory run` additionally refuses unless, on `origin/<base>`: `verification.required` is `true`; `readiness.min_level` is `4`; `local_checks` is `[]` (they would run outside the untrusted-code sandbox: run them in CI); `checks.required` does not name `factory/verified`; and `github.host` is the origin host. It merges only with `merge.mode: "squash"`. Verification also needs `app.start`, `app.base_url` with a port, and `app.ready` (a `ready.url` must use the same port). The app gets `HOST=127.0.0.1` and `PORT=<port>` and must listen on 127.0.0.1: a `localhost` base URL is contacted as 127.0.0.1. Full list: [factory-driver.md](factory-driver.md#refusals-at-start-factory-run).
 
 Local run-control settings (`wait_for_reset`, `max_wait_h`, `max_wait_weekly_h`, `keep_awake`, `fallback_model`, `budgets.day_tokens`) live in `~/.factory/config.json`, not in this file: [run-control.md](run-control.md#config-reference).
@@ -162,6 +174,8 @@ Local run-control settings (`wait_for_reset`, `max_wait_h`, `max_wait_weekly_h`,
 Environment for the factory driver: `FACTORY_HOME` (default `~/.factory`) holds scenarios, verdicts, the queue and the driver clone; `FACTORY_BUILDER_HOME` (default `<FACTORY_HOME>-builder`) holds the builder clone and must be outside `FACTORY_HOME`.
 
 The queue file can be moved with the `DELIVER_QUEUE` environment variable (an absolute path; the folder is created with mode 0700 and a symlinked file or folder is refused). PR body files still live in `.delivery/`.
+
+To draft this file for an existing repo instead of answering the wizard, run `project-adopt` (helper `core/scripts/adopt.mjs`; guide: `docs/guides/project-adopt.md`). It writes a draft with a source for every key under `.factory-adopt/` and changes nothing else; you review it and accept it with `deliver config init --from-draft`.
 
 ## Safety of the file itself
 - It must be **committed and identical to the copy on `origin/<base>`** when a run starts, so the rules in force are the ones that were reviewed and merged. A local edit, or a copy that only exists on a feature branch, is refused.

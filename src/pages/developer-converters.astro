@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import DevTools from '../components/DevTools.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'Base64, Hex to RGBA, JSON, UUID, Hash | SizeTune';
+const description =
+  'Encode and decode base64 text and images, turn hex into rgba, format JSON, make UUIDs and SHA hashes. Six developer converters that run in your browser.';
+const jsonLd = webApplicationLd('SizeTune: base64, hex to RGBA, JSON formatter, UUID and hash generator', '/developer-converters/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/developer-converters/" jsonLd={jsonLd}>
+  <Hero badge="Free · Your input stays on this device · No sign-up" title="Base64, colour, JSON, UUID and hash converters" lead="Six small developer converters on one page: base64 for text and images, hex to RGBA, a JSON formatter, a UUID generator and a SHA hash generator. Paste or drop your input and the result is made in your browser, so a token or a payload is never uploaded." />
+
+  <DevTools client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      These converters run inside your browser, so they will not work while JavaScript is turned off. Enable JavaScript
+      and reload to use them. The notes below explain what each one does.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>How to use the converters</h2>
+    <ol>
+      <li>Pick a tab: base64 text, base64 image, hex and RGBA, JSON, UUID or hash.</li>
+      <li>Type or paste your input, or choose an image. Most results update as you type; JSON and UUIDs wait for a button press.</li>
+      <li>Press Copy beside the result, or download it as a file.</li>
+      <li>If the input is wrong, a short message under the field says why, and your input is kept so you can fix it.</li>
+    </ol>
+    <p>
+      Secrets are often pasted into tools like these. Nothing you type here is sent anywhere, saved in the browser or
+      logged, and it is gone when you close or reload the page. Even so, avoid pasting live passwords or private keys
+      into any web page you do not control.
+    </p>
+
+    <h2>Base64 for text</h2>
+    <p>
+      Base64 writes any bytes using 64 safe characters, which is how binary data travels inside text such as an email,
+      a header or a JSON field. Text is converted as UTF-8 first, so accents, symbols and emoji survive the round trip.
+      When decoding, line breaks and the URL-safe alphabet (<code>-</code> and <code>_</code>) are accepted, and missing
+      <code>=</code> padding is added for you. Base64 is an encoding, not encryption: anyone can reverse it.
+    </p>
+
+    <h2>Base64 for images</h2>
+    <p>
+      Choose or drop an image to get a data URL, which starts with <code>data:image/png;base64,</code> and can be placed
+      straight into an <code>img</code> tag or a stylesheet, and the raw base64 without that prefix. The page also shows
+      how many characters the result has. Base64 text is about a third longer than the file, so it suits small icons,
+      not photographs. In the other direction, paste a data URL or bare base64 and the page shows the picture and lets
+      you download it. The type is read from the bytes, so PNG, JPEG, GIF and WebP are recognised even if the label is wrong.
+    </p>
+
+    <h2>Hex to RGBA</h2>
+    <p>
+      Type a colour with 3, 4, 6 or 8 hex digits, with or without the hash. The short forms double each digit, so
+      <code>#f80</code> is <code>#ff8800</code>, and the 4 and 8 digit forms carry an alpha channel, so <code>#f80c</code>
+      becomes <code>rgba(255, 136, 0, 0.8)</code>. The fields below convert red, green, blue and alpha back into hex.
+    </p>
+
+    <h2>JSON, UUID and hashes</h2>
+    <p>
+      The JSON tab formats with two spaces, minifies or only checks that the text is valid. When it is not, you see the
+      parser message from your browser. A UUID is a random 128-bit identifier; this page makes version 4 UUIDs, from 1 to
+      50 at a time, using the secure random source in your browser. The hash tab gives SHA-1, SHA-256, SHA-384 and SHA-512
+      as lowercase hex. Use them for checksums and comparing content. They are not suitable for storing passwords, and
+      MD5 is not offered because the browser does not provide it.
+    </p>
+
+    <h2>Limits</h2>
+    <ul>
+      <li>JSON over 2 million characters is refused so the page stays responsive.</li>
+      <li>Images over 5 MB still encode, but the string is very long and a warning is shown.</li>
+      <li>Hashes need a secure (HTTPS) page and a current browser; other tabs keep working without them.</li>
+      <li>Unix timestamps are not converted here. Use the{' '}<a href="/date-calculators/">date and time calculators</a>{' '}for that.</li>
+    </ul>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is my data uploaded or saved?</h3>
+    <p>
+      No. The converters use features built into your browser, nothing is stored, and no request carries your input. Read
+      the{' '}<a href="/privacy/">privacy page</a> for details.
+    </p>
+    <h3>Why is my base64 not decoding?</h3>
+    <p>
+      The text may contain a character outside the base64 alphabet, or part of it may be missing. Remove any quotes or
+      the <code>data:</code> prefix when using the text tab, or use the image tab if the data is a picture.
+    </p>
+    <h3>Can I convert CSV, YAML or XML as well?</h3>
+    <p>
+      Yes. The{' '}<a href="/data-converter/">data converter</a>{' '}handles those formats, and the{' '}<a href="/code-formatter/">code formatter</a>{' '}tidies SQL and HTML.
+    </p>
+  </Prose>
+  <RelatedTools path="/developer-converters/" />
+</Base>

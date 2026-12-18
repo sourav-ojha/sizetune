@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { grayscale, blackAndWhite, posterize, pixelArt, borderedSize, logoBox, BORDER_MAX_PX, LOGO_SIZE_RANGE_PCT, type Pixels } from '../src/lib/effects';
+import { grayscale, blackAndWhite, posterize, pixelArt, adjustContrast, adjustBrightness, motionBlur, deepFry, ADJUST_RANGE, borderedSize, logoBox, BORDER_MAX_PX, LOGO_SIZE_RANGE_PCT, type Pixels } from '../src/lib/effects';
 
 function colourful(w: number, h: number): Pixels {
   const data = new Uint8ClampedArray(w * h * 4);
@@ -118,5 +118,86 @@ describe('logoBox (AC-3)', () => {
   });
   it('size is limited to the allowed range', () => {
     expect(logoBox({ canvas, logo, position: 'center', sizePct: 1, marginPct: 0 }).w).toBe(Math.round(1000 * LOGO_SIZE_RANGE_PCT[0] / 100));
+  });
+});
+
+const rgba = (...v: number[]): Pixels => ({ width: v.length / 4, height: 1, data: new Uint8ClampedArray(v) });
+
+describe('contrast and brightness (FEATURE-057 AC-1)', () => {
+  it('contrast +40 follows the documented formula: 100 -> 63, 160 -> 202, 128 stays, extremes clamp', () => {
+    // factor = 259 (c + 255) / (255 (259 - c)) with c = 40 * 2.55 = 102; v' = factor (v - 128) + 128
+    const img = rgba(100, 100, 100, 255, 160, 160, 160, 255, 128, 128, 128, 255, 250, 5, 128, 255);
+    adjustContrast(img, 40);
+    expect(Array.from(img.data)).toEqual([63, 63, 63, 255, 202, 202, 202, 255, 128, 128, 128, 255, 255, 0, 128, 255]);
+  });
+  it('contrast 0 changes nothing and a negative value pulls tones towards grey', () => {
+    const a = rgba(10, 200, 90, 255), b = rgba(10, 200, 90, 255);
+    adjustContrast(a, 0);
+    expect(Array.from(a.data)).toEqual([10, 200, 90, 255]);
+    adjustContrast(b, -50);
+    expect(b.data[0]).toBeGreaterThan(10); expect(b.data[1]).toBeLessThan(200);
+  });
+  it('brightness adds amount x 2.55 to every colour channel and clamps', () => {
+    const img = rgba(100, 100, 100, 255, 250, 10, 0, 255);
+    adjustBrightness(img, 20); // +51
+    expect(Array.from(img.data)).toEqual([151, 151, 151, 255, 255, 61, 51, 255]);
+    adjustBrightness(img, -100); // -255
+    expect(Array.from(img.data)).toEqual([0, 0, 0, 255, 0, 0, 0, 255]);
+  });
+  it('out-of-range or non-numeric amounts are limited, never trusted; transparency is untouched', () => {
+    const lo = rgba(100, 100, 100, 77), hi = rgba(100, 100, 100, 77), bad = rgba(100, 100, 100, 77);
+    adjustBrightness(lo, 9999); adjustBrightness(hi, ADJUST_RANGE[1]); adjustBrightness(bad, NaN);
+    expect(Array.from(lo.data)).toEqual(Array.from(hi.data));
+    expect(Array.from(bad.data)).toEqual([100, 100, 100, 77]);
+    expect(lo.data[3]).toBe(77);
+    const c = rgba(10, 240, 100, 33);
+    adjustContrast(c, -9999);
+    expect(c.data[3]).toBe(33);
+  });
+});
+
+describe('motionBlur (FEATURE-057 AC-1)', () => {
+  it('smears a single bright pixel along the row only: a length of 3 spreads it over its neighbours', () => {
+    const img: Pixels = { width: 5, height: 2, data: new Uint8ClampedArray(5 * 2 * 4).fill(0) };
+    for (let i = 3; i < img.data.length; i += 4) img.data[i] = 255;
+    const o = (x: number, y: number) => (y * 5 + x) * 4;
+    img.data[o(2, 0)] = img.data[o(2, 0) + 1] = img.data[o(2, 0) + 2] = 255;
+    motionBlur(img, 3);
+    expect([1, 2, 3].map((x) => img.data[o(x, 0)])).toEqual([85, 85, 85]);
+    expect(img.data[o(0, 0)]).toBe(0); expect(img.data[o(4, 0)]).toBe(0);
+    expect(img.data[o(2, 1)]).toBe(0); // the row below is untouched
+  });
+  it('length 1 changes nothing, and a flat picture stays flat', () => {
+    const img = colourful(20, 10), copy = clone(img);
+    motionBlur(img, 1);
+    expect(Array.from(img.data)).toEqual(Array.from(copy.data));
+    const flat: Pixels = { width: 9, height: 3, data: new Uint8ClampedArray(9 * 3 * 4).map((_, i) => (i % 4 === 3 ? 255 : 90)) };
+    motionBlur(flat, 7);
+    expect(new Set(flat.data)).toEqual(new Set([90, 255]));
+  });
+  it('transparent pixels do not bleed their colour in, and alpha is preserved', () => {
+    const img = rgba(200, 0, 0, 255, 0, 0, 0, 0, 200, 0, 0, 255);
+    motionBlur(img, 3);
+    expect([img.data[0], img.data[4], img.data[8]]).toEqual([200, 200, 200]);
+    expect([img.data[3], img.data[7], img.data[11]]).toEqual([255, 0, 255]);
+  });
+});
+
+describe('deepFry (FEATURE-057 AC-1)', () => {
+  it('intensity 0 changes nothing; a higher intensity raises saturation and leaves alpha alone', () => {
+    const a = rgba(120, 100, 90, 140), b = rgba(120, 100, 90, 140);
+    deepFry(a, 0);
+    expect(Array.from(a.data)).toEqual([120, 100, 90, 140]);
+    deepFry(b, 80);
+    expect(b.data[3]).toBe(140);
+    expect(Math.max(...b.data.slice(0, 3)) - Math.min(...b.data.slice(0, 3))).toBeGreaterThan(30); // was 30 apart
+  });
+  it('reduces a smooth ramp to a few flat steps (crunchy), more so at higher intensity', () => {
+    const ramp = () => { const d = new Uint8ClampedArray(256 * 4); for (let x = 0; x < 256; x++) d.set([x, x, x, 255], x * 4); return { width: 256, height: 1, data: d } as Pixels; };
+    const distinct = (p: Pixels) => { const s = new Set<number>(); for (let i = 0; i < p.data.length; i += 4) s.add(p.data[i]); return s.size; };
+    const mild = ramp(), strong = ramp();
+    deepFry(mild, 30); deepFry(strong, 100);
+    expect(distinct(strong)).toBeLessThan(distinct(mild));
+    expect(distinct(strong)).toBeLessThan(40);
   });
 });

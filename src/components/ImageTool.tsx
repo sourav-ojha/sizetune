@@ -15,6 +15,7 @@ import { processWithDpi } from './tool/dpi';
 import { formatCap, formatDims, formatSize } from './tool/format';
 import { ensureVisible, useForm, useScrollAnchor, useWebpSupport } from './tool/hooks';
 import { buildOptions, type FormState } from './tool/options';
+import type { Unit } from './tool/units';
 import { targetFromSearch } from './tool/query';
 import { statusText, useIntake } from './tool/useIntake';
 import { useToolSession } from './tool/useSession';
@@ -31,13 +32,18 @@ export interface ImageToolProps {
   label?: string;
   /** A picture to load as if the visitor had chosen it (used by tools that make an image on the same page). */
   initialFile?: File | null;
+  /** Output size typed in when the tool opens (FEATURE-054 dimension pages); the Advanced block then opens too. */
+  defaultSize?: { width: number; height: number; unit: Unit; dpi?: string };
 }
 
 const ADVANCED_FIELDS = ['minKb', 'width', 'height', 'maxWidth', 'maxHeight', 'dpi'] as const;
 
-export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoLimit = false, label, initialFile = null }: ImageToolProps) {
+export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoLimit = false, label, initialFile = null, defaultSize }: ImageToolProps) {
   const { session, state } = useToolSession();
-  const [form, setForm] = useForm({ maxKb: String(defaultMaxKb), noLimit: defaultNoLimit });
+  const [form, setForm] = useForm({
+    maxKb: String(defaultMaxKb), noLimit: defaultNoLimit,
+    ...(defaultSize ? { width: String(defaultSize.width), height: String(defaultSize.height), unit: defaultSize.unit, dpi: defaultSize.dpi ?? '' } : {}),
+  });
   const webp = useWebpSupport();
   const anchor = useScrollAnchor();
   const manyRef = useRef<((files: File[]) => void) | undefined>(undefined);
@@ -255,7 +261,7 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
           <SizePicker form={effective} errors={errors} update={update} sourceKind={state.sniff?.kind ?? null} compact />
           <FormatPicker compact form={effective} errors={errors} update={update} formats={['auto', 'jpeg', 'png', 'webp']} webp={webp} hasAlpha={hasAlpha} hasFile={!!state.file} defaultNote={autoJpeg ? 'Your PNG will be saved as a JPEG: smaller files keep more detail. Choose PNG to keep the format.' : undefined} />
 
-          <AdvancedBlock forceOpen={advancedError || linkedMin}>
+          <AdvancedBlock forceOpen={advancedError || linkedMin} defaultOpen={!!defaultSize}>
             <MinimumField form={effective} errors={errors} update={update} />
             <DimensionFields form={effective} errors={errors} update={update} basis={state.natural} showMax print />
             <StrategyField form={effective} update={update} />

@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import MergePdfTool from '../components/MergePdfTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'Merge PDF Files into One, in Your Browser | SizeTune';
+const description =
+  'Join two or more PDF files into a single PDF. Put them in the order you want, then download the merged file. Done in your browser, nothing is uploaded.';
+const jsonLd = webApplicationLd('SizeTune: merge PDF', '/merge-pdf/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/merge-pdf/" jsonLd={jsonLd}>
+  <Hero badge="Free · Your PDFs stay on this device · No sign-up" title="Merge PDF" lead="Choose two or more PDF files, put them in the order you need and download one PDF. The joining happens in your browser, so your documents are never sent to a server." />
+
+  <MergePdfTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This tool works inside your browser, so it will not run while JavaScript is turned off. Enable JavaScript and
+      reload to merge your files. The notes below explain how it works.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>How to merge PDF files</h2>
+    <ol>
+      <li>Choose your PDF files, or drop them on the box. You can pick several at once or add more later.</li>
+      <li>Read the list from top to bottom: the first file supplies the first pages of the result. Use Earlier and Later to change the order, or Remove to take a file out.</li>
+      <li>Press Merge PDFs. When the result appears, check the page count and size, then press the download button.</li>
+    </ol>
+
+    <h2>When people join PDFs</h2>
+    <p>
+      An online application often asks for one document where you hold several: a scanned certificate in one file,
+      an identity page in another and a covering letter in a third. Joining them gives you a single upload that
+      the portal accepts. The same job comes up when a report is written in chapters, when receipts are collected for
+      an expense claim, or when a signed page has to be attached to the end of a contract.
+    </p>
+
+    <h2>What stays the same and what can change</h2>
+    <ul>
+      <li>Every page keeps its own size, so a mix of A4 pages and a small letter-sized scan is joined as it is, with no stretching.</li>
+      <li>Pages that were turned sideways keep their turn.</li>
+      <li>The same file may be added twice if a page has to appear twice.</li>
+      <li>Bookmarks, outlines and the fill-in fields of a form may be lost, because the pages are copied into a new document. Check the result if your forms need them.</li>
+      <li>The merged file is a new one and records SizeTune as the program that made it. Your original files are never changed.</li>
+    </ul>
+
+    <h2>Limits and files that are refused</h2>
+    <p>
+      Each PDF can be up to 25 MB and 500 pages, the files together up to 100 MB, and the merged file up to 500 pages, so
+      that a phone does not run out of memory. A file above a limit is left out and named in a message while the
+      rest stay in the list. A PDF that is protected with a password is refused, because this tool does not open protected
+      files; remove the password in the program that made it and add the file again. A damaged file is named and skipped too.
+    </p>
+
+    <h2>Other PDF tools</h2>
+    <p>
+      To keep only some pages of a long file, use <a href="/split-pdf/">split or extract pages</a>. To turn a
+      sideways scan upright, use <a href="/rotate-pdf/">rotate PDF pages</a>. To number the pages of the merged
+      file, use <a href="/add-page-numbers-to-pdf/">add page numbers</a>. If you have photos rather than PDFs, <a href="/image-to-pdf/">image to PDF</a> builds one from pictures.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Are my PDFs uploaded to join them?</h3>
+    <p>
+      No. The files are read and joined by code that runs in this browser tab, and they are gone when you close or
+      reload the page. Read the <a href="/privacy/">privacy page</a> for details.
+    </p>
+    <h3>Is there a limit on how many files I can merge?</h3>
+    <p>
+      There is no fixed count. The limits are the size of each file, the total size and the 500 pages in the result.
+    </p>
+    <h3>Can this reduce the size of the merged file?</h3>
+    <p>
+      No. Joining does not recompress anything, so the result is about as large as the files together. This tool does
+      not compress a PDF.
+    </p>
+  </Prose>
+  <RelatedTools path="/merge-pdf/" />
+</Base>

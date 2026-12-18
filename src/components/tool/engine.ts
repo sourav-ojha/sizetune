@@ -23,10 +23,10 @@ export function canEncodeWebp(): Promise<boolean> { return canEncode('webp'); }
  * Header-only inspection (no decode, no object URL): display size after EXIF orientation, EXIF GPS flag.
  * Enforces the engine's byte/pixel limits. Throws EngineError; for too_many_pixels the error also carries width/height for the message.
  */
-export async function inspectSize(file: Blob): Promise<{ width: number; height: number; hasGps: boolean }> {
+export async function inspectSize(file: Blob): Promise<{ width: number; height: number; hasGps: boolean; orientation: number }> {
   try {
     const i = await inspectFile(file);
-    return { width: i.width, height: i.height, hasGps: i.hasGps };
+    return { width: i.width, height: i.height, hasGps: i.hasGps, orientation: i.orientation };
   } catch (e) {
     if (e instanceof EngineError && e.code === 'too_many_pixels') {
       try { const h = await readHeader(file); Object.assign(e, { width: h.width, height: h.height }); } catch { /* dimensions are only for the message */ }

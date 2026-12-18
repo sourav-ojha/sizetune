@@ -38,6 +38,50 @@ export function wifiPayload(w: WifiInput): string | null {
   return `WIFI:${parts.join(';')};;`;
 }
 
+/** Escapes the characters that are special inside a vCard 3.0 value (RFC 2426): backslash, comma, semicolon and line breaks. */
+export function escapeVcard(s: string): string {
+  return s.replace(/\\/g, '\\\\').replace(/([;,])/g, '\\$1').replace(/\r?\n/g, '\\n');
+}
+
+export interface VcardInput { first: string; last: string; org: string; title: string; phone: string; email: string; url: string; address: string }
+
+/** A vCard 3.0 contact (CRLF lines, as the format requires). Null unless there is a name or an organisation. Fields are written as typed, trimmed. */
+export function vcardPayload(v: VcardInput): string | null {
+  const first = v.first.trim(), last = v.last.trim(), org = v.org.trim();
+  if (!first && !last && !org) return null;
+  const fn = [first, last].filter(Boolean).join(' ') || org;
+  const lines = ['BEGIN:VCARD', 'VERSION:3.0', `N:${escapeVcard(last)};${escapeVcard(first)};;;`, `FN:${escapeVcard(fn)}`];
+  const add = (key: string, value: string) => { const t = value.trim(); if (t) lines.push(`${key}:${escapeVcard(t)}`); };
+  add('ORG', org); add('TITLE', v.title); add('TEL', v.phone); add('EMAIL', v.email); add('URL', v.url);
+  const adr = v.address.trim();
+  if (adr) lines.push(`ADR;TYPE=WORK:;;${escapeVcard(adr)};;;;`); // the whole address goes in the street part: one free-text box
+  lines.push('END:VCARD');
+  return lines.join('\r\n');
+}
+
+export interface UpiInput { pa: string; pn: string; am: string; tn: string }
+export interface UpiResult { payload: string | null; errors: { pa?: string; pn?: string; am?: string } }
+
+/**
+ * A UPI payment request in the deep-link form of the NPCI UPI Linking Specification ("UPI Linking Specification", public PDF on npci.org.in; the pa/pn/am/cu/tn parameters are the ones it defines for a pay request; version number not re-checked):
+ * upi://pay?pa=<payee address>&pn=<payee name>&am=<amount>&cu=INR&tn=<note>. pa and pn are required, am and tn optional, cu is always INR.
+ * Values are percent-encoded. Nothing here checks that the payee exists. All fields empty gives no code and no errors.
+ */
+export function upiPayload(u: UpiInput): UpiResult {
+  const pa = u.pa.trim(), pn = u.pn.trim(), am = u.am.trim(), tn = u.tn.trim();
+  const errors: UpiResult['errors'] = {};
+  if (!pa && !pn && !am && !tn) return { payload: null, errors };
+  if (!/^[A-Za-z0-9._-]{2,256}@[A-Za-z][A-Za-z0-9]{1,63}$/.test(pa)) errors.pa = 'Enter the UPI ID in the form name@bank, for example shop@upi.';
+  if (!pn) errors.pn = 'Enter the name of the person or shop being paid.';
+  if (am && (!/^\d+(\.\d{1,2})?$/.test(am) || Number(am) <= 0)) errors.am = 'Enter the amount as a number above 0 with at most 2 decimals, without commas, for example 1250.50. Leave it empty to let the payer type it.';
+  if (errors.pa || errors.pn || errors.am) return { payload: null, errors };
+  const q = [`pa=${encodeURIComponent(pa)}`, `pn=${encodeURIComponent(pn)}`];
+  if (am) q.push(`am=${am}`);
+  q.push('cu=INR');
+  if (tn) q.push(`tn=${encodeURIComponent(tn)}`);
+  return { payload: `upi://pay?${q.join('&')}`, errors };
+}
+
 /** The module grid (true = dark) for the text at an error-correction level, or null when it is empty or too long for a QR code. */
 export function buildMatrix(text: string, ecl: Ecl): boolean[][] | null {
   if (text === '' || text.length > MAX_QR_CHARS) return null;

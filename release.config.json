@@ -5,7 +5,7 @@
     "productionBranch": "main",
     "branchPrefix": "release",
     "branchTimestampFormat": "YYYYMMDD-HHmmss",
-    "productionMergeStyle": "merge"
+    "productionMergeStyle": "squash"
   },
   "pullRequest": {
     "title": "Release: {date}",
@@ -20,7 +20,7 @@
   "git": {
     "remote": "origin",
     "fetchBeforeRelease": true,
-    "requireCleanWorkingTree": true
+    "requireCleanWorkingTree": false
   },
   "changelog": {
     "includeMerges": false

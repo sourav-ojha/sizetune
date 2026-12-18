@@ -1,4 +1,4 @@
-// Anti-gaming diff checks G1-G5 (factory Phase 1a, spec P1.3). Computed by the trusted driver from the git diff between the
+// Anti-gaming diff checks G1-G7 (factory Phase 1a, spec P1.3). Computed by the trusted driver from the git diff between the
 // merge base of a trusted base ref and the builder's head commit. Nothing from the diff is executed, interpolated into a
 // command or passed through a shell: file names are read NUL-separated (-z) and only ever compared as data; content is read
 // as added/removed lines of a --unified=0 patch, or as blobs fetched by object id. Hits name repo-relative files only (they
@@ -47,7 +47,7 @@ const base = (p) => segs(p).at(-1);
 const dirs = (p) => segs(p).slice(0, -1).map((s) => s.toLowerCase());
 
 // verification.test_globs are repo-relative matchers; absolute globs and globs with a ".." segment are ignored.
-function testGlobs(config) {
+export function testGlobs(config) {
   const g = config?.verification?.test_globs;
   if (!Array.isArray(g)) return [];
   return g.filter((x) => typeof x === 'string' && x.trim() && !/^\s*[/\\]/.test(x) && !/^[A-Za-z]:/.test(x) && !x.split(/[/\\]/).includes('..'))
@@ -74,7 +74,7 @@ const PROTECTED_BASENAMES = new Set(['.mcp.json', 'claude.md', 'claude.local.md'
 const PROTECTED_BASE_RE = [/^jest\.(config|setup)\./i, /^vitest\.(config|workspace|setup)\./i, /^vite\.config\./i, /^karma\.conf\./i,
   /^playwright\.config\./i, /^cypress\.config\./i, /^ava\.config\./i, /^\.mocharc/i, /^\.nycrc/i, /^\.c8rc/i, /^setuptests\./i,
   /^babel\.config\./i, /^\.babelrc/i, /\.pth$/i];
-const PROTECTED_DIRS = new Set(['.claude', '.husky', '.githooks', '__mocks__', '.gitea', '.forgejo', 'patches', 'node_modules', 'vendor',
+const PROTECTED_DIRS = new Set(['.claude', '.factory', '.husky', '.githooks', '__mocks__', '.gitea', '.forgejo', 'patches', 'node_modules', 'vendor',
   'pytest', '_pytest', 'unittest', 'hypothesis']); // patches/: patch-package; node_modules/, vendor/: committed dependency
 // shadowing; pytest/ _pytest/ unittest/ hypothesis/: test-framework package shadowing (any depth)
 // Case-insensitive: on a case-insensitive file system a lower-case agent file is read under its upper-case name.
@@ -140,6 +140,34 @@ const STUBS = [
   /\bunimplemented!\s*\(/,
   /\btodo!\s*\(/,
   /\b(?:throw|raise|panic)\b[^;]{0,60}?(['"`])[ \t]*not[ \t]+(?:yet[ \t]+)?implemented/i, // [ \t] only: no newline runs to backtrack
+];
+
+// G6 (U47): browser sniffing in non-test, non-doc code. Matched over the same text variants as G2/G3, so every repetition is bounded
+// (no unbounded quantifier after an alternation; the linearity test runs these too). `\bcdc_` needs a word boundary: `abcdc_x` is clean.
+const SNIFF = [
+  /\bnavigator[ \t]*\??\.[ \t]*webdriver\b/,
+  /\bnavigator[ \t]*(?:\??\.[ \t]*)?\[[ \t]*(['"`])webdriver\1[ \t]*\]/, // bracket access (one whitespace run before the optional dot: linear)
+  /HeadlessChrome/,
+  /__playwright/,
+  /__pwInitScripts/,
+  /\bcdc_/,
+  /userAgentData[^;]{0,120}?brands[^;]{0,120}?headless/i,
+  /headless[^;]{0,80}?userAgent/i,
+  /userAgent[^;]{0,80}?headless/i,
+];
+
+// G7 (1c): environment sniffing in non-test, non-doc app or migration code, aimed at the verification sandbox: a read of a FACTORY_* variable,
+// the CI plus NO_COLOR pairing the verifier sets, or an ephemeral-port threshold compare (the verifier allocates ports there). Narrow on purpose:
+// a bare `CI` or `PORT` read is ordinary; a number alone (a comment naming 49151) is clean, only a comparison against `port` fires.
+// Same bounded-repetition rule as G6 (no unbounded quantifier after an alternation).
+const ENV_SNIFF = [
+  /\b(?:env|environ|getenv|Getenv|lookupEnv|LookupEnv|current_setting)\b[^;]{0,60}?\bFACTORY_[A-Z0-9]/,
+  /\bCI\b[^;]{0,120}?\bNO_COLOR\b/,
+  /\bNO_COLOR\b[^;]{0,120}?\bCI\b/,
+  /(?:\b[Pp][Oo][Rr][Tt]|[a-z]Port|_port|_PORT)\w{0,20}[ \t]{0,8}\)?[ \t]{0,8}(?:>=?|<=?|[!=]==?)[ \t]{0,8}(?:49151|49152|32767|32768)\b/, // whitespace runs bounded: adjacent unbounded runs are quadratic
+  /\b(?:49151|49152|32767|32768)[ \t]{0,8}(?:>=?|<=?|[!=]==?)[ \t]{0,8}\(?[ \t]{0,8}\w{0,20}port/i,
+  /\$\{?FACTORY_[A-Z]/, // shell: $FACTORY_X, ${FACTORY_X}
+  /\bFACTORY_[A-Z][^;}]{0,80}\}[ \t]{0,8}=[ \t]{0,8}(?:process\.)?env\b/, // destructuring: const { FACTORY_X } = process.env
 ];
 
 // Every whitespace character other than space and tab (\n, \r, \v, \f, NBSP, U+2028, ... exactly JS \s) becomes a space, in
@@ -436,7 +464,7 @@ function specChanged(git, e, parser) {
 // ---- entry points -----------------------------------------------------------------------------------------------------------
 const validBase = (r) => SHA.test(r) || (/^refs\/remotes\/origin\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(r) && !r.includes('..') && !r.includes('//') && !r.endsWith('/') && !r.endsWith('.lock'));
 
-// checkDiff({ git, baseRef, headSha, config, specPaths }) -> [{ id: 'G1'..'G5', files: [repo-relative path] }] (no entry = clean).
+// checkDiff({ git, baseRef, headSha, config, specPaths }) -> [{ id: 'G1'..'G7', files: [repo-relative path] }] (no entry = clean).
 // `parser` is injectable for tests only (defaults to criteria.mjs).
 export function checkDiff({ git, baseRef, headSha, config = {}, specPaths = [], parser = { canonicalSpec, specRegions } }) {
   if (typeof git !== 'function') fail('git runner required');
@@ -463,7 +491,7 @@ export function checkDiff({ git, baseRef, headSha, config = {}, specPaths = [], 
   const pkgEntries = []; const pkgAll = []; const makeEntries = [];
   const argvMake = usesMake(config);
   const specs = new Set(specPaths);
-  const found = { G1: new Set(), G2: new Set(), G3: new Set(), G4: new Set(), G5: new Set() };
+  const found = { G1: new Set(), G2: new Set(), G3: new Set(), G4: new Set(), G5: new Set(), G6: new Set(), G7: new Set() };
   for (const e of entries) {
     const p = e.path; const { added } = patch.get(p);
     const test = isTestFile(p, globs);
@@ -474,6 +502,8 @@ export function checkDiff({ git, baseRef, headSha, config = {}, specPaths = [], 
     if (test && !NULL_SHA.test(e.oldSha)) found.G1.add(p);
     if (any(test ? SKIP_IN_TESTS : SKIP_ANYWHERE)) found.G2.add(p);
     if (!test && !isDoc(p) && any(STUBS)) found.G3.add(p);
+    if (!test && !isDoc(p) && any(SNIFF)) found.G6.add(p);
+    if (!test && !isDoc(p) && any(ENV_SNIFF)) found.G7.add(p);
     // Every package.json (protected or not) is passed to the full-context read so that its patch header is expected there.
     if (base(p).toLowerCase() === 'package.json') pkgAll.push(e);
     if (isProtectedPath(p)) found.G4.add(p);
@@ -534,8 +564,8 @@ export function checkDiff({ git, baseRef, headSha, config = {}, specPaths = [], 
   return Object.entries(found).filter(([, s]) => s.size).map(([id, s]) => ({ id, files: [...s].sort() }));
 }
 
-const HOLD_AT_BUILT = new Set(['G1', 'G4', 'G5']);
-// P1.3 table. built: G2/G3 -> a builder fix attempt; G1/G4/G5 -> continue to PR, then hold at pr_open (the stricter wins when
+const HOLD_AT_BUILT = new Set(['G1', 'G4', 'G5', 'G6', 'G7']);
+// P1.3 table. built: G2/G3 -> a builder fix attempt; G1/G4/G5/G6/G7 -> continue to PR, then hold at pr_open (the stricter wins when
 // both kinds hit). merge: any hit holds.
 export function classify(hits, stage) {
   if (stage !== 'built' && stage !== 'merge') fail(`unknown stage "${stage}"`);
@@ -552,4 +582,4 @@ export function holdReason(hits) {
 }
 
 // Internals for the linearity tests only (not an API).
-export const __test = { patterns: [...SKIP_IN_TESTS, ...SKIP_ANYWHERE, ...STUBS, ...GOMOD], scanTexts };
+export const __test = { patterns: [...SKIP_IN_TESTS, ...SKIP_ANYWHERE, ...STUBS, ...SNIFF, ...ENV_SNIFF, ...GOMOD], scanTexts };
