@@ -11,6 +11,9 @@ export default defineConfig({
   testDir: 'e2e',
   testIgnore: '**/ads/**', // ads-on build: own config (pnpm run test:e2e:ads)
   timeout: 60_000,
+  // Default 5 s is too tight on shared CI runners (verify runs ~30% slower than a few weeks ago): bulk-resize and caption tests
+  // failed at random on plain visibility/count assertions, never on a real regression. Explicit longer timeouts are kept as they are.
+  expect: { timeout: 15_000 },
   workers: 1,
   use: { baseURL: `http://127.0.0.1:${PORT}` },
   projects: [
