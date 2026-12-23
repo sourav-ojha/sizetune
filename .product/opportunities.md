@@ -1,9 +1,9 @@
 ---
 type: opportunity-registry
-last_research: 2026-12-23
+last_research: 2026-12-24
 review_mode: independent
-decision_count: 98
-decision_head: 1042cea52bdb
+decision_count: 100
+decision_head: 01686d1f930c
 ---
 # Opportunities
 
@@ -309,6 +309,22 @@ Research was one day old and Reddit was still unreachable, so this pass ranked t
 - **Indexing context.** 15 of 50 inspected URLs were indexed on 2026-12-19; 26 were unknown to Google, most of them released the day before. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-24]
 - **PRODUCT.md corrected.** Revision 5 listed bulk ZIP download as not implemented although FEATURE-005 shipped it; the owner approved the correction on 2026-12-24 (revision 6).
 
+### Traffic pass, 2026-12-24 (`full`, widened)
+
+The owner reported traffic close to zero. Three parallel agents covered channels beyond Google, tools with beatable results, and the site itself.
+
+- **Age explains most of it.** sizetune.com was registered on 2026-11-12, six weeks before this pass. [E: fact; high; https://rdap.verisign.com/com/v1/domain/sizetune.com; 2026-12-24] Of 21 clicks in 90 days, 18 were brand searches. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-24]
+- **Nothing technical blocks indexing.** All 78 sitemap addresses return 200 with correct canonicals, and main text is not duplicated. [E: fact; medium; https://sizetune.com/sitemap-0.xml; 2026-12-24]
+- **Breadth may work against the site.** Google's guidance warns against covering many topics in the hope that some rank. That it applies here is an inference. [E: inference; low; https://developers.google.com/search/docs/fundamentals/creating-helpful-content; 2026-12-24]
+- **Hypothesis: exam-named tools can bring visitors.** One young rival reports large, strongly seasonal traffic from them; see the new evidence under OPP-011. OPP-090 is the test.
+- **No proven channel beyond search was found for this audience.** Show HN results vary widely: a local PDF tool reached 177 points. [E: fact; high; https://news.ycombinator.com/item?id=46675231; 2026-12-24] An agent judged that most such posts get few points, but its count could not be reproduced. [E: inference; low; ref:traffic channel research; 2026-12-24] One curated list accepts no-signup tools by pull request. [E: fact; high; https://github.com/Zio-Tibia/awesome-no-signup-tools/blob/HEAD/contributing.md; 2026-12-24]
+- **Indexing risk.** The nearest page to an exam plan, `/guides/photo-size-for-online-forms/`, was crawled but not indexed. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-24]
+- **Order.** Planned titles (FEATURE-043) and OPP-091 first, then the UPSC page (OPP-090).
+- **Owner decision, 2026-12-24.** Both approved, with an exception to the growth plan's UPSC hold for this one page. Specs: FEATURE-075 (UPSC) and FEATURE-076 (basics).
+- **Searches with no result:** documented results from YouTube, Quora, Telegram, cyber cafes, browser extensions or installable apps for comparable tools.
+
+**Widened pass: 24 considered, 2 proposed (OPP-090, OPP-091), 1 to backlog (OPP-092), 1 left deferred with new evidence (OPP-011), 20 dropped.** Dropped: self-attested photo maker (whether forms accept a digital signature is unverified); ID front and back on one page (a large rival already does it in the browser); Annexure J joint photo (tiny audience); Philippines 2x2 name tag (crowded); Indian passport 630x810 (belongs in OPP-008); a separate IBPS declaration tool and a thumb impression tool (taken into OPP-011); Bangladesh Teletalk, OCI, C2PA checker, DV lottery and stamp size (well served); AI-provenance removal (harmful); Nepal, Pakistan, Nigeria and Kenya sizes (size-only pages); China visa (OPP-008); PAN and postcard photo (presets); increase image size (OPP-009).
+
 ## Registry
 
 | ID | Title | Status | Score | Confidence | Tier | Effort | Updated | Feature |
@@ -402,6 +418,9 @@ Research was one day old and Reddit was still unreachable, so this pass ranked t
 | OPP-087 | WhatsApp profile picture preset (no official size published; needs an owner decision) | Rejected | 47 | Low | Backlog | S | 2026-12-13 | - |
 | OPP-088 | Print size in cm and inches on the image checker | Discovered | 47 | Low | Backlog | S | 2026-12-23 | - |
 | OPP-089 | Clean the paper background of a photographed signature (white JPG or transparent PNG) | Ready for Implementation | 61 | Low | Needs evidence | M | 2026-12-24 | FEATURE-074 |
+| OPP-090 | UPSC photo and triple-signature page (prepare and check both files in one visit) | Ready for Implementation | 67 | Low | Needs evidence | M | 2026-12-24 | FEATURE-075 |
+| OPP-091 | Discovery and trust basics (Bing and IndexNow, links to the PDF guides, icons, www redirect, guide sources and byline) | Ready for Implementation | 55 | Low | Needs evidence | S | 2026-12-24 | FEATURE-076 |
+| OPP-092 | Copy a link that opens the tool with the same settings | Discovered | 51 | Low | Backlog | S | 2026-12-24 | - |
 
 ## Review Summary
 
@@ -419,6 +438,7 @@ Independent review by separate sub-agents (general-purpose agent following the i
 - Widened pass (2026-12-07, OPP-078 and OPP-079), review round 9 (PASS WITH CHANGES, 0 Critical, 2 High, 5 Medium, 4 Low), by a separate general-purpose agent following the independent-reviewer role, which fetched 10 sources and re-computed both scores. Applied: Ahrefs claim narrowed and reply rates re-sourced, Raptive thresholds completed, TCF v2.3 and Switzerland claims dropped or flagged, favicon and IONOS sources split, OPP-078 gated on OPP-011 with its reason for surviving stated, weak tags lowered, Product Hunt and HEIC drop reasons reworded. Not applied: the reviewer ran no independent searches, so the missed-candidate check rests on reasoning.
 - Refresh and opportunity pass (2026-12-23, OPP-088), review round 11 (FAIL as first written: 1 Critical, 3 High, 3 Medium, 2 Low), by a separate general-purpose agent that re-fetched about 18 sources. Applied: a wrong claim that qpdf skips existing JPEGs corrected, page-best positions replaced with per-query positions, OPP-088 lowered from 55 to 47 and returned to Discovered, a missed competitor and source bias added. Round 12, same reviewer: PASS WITH CHANGES, 0 Critical, 0 High, 1 Medium, 4 Low, all applied.
 - Backlog ranking and OPP-089 (2026-12-24), review round 13 (PASS WITH CHANGES: 0 Critical, 4 High, 5 Medium, 2 Low), by a separate general-purpose agent that re-fetched the cited sources. All 11 findings applied; the corrected text was not reviewed again.
+- Traffic pass, OPP-011 evidence and OPP-090 to OPP-092 (2026-12-24), review round 14 (PASS WITH CHANGES: 0 Critical, 5 High, 4 Medium, 1 Low), by a separate general-purpose agent that re-fetched over 20 sources. All 10 findings applied; the corrected text was not reviewed again.
 - Still open: no search volumes, rankings, RPM or real-user data exist for any opportunity; competitor no-upload claims were not network-tested; Reddit, Quora, VisaJourney and Stack Exchange were unreadable; codec and decoder licences need legal review. Net effect: no opportunity reaches Recommend. The review pushed every score down, and the honest overall state is that demand is unmeasured.
 
 ## Decision Log
@@ -523,6 +543,8 @@ Independent review by separate sub-agents (general-purpose agent following the i
 | 2026-12-24 | OPP-057 | defer | sourav | User: 'Agree to all four' (item 1: defer the eight large or low-scored ideas) | 86a7b9c2382e | 0521aab909f3 |
 | 2026-12-24 | OPP-077 | defer | sourav | User: 'Agree to all four' (item 1: defer the eight large or low-scored ideas) | 5f4f671c49f1 | b4bb9d46e6d1 |
 | 2026-12-24 | OPP-037 | defer | sourav | User: 'Agree to all four' (item 2: defer increasing PDF size, because it relies on padding files) | 9734747608b7 | 1042cea52bdb |
+| 2026-12-24 | OPP-090 | approve | sourav | User: 'Approve both' (asked: approve both ideas, including the exception to the growth-plan hold on UPSC pages) | 4fe22a38a40a | 5176fd3c4897 |
+| 2026-12-24 | OPP-091 | approve | sourav | User: 'Approve both' | bfdf8b2b9bf2 | 01686d1f930c |
 
 ## Opportunity Details
 
@@ -703,6 +725,10 @@ Independent review by separate sub-agents (general-purpose agent following the i
 - **Dependencies:** OPP-001 wave 1; an owner process for verifying presets against official notices.
 - **Ratings:** user_value=3, strategic_alignment=4, market_opportunity=3, competitive_differentiation=2, business_impact=3, implementation_feasibility=4
 - **Reviewer notes:** Widened-pass review (independent agent): evidence split into one source per tag; no rating changes. Confidence Low; depends on OPP-001 wave 1.
+- **New evidence, 2026-12-24 (re-opened for a decision after the 2026-11-17 deferral):** ExamMint, whose domain was registered on 2025-11-13, [E: fact; high; https://rdap.org/domain/exammint.in; 2026-12-24] states that its exam photo resizer earned 3,000,354 Google clicks from 2025-11-22 to 2026-11-17, 99.79% from India, average position 4.42. [E: fact; low; https://exammint.in/about/; 2026-12-24] That is self-published and unaudited. Its resizer lists 140 addresses, mostly one per exam. [E: fact; high; https://resizer.exammint.in/sitemap-index.xml; 2026-12-24] Eight sampled pages were 0.62 similar on average, so the method carries the doorway risk recorded above. [E: fact; medium; https://resizer.exammint.in/ibps; 2026-12-24] Autocomplete lists "resizer" wording for IBPS, SSC, NEET, UPSC and RRB. [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&gl=in&q=ibps%20photo%20resizer; 2026-12-24]
+- **Limits of that evidence, 2026-12-24:** The same page reports a peak of 68,954 clicks on 19 September and 4,803 on 17 November, and 1.7 million of the clicks in the last 90 days, so demand is strongly seasonal. [E: fact; low; https://exammint.in/about/; 2026-12-24] It covers far more exams than three and had a year's start. It shows demand, not that a new site with three tools can win.
+- **Recommendation, 2026-12-24:** Keep deferred. Test exam demand with the single UPSC page in OPP-090 first; reopen for bank exams if Search Console shows that page earning exam-name impressions. GATE 2027 registration has closed, so it is not a candidate before mid-2027. The IBPS address in the project's spec table now returns an empty file and needs a new official source.
+- **Suggested ratings if reopened, 2026-12-24:** user_value=4, strategic_alignment=4, market_opportunity=3, competitive_differentiation=2, business_impact=3, implementation_feasibility=3 (score 66, Low confidence). The recorded score and status are unchanged.
 
 ### OPP-012 — Client-side image format converters (WebP and PNG to JPG)
 
@@ -1957,3 +1983,51 @@ Almost every pi7 tool already has a registry entry; the new gaps are OPP-080 to 
 - **Dependencies:** None. OPP-035 (signature maker) already exports drawn signatures as transparent PNG.
 - **Ratings:** user_value=3, strategic_alignment=5, market_opportunity=2, competitive_differentiation=2, business_impact=2, implementation_feasibility=4
 - **Reviewer notes:** Independent review 2026-12-24 (round 13): score lowered from 67 to 61, existing black-and-white effect and two missed rivals added, cheaper first step added.
+
+### OPP-090 — UPSC photo and triple-signature page (prepare and check both files in one visit)
+
+- **Category:** product extension
+- **Source direction:** unresolved user problem
+- **Problem:** UPSC rejects files outside its rules. The signature must be exactly three signatures, one below another with clear gaps, in black ink on one unlined white sheet, scanned as one JPG named "signature", 20 to 100 KB and 350 to 500 pixels (the instruction does not say which side). The photo must be a JPG of 20 to 200 KB with the face covering about 75% on a white background, and a live photo is captured on the portal. [E: fact; high; https://upsconline.nic.in/caf/assets/PDF/instruction-photo-signature-upload-upsc.pdf; 2026-12-24] SizeTune can crop and compress both files but names none of these rules and checks none of them. [E: fact; high; repo:src/components/SignatureTool.tsx; 2026-12-24]
+- **Proposed solution:** One UPSC page that prepares the photo and the signed sheet, cleans the paper, helps with face coverage, checks the measurable rules and saves both files with the right names. It takes one photo of the signed sheet and never copies a signature or joins separate shots. It links the official instruction, shows the date it was read, keeps limits editable, and says that a pass is not a promise of acceptance. This is the only UPSC page; OPP-011 does not add a second one.
+- **Why it matters:** It is a timed, cheap test of exam demand. Civil Services 2027 applications are scheduled for 13 January to 2 February 2027. [E: fact; medium; https://news.careers360.com/upsc-exam-calendar-2027-out-upsc-gov-in-cse-ifs-prelims-on-may-23-recruitment-exam-nda-na-cds-ii; 2026-12-24] Autocomplete for "triple signature upsc" gives maker, resizer, format, size and issue. [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&gl=in&q=triple%20signature%20upsc; 2026-12-24]
+- **Evidence:** Official instruction (PDF created 2026-02-04) and autocomplete wording. No volume. [E: unknown; low; search:no volume source available; 2026-12-24]
+- **Competitive context:** Catching up in a crowded field. fincalculator.in already offers a one-sheet triple-signature tool. [E: fact; medium; https://fincalculator.in/signature-generator/upsc-signature-size; 2026-12-24] examresize.com and shrinkkb.com have pages for it. [E: fact; medium; https://examresize.com/upsc-signature-resize/; 2026-12-24] [E: fact; medium; https://shrinkkb.com/upsc-triple-signature/; 2026-12-24] The possible edge is both files on one page with a dated official source and an honest check.
+- **Expected value:** Unknown. The page may not be indexed before 2 February, so the first season is mainly a test; UPSC has other application windows during the year.
+- **Effort:** M — reuses trimming and the KB engine, but counting signatures and paper clean-up are new.
+- **Risks:** The project policy puts UPSC on hold because sources conflict (docs/growth/LANDING_PAGE_STRATEGY.md) and asks for a guide and Search Console demand before exam tools, so the owner must grant an exception. Limits may change on 13 January and must be rechecked that day. An ESE 2027 notice reportedly allows up to 300 KB. Wrong advice can cost an applicant a form.
+- **Dependencies:** An owner exception to the growth policy. Shares paper clean-up with step 2 of OPP-089.
+- **Ratings:** user_value=4, strategic_alignment=5, market_opportunity=3, competitive_differentiation=2, business_impact=2, implementation_feasibility=3
+- **Reviewer notes:** Independent review 2026-12-24 (round 14): differentiation and business impact lowered (73 to 67), merged with the UPSC part of OPP-011, rules completed, timing and policy conflict added.
+
+### OPP-091 — Discovery and trust basics (Bing and IndexNow, links to the PDF guides, icons, www redirect, guide sources and byline)
+
+- **Category:** quality and foundation
+- **Source direction:** internal product gap
+- **Problem:** Small gaps make the site harder to find and trust. No PDF tool links to the PDF guides that gate the larger PDF work. [E: fact; high; repo:src/pages/merge-pdf.astro; 2026-12-24] Only the image checker links to one. [E: fact; high; repo:src/pages/check-image-size.astro; 2026-12-24] There is no IndexNow key. [E: fact; high; repo:public; 2026-12-24] `/favicon.ico` returns 404 [E: fact; high; https://sizetune.com/favicon.ico; 2026-12-24] and `www.sizetune.com` has no DNS record. [E: fact; low; search:DNS lookup of the www host returned nothing; 2026-12-24] The photo and PDF guides cite no outside source and all guides name "SizeTune" as author. [E: fact; high; repo:src/pages/guides; 2026-12-24]
+- **Proposed solution:** Code: contextual links from PDF tools to the PDF guides, from photo tools to the photo guide that Google crawled but did not index, and to weakly linked pages, an IndexNow key and a ping on release, ICO and touch icons, sources and a named byline on guides. Owner: import the site into Bing Webmaster Tools and add the `www` redirect.
+- **Why it matters:** It is cheap and supports every page. IndexNow notifies engines but does not guarantee indexing. [E: fact; high; https://www.indexnow.org/faq; 2026-12-24]
+- **Evidence:** Direct checks above. No evidence that any single item raises traffic. [E: unknown; low; search:no controlled result found; 2026-12-24]
+- **Competitive context:** Table stakes.
+- **Expected value:** Small and indirect.
+- **Effort:** S — several small independent edits.
+- **Risks:** Low. The byline needs the owner's agreement on the name shown.
+- **Dependencies:** Owner access to DNS and Bing. Extends growth backlog item G-08.
+- **Ratings:** user_value=2, strategic_alignment=5, market_opportunity=2, competitive_differentiation=1, business_impact=2, implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-12-24 (round 14): 58 to 55; recommended first because it is cheap.
+
+### OPP-092 — Copy a link that opens the tool with the same settings
+
+- **Category:** product extension
+- **Source direction:** internal product gap
+- **Problem:** The image tool reads a size limit from the address, but nothing on the page creates such a link, so a user cannot send a friend or a customer the right settings. [E: fact; high; repo:src/components/tool/query.ts; 2026-12-24]
+- **Proposed solution:** A "Copy link with these settings" button that carries only the limits, pixel size and format, never the picture or its name.
+- **Why it matters:** It gives form helpers, cyber cafes and coaching groups something to pass on. That they would is an assumption. [E: assumption; low; search:cyber cafe resize website, none found; 2026-12-24]
+- **Evidence:** None on sharing behaviour for comparable tools. [E: unknown; low; search:none found; 2026-12-24]
+- **Competitive context:** onlineresult.in uses an address with an exam preset. [E: fact; medium; https://www.onlineresult.in/tools/exam-photo-resizer?preset=ssc; 2026-12-24]
+- **Expected value:** Unknown and cannot be measured without a visit count.
+- **Effort:** S — the address reader accepts only a maximum and minimum KB today; pixel size and format need new parsing.
+- **Risks:** Addresses with settings must keep the canonical page address so they are not indexed as duplicates.
+- **Dependencies:** None.
+- **Ratings:** user_value=2, strategic_alignment=4, market_opportunity=2, competitive_differentiation=2, business_impact=1, implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-12-24 (round 14): 59 to 51, Backlog. Not proposed.
