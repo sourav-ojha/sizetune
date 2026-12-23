@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // skill-insights: read-only analysis of Claude Code or Antigravity CLI (agy) sessions. Zero dependencies. Never prints paths or message text.
-// usage: node si.mjs <inventory|runs|report|export|runs-factory> [--host claude-code|antigravity] [--projects-dir D] [--skills-dir D ...] [--since YYYY-MM-DD] [--skill NAME] [--json]
+// usage: node si.mjs <inventory|runs|report|export|runs-factory|retro> [--host claude-code|antigravity] [--projects-dir D] [--skills-dir D ...] [--since YYYY-MM-DD] [--skill NAME] [--json]
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,6 +9,7 @@ import { parseSession } from './lib/transcripts.mjs';
 import { readConversations, workspaces } from './lib/agyio.mjs';
 import { windows, inventory, dedupeSessions } from './lib/analyze.mjs';
 import { parseRunLog, summarizeRuns } from './lib/runs.mjs';
+import { retro, render as renderRetro } from './lib/retro.mjs';
 import { joinTokens, coverage, latestPerFeature, attributeFeatures, stageSummary, route, assignAuthorSessions } from './lib/factory.mjs';
 import { STAGES as STAGE_ORDER } from './lib/stages.mjs';
 import { turnTokens } from './lib/stages.mjs';
@@ -24,9 +25,10 @@ for (let i = 1; i < argv.length; i++) {
   else if (a.startsWith('--')) opt[a.slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = argv[++i];
 }
 const die = (m) => { console.error(`si: ${m}`); process.exit(1); };
-if (!['inventory', 'runs', 'report', 'export', 'runs-factory'].includes(cmd)) die('usage: si.mjs <inventory|runs|report|export|runs-factory> [--projects-dir D] [--skills-dir D ...] [--since YYYY-MM-DD] [--skill NAME] [--dir PROJECT] [--out FILE] [--no-notes] [--json]\n  runs-factory [--dir PROJECT | --repo OWNER/NAME] [--out FILE]   join <PROJECT>/.skill-runs/factory-runs.jsonl, or (driver mode) $FACTORY_HOME/records/<owner>__<repo>.jsonl, (latest per feature) to transcript tokens, subagents included');
+if (!['inventory', 'runs', 'report', 'export', 'runs-factory', 'retro'].includes(cmd)) die('usage: si.mjs <inventory|runs|report|export|runs-factory|retro> [--projects-dir D] [--skills-dir D ...] [--since YYYY-MM-DD] [--skill NAME] [--dir PROJECT] [--out FILE] [--no-notes] [--json]\n  runs-factory [--dir PROJECT | --repo OWNER/NAME] [--out FILE]   join <PROJECT>/.skill-runs/factory-runs.jsonl, or (driver mode) $FACTORY_HOME/records/<owner>__<repo>.jsonl, (latest per feature) to transcript tokens, subagents included');
 const home = os.homedir();
 const host = opt.host || 'claude-code';
+if (cmd === 'retro' && host !== 'claude-code') die('retro reads Claude Code transcripts only');
 if (!['claude-code', 'antigravity'].includes(host)) die('--host must be claude-code or antigravity');
 const agyHome = path.join(home, '.gemini', 'antigravity-cli');
 const projectsDir = path.resolve(opt.projectsDir || (host === 'antigravity' ? path.join(agyHome, 'conversations') : path.join(home, '.claude', 'projects')));
@@ -288,6 +290,16 @@ async function runsFactory() {
   if (summary.author_unattributed?.sessions) console.log(`note: ${summary.author_unattributed.sessions} author session(s) (${summary.author_unattributed.tokens} recorded tokens) fall outside every record window of their feature (scenarios authored before or between runs, or no time), so no record is charged for them; an author session is charged only to the record whose window holds it`);
 }
 
+if (cmd === 'retro') {
+  const mine = opt.dir ? path.resolve(opt.dir).replace(/[^A-Za-z0-9]/g, '-') : undefined;
+  const by = new Map();
+  for (const s of loadSessions(mine, { subagents: true })) by.set(s.project, [...(by.get(s.project) || []), s]);
+  const rows = [...by].map(([project, ss]) => ({ project, r: retro(ss) })).sort((x, y) => y.r.cost.tokens - x.r.cost.tokens);
+  if (opt.json) emit(JSON.stringify(rows, null, 2));
+  else emit(rows.length ? renderRetro(rows) : 'no sessions found for this project (use --dir <project> or --projects-dir)');
+  await new Promise((r) => process.stdout.write('', r)); // a pipe must drain before exit
+  process.exit(0);
+}
 if (cmd === 'export') { exportBundle(); process.exit(0); }
 // Exit only after stdout has drained: a pipe on macOS is asynchronous, and process.exit would cut a large --json at 64 KiB.
 if (cmd === 'runs-factory') { await runsFactory(); await new Promise((r) => process.stdout.write('', r)); process.exit(0); }

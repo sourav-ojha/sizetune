@@ -50,7 +50,7 @@ export function defaults() {
     app: { setup: null, start: null, stop: null, base_url: null, ready: null, logs_dir: null, seed: null, env_example: null, cli: null, ui: null, services: null, migrate: null, processes: null },
     tests: { setup: null, all: null, timeout_s: 900 },
     readiness: null, // null = not opted in
-    review: { required: false, max_rounds: 2 },
+    review: { required: false, max_rounds: 2, hold_mode: 'human', human_paths: [] },
     verification: { required: false, scenario_approval: 'auto', session_timeout_s: { builder: 1800, author: 900, evaluator: 900 }, max_turns: { builder: 200, author: 40, evaluator: 60 }, model: { builder: null, author: null, evaluator: null }, test_globs: [] },
   };
 }
@@ -270,17 +270,18 @@ export function parseConfig(raw) {
     }
   }
   if (raw.local_checks !== undefined) {
-    if (!Array.isArray(raw.local_checks) || raw.local_checks.length > 10) errs.push('local_checks: a list of up to 10 {name, command, timeout_s}');
+    if (!Array.isArray(raw.local_checks) || raw.local_checks.length > 10) errs.push('local_checks: a list of up to 10 {name, command, timeout_s, advisory}');
     else cfg.local_checks = raw.local_checks.map((c, i) => {
       const at = `local_checks[${i}]`;
       if (!isObj(c)) { errs.push(`${at}: expected an object`); return null; }
-      keys(c, ['name', 'command', 'timeout_s'], at, errs);
+      keys(c, ['name', 'command', 'timeout_s', 'advisory'], at, errs);
       if (typeof c.name !== 'string' || !/^[\w .:-]{1,60}$/.test(c.name)) errs.push(`${at}.name: 1-60 letters, digits, spaces, . : _ -`);
       const cmd = strList(c.command, `${at}.command`, errs, 30); // argv, never a shell string
       if (!cmd.length) errs.push(`${at}.command: an argument list such as ["npm","test"]`);
       const t = c.timeout_s === undefined ? 900 : c.timeout_s;
       if (!Number.isInteger(t) || t < 1 || t > 3600) errs.push(`${at}.timeout_s: an integer 1-3600`);
-      return { name: c.name, command: cmd, timeout_s: t };
+      if (c.advisory !== undefined && typeof c.advisory !== 'boolean') errs.push(`${at}.advisory: true or false`);
+      return { name: c.name, command: cmd, timeout_s: t, advisory: c.advisory === true };
     }).filter(Boolean);
   }
   if (raw.hold_paths !== undefined) cfg.hold_paths = strList(raw.hold_paths, 'hold_paths', errs, 50);
@@ -382,7 +383,9 @@ export function parseConfig(raw) {
     const v = raw.review;
     if (!isObj(v)) errs.push('review: expected an object');
     else {
-      keys(v, ['required', 'max_rounds'], 'review', errs);
+      keys(v, ['required', 'max_rounds', 'hold_mode', 'human_paths'], 'review', errs);
+      if (v.hold_mode !== undefined) { if (['human', 'review'].includes(v.hold_mode)) cfg.review.hold_mode = v.hold_mode; else errs.push('review.hold_mode: "human" or "review"'); }
+      if (v.human_paths !== undefined) cfg.review.human_paths = strList(v.human_paths, 'review.human_paths', errs, 50);
       if (v.required !== undefined) { if (typeof v.required === 'boolean') cfg.review.required = v.required; else errs.push('review.required: true or false'); }
       if (v.max_rounds !== undefined) { if (Number.isInteger(v.max_rounds) && v.max_rounds >= 0 && v.max_rounds <= 5) cfg.review.max_rounds = v.max_rounds; else errs.push('review.max_rounds: an integer, 0 to 5'); }
     }
