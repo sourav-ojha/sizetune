@@ -1,6 +1,6 @@
 ---
 type: opportunity-registry
-last_research: 2026-12-07
+last_research: 2026-12-23
 review_mode: independent
 decision_count: 88
 decision_head: ea025be6ca3c
@@ -12,7 +12,7 @@ decision_head: ea025be6ca3c
 
 ## Market Landscape
 
-Last researched: 2026-11-17. Search scope and queries: four parallel web-research agents (direct/indirect competitors, open source, emerging/adjacent/monetisation, user pain points); roughly 40 web searches and 60 page or API fetches. Live SERP rankings, search volumes and third-party traffic estimates were not obtainable, so demand is largely unquantified. Reddit, Quora, VisaJourney and Stack Exchange could not be read. Product context: client-side only, ad revenue goal, no traffic yet (see PRODUCT.md).
+Last researched: 2026-12-23 (see "Refresh, 2026-12-23" below); the base tables date from 2026-11-17. Search scope and queries: four parallel web-research agents (direct/indirect competitors, open source, emerging/adjacent/monetisation, user pain points); roughly 40 web searches and 60 page or API fetches. Live SERP rankings, search volumes and third-party traffic estimates were not obtainable, so demand is largely unquantified. Reddit, Quora, VisaJourney and Stack Exchange could not be read. Product context: client-side only, ad revenue goal, no traffic yet (see PRODUCT.md).
 
 ### Direct competitors
 
@@ -130,9 +130,9 @@ Not profiled: reduceimages.com and pixelssize.com did not load; mergeimages.net 
 - No permissive HEIC decoder turned up in npm and GitHub licence checks; this is an absence in one pass, not proof none exists. [E: inference; low; search:npm and GitHub licence checks of heic decoder packages; 2026-11-17]
 - pdf-lib is MIT; its last release date (2021) is unconfirmed by the reviewer, who saw no release dates on GitHub. [E: inference; medium; https://github.com/Hopding/pdf-lib; 2026-11-17]
 - pdf.js is Apache-2.0 and active (read and render only, it does not write PDFs). [E: fact; medium; https://github.com/mozilla/pdf.js; 2026-11-17]
-- qpdf WASM wrappers are ISC or Apache-2.0 and restructure streams but do not recompress images. [E: fact; medium; https://github.com/neslinesli93/qpdf-wasm; 2026-11-17]
+- qpdf WASM wrappers are ISC or Apache-2.0 and restructure streams; corrected 2026-12-23: qpdf can also recompress images, including existing JPEGs when `--jpeg-quality` is used with `--optimize-images`. [E: fact; high; https://github.com/qpdf/qpdf/blob/main/manual/cli.rst; 2026-12-23]
 - Ghostscript WASM builds are AGPL-3.0. [E: fact; high; https://github.com/alam00000/bentopdf-gs-wasm; 2026-11-17]
-- No single permissive library recompresses images inside a PDF; a build from pdf-lib, qpdf-wasm and the existing canvas worker is plausible but unproven. [E: inference; medium; https://github.com/Hopding/pdf-lib; 2026-11-17]
+- (Superseded 2026-12-23: qpdf is a permissive candidate and PDFium is a candidate pending a licence check, see the refresh below.) No single permissive library recompresses images inside a PDF; a build from pdf-lib, qpdf-wasm and the existing canvas worker is plausible but unproven. [E: inference; medium; https://github.com/Hopding/pdf-lib; 2026-11-17]
 
 **Widened pass tally.** About 13 candidates examined; 3 registered (OPP-011, OPP-012, OPP-013, all Low confidence after review); 1 merged (PDF to JPG into OPP-013); 5 dropped (background removal: no evidence of an audience need, extreme competition, and RMBG-1.4 is non-commercial (other models not checked); video compress: no evidence tying it to the audience; OCR and QR/text utilities: no evidence or product link; standalone HEIC page: already Deferred as OPP-002, licence finding is not new demand evidence); 4 existing items updated with evidence (OPP-005, OPP-010, plus flags on OPP-001 and OPP-004, which are approved and left unchanged).
 
@@ -226,6 +226,69 @@ Scope: four parallel web-research agents on new angles (SERPs for the queries Se
 
 Widened pass: 12 candidates considered, 2 admitted (OPP-078, OPP-079), 10 dropped or merged. Dropped or merged: JPEG XL input (no user-problem evidence); bulk outreach and community answers (owner actions, not a product feature; see attention items); checker preset chips (merged into deferred OPP-011, new evidence: no competitor checker gives a pass or fail against a form's limits); favicon sizes table and LinkedIn or Instagram tables (merged into OPP-075 query-led edits); PDF to exact KB with pdf.js (evidence added to Ready OPP-003: pdf.js and permissive path viable, MuPDF avoided); MediaPipe passport crop (evidence added to approved OPP-008: face detection has a permissive option, background replacement stays an open decision); HEIC (stays Deferred; the licence concern is a risk note, demand was not re-examined); embeddable widget (already OPP-077); Product Hunt (rules ban upvote requests; a cheap owner action, listed in the attention queue instead of the registry); awesome-lists (many require open-source projects).
 
+### Refresh, 2026-12-23 (`research`: first-party query data, indexing, competitor and open-source changes)
+
+Scope: four parallel research agents: pages surfacing for the queries Search Console already shows, Reddit pain points, indexing and authority for new sites, and competitor and open-source changes since 2026-12-07. The orchestrator re-read twelve of the sources; an independent reviewer then checked this section (review round 11). Search results came from a US-only search tool, so result order is not Google ranking. Processing claims were not network-tested. Reddit could not be read (archive outage), so user voice is still the largest gap.
+
+**Where the site stands.** 90 days to 2026-12-17: 21 clicks (18 from brand searches), 4,625 impressions, average position 13.8; 15 of 50 inspected URLs indexed, 26 unknown to Google, 8 discovered but not indexed, 1 crawled but not indexed. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-23] Most of the 26 shipped on 2026-12-18, one day before the audit [E: fact; high; https://github.com/sourav-ojha/sizetune/pull/89; 2026-12-23], so their status says nothing yet about quality.
+
+**Queries already earning impressions (90 days), and what the surfaced pages offer.** The outlook column is inference. Positions are per query where the run gives them; "page best" is the best position of any query on that page, so the named query may rank lower. Impressions and positions come from the audit run. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-23]
+
+| Query group (impressions) | Our page, average position | What the surfaced pages have | Outlook | Evidence |
+|---|---|---|---|---|
+| photo pixel checker (14), check photo resolution (5) | `/check-image-size/`, 13.3 and 20.4 | DPI, EXIF, print sizes in cm and inches, batch check with export, FAQ; small sites surface | Plausible; small volume | [E: fact; high; https://imagedimensionchecker.pages.dev/; 2026-12-23] |
+| signature size reducer 20 kb (5), signature converter (4) | `/resize-signature/`, 8.4; `/signature-maker/`, 15.8 | KB range, pixel presets, paper cleanup, per-exam content | Best chance; many small rivals, tiny volume | [E: fact; high; https://resizer.exammint.in/signature-resizer/; 2026-12-23] |
+| youtube thumbnail resizer (42) | `/youtube-thumbnail-resizer/`, 34.1 | 1280x720 and 4K, fit modes, batch of 12; one page previews small sizes | Hard from this position | [E: fact; high; https://imresizer.com/resize-image-for-youtube-thumbnail; 2026-12-23] |
+| resize photo or image for instagram (73 across three wordings) | `/instagram-image-resizer/`, page best 12 | Named presets, crop or pad, batch, HEIC; Adobe and Picsart surface | Hard; "without cropping" is the narrower angle | [E: fact; high; https://imresizer.com/resize-image-for-instagram; 2026-12-23] |
+| resize photo for linkedin (36) | `/linkedin-image-resizer/`, page best 29 | Separate profile and banner presets with adjustable crop | Unlikely soon | [E: fact; high; https://socialbee.com/free-tools/linkedin-image-resizer/; 2026-12-23] |
+| favicon size, dimensions, ico size (84 across three wordings) | `/guides/icon-sizes-and-sources/`, page best 23 | Size-by-use table and HTML snippet; IONOS, Mailchimp, favicon.io | Unlikely for the head term | [E: fact; high; https://www.ionos.com/digitalguide/websites/web-design/favicon-size-and-dimensions/; 2026-12-23] |
+
+**Indexing: more pages are unlikely to be the fix.**
+- John Mueller (reported 2026-11-11) said a large share of discovered or crawled but unindexed pages is usually a sign that Google's quality systems are unconvinced about the site, and that making the site smaller does not significantly raise its quality either. [E: fact; medium; https://www.seroundtable.com/google-crawled-discovered-currently-not-indexed-42507.html; 2026-12-23]
+- Google's guide says a high quantity of pages does not make a website higher quality or more relevant. [E: fact; high; https://developers.google.com/search/docs/fundamentals/ai-optimization-guide; 2026-12-23]
+- Google's FAQ gives being too new as the most common reason a site is not indexed. [E: fact; high; https://developers.google.com/search/help/crawling-index-faq; 2026-12-23]
+- No Google statement on a safe publishing speed was found. [E: unknown; low; search:Google guidance on publishing many pages quickly on a new site]
+- Two core updates (10 to 24 November, and one completed 18 December) and two spam updates (24 September to 8 October, 8 to 9 December) overlapped the measurement window, and another core update is announced for January 2027. [E: fact; high; https://status.search.google.com/incidents.json; 2026-12-23] Position trends are therefore a weak baseline for now. [E: inference; medium; https://status.search.google.com/incidents.json; 2026-12-23]
+- Two self-reported new-site logs, neither isolating a cause: a 106-tool site reported 69% of its English pages (186 of 342 URLs overall) indexed two weeks after launch, after indexing requests made by hand and then by an automated browser job, which is not a method to copy. [E: fact; low; https://dev.to/ajiezai/from-0-to-69-indexed-in-14-days-a-new-domains-cold-start-log-2ih7; 2026-12-23] A file-tool site moved from generic resize pages (positions 80 to 87) to niche format problems and reached 21 page-one queries, but only 2 clicks. [E: fact; low; https://dev.to/ritusmoikaushik/11-weeks-of-search-console-data-from-a-new-site-including-the-part-that-failed-10ig; 2026-12-23]
+
+**AI answers.** Google's AI Mode can build an interactive loan calculator inside the answer. [E: fact; high; https://blog.google/products-and-platforms/products/search/gemini-3-search-ai-mode/; 2026-12-23] Calculators therefore look more exposed than tools that process a user's own file to an exact limit, which bears on OPP-025, OPP-026 and OPP-074. [E: inference; low; https://blog.google/products-and-platforms/products/search/gemini-3-search-ai-mode/; 2026-12-23]
+
+**Links.** One developer reported about 200 directory submissions across three products, giving about 30 live listings and 8 confirmed followed links, with no traffic effect reported. [E: fact; low; https://jqzdev.com/blog/free-backlink-directories-indie-launch; 2026-12-23] No dated evidence was found that embed widgets earn links for a small tool site, which bears on OPP-077. [E: unknown; low; search:embed widget backlinks small tool site case study]
+
+**Competitor changes.**
+- photoresizer.in's privacy policy (effective 2026-12-15) now says some tools send images to a server engine and hold them in memory. [E: fact; high; https://photoresizer.in/privacy-policy; 2026-12-23] SizeTune's no-upload design is a clearer difference against its closest rival than before. [E: inference; medium; https://photoresizer.in/privacy-policy; 2026-12-23]
+- photoresizer.in still offers exam presets, HEIC, Hindi, background removal and a print sheet, which SizeTune lacks. [E: fact; medium; https://photoresizer.in/; 2026-12-23]
+- docset.in lists compress-PDF-to-exact-KB and per-exam pages, and claims no uploads. [E: fact; medium; https://docset.in/; 2026-12-23]
+- imresizer now mentions an optional paid ad-free plan; its price was not found. [E: fact; medium; https://imresizer.com/; 2026-12-23]
+- image.pi7.org's paid plan is unchanged at Rs 49 a month or Rs 299 a year. [E: fact; medium; https://pro.pi7.org/plus; 2026-12-23]
+
+**New entrants (dates are launch-post dates).**
+
+| Name | What it is | Evidence |
+|---|---|---|
+| Compress Image Hub (Show HN 2026-12-14) | In-browser exact-KB compressor, HEIC to JPG, translated into many languages, exam presets | [E: fact; medium; https://compressimagehub.com/; 2026-12-23] |
+| OfflaneAI (Show HN 2026-12-04) | About 50 in-browser AI tools, including passport photo and background removal | [E: fact; medium; https://offlaneai.com/; 2026-12-23] |
+| Balgyeon PDF (Show HN 2026-12-21) | Korean and English PDF compressor: lossless, or turns pages into images | [E: fact; medium; https://pdf.balgyeon.kr/; 2026-12-23] |
+| FileCompressor.dev (post dated 2026-11-30) | In-browser compressor with a PDF target-size search | [E: fact; low; https://dev.to/_9f58d702d6d94745c2c6f0/building-a-zero-upload-file-compressor-in-webassembly-mozjpeg-oxipng-pdf-target-size-search--1p06; 2026-12-23] |
+
+**Open source: PDF compression (OPP-003, FEATURE-003).**
+- `@embedpdf/pdfium` 2.15.1 is MIT and exposes calls to read an image, load a replacement JPEG and save the PDF, so shrinking images with the existing canvas encoder looks possible without an AGPL library. Untested; the package is about 7.5 MB unpacked, and PDFium's own licence still needs checking. [E: inference; medium; https://unpkg.com/@embedpdf/pdfium@2.15.1/dist/vendor/functions.d.ts; 2026-12-23]
+- qpdf is a second candidate: with `--optimize-images` and `--jpeg-quality` it recompresses images, including ones already stored as JPEG, with possible extra quality loss. [E: fact; high; https://github.com/qpdf/qpdf/blob/main/manual/cli.rst; 2026-12-23] The documented options do not shrink pixel dimensions, so a KB target may still be missed. [E: inference; medium; https://github.com/qpdf/qpdf/blob/main/manual/cli.rst; 2026-12-23] A WASM build is maintained (`@neslinesli93/qpdf-wasm` 0.3.1, ISC, 2026-11-03). [E: fact; high; https://registry.npmjs.org/@neslinesli93/qpdf-wasm; 2026-12-23] `--jpeg-quality` arrived in qpdf 12.1.0, and that build bundles 12.2.0. [E: fact; medium; https://github.com/qpdf/qpdf/blob/main/manual/release-notes.rst; 2026-12-23] Neither candidate was run.
+- `@cantoo/pdf-lib` 2.11.1 (MIT, 2026-09-15) is a maintained fork of pdf-lib, whose 1.17.1 release SizeTune uses. [E: fact; high; https://registry.npmjs.org/@cantoo/pdf-lib; 2026-12-23]
+
+**Open source: HEIC (OPP-002).** Chrome and Firefox still do not decode HEIC natively; Safari 17 and later does. [E: fact; high; https://caniuse.com/heif; 2026-12-23] `@su-engineering/heic` (MIT, 0.3.0, 2026-11-06) uses the platform's own decoder where one exists, with an optional LGPL fallback, so without the fallback some users would still fail. [E: fact; high; https://github.com/su-engineering/heic-web/blob/master/docs/compatibility.md; 2026-12-23] No permissively licensed full decoder was found. [E: unknown; low; search:npm heic decode; permissive HEIC decoder]
+
+**User pain points.** The Reddit archive returned errors throughout, and a later retry failed too: no relevant posts were read, which is an outage and not a sign of low demand. [E: unknown; low; search:reddit archive for UPSC, SSC, immigration and software; photo upload, signature, compress pdf] In one Hacker News thread (May 2025), an author launching their own compressor said other shrink tools barely helped or enlarged a PDF, and a commenter said that new compressor left text blurry and unsearchable; the first claim is self-interested. [E: fact; low; https://news.ycombinator.com/item?id=43884344; 2026-12-23] Readable text after compression may matter as much as hitting the KB limit. [E: hypothesis; low; n/a]
+
+**What this changes.** The binding constraint is trust and indexing, not the number of tools. [E: inference; medium; https://www.seroundtable.com/google-crawled-discovered-currently-not-indexed-42507.html; 2026-12-23] Candidate directions, as listed before the opportunity pass below: print size and batch checking on `/check-image-size/` (print size since registered as OPP-088, Backlog); "without cropping" wording and small-size previews on the social resizers; a feasibility test of PDFium and qpdf for FEATURE-003.
+
+### Opportunity pass, 2026-12-23
+
+Three directions from the refresh above were examined. One was registered (OPP-088) and fell to Backlog in review, so nothing is proposed. Two are not new opportunities:
+
+- **"Without cropping" wording on `/instagram-image-resizer/`:** the tool already keeps the whole picture with bars or blur, and the page explains it. [E: fact; high; repo:src/pages/instagram-image-resizer.astro; 2026-12-23] Only the title and H1 wording is missing, which is the approved scope of OPP-075. FEATURE-043's suggested page list covers only the five KB-size and signature pages, while the Search Console queries point to the Instagram, LinkedIn and checker pages. [E: fact; high; repo:.product/features/FEATURE-043.md; 2026-12-23] The owner extended the list to those three pages on 2026-12-24 ("Yes, extend it").
+- **PDFium and qpdf feasibility test:** it falls under approved FEATURE-003, whose FR-5 builds the tool only if the two PDF guides show demand and a permissive library works. [E: fact; high; repo:.product/features/FEATURE-003.md; 2026-12-23] Both guides are still not indexed, so there is no demand reading yet. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-23]
+
 ## Registry
 
 | ID | Title | Status | Score | Confidence | Tier | Effort | Updated | Feature |
@@ -317,6 +380,7 @@ Widened pass: 12 candidates considered, 2 admitted (OPP-078, OPP-079), 10 droppe
 | OPP-085 | Home-page tool directory and search on /tools/ (builds on the existing hub, OPP-034) | Implemented | 65 | Low | Needs evidence | S | 2026-12-15 | FEATURE-072 |
 | OPP-086 | DPI checker and converter page (read DPI, set 200, 300 or 600 DPI in the saved file) | Implemented | 61 | Low | Needs evidence | S | 2026-12-15 | FEATURE-073 |
 | OPP-087 | WhatsApp profile picture preset (no official size published; needs an owner decision) | Rejected | 47 | Low | Backlog | S | 2026-12-13 | - |
+| OPP-088 | Print size in cm and inches on the image checker | Discovered | 47 | Low | Backlog | S | 2026-12-23 | - |
 
 ## Review Summary
 
@@ -332,6 +396,7 @@ Independent review by separate sub-agents (general-purpose agent following the i
 - Traffic-tools pass (2026-11-29, 20 new opportunities OPP-058 to OPP-077), review round 8 (PASS WITH CHANGES, 0 Critical, 5 High, 11 Medium, 4 Low), by a separate general-purpose agent following the independent-reviewer role, which re-fetched 27 sources and recomputed seven scores (all arithmetic matched). Applied: OPP-058 ad-category claim corrected and ratings lowered (67 to 61); OPP-074 kept as Discovered, not presented, and flagged as a reopen of deferred OPP-026 with the ClearTax claim lowered; OPP-073 Semrush figures corrected and item parked; OPP-071 scope cut because WiFi already exists in the built QR page; OPP-077 re-tagged as hypothesis, the framing-gate conflict recorded, and item parked; OPP-070 limited to local voices; OPP-067 cut to a meme maker and parked; OPP-068 cut to PDF to text and crop; OPP-072 and OPP-076 claims split or caveated; landscape licence, language and Ahrefs claims split to one source per tag; an acceptance gate and extra competitors added. Not re-reviewed after fixes (changes were corrections and scope cuts, no new opportunities; ratings changed on four items). Items the reviewer wanted merged (OPP-063 into 062, OPP-066 into 021, the calculator group as one decision) are kept as separate rows and presented as clusters.
 - pi7 gap pass (2026-12-13, OPP-080 to OPP-084), review round 10 (PASS WITH CHANGES, 0 Critical, 2 High, 3 Medium, 3 Low), by a separate general-purpose agent that re-fetched image.pi7.org. Applied: counts corrected, scores lowered, scope trimmed against OPP-001, 008, 018, 036, 065, batching and content rules added. Not applied: coverage map left as prose.
 - Widened pass (2026-12-07, OPP-078 and OPP-079), review round 9 (PASS WITH CHANGES, 0 Critical, 2 High, 5 Medium, 4 Low), by a separate general-purpose agent following the independent-reviewer role, which fetched 10 sources and re-computed both scores. Applied: Ahrefs claim narrowed and reply rates re-sourced, Raptive thresholds completed, TCF v2.3 and Switzerland claims dropped or flagged, favicon and IONOS sources split, OPP-078 gated on OPP-011 with its reason for surviving stated, weak tags lowered, Product Hunt and HEIC drop reasons reworded. Not applied: the reviewer ran no independent searches, so the missed-candidate check rests on reasoning.
+- Refresh and opportunity pass (2026-12-23, OPP-088), review round 11 (FAIL as first written: 1 Critical, 3 High, 3 Medium, 2 Low), by a separate general-purpose agent that re-fetched about 18 sources. Applied: a wrong claim that qpdf skips existing JPEGs corrected, page-best positions replaced with per-query positions, OPP-088 lowered from 55 to 47 and returned to Discovered, a missed competitor and source bias added. Round 12, same reviewer: PASS WITH CHANGES, 0 Critical, 0 High, 1 Medium, 4 Low, all applied.
 - Still open: no search volumes, rankings, RPM or real-user data exist for any opportunity; competitor no-upload claims were not network-tested; Reddit, Quora, VisaJourney and Stack Exchange were unreadable; codec and decoder licences need legal review. Net effect: no opportunity reaches Recommend. The review pushed every score down, and the honest overall state is that demand is unmeasured.
 
 ## Decision Log
@@ -1828,3 +1893,19 @@ Almost every pi7 tool already has a registry entry; the new gaps are OPP-080 to 
 - **Dependencies:** OPP-016, OPP-047.
 - **Ratings:** user_value=2,strategic_alignment=2,market_opportunity=3,competitive_differentiation=2,business_impact=2,implementation_feasibility=4
 - **Reviewer notes:** Independent review 2026-12-13 (PASS WITH CHANGES): prior owner decision and the test now cited; size claim removed; rescored 47.
+
+### OPP-088 — Print size in cm and inches on the image checker
+
+- **Category:** UX improvement
+- **Source direction:** internal product gap
+- **Problem:** People looking for a photo pixel or resolution checker already see `/check-image-size/` (photo pixel checker 14 impressions at average position 13.3, check photo resolution 5 at 20.4, 90 days to 2026-12-17). [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-23] The page reports pixels, KB, type and stored DPI, but not how large the picture is in centimetres or inches. [E: fact; high; repo:src/components/CheckerTool.tsx; 2026-12-23] Autocomplete for "photo resolution checker" suggests "photo size checker in cm", "in mm" and "in inches", which shows the wording exists, not how often it is searched. [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=photo%20resolution%20checker; 2026-12-23]
+- **Proposed solution:** Show the picture's print size in cm and inches on the existing checker, at 300, 200 and 150 DPI and at the file's own DPI when it stores one, with a plain note that the size depends on the DPI chosen. Reuse the existing `printSize` helper. No new URL. Batch checking is left out: only one surfaced competitor was seen with it, and no user request was found.
+- **Why it matters:** It answers a question the page's visitors plausibly have, on a page that already gets checker searches. [E: inference; low; ref:problem evidence above; 2026-12-23]
+- **Evidence:** Visitors can already get this result one click away: the DPI page shows print size at the stored DPI and at 200, 300, 600 or a custom DPI, and the checker links to it as a related tool. The gain is one less click, plus WebP, which the DPI page does not accept. [E: fact; high; repo:src/components/DpiTool.tsx; 2026-12-23] [E: fact; high; repo:src/data/tools.ts; 2026-12-23] Three surfaced checkers show print size: imagetoolsuite [E: fact; medium; https://imagetoolsuite.pages.dev/dpi-checker; 2026-12-23], imageonline.io [E: fact; high; https://imageonline.io/ppi-checker/; 2026-12-23] and imagedimensionchecker [E: fact; high; https://imagedimensionchecker.pages.dev/; 2026-12-23]. No user statement asking for this was found. [E: unknown; low; search:Reddit archive was down; no forum post found]
+- **Competitive context:** Catching up, not a differentiator. SizeTune's pass or fail against typed-in form rules remains the distinct part.
+- **Expected value:** Small. The two queries total 19 impressions in 90 days. The audit estimates 0.5 extra clicks per 90 days for the whole page if its queries reached the bottom of page one. [E: inference; low; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-23] Too small to measure in 4 to 6 weeks. Cheaper alternative: a link to the DPI page beside the checker's resolution row.
+- **Effort:** S — the calculation exists; needs a result row, copy, an FAQ entry and tests.
+- **Risks:** Overlap with the DPI page (OPP-086), so the two pages need clearly different jobs; visitors may take a print size as proof that a form will accept the photo; low traffic either way.
+- **Dependencies:** None. OPP-015 and OPP-086 are implemented.
+- **Ratings:** user_value=2, strategic_alignment=3, market_opportunity=2, competitive_differentiation=2, business_impact=1, implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-12-23 (round 11, FAIL as first written): user_value lowered 3 to 2 and business_impact 2 to 1, score 55 to 47 (Backlog); positions corrected and the existing DPI-page result stated. Kept as Discovered, not proposed.
