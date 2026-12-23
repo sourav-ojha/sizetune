@@ -13,13 +13,14 @@ export const TRANSITIONS = {
   ci_failed: ['fixing', 'blocked', 'awaiting_human'], // awaiting_human: the convergence stop only (deliver hold --kind no_progress)
   verify_failed: ['fixing', 'blocked', 'awaiting_human'], // awaiting_human: the convergence stop only
   fixing: ['pr_open', 'blocked', 'awaiting_human'], // awaiting_human: a budget hold only
-  ci_passed: ['merged', 'verified', 'verify_failed', 'pr_open', 'fixing', 'awaiting_human', 'blocked'], // awaiting_human: also a verification budget hold (U48)
-  verified: ['merged', 'pr_open', 'awaiting_human', 'blocked'],
-  awaiting_human: ['merged', 'skipped', 'pr_open', 'building', 'fixing', 'ci_passed'], // building/fixing/ci_passed: deliver unhold after a budget hold
-  blocked: ['skipped', 'pr_open', 'merged'], // pr_open: deliver retry after a hand fix; merged: a person merged its PR
+  ci_passed: ['merged', 'queued', 'verified', 'verify_failed', 'pr_open', 'fixing', 'awaiting_human', 'blocked'], // awaiting_human: also a verification budget hold (U48)
+  verified: ['merged', 'queued', 'pr_open', 'awaiting_human', 'blocked'],
+  awaiting_human: ['merged', 'queued', 'skipped', 'pr_open', 'building', 'fixing', 'ci_passed'], // building/fixing/ci_passed: deliver unhold after a budget hold
+  blocked: ['skipped', 'pr_open', 'merged', 'queued'], // pr_open: deliver retry after a hand fix; merged: a person merged its PR; queued: it merged PR 1 of a several-PR feature
   merged: [],
   skipped: ['queued'], // queued: only revive() uses it, for a dependent skipped because a dependency died
 };
+// queued from ci_passed/verified/awaiting_human/blocked: only advancePart() uses it, when a PR of a several-PR feature (parts_total > 1) merged and more remain.
 export const ACTIVE = ['building', 'built', 'pr_open', 'ci_passed', 'ci_failed', 'fixing', 'verified', 'verify_failed'];
 export const FAILED = ['blocked'];
 
@@ -79,18 +80,22 @@ export function discover(dir) {
 
 // Ready specs, ordered so a feature comes after the ones it depends on (ties: id order).
 // A dependency must be in the queue, or already implemented; anything else is an error the user should see before the run starts.
-export function buildQueue(specs, { only, limit } = {}) {
+export function buildQueue(specs, { only, limit, plan } = {}) {
   const byId = new Map(specs.map((s) => [s.id, s]));
   if (only?.length) for (const id of only) if (!byId.has(id)) throw new Error(`--only names ${id}, which is not in the features directory`);
   let pick = specs.filter((s) => s.status === 'ready' && s.delivery !== 'complete' && (!only?.length || only.includes(s.id)));
   const inQueue = new Set(pick.map((s) => s.id));
+  // A build plan adds dependencies the approved specs do not carry (the spec files stay as approved). A plan dependency is held to the same rule.
+  const fromPlan = new Map();
+  if (plan) pick = pick.map((s) => { const x = (plan.features.get(s.id)?.depends_on ?? []).filter((d) => !s.deps.includes(d)); if (!x.length) return s; fromPlan.set(s.id, new Set(x)); return { ...s, deps: [...s.deps, ...x] }; });
   for (const s of pick) {
     for (const d of s.deps) {
       if (!FEATURE_ID.test(d)) throw new Error(`${s.id}: depends_on has invalid id "${d}"`);
       const dep = byId.get(d);
-      if (!inQueue.has(d) && !(dep && (dep.status === 'implemented' || dep.status === 'validated'))) throw new Error(`${s.id} depends on ${d}, which is neither in this queue nor implemented`);
+      if (!inQueue.has(d) && !(dep && (dep.status === 'implemented' || dep.status === 'validated'))) throw new Error(`${s.id} depends on ${d}${fromPlan.get(s.id)?.has(d) ? ' (the build plan\'s depends_on)' : ''}, which is neither in this queue nor implemented`);
     }
   }
+  const cur = new Map(pick.map((s) => [s.id, s])); // the copies with the plan's dependencies, not the specs they came from
   const ordered = [];
   const seen = new Set();
   const visiting = new Set();
@@ -98,16 +103,39 @@ export function buildQueue(specs, { only, limit } = {}) {
     if (seen.has(s.id)) return;
     if (visiting.has(s.id)) throw new Error(`dependency cycle through ${s.id}`);
     visiting.add(s.id);
-    for (const d of s.deps) if (inQueue.has(d)) visit(byId.get(d));
+    for (const d of s.deps) if (inQueue.has(d)) visit(cur.get(d));
     visiting.delete(s.id);
     seen.add(s.id);
     ordered.push(s);
   };
   for (const s of pick) visit(s);
-  pick = ordered;
+  pick = plan?.order.length ? byPlanOrder(ordered, plan.order, inQueue) : ordered;
   if (limit && pick.length > limit) pick = pick.slice(0, limit);
   const keep = new Set(pick.map((s) => s.id));
-  return pick.map((s) => ({ id: s.id, file: s.file, title: s.title, deps: s.deps.filter((d) => keep.has(d) || !inQueue.has(d)), state: 'queued', fix_rounds: 0, history: [] }));
+  return pick.map((s) => {
+    const pf = plan?.features.get(s.id);
+    return { id: s.id, file: s.file, title: s.title, deps: s.deps.filter((d) => keep.has(d) || !inQueue.has(d)), state: 'queued', fix_rounds: 0, history: [], ...(pf?.hold ? { plan_hold: pf.hold } : {}), ...(pf?.note ? { plan_note: pf.note } : {}), ...(pf?.prs > 1 ? { parts_total: pf.prs, part: 1, ...(pf.parts.length ? { part_scopes: pf.parts } : {}) } : {}) };
+  });
+}
+
+// The plan's order is a priority, not a promise: a feature never comes before a dependency still in the queue, and a feature the plan
+// ranks high pulls the dependencies it needs up with it. Of the features whose dependencies are placed, the best ranked goes next;
+// features the plan does not list follow, in their old dependency order.
+function byPlanOrder(ordered, order, inQueue) {
+  const rank = new Map(order.map((id, i) => [id, i]));
+  const base = new Map(ordered.map((s, i) => [s.id, i]));
+  const eff = new Map(ordered.map((s) => [s.id, rank.has(s.id) ? rank.get(s.id) : order.length + base.get(s.id)]));
+  for (let moved = true; moved;) { moved = false; for (const s of ordered) for (const d of s.deps) if (inQueue.has(d) && eff.get(d) > eff.get(s.id)) { eff.set(d, eff.get(s.id)); moved = true; } }
+  const left = [...ordered].sort((a, b) => eff.get(a.id) - eff.get(b.id) || base.get(a.id) - base.get(b.id));
+  const out = [];
+  const done = new Set();
+  while (left.length) {
+    const i = left.findIndex((s) => s.deps.every((d) => done.has(d) || !inQueue.has(d)));
+    if (i < 0) throw new Error(`dependency cycle through ${left[0].id}`); // buildQueue already rejected cycles; this keeps a bug from looping
+    const [s] = left.splice(i, 1);
+    out.push(s); done.add(s.id);
+  }
+  return out;
 }
 
 // Next feature to work on, never built on a missing base. A feature whose dependency is blocked or skipped is skipped with the
@@ -118,6 +146,9 @@ export function pickNext(q) {
   revive(q);
   const active = q.features.find((f) => ACTIVE.includes(f.state));
   if (active) return { item: active, resume: true };
+  // A several-PR feature whose earlier PR merged goes before anything else: its next PR builds on what just merged.
+  const nextPart = q.features.find((f) => f.state === 'queued' && (f.part || 1) > 1);
+  if (nextPart) return { item: nextPart, resume: false };
   for (const f of q.features) {
     if (f.state !== 'queued') continue;
     const unmerged = f.deps.map((d) => q.features.find((x) => x.id === d)).filter((d) => d && d.state !== 'merged');
@@ -177,7 +208,7 @@ export function runStop(q) {
   for (const f of [...q.features].reverse()) {
     // A convergence hold (Phase 4) is a failure too: a fix loop that repeated itself; any other hold waits for a person and ends the streak.
     if (f.state === 'blocked' || (f.state === 'awaiting_human' && f.hold_kind === 'no_progress')) streak++;
-    else if (f.state === 'merged' || f.state === 'awaiting_human') break;
+    else if (f.state === 'merged' || f.state === 'awaiting_human' || f.parts_done?.length) break; // a several-PR feature with a PR in is progress
   }
   if (streak >= q.max_failures) return `circuit breaker: ${streak} features blocked or held without progress in a row`;
   return null;
