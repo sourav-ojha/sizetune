@@ -5,6 +5,7 @@ import RelatedTools from './RelatedTools.astro';
 import ImageTool from './ImageTool.tsx';
 import Hero from './Hero.astro';
 import Prose from './Prose.astro';
+import KbExample from './KbExample.astro';
 import { webApplicationLd } from '../pages/_seo';
 import { SIZE_LADDER, neighbours } from '../data/sizeLadder';
 import { TOOLS, nextTools } from '../data/tools';
@@ -25,6 +26,8 @@ const near = neighbours(page.slug).map((href) => ({ href, label: TOOLS.find((t) 
       file under {page.label}. The advice below is useful with any other editor as well.
     </p>
   </noscript>
+
+  <KbExample kb={page.maxKb} path={path} />
 
   <Prose>
     {page.sections.map((s) => (

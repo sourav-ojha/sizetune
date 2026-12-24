@@ -1,0 +1,17 @@
+---
+// One real output file of the tool, with the numbers measured on it. The picture IS the file described, so a reader can open it and check.
+import type { Measured } from '../data/examples';
+import { shownKb } from '../data/examples';
+interface Props { file: string; m: Pick<Measured, 'bytes' | 'width' | 'height'>; alt: string; title: string; note: string }
+const { file, m, alt, title, note } = Astro.props;
+---
+<figure class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white" data-testid="example">
+  <a href={file} class="flex flex-1 items-center justify-center bg-slate-100 p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-700">
+    <img src={file} width={m.width} height={m.height} alt={alt} loading="lazy" decoding="async" class="h-auto max-h-96 w-auto max-w-full" />
+  </a>
+  <figcaption class="p-4 text-[0.9375rem] leading-relaxed text-slate-700">
+    <strong class="block text-slate-950">{title}</strong>
+    <span class="block font-medium text-teal-900">{shownKb(m.bytes)} KB, {m.width} × {m.height} pixels</span>
+    <span class="mt-1 block">{note}</span>
+  </figcaption>
+</figure>

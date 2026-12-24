@@ -1,0 +1,354 @@
+{
+ "chrome": "159.0.8154.113",
+ "subjects": {
+  "portrait": {
+   "source": {
+    "bytes": 2885142,
+    "width": 2400,
+    "height": 3000
+   },
+   "limits": {
+    "10": {
+     "bytes": 9935,
+     "width": 305,
+     "height": 382,
+     "quality": 60,
+     "status": "ok",
+     "file": "/examples/portrait-10kb.jpg"
+    },
+    "15": {
+     "bytes": 14982,
+     "width": 401,
+     "height": 501,
+     "quality": 60,
+     "status": "ok",
+     "file": "/examples/portrait-15kb.jpg"
+    },
+    "20": {
+     "bytes": 19256,
+     "width": 480,
+     "height": 600,
+     "quality": 60,
+     "status": "ok",
+     "file": "/examples/portrait-20kb.jpg"
+    },
+    "25": {
+     "bytes": 24233,
+     "width": 562,
+     "height": 703,
+     "quality": 60,
+     "status": "ok",
+     "file": "/examples/portrait-25kb.jpg"
+    },
+    "30": {
+     "bytes": 29556,
+     "width": 643,
+     "height": 804,
+     "quality": 60,
+     "status": "ok",
+     "file": "/examples/portrait-30kb.jpg"
+    },
+    "40": {
+     "bytes": 39106,
+     "width": 779,
+     "height": 973,
+     "quality": 60,
+     "status": "ok",
+     "file": "/examples/portrait-40kb.jpg"
+    },
+    "50": {
+     "bytes": 48952,
+     "width": 904,
+     "height": 1130,
+     "quality": 60,
+     "status": "ok",
+     "file": "/examples/portrait-50kb.jpg"
+    },
+    "100": {
+     "bytes": 98559,
+     "width": 1436,
+     "height": 1795,
+     "quality": 60,
+     "status": "ok",
+     "file": "/examples/portrait-100kb.jpg"
+    },
+    "200": {
+     "bytes": 198698,
+     "width": 2400,
+     "height": 3000,
+     "quality": 51,
+     "status": "ok"
+    },
+    "1000": {
+     "bytes": 986492,
+     "width": 2400,
+     "height": 3000,
+     "quality": 90,
+     "status": "ok"
+    },
+    "2000": {
+     "bytes": 1759245,
+     "width": 2400,
+     "height": 3000,
+     "quality": 95,
+     "status": "ok"
+    }
+   },
+   "formats": {
+    "jpeg": {
+     "bytes": 40024,
+     "width": 600,
+     "height": 750,
+     "quality": 80,
+     "status": "ok"
+    },
+    "webp": {
+     "bytes": 22668,
+     "width": 600,
+     "height": 750,
+     "quality": 80,
+     "status": "ok"
+    },
+    "png": {
+     "bytes": 672664,
+     "width": 600,
+     "height": 750,
+     "quality": null,
+     "status": "ok"
+    }
+   },
+   "qualities": {
+    "30": {
+     "bytes": 18020,
+     "width": 600,
+     "height": 750,
+     "quality": 30,
+     "status": "ok"
+    },
+    "40": {
+     "bytes": 21253,
+     "width": 600,
+     "height": 750,
+     "quality": 40,
+     "status": "ok"
+    },
+    "50": {
+     "bytes": 24209,
+     "width": 600,
+     "height": 750,
+     "quality": 50,
+     "status": "ok"
+    },
+    "60": {
+     "bytes": 27511,
+     "width": 600,
+     "height": 750,
+     "quality": 60,
+     "status": "ok"
+    },
+    "70": {
+     "bytes": 32351,
+     "width": 600,
+     "height": 750,
+     "quality": 70,
+     "status": "ok"
+    },
+    "80": {
+     "bytes": 40024,
+     "width": 600,
+     "height": 750,
+     "quality": 80,
+     "status": "ok"
+    },
+    "90": {
+     "bytes": 59611,
+     "width": 600,
+     "height": 750,
+     "quality": 90,
+     "status": "ok"
+    }
+   },
+   "cropped20": {
+    "crop": {
+     "x": 480,
+     "y": 120,
+     "width": 1440,
+     "height": 2100
+    },
+    "bytes": 19666,
+    "width": 420,
+    "height": 612,
+    "quality": 60,
+    "status": "ok"
+   }
+  },
+  "page": {
+   "source": {
+    "bytes": 4253355,
+    "width": 2480,
+    "height": 3508
+   },
+   "limits": {
+    "10": {
+     "bytes": 9442,
+     "width": 230,
+     "height": 325,
+     "quality": 60,
+     "status": "ok",
+     "file": "/examples/page-10kb.jpg"
+    },
+    "15": {
+     "bytes": 14496,
+     "width": 296,
+     "height": 419,
+     "quality": 60,
+     "status": "ok",
+     "file": "/examples/page-15kb.jpg"
+    },
+    "20": {
+     "bytes": 19323,
+     "width": 337,
+     "height": 477,
+     "quality": 60,
+     "status": "ok",
+     "file": "/examples/page-20kb.jpg"
+    },
+    "25": {
+     "bytes": 24707,
+     "width": 388,
+     "height": 549,
+     "quality": 60,
+     "status": "ok",
+     "file": "/examples/page-25kb.jpg"
+    },
+    "30": {
+     "bytes": 29041,
+     "width": 429,
+     "height": 607,
+     "quality": 60,
+     "status": "ok",
+     "file": "/examples/page-30kb.jpg"
+    },
+    "40": {
+     "bytes": 39923,
+     "width": 502,
+     "height": 710,
+     "quality": 60,
+     "status": "ok",
+     "file": "/examples/page-40kb.jpg"
+    },
+    "50": {
+     "bytes": 48901,
+     "width": 602,
+     "height": 851,
+     "quality": 60,
+     "status": "ok",
+     "file": "/examples/page-50kb.jpg"
+    },
+    "100": {
+     "bytes": 99052,
+     "width": 906,
+     "height": 1281,
+     "quality": 60,
+     "status": "ok",
+     "file": "/examples/page-100kb.jpg"
+    },
+    "200": {
+     "bytes": 191599,
+     "width": 1424,
+     "height": 2014,
+     "quality": 60,
+     "status": "ok"
+    },
+    "1000": {
+     "bytes": 983512,
+     "width": 2480,
+     "height": 3508,
+     "quality": 79,
+     "status": "ok"
+    },
+    "2000": {
+     "bytes": 1931745,
+     "width": 2480,
+     "height": 3508,
+     "quality": 91,
+     "status": "ok"
+    }
+   },
+   "formats": {
+    "jpeg": {
+     "bytes": 62814,
+     "width": 600,
+     "height": 849,
+     "quality": 80,
+     "status": "ok"
+    },
+    "webp": {
+     "bytes": 39362,
+     "width": 600,
+     "height": 849,
+     "quality": 80,
+     "status": "ok"
+    },
+    "png": {
+     "bytes": 727650,
+     "width": 600,
+     "height": 849,
+     "quality": null,
+     "status": "ok"
+    }
+   },
+   "qualities": {
+    "30": {
+     "bytes": 32614,
+     "width": 600,
+     "height": 849,
+     "quality": 30,
+     "status": "ok"
+    },
+    "40": {
+     "bytes": 37469,
+     "width": 600,
+     "height": 849,
+     "quality": 40,
+     "status": "ok"
+    },
+    "50": {
+     "bytes": 41762,
+     "width": 600,
+     "height": 849,
+     "quality": 50,
+     "status": "ok"
+    },
+    "60": {
+     "bytes": 46536,
+     "width": 600,
+     "height": 849,
+     "quality": 60,
+     "status": "ok"
+    },
+    "70": {
+     "bytes": 52828,
+     "width": 600,
+     "height": 849,
+     "quality": 70,
+     "status": "ok"
+    },
+    "80": {
+     "bytes": 62814,
+     "width": 600,
+     "height": 849,
+     "quality": 80,
+     "status": "ok"
+    },
+    "90": {
+     "bytes": 88344,
+     "width": 600,
+     "height": 849,
+     "quality": 90,
+     "status": "ok"
+    }
+   }
+  }
+ }
+}

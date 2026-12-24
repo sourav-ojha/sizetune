@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { sourceFor } from '../src/config/seo-build.mjs';
+import { sourceFor, sourcesFor } from '../src/config/seo-build.mjs';
 
 describe('seo-build', () => {
   it('maps site paths to their source files', () => {
@@ -9,6 +9,14 @@ describe('seo-build', () => {
     expect(sourceFor('/guides/')).toBe('src/pages/guides/index.astro');
     expect(sourceFor('/guides/social-image-sizes/')).toBe('src/content/guides/social-image-sizes.mdx');
     expect(sourceFor('/nope/')).toBeUndefined();
+  });
+  it('counts the file that holds the copy when the page file only names a template', () => {
+    expect(sourcesFor('/resize-image-to-10kb/')).toEqual(['src/pages/resize-image-to-10kb.astro', 'src/data/sizeLadder.ts', 'src/data/examples.ts']);
+    expect(sourcesFor('/png-to-jpeg/')).toContain('src/data/converterPages.ts');
+    expect(sourcesFor('/resize-image-to-20kb/')).toEqual(['src/pages/resize-image-to-20kb.astro', 'src/data/examples.ts']);
+    expect(sourcesFor('/privacy/')).toEqual(['src/pages/privacy.astro']);
+    expect(sourcesFor('/nope/')).toEqual([]);
+    for (const f of fs.readdirSync('src/pages').filter((x) => x.endsWith('.astro'))) for (const s of sourcesFor(`/${f.replace('.astro', '')}/`)) expect(fs.existsSync(s), s).toBe(true);
   });
   it('astro config wires a 301 slash redirect and a lastmod serializer', () => {
     const cfg = fs.readFileSync('astro.config.mjs', 'utf8');

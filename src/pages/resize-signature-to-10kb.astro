@@ -5,6 +5,7 @@ import RelatedTools from '../components/RelatedTools.astro';
 import SignatureTool from '../components/SignatureTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
+import SignatureExample from '../components/SignatureExample.astro';
 import { webApplicationLd } from './_seo';
 const title = 'Resize Signature to 10 KB for Online Forms | SizeTune';
 const description =
@@ -21,6 +22,8 @@ const jsonLd = webApplicationLd('SizeTune: resize signature to 10 KB', '/resize-
       reload to continue. The advice below on reaching 10 KB works without it.
     </p>
   </noscript>
+
+  <SignatureExample kb={10} />
 
   <Prose>
     <p lang="hi-Latn">

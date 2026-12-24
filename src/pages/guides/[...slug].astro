@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import GuideLink from '../../components/GuideLink.astro';
 import { authorLd, publisherLd } from '../_seo';
+import og from '../../data/og.json';
 import { adsConfig, AD_MIN_WORDS } from '../../config/ads.mjs';
 export async function getStaticPaths() {
   const guides = await getCollection('guides');
@@ -19,6 +20,7 @@ const published: Record<string, string> = {
   'reduce-pdf-to-100kb': '2026-11-17',
   'reduce-pdf-to-200kb': '2026-11-17',
   'icon-sizes-and-sources': '2026-11-17',
+  'reduce-image-size-in-kb': '2026-12-25',
 };
 const modified = g.data.updated.toISOString().slice(0, 10);
 const minutes = Math.max(1, Math.round((g.body ?? '').split(/\s+/).length / 220));
@@ -34,6 +36,7 @@ const jsonLd = {
   datePublished: published[g.id] ?? modified,
   dateModified: modified,
   mainEntityOfPage: new URL(path, Astro.site).href,
+  image: new URL((og as Record<string, { file: string }>)[path]?.file ?? '/og-default.png', Astro.site).href,
   author: authorLd,
   publisher: publisherLd,
   inLanguage: 'en',

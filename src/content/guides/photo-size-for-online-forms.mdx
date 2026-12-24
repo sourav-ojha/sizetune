@@ -4,6 +4,8 @@ description: "What a photo size limit in KB means, how pixels and file formats a
 updated: 2026-12-25
 ---
 import GuideLink from '../../components/GuideLink.astro';
+import ExampleFigure from '../../components/ExampleFigure.astro';
+import { at } from '../../data/examples';
 import { UPSC, UPSC_SOURCE } from '../../data/upsc';
 
 Upload forms often say something short such as "photo, JPEG, maximum 50 KB". That one line hides three separate ideas: how many pixels the picture has, how many bytes the file takes up, and which format stores it. People who mix these up end up with rejected uploads and blurry pictures. This guide separates them, explains why phone photos and screenshots are so large, and shows how to meet a limit with as little loss as possible.
@@ -64,6 +66,15 @@ Order matters. A sensible sequence is:
 5. **Compare on screen.** Look at the face or the text at full size. If it is blotchy, go back to step 3 and use fewer pixels with a higher quality instead.
 
 Smoother pictures compress better. A plain background, even light and a steady camera reduce the amount of detail the encoder has to store, and this often helps more than turning the quality down further.
+
+Here is what a 50 KB limit does to two very different originals. Both files came out of the SizeTune resizer with nothing but the limit set.
+
+<div class="grid gap-4 sm:grid-cols-2">
+  <ExampleFigure file={at('portrait', 50).file} m={at('portrait', 50)} title="A portrait under 50 KB" note="Plenty of pixels are left, because a face on a plain backdrop is easy to store." alt="Computer-made portrait on a grey backdrop, still sharp under 50 KB" />
+  <ExampleFigure file={at('page', 50).file} m={at('page', 50)} title="A full page under 50 KB" note="The same budget leaves far fewer pixels, because every printed letter is a hard edge." alt="Sample page of print under 50 KB, readable at full size" />
+</div>
+
+For the same comparison at every limit from 10 KB to 2 MB, see [how to reduce image size without losing quality](/guides/reduce-image-size-in-kb/).
 
 ## What a tool can and cannot do
 

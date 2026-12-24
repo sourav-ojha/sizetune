@@ -1,6 +1,6 @@
 // Build-time SEO helpers used by astro.config.mjs (no runtime code ships to the browser).
 import { execFileSync } from 'node:child_process';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const git = (args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -23,13 +23,31 @@ export function sourceFor(pathname) {
   return candidates.find((c) => existsSync(c));
 }
 
-/** Date (YYYY-MM-DD) of the last commit that touched the page's source file; undefined when unknown. A shallow clone cannot know it, so no date is better than a wrong one. */
+/** Page components whose copy lives in a data file. A page that uses one changes when that file does. */
+const COPY_IN = {
+  SizeLadderPage: ['src/data/sizeLadder.ts', 'src/data/examples.ts'],
+  ConverterPage: ['src/data/converterPages.ts'],
+  DimensionPage: ['src/data/dimensionPages.ts'],
+  EffectPage: ['src/data/effectPages.ts'],
+  KbExample: ['src/data/examples.ts'],
+  SignatureExample: ['src/data/examples.ts'],
+};
+
+/** Every file whose change is a change of the page's own content, the page file first. */
+export function sourcesFor(pathname) {
+  const file = sourceFor(pathname);
+  if (!file) return [];
+  const src = readFileSync(file, 'utf8');
+  return [...new Set([file, ...Object.entries(COPY_IN).filter(([name]) => src.includes(`<${name}`)).flatMap(([, files]) => files)])];
+}
+
+/** Date (YYYY-MM-DD) of the last commit that touched the page's own content; undefined when unknown. A shallow clone cannot know it, so no date is better than a wrong one. */
 export function lastmodFor(pathname) {
   if (isShallow()) return undefined;
-  const file = sourceFor(pathname);
-  if (!file) return undefined;
+  const files = sourcesFor(pathname);
+  if (!files.length) return undefined;
   try {
-    const d = git(['log', '-1', '--format=%cs', '--', file]);
+    const d = git(['log', '-1', '--format=%cs', '--', ...files]);
     return d || undefined;
   } catch { return undefined; }
 }

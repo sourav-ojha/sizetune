@@ -5,6 +5,7 @@ import RelatedTools from '../components/RelatedTools.astro';
 import ImageTool from '../components/ImageTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
+import KbExample from '../components/KbExample.astro';
 import { webApplicationLd } from './_seo';
 const title = 'Compress Image to 50 KB: Photo or Scan | SizeTune';
 const description =
@@ -21,6 +22,8 @@ const jsonLd = webApplicationLd('SizeTune: resize or compress image to 50 KB', '
       file under 50 KB. The advice below on what fits in 50 KB is useful with any other editor as well.
     </p>
   </noscript>
+
+  <KbExample kb={50} path="/resize-image-to-50kb/" />
 
   <Prose>
     <p lang="hi-Latn">

@@ -1,0 +1,19 @@
+---
+// The portrait at one pixel size and seven JPEG quality settings. Numbers: src/data/examples.json.
+import { SUBJECTS, shownKb } from '../data/examples';
+const rows = Object.entries(SUBJECTS.portrait.qualities).map(([q, m]) => ({ q: Number(q), bytes: m.bytes })).sort((a, b) => b.q - a.q);
+const top = rows[0].bytes;
+const { width, height } = Object.values(SUBJECTS.portrait.qualities)[0];
+const th = 'px-4 py-3 font-semibold text-slate-950', td = 'px-4 py-2.5 tabular-nums';
+---
+<div tabindex="0" role="region" aria-label="File size at each JPEG quality" class="overflow-x-auto rounded-2xl border border-slate-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700" data-testid="quality-table">
+  <table class="w-full border-collapse text-left text-[0.9375rem]">
+    <caption class="sr-only">Size of the same {width} by {height} pixel portrait at seven JPEG quality settings</caption>
+    <thead><tr class="bg-slate-100"><th scope="col" class={th}>JPEG quality</th><th scope="col" class={th}>File size</th><th scope="col" class={th}>Compared with quality {rows[0].q}</th></tr></thead>
+    <tbody>
+      {rows.map((r, i) => (
+        <tr class="border-t border-slate-200"><th scope="row" class={`${td} font-medium`}>{r.q}</th><td class={td}>{shownKb(r.bytes)} KB</td><td class={td}>{i === 0 ? 'the starting point' : `${Math.round((1 - r.bytes / top) * 100)}% smaller`}</td></tr>
+      ))}
+    </tbody>
+  </table>
+</div>

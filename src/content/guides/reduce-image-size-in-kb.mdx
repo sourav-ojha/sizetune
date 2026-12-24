@@ -1,0 +1,96 @@
+---
+title: "Reduce Image Size in KB Without Losing Quality"
+description: "How to make a photo or scan smaller in KB while it still looks good, with measured examples from 10 KB to 2 MB and the order of steps that costs least."
+updated: 2026-12-25
+---
+import ExampleFigure from '../../components/ExampleFigure.astro';
+import LimitTable from '../../components/LimitTable.astro';
+import QualityTable from '../../components/QualityTable.astro';
+import { SUBJECTS, at, shownKb } from '../../data/examples';
+
+export const portrait = SUBJECTS.portrait;
+export const cut = portrait.cropped20;
+export const faceGain = (cut.width / cut.crop.width) / (at('portrait', 20).width / portrait.source.width);
+export const fmt = portrait.formats;
+
+You can nearly always make a photo much smaller in KB without a difference you would notice. You cannot make it smaller without any loss at all, unless the file was wasteful to begin with. The useful question is where the loss goes. This guide shows, with files we made and measured, how to put it where nobody looks.
+
+## The short version
+
+1. Start from the original photo, not a copy that came through a chat app.
+2. Crop away everything the form or page does not need.
+3. Save photographs as JPEG, or as WebP if the place you send it to accepts WebP.
+4. Reduce the pixel size before you push the quality down.
+5. Stop as soon as the file fits. Going further only costs detail.
+
+If you have a limit to meet, the [image resizer](/) does steps 3 to 5 for you: type the number of KB and it searches for the best picture that fits.
+
+## What a KB limit leaves you
+
+We made two test pictures and ran both through SizeTune at every limit we have a page for. The portrait began at {portrait.source.width} × {portrait.source.height} pixels and the A4 scan at {SUBJECTS.page.source.width} × {SUBJECTS.page.source.height}. The table shows how many pixels were left.
+
+<LimitTable />
+
+Two things stand out. The portrait keeps more pixels than the scan at every small limit, because smooth skin and a plain backdrop are cheap to store while sharp black letters are expensive. And from 1 MB up nothing is resized at all, so there is no reason to shrink a picture yourself for a limit that large.
+
+These are results for two pictures, not a rule. A face in front of a hedge will end up with fewer pixels than ours.
+
+## See it at 20 KB and at 100 KB
+
+These are the real output files. Select one to open it at full size.
+
+<div class="grid gap-4 sm:grid-cols-2">
+  <ExampleFigure file={at('portrait', 20).file} m={at('portrait', 20)} title="Portrait at 20 KB" note="Fine for a form. The hair has softened, the face has not." alt="Computer-made portrait compressed to 20 KB: the face is clear and the hair slightly soft" />
+  <ExampleFigure file={at('portrait', 100).file} m={at('portrait', 100)} title="Portrait at 100 KB" note="Three times as wide, with single hairs and stitches visible." alt="The same portrait compressed to 100 KB, with sharp hair and fabric" />
+  <ExampleFigure file={at('page', 20).file} m={at('page', 20)} title="A4 scan at 20 KB" note="The table can be read, the small notes cannot." alt="Sample page compressed to 20 KB, with the smallest paragraph unreadable" />
+  <ExampleFigure file={at('page', 100).file} m={at('page', 100)} title="A4 scan at 100 KB" note="Every line can be read, including the notes." alt="The same sample page compressed to 100 KB, with all text readable" />
+</div>
+
+## Why quality 60 is often enough
+
+JPEG quality is a setting from 1 to 100. The steps are not even: the top of the scale costs a great deal and shows very little. Here is the same portrait, always {fmt.jpeg.width} × {fmt.jpeg.height} pixels, saved at seven settings.
+
+<QualityTable />
+
+Dropping from 90 to 60 removed more than half of the file. Dropping from 60 to 30 saved far less, and that is the range where skin turns blotchy and letters grow a grey fringe. So below about 60 it is usually better to give up pixels than quality. That is also how SizeTune behaves when you leave the settings alone: it lowers the quality to about 60 and then starts to shrink the picture. If your form fixes the width and height, type them in and the quality carries the whole load instead.
+
+## Crop first: the step people skip
+
+Every part of the picture shares the same budget. We took the portrait to 20 KB twice, once whole and once cropped to the head. In the cropped file the face was {Math.round((faceGain - 1) * 100)} percent wider in pixels, about {(faceGain ** 2).toFixed(1)} times the detail on the face, for the same 20 KB.
+
+Your phone's own photo editor is enough for this. For a scan, cut off the desk around the page. For a signature, use the [signature resizer](/resize-signature/), which finds the ink and trims to it.
+
+## Pick the right format
+
+The same portrait at {fmt.jpeg.width} × {fmt.jpeg.height} pixels came out at {shownKb(fmt.png.bytes)} KB as PNG, {shownKb(fmt.jpeg.bytes)} KB as JPEG at quality 80 and {shownKb(fmt.webp.bytes)} KB as WebP at its own quality 80. The two quality scales are not the same, so read that as a rough comparison.
+
+- **JPEG** for photos and most form uploads. It is accepted almost everywhere.
+- **WebP** for a website, or any place that says it takes WebP. Many forms do not. Google's own study of [WebP compression](https://developers.google.com/speed/webp/docs/webp_study) compares it with JPEG at equal quality.
+- **PNG** for logos, screenshots and drawings with flat colour. It stores every pixel exactly, which is why it is so heavy for a photo. If you have a photo saved as PNG, [converting PNG to JPG](/png-to-jpg/) may be the only step you need.
+
+## Things that do not help
+
+- **Changing the DPI.** DPI is a label for printers. It does not change the pixels or the KB. The [DPI tool](/image-dpi-checker-converter/) is for forms that check the label itself.
+- **Renaming the file.** Turning photo.png into photo.jpg by hand changes the name and nothing else.
+- **Compressing twice.** Each JPEG save throws away a little more. Go back to the original and compress once, straight to the size you need.
+- **Zipping a JPEG.** The data is already compressed, so the ZIP is about the same size, and a form will not open it.
+
+## Check before you send
+
+Open the new file at full size, not as a thumbnail. In a portrait look at the eyes and the hairline. In a document read the smallest line. If either fails, crop tighter, or see whether the form allows a larger limit. The [image checker](/check-image-size/) shows a file's KB, pixels and format in one place.
+
+If your form names both a smallest and a largest size, or you are unsure what its numbers mean, read [photo size for online forms](/guides/photo-size-for-online-forms/).
+
+## How we made these examples
+
+Both pictures were made by a script, so no real person or document appears here. They were saved as large JPEG files, like a phone or scanner would, and processed in Chrome with the same code that runs on this site. Other browsers use their own JPEG encoders, so your numbers will differ a little.
+
+## Frequently asked questions
+
+**Can I reduce the KB without changing the pixels?** Yes, down to a point. Type the width and height you want to keep and only the quality is lowered. If the limit is too small for that many pixels, the tool tells you instead of hiding it.
+
+**Why did my picture get fewer pixels when I only asked for fewer KB?** Because past a certain quality, extra compression does more visible harm than a smaller picture does.
+
+**How do I make a photo smaller on a phone?** Open [the resizer](/) in your phone's browser, choose the photo, pick the limit and download. The photo is processed on the phone and is not uploaded.
+
+**Can I get the lost detail back later?** No. Keep the original, and treat the small file as a copy made for one form.

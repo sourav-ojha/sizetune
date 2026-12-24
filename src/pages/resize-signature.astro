@@ -5,6 +5,7 @@ import RelatedTools from '../components/RelatedTools.astro';
 import SignatureTool from '../components/SignatureTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
+import SignatureExample from '../components/SignatureExample.astro';
 import { webApplicationLd } from './_seo';
 const title = 'Signature Resizer: Resize Signature to 20 KB | SizeTune';
 const description =
@@ -22,6 +23,8 @@ const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature
       it.
     </p>
   </noscript>
+
+  <SignatureExample kb={20} />
 
   <Prose>
     <p lang="hi-Latn">
