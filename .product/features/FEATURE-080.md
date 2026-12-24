@@ -114,4 +114,4 @@ Download, see "Next: ..." with two links and Share. Or: choose a HEIC file, read
 
 | Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
 |---|---|---|---|---|---|
-| 2026-12-25 | feat/improve-existing-pages-wt (commits 3153d56, 910e1e3), not pushed | AC-1 to AC-4 | none | none | copying uses a text selection because verify:privacy bars the clipboard API |
+| 2026-12-25 | PR #97, squash c1dd37d (commits 3153d56, 910e1e3) | AC-1 to AC-4 | none | none | copying uses a text selection because verify:privacy bars the clipboard API |

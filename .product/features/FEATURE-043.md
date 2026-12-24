@@ -168,4 +168,4 @@ No new data or trust boundary: static copy on existing pages; no uploads, no scr
 
 | Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
 |---|---|---|---|---|---|
-| 2026-12-25 | feat/improve-existing-pages-wt (commits ded4d65, 910e1e3), not pushed | AC-1 to AC-8, AC-10; AC-9 for its own commit | none | Hinglish wording review by a speaker, required before publishing; Search Console: record the 28 days before release, compare 28 days after | later commits on the branch touch other pages for other specs |
+| 2026-12-25 | PR #97, squash c1dd37d (commits ded4d65, 910e1e3) | AC-1 to AC-8, AC-10; AC-9 for its own commit | none | Hinglish wording review by a speaker, required before publishing; Search Console: record the 28 days before release, compare 28 days after | later commits on the branch touch other pages for other specs |

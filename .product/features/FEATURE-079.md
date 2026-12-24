@@ -117,4 +117,4 @@ Icon guide: table first, explanation below. Checker: three more lines in the res
 
 | Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
 |---|---|---|---|---|---|
-| 2026-12-25 | feat/improve-existing-pages-wt (commits 477487b, 6f265ed, 910e1e3), not pushed | AC-1 to AC-4 | none | Search Console: record the 28 days before release, compare 28 days after | none |
+| 2026-12-25 | PR #97, squash c1dd37d (commits 477487b, 6f265ed, 910e1e3) | AC-1 to AC-4 | none | Search Console: record the 28 days before release, compare 28 days after | none |
