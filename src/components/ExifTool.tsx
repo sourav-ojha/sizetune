@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import Dropzone from './tool/Dropzone';
 import { EngineError, getLimits, inspectSize, processImage } from './tool/engine';
-import { toToolError } from './tool/errors';
+import { HEIC_HELP, toToolError } from './tool/errors';
+import { isHeicFile } from './tool/sniff';
 import { formatCap, formatSize } from './tool/format';
 import { btnPrimary, btnSecondary, hintCls, panelCls } from './tool/ui';
 import { GROUP_LABEL, listMetadata, stripMetadata, type MetaGroup } from '../lib/strip-metadata';
@@ -42,7 +43,11 @@ export default function ExifTool() {
       setStatus(listed.groups.length ? `Found: ${names(listed.groups)}.${extra > 0 ? ' Only the first file was used.' : ''}` : 'No metadata found in this file.');
     } catch (e) {
       if (mine !== serial.current) return;
-      if (e instanceof EngineError && e.code === 'unsupported_type') setError({ message: 'This tool handles JPEG, PNG and WebP.', convert: true });
+      if (e instanceof EngineError && e.code === 'unsupported_type') {
+        const heic = await isHeicFile(file).catch(() => false);
+        if (mine !== serial.current) return;
+        setError(heic ? { message: HEIC_HELP } : { message: 'This tool handles JPEG, PNG and WebP.', convert: true });
+      }
       else setError({ message: toToolError(e, { maxFileBytes: cap }).message });
     }
   };
@@ -101,7 +106,7 @@ export default function ExifTool() {
             <div role="alert" data-testid="exif-error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">
               <p>{error.message}</p>
               {error.fallback && <p className="mt-1"><a className="font-semibold underline" href="/">Open the resizer</a></p>}
-              {error.convert && <p className="mt-1">Have an AVIF or HEIC photo? <a className="font-semibold underline" href="/avif-jfif-to-jpg/">Convert it to JPG first</a>.</p>}
+              {error.convert && <p className="mt-1">Have an AVIF photo? <a className="font-semibold underline" href="/avif-jfif-to-jpg/">Convert it to JPG first</a>.</p>}
             </div>
           )}
 

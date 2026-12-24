@@ -3,6 +3,7 @@ type: feature-spec
 id: FEATURE-075
 opportunity: OPP-090
 status: ready
+delivery: partial
 product_revision: 6
 created: 2026-12-24
 ---
@@ -133,3 +134,9 @@ Either step works alone. Changing a setting clears that step's old result.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** unit tests for clean-up and rule checks (AC-3 to AC-6); Playwright for AC-1, AC-2 and AC-8; `pnpm verify:html`, `verify:html:strict`, `verify:privacy`.
 - **Timing:** aim to release before 13 January 2027.
+
+## Delivery log
+
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-25 | feat/improve-existing-pages-wt (commits 0b8dbac, 910e1e3), not pushed | AC-1 to AC-6, AC-8; AC-7 in part | AC-7: the official address is plain text on the page and the link is in the photo size guide, because verify:privacy bars links to other sites on tool pages | owner to accept that wording of AC-7 or allow the link; recheck the UPSC limits on 13 January 2027; an older UPSC FAQ gives other limits | tested with generated sheets, not with real phone photos |

@@ -1,4 +1,5 @@
 ---
+import { nextTools } from '../data/tools';
 import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import SocialTool from '../components/SocialTool.tsx';
@@ -13,7 +14,7 @@ const jsonLd = webApplicationLd('SizeTune: YouTube thumbnail resizer', '/youtube
 <Base pageType="tool" width="wide" title={title} description={description} path="/youtube-thumbnail-resizer/" jsonLd={jsonLd}>
   <Hero title="YouTube thumbnail resizer" lead="Resize an image for a YouTube thumbnail and compress it to a file size you choose. Video thumbnails are 3840 by 2160 pixels (16:9) and Shorts are 2160 by 3840 (9:16), as listed on YouTube Help. Nothing is uploaded." />
 
-  <SocialTool client:load platform="youtube" />
+  <SocialTool client:load next={nextTools('/youtube-thumbnail-resizer/')} platform="youtube" />
   <noscript>
     <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
       This tool fits images inside your browser, so it will not run while JavaScript is turned off. Enable JavaScript and

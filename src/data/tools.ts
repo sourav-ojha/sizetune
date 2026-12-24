@@ -43,6 +43,7 @@ export const TOOLS: Tool[] = [
   { href: '/resize-signature-to-6x2-cm/', title: 'Signature to 6 x 2 cm', family: 'dimensions', blurb: 'Opens the resizer with 6 x 2 cm at 300 DPI typed in, for a flat signature strip.', related: ['/resize-signature-to-50x20-mm/', '/resize-signature/', '/'] },
   { href: '/resize-signature-to-50x20-mm/', title: 'Signature to 50 x 20 mm', family: 'dimensions', blurb: 'Opens the resizer with 50 x 20 mm at 300 DPI typed in, for a compact signature box.', related: ['/resize-signature-to-6x2-cm/', '/resize-signature/', '/'] },
   { href: '/resize-signature/', title: 'Resize a signature (20 KB)', family: 'signature', blurb: 'Crop a signature to the ink, put it on white and shrink it to your limit.' },
+  { href: '/upsc-photo-signature-resizer/', title: 'UPSC photo and triple signature', family: 'signature', blurb: 'Crop your photo, fit a sheet of three signatures and check both files against the UPSC limits that can be measured.', related: ['/resize-signature/', '/check-image-size/', '/resize-image-to-100kb/', '/'] },
   { href: '/resize-signature-to-10kb/', title: 'Signature to 10 KB', family: 'signature', blurb: 'The signature tool with a 10 KB maximum already set.' },
   { href: '/webp-to-jpg/', title: 'WebP to JPG', family: 'convert', blurb: 'Turn a WebP picture into a JPG, with an optional size limit.', related: ['/png-to-jpg/', '/check-image-size/', '/image-to-jpg/', '/avif-jfif-to-jpg/'] },
   { href: '/avif-jfif-to-jpg/', title: 'AVIF and JFIF to JPG', family: 'convert', blurb: 'Turn an AVIF or JFIF picture into a JPG or PNG in your browser, when a form will not take it.', related: ['/webp-to-jpg/', '/png-to-jpg/', '/image-to-jpg/', '/'] },
@@ -56,8 +57,8 @@ export const TOOLS: Tool[] = [
   { href: '/check-image-size/', title: 'Check an image', family: 'convert', blurb: 'See whether a file passes a size, pixel and format rule before you upload it.', related: ['/', '/rotate-image/', '/resize-image-to-100kb/', '/image-dpi-checker-converter/'] },
   { href: '/remove-exif-data/', title: 'Remove EXIF data from a photo', family: 'convert', blurb: 'Strip location, camera details and other hidden metadata from a JPEG, PNG or WebP photo and download a clean copy.', related: ['/', '/blur-pixelate-censor/', '/check-image-size/', '/rotate-image/'] },
   { href: '/image-dpi-checker-converter/', title: 'Image DPI checker and converter', family: 'convert', blurb: 'See the DPI stored in a JPG or PNG and save a copy at 200, 300, 600 or a custom DPI without changing the pixels.', related: ['/check-image-size/', '/', '/resize-image-to-a4-size/', '/remove-exif-data/'] },
-  { href: '/instagram-image-resizer/', title: 'Instagram image sizes', family: 'social', blurb: 'Fit a picture to common Instagram post, story and profile shapes.' },
-  { href: '/linkedin-image-resizer/', title: 'LinkedIn image sizes', family: 'social', blurb: 'Fit a picture to common LinkedIn profile, banner and post shapes.' },
+  { href: '/instagram-image-resizer/', title: 'Instagram image sizes', family: 'social', blurb: 'Fit a picture to Instagram feed and Reel cover sizes, cropped or whole.' },
+  { href: '/linkedin-image-resizer/', title: 'LinkedIn image sizes', family: 'social', blurb: 'Fit a picture to LinkedIn cover, logo and link image sizes.' },
   { href: '/youtube-thumbnail-resizer/', title: 'YouTube thumbnail resizer', family: 'social', blurb: 'Make a 16:9 thumbnail and keep it under the upload limit.' },
   { href: '/instagram-grid-splitter/', title: 'Instagram grid splitter', family: 'social', blurb: 'Split one picture into 3, 6 or 9 square tiles for a profile grid and download them all in one ZIP.', related: ['/instagram-image-resizer/', '/crop-shapes/', '/join-images/'] },
   { href: '/favicon-generator/', title: 'Favicon and app icon generator', family: 'social', blurb: 'Make an ICO, a PNG set, a web manifest and a ZIP from one image.', related: ['/instagram-image-resizer/', '/linkedin-image-resizer/', '/'] },
@@ -106,6 +107,9 @@ export function relatedTools(href: string): Tool[] {
   if (out.length < 2) for (const t of TOOLS) if (t.href !== href && !out.includes(t) && out.length < 3) out.push(t);
   return out.slice(0, 4);
 }
+
+/** The first two related tools, trimmed to what the result panel shows (it is sent to the page as a prop). */
+export const nextTools = (href: string) => relatedTools(href).slice(0, 2).map(({ href, title }) => ({ href, title }));
 
 /** Families that have at least one tool, in display order. */
 export function toolsByFamily() {

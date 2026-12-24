@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-074
 opportunity: OPP-089
-status: ready
+status: implemented
+delivery: complete
 product_revision: 6
 created: 2026-12-24
 ---
@@ -126,3 +127,9 @@ Link clicks are not measured, because the site has no analytics.
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** a built-HTML test for AC-1 to AC-5; one browser test or recorded manual check for AC-6; then `pnpm test`, `pnpm verify:html`, `pnpm verify:html:strict` and `pnpm verify:privacy`.
+
+## Delivery log
+
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-25 | feat/improve-existing-pages-wt (commits 7997b29, 0b8dbac, 910e1e3), not pushed | AC-1 to AC-6 | none | Search Console: record the 28 days before release, compare 28 days after | the cleaned picture is saved from photo effects and resized in the AC-6 browser test |

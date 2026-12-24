@@ -1,19 +1,20 @@
 ---
+import { nextTools } from '../data/tools';
 import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import ImageTool from '../components/ImageTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
 import { webApplicationLd } from './_seo';
-const title = 'Resize or Compress Image to 50 KB Online | SizeTune';
+const title = 'Compress Image to 50 KB: Photo or Scan | SizeTune';
 const description =
-  'Compress a photo or scan to 50 KB or less in your browser, without uploading it. Learn when 50 KB is enough, how to avoid a blurry result and what to check.';
+  'Compress an image, photo or document scan to 50 KB or less in your browser, free and with no upload. See when 50 KB is enough and what to check first.';
 const jsonLd = webApplicationLd('SizeTune: resize or compress image to 50 KB', '/resize-image-to-50kb/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/resize-image-to-50kb/" jsonLd={jsonLd}>
-  <Hero title="Resize or compress an image to 50 KB" lead="The tool below starts with a 50 KB maximum already selected. Add a photo or a scan, check the preview and download the result. Change the numbers if your form asks for something different." />
+  <Hero title="Compress an image or photo to 50 KB" lead="The tool starts with a 50 KB maximum already selected. Add a photo or a scan, check the preview and download the result. Change the numbers if your form asks for something different." />
 
-  <ImageTool client:load defaultMaxKb={50} />
+  <ImageTool client:load next={nextTools('/resize-image-to-50kb/')} defaultMaxKb={50} />
   <noscript>
     <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
       This tool compresses your picture inside your browser, so it needs JavaScript. Turn it on and reload to get a
@@ -22,6 +23,11 @@ const jsonLd = webApplicationLd('SizeTune: resize or compress image to 50 KB', '
   </noscript>
 
   <Prose>
+    <p lang="hi-Latn">
+      Form 50 KB se badi file nahi le raha? Isi page par apni photo compress kijiye. Photo aapke phone ya computer par hi
+      rehti hai, kahin upload nahi hoti.
+    </p>
+
     <h2>Where 50 KB sits between the common limits</h2>
     <p>
       Forms tend to pick one of a few round numbers. Ten and twenty kilobytes force a very small picture, and a hundred
@@ -103,10 +109,16 @@ const jsonLd = webApplicationLd('SizeTune: resize or compress image to 50 KB', '
       For a cropped portrait, usually yes. For a full-frame picture with lots of detail, you will see a loss. Crop
       first and compare the preview with your original.
     </p>
+    <h3 lang="hi-Latn">50 KB ki photo kaise banayein?</h3>
+    <p lang="hi-Latn">
+      Photo ya document ka scan chuniye. Limit pehle se 50 KB par set hai, aur file bante hi uska asli size dikh jata hai.
+      Marksheet jaisa document ho to download se pehle chhote akshar zoom karke padh lijiye.
+    </p>
     <h3>What is the difference between compressing and resizing?</h3>
     <p>
       Compressing lowers the file size by storing less detail. Resizing changes the pixel dimensions. This page does
-      both as needed to land under your limit, and you choose which one the tool favours.
+      both as needed to land under your limit, and you choose which one the tool favours. The{' '}
+      <a href="/guides/photo-size-for-online-forms/">photo size guide</a> explains KB, pixels and formats in more depth.
     </p>
     <h3>Will it work for PNG or WebP files?</h3>
     <p>

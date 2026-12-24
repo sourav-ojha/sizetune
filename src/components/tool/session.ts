@@ -2,6 +2,7 @@ import type { ProcessImage, ProcessOptions, ProcessResult } from '../../lib/engi
 import { EMPTY_FILE, errorCodeOf, INTERRUPTED, toToolError, type ErrorContext, type ToolError } from './errors';
 import type { Thumb } from './thumb';
 import { suggestFilename } from './format';
+import { detectKind } from '../../lib/avif';
 import { sniffImage, SNIFF_BYTES, type Sniff } from './sniff';
 
 export type Phase = 'empty' | 'ready' | 'processing' | 'done';
@@ -54,6 +55,16 @@ export interface SessionDeps {
   inspect?: (f: Blob) => Promise<{ width: number; height: number; hasGps?: boolean }>;
   /** Reduced-size preview + alpha probe. Without it the file itself is the preview. */
   makeThumbnail?: (f: Blob, w: number, h: number, alphaPossible: boolean) => Promise<Thumb>;
+}
+
+/** Extra behaviour for one run. */
+export interface RunExtras {
+  /** An automatic run must not wipe a notice about the file just picked. */
+  keepNotice?: boolean;
+  /** File name of the result (default: made from the original name). */
+  filename?: string;
+  /** Work done on the picture before the engine sees it, such as whitening the paper. Its result is processed instead of the chosen file. */
+  prepare?: () => Promise<{ file: Blob; options: ProcessOptions; notes?: string[] }>;
 }
 
 const EMPTY: SessionState = {
@@ -122,7 +133,7 @@ export class ToolSession {
       try { head = await (this.deps.readHead ?? defaultReadHead)(file); } catch { if (token === this.fileToken) reject(code('corrupt')); return; }
       if (token !== this.fileToken) return; // a newer selection won
       const sniff = sniffImage(head);
-      if (!sniff.kind) return reject(code('unsupported_type'));
+      if (!sniff.kind) return reject(code('unsupported_type'), { heic: detectKind(head) === 'heic' });
       let size: { width: number; height: number; hasGps?: boolean } | null = null;
       if (this.deps.inspect) {
         try { size = await this.deps.inspect(file); } catch (e) {
@@ -158,8 +169,8 @@ export class ToolSession {
     this.set({ ...EMPTY, fileSerial: this.state.fileSerial + 1, notice });
   }
 
-  /** Runs the engine (`keepNotice`: an automatic run must not wipe a notice about the file just picked). Ignored unless a file is ready. A newer run/cancel/reset makes this one's result be dropped. */
-  async run(options: ProcessOptions, opts: { keepNotice?: boolean } = {}): Promise<void> {
+  /** Runs the engine. Ignored unless a file is ready. A newer run/cancel/reset makes this one's result be dropped. */
+  async run(options: ProcessOptions, opts: RunExtras = {}): Promise<void> {
     const { file, phase, inspecting } = this.state;
     if (!file || phase === 'empty' || inspecting) return;
     this.stopRun();
@@ -169,16 +180,25 @@ export class ToolSession {
     this.abort = ctrl;
     this.set({ phase: 'processing', result: null, error: null, notice: opts.keepNotice ? this.state.notice : null, progress: { stage: 'reading' } });
     try {
-      const data = await this.deps.process(file, options, {
+      const job = opts.prepare ? await opts.prepare() : { file, options };
+      if (my !== this.runId) return;
+      const raw = await this.deps.process(job.file, job.options, {
         signal: ctrl.signal,
         onProgress: (p) => { if (my === this.runId) this.set({ progress: { stage: p.stage, attempt: p.attempt, total: p.total } }); },
       });
       if (my !== this.runId) return;
       this.abort = null;
+      // After a preparing step the engine has only seen the prepared picture: describe the file the visitor chose instead.
+      const { minBytes, maxBytes } = raw.window;
+      const data = !opts.prepare ? raw : {
+        ...raw, notes: [...raw.notes, ...(job.notes ?? [])],
+        source: { ...raw.source, bytes: file.size, ...(this.state.natural ?? {}) },
+        originalFits: (minBytes == null || file.size >= minBytes) && (maxBytes == null || file.size <= maxBytes),
+      };
       const url = this.deps.createObjectURL(data.blob);
       this.set({
         phase: 'done', progress: null,
-        result: { data, url, options, filename: suggestFilename(file.name, data.mime) },
+        result: { data, url, options, filename: opts.filename ?? suggestFilename(file.name, data.mime) },
       });
     } catch (e) {
       if (my !== this.runId) return;

@@ -4,7 +4,7 @@ import RelatedTools from '../components/RelatedTools.astro';
 import ImageTool from '../components/ImageTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
-import { featuredByFamily } from '../data/tools';
+import { featuredByFamily, nextTools } from '../data/tools';
 import { websiteLd, webApplicationLd } from './_seo';
 const title = 'SizeTune — Free Online Image Resizer (No Upload Limits)';
 const description =
@@ -15,7 +15,7 @@ const jsonLd = webApplicationLd('SizeTune', '/', description);
 <Base pageType="home" width="wide" title={title} description={description} path="/" jsonLd={[jsonLd, websiteLd]}>
   <Hero title="Resize an image to a size in KB" lead="Pick your form’s limit, add the photo, download. You see the real before and after sizes." />
 
-  <ImageTool client:load defaultMaxKb={50} />
+  <ImageTool client:load next={nextTools('/')} defaultMaxKb={50} />
   <noscript>
     <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
       SizeTune needs JavaScript, because the resizing happens inside your browser and not on a server. Turn JavaScript on

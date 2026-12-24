@@ -5,13 +5,13 @@ import CheckerTool from '../components/CheckerTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
 import { webApplicationLd } from './_seo';
-const title = 'Image Pixel and Size Checker: Pixels, KB, Type | SizeTune';
+const title = 'Photo Pixel Checker: Image Resolution and KB | SizeTune';
 const description =
-  'See what an image really is: its true file type, size in KB and pixel dimensions. Enter your form rules to get a pass or fail, all in your browser.';
+  'Check photo resolution in pixels, file size in KB and the real file type of any image. Add your form rules to get a pass or fail. Free, nothing is uploaded.';
 const jsonLd = webApplicationLd('SizeTune: check image type, size and pixels', '/check-image-size/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/check-image-size/" jsonLd={jsonLd}>
-  <Hero title="Image pixel and size checker" lead="Check photo resolution and image dimensions in pixels, plus file size in KB or MB. Add a picture to see its real file type, size in KB and pixel dimensions. Type in your form's limits and get a pass or fail for each one. Nothing is uploaded." />
+  <Hero title="Photo pixel and image resolution checker" lead="Add a picture to see its width and height in pixels, its size in KB or MB and its real file type. Type in your form's limits and get a pass or fail for each one. Nothing is uploaded." />
 
   <CheckerTool client:load />
   <noscript>
@@ -31,6 +31,11 @@ const jsonLd = webApplicationLd('SizeTune: check image type, size and pixels', '
       For a picture you choose, the page reads the first part of the file and reports four things: the real file type,
       the size in kilobytes, the width and height in pixels, and the print resolution if the file records one. It does
       this without decoding the whole picture, so it is quick even on a large photo.
+    </p>
+    <p>
+      From the width and height it also works out the megapixels, the aspect ratio and the size the picture prints at,
+      in centimetres and inches. The print size uses the resolution recorded in the file; when none is read it assumes
+      300 DPI and says so.
     </p>
     <p>
       If you type in the limits from your form, each one gets its own pass or fail line with the number measured from
@@ -64,7 +69,7 @@ const jsonLd = webApplicationLd('SizeTune: check image type, size and pixels', '
       Some forms mention dots per inch. That number is a label inside the file and does not change how many pixels the
       picture has. The checker shows it only when the file records one in a place it reads: the JFIF header or the EXIF
       resolution fields of a JPEG, or the physical size chunk of a PNG. If it says the resolution was not found, that is
-      exactly what it found, and it does not guess a value. WebP resolution and other metadata are not read, and your
+      exactly what it found. The print size line then assumes 300 DPI, and it says so. WebP resolution and other metadata are not read, and your
       computer may show a default such as 72 or 96 that the file itself does not contain.
     </p>
 
@@ -90,7 +95,7 @@ const jsonLd = webApplicationLd('SizeTune: check image type, size and pixels', '
         <tbody>
           <tr class="border-t border-slate-200"><th scope="row" class="px-4 py-3 align-top font-semibold">640×480</th><td class="px-4 py-3 text-slate-700">Online application forms, exam portals</td><td class="px-4 py-3 text-slate-700">30 KB – 150 KB</td></tr>
           <tr class="border-t border-slate-200"><th scope="row" class="px-4 py-3 align-top font-semibold">300×300</th><td class="px-4 py-3 text-slate-700">Square ID photos, document avatars</td><td class="px-4 py-3 text-slate-700">15 KB – 50 KB</td></tr>
-          <tr class="border-t border-slate-200"><th scope="row" class="px-4 py-3 align-top font-semibold">140×60</th><td class="px-4 py-3 text-slate-700">Standard online form signatures</td><td class="px-4 py-3 text-slate-700">5 KB – 15 KB</td></tr>
+          <tr class="border-t border-slate-200"><th scope="row" class="px-4 py-3 align-top font-semibold">140×60</th><td class="px-4 py-3 text-slate-700">Small signature images</td><td class="px-4 py-3 text-slate-700">5 KB – 15 KB</td></tr>
           <tr class="border-t border-slate-200"><th scope="row" class="px-4 py-3 align-top font-semibold">1920×1080</th><td class="px-4 py-3 text-slate-700">Full HD photography, web banners</td><td class="px-4 py-3 text-slate-700">250 KB – 1.2 MB</td></tr>
         </tbody>
       </table>
@@ -103,7 +108,7 @@ const jsonLd = webApplicationLd('SizeTune: check image type, size and pixels', '
     </p>
     <h3>How do I check photo resolution and dimensions?</h3>
     <p>
-      Drop your photo into the checker above. The tool reads the pixel width and height, checks any embedded DPI resolution headers, and displays the exact kilobyte size in both 1,000 and 1,024 byte standards.
+      Drop your photo into the checker above. The tool reads the pixel width and height, checks any embedded DPI resolution headers, and shows the file size in KB and in exact bytes.
     </p>
     <h3>Is the file type taken from the name?</h3>
     <p>No. It is read from the first bytes of the file, which is why a renamed file is caught.</p>
@@ -115,7 +120,7 @@ const jsonLd = webApplicationLd('SizeTune: check image type, size and pixels', '
     <h3>Why is the resolution missing?</h3>
     <p>
       Screenshots, WebP files and many edited pictures do not store one in the places the checker reads. It shows what
-      is present and never invents a number.
+      is present. Only the print size line fills the gap, by assuming 300 DPI, and it is labelled that way.
     </p>
     <h3>Can it check a PDF?</h3>
     <p>

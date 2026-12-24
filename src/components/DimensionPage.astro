@@ -41,6 +41,11 @@ const near = page.near.map((href) => ({ href, label: TOOLS.find((t) => t.href ==
     <ul>
       {near.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
     </ul>
+    <p>
+      To read the DPI already stored in a picture, or change it without touching the pixels, use the{' '}
+      <a href="/image-dpi-checker-converter/">DPI checker and converter</a>. The guide to{' '}
+      <a href="/guides/photo-size-for-online-forms/">photo size for online forms</a> explains how pixels, print size and KB differ.
+    </p>
     <h2>Frequently asked questions about {page.label} images</h2>
     {page.faq.map((f) => (
       <>

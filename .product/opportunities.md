@@ -364,7 +364,7 @@ The owner reported traffic close to zero. Three parallel agents covered channels
 | OPP-033 | In-browser audio and video trim and convert | Discovered | 48 | Low | Backlog | L | 2026-11-17 | - |
 | OPP-034 | Tool hub, per-tool guide template and directory listings | Ready for Implementation | 67 | Low | Needs evidence | M | 2026-11-17 | FEATURE-012 |
 | OPP-035 | Signature maker (typed or drawn signature as a ready-to-resize image) | Implemented | 63 | Low | Needs evidence | M | 2026-11-18 | FEATURE-020 |
-| OPP-036 | Image or JPG to PDF under a KB limit | Ready for Implementation | 76 | Low | Needs evidence | M | 2026-11-18 | FEATURE-021 |
+| OPP-036 | Image or JPG to PDF under a KB limit | Implemented | 76 | Low | Needs evidence | M | 2026-12-25 | FEATURE-021 |
 | OPP-037 | Increase PDF size to a minimum KB | Deferred | 61 | Low | Needs evidence | M | 2026-12-24 | FEATURE-022 |
 | OPP-038 | Add name and date on a photo (exam photo caption) | Implemented | 68 | Low | Needs evidence | S | 2026-11-18 | FEATURE-023 |
 | OPP-039 | Merge photo and signature into one image | Implemented | 48 | Low | Backlog | S | 2026-11-18 | FEATURE-024 |
@@ -403,7 +403,7 @@ The owner reported traffic close to zero. Three parallel agents covered channels
 | OPP-072 | SEO and marketing toolkit (meta tags, robots.txt, OG preview, UTM builder, schema JSON-LD, keyword density) | Deferred | 55 | Low | Needs evidence | M | 2026-11-29 | - |
 | OPP-073 | Timers and bookmarkable daily tools (countdown, pomodoro, stopwatch, notepad) | Implemented | 46 | Low | Backlog | S | 2026-12-15 | FEATURE-071 |
 | OPP-074 | Income tax, salary and loan workbench (India tax regimes, in-hand salary, EMI amortisation, FD and RD) | Discovered | 50 | Low | Backlog | M | 2026-11-29 | - |
-| OPP-075 | Query-led titles and Hinglish phrasing on existing tool pages (SEO edit, not a new tool) | Ready for Implementation | 72 | Low | Needs evidence | S | 2026-11-29 | FEATURE-043 |
+| OPP-075 | Query-led titles and Hinglish phrasing on existing tool pages (SEO edit, not a new tool) | Implemented | 72 | Low | Needs evidence | S | 2026-12-25 | FEATURE-043 |
 | OPP-076 | Indonesian exam-season pack (CPNS selfie and document sizes, pas foto 3x4 and 4x6) | Approved | 64 | Low | Needs evidence | M | 2026-11-29 | FEATURE-046 |
 | OPP-077 | Embeddable widget with an attribution link (KB checker or QR) | Deferred | 52 | Low | Backlog | M | 2026-12-24 | FEATURE-063 |
 | OPP-078 | Sourced exam photo and signature spec reference (dated, cited, with links to the matching tool) | Deferred | 69 | Low | Needs evidence | M | 2026-12-08 | - |
@@ -417,14 +417,14 @@ The owner reported traffic close to zero. Three parallel agents covered channels
 | OPP-086 | DPI checker and converter page (read DPI, set 200, 300 or 600 DPI in the saved file) | Implemented | 61 | Low | Needs evidence | S | 2026-12-15 | FEATURE-073 |
 | OPP-087 | WhatsApp profile picture preset (no official size published; needs an owner decision) | Rejected | 47 | Low | Backlog | S | 2026-12-13 | - |
 | OPP-088 | Print size in cm and inches on the image checker | Discovered | 47 | Low | Backlog | S | 2026-12-23 | - |
-| OPP-089 | Clean the paper background of a photographed signature (white JPG or transparent PNG) | Ready for Implementation | 61 | Low | Needs evidence | M | 2026-12-24 | FEATURE-074 |
+| OPP-089 | Clean the paper background of a photographed signature (white JPG or transparent PNG) | Implemented | 61 | Low | Needs evidence | M | 2026-12-25 | FEATURE-074 |
 | OPP-090 | UPSC photo and triple-signature page (prepare and check both files in one visit) | Ready for Implementation | 67 | Low | Needs evidence | M | 2026-12-24 | FEATURE-075 |
-| OPP-091 | Discovery and trust basics (Bing and IndexNow, links to the PDF guides, icons, www redirect, guide sources and byline) | Ready for Implementation | 55 | Low | Needs evidence | S | 2026-12-24 | FEATURE-076 |
+| OPP-091 | Discovery and trust basics (Bing and IndexNow, links to the PDF guides, icons, www redirect, guide sources and byline) | Implemented | 55 | Low | Needs evidence | S | 2026-12-25 | FEATURE-076 |
 | OPP-092 | Copy a link that opens the tool with the same settings | Discovered | 51 | Low | Backlog | S | 2026-12-24 | - |
-| OPP-093 | Clean shaded paper and trim correctly on the signature page | Ready for Implementation | 59 | Low | Needs evidence | M | 2026-12-24 | FEATURE-077 |
-| OPP-094 | Finish the task on a phone without long scrolling | Ready for Implementation | 66 | Low | Needs evidence | S | 2026-12-24 | FEATURE-078 |
-| OPP-095 | Fill content gaps on pages that already appear in search | Ready for Implementation | 69 | Low | Needs evidence | S | 2026-12-24 | FEATURE-079 |
-| OPP-096 | Next step after download and help for HEIC photos | Ready for Implementation | 51 | Low | Backlog | S | 2026-12-24 | FEATURE-080 |
+| OPP-093 | Clean shaded paper and trim correctly on the signature page | Implemented | 59 | Low | Needs evidence | M | 2026-12-25 | FEATURE-077 |
+| OPP-094 | Finish the task on a phone without long scrolling | Implemented | 66 | Low | Needs evidence | S | 2026-12-25 | FEATURE-078 |
+| OPP-095 | Fill content gaps on pages that already appear in search | Implemented | 69 | Low | Needs evidence | S | 2026-12-25 | FEATURE-079 |
+| OPP-096 | Next step after download and help for HEIC photos | Implemented | 51 | Low | Backlog | S | 2026-12-25 | FEATURE-080 |
 
 ## Review Summary
 

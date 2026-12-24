@@ -48,7 +48,7 @@ export const DIMENSION_PAGES: DimensionPage[] = [
     title: 'Resize Image to 600x600 Pixels Online | SizeTune',
     h1: 'Resize an image to 600 x 600 pixels',
     description: 'Set a picture to 600 x 600 pixels in your browser, without uploading it. See how a wide or tall photo fits a square and how to keep a face centred.',
-    lead: 'The tool below opens with a width of 600 and a height of 600 pixels already typed in. Add a picture, look at the preview and download the result.',
+    lead: 'The tool opens with a width of 600 and a height of 600 pixels already typed in. Add a picture, look at the preview and download the result.',
     sections: [
       { h2: 'What a 600 x 600 pixel square is', paras: [
         'A size of 600 by 600 pixels is a square with 360,000 pixels in it. On a typical phone screen it fills about the width of the display, and on a laptop it is a modest tile. It is a common size for profile pictures, product thumbnails and small listing images, because it is big enough to look sharp on screen and small enough to load quickly.',
@@ -78,7 +78,7 @@ export const DIMENSION_PAGES: DimensionPage[] = [
     title: 'Resize Image to A4 Size (210 x 297 mm) | SizeTune',
     h1: 'Resize an image to A4 size',
     description: 'Set a photo or scan to A4, 210 x 297 mm at 300 DPI, in your browser. See the pixel count, how a landscape photo fits a portrait sheet and how to fill it.',
-    lead: 'The tool below opens with A4 already typed in: 210 by 297 millimetres at 300 DPI. Add your picture, check the pixel size shown and download it.',
+    lead: 'The tool opens with A4 already typed in: 210 by 297 millimetres at 300 DPI. Add your picture, check the pixel size shown and download it.',
     sections: [
       { h2: 'What A4 means in pixels', paras: [
         `A4 is a sheet of paper that measures 210 by 297 millimetres, about 8.3 by 11.7 inches. A picture only has a size in millimetres once a resolution is chosen. At 300 DPI, a common print setting, A4 works out to ${n(A4.w)} x ${n(A4.h)} pixels; the tool shows this line under the size boxes as you type.`,
@@ -107,7 +107,7 @@ export const DIMENSION_PAGES: DimensionPage[] = [
     title: 'Resize Signature to 6 x 2 cm (300 DPI) | SizeTune',
     h1: 'Resize a signature to 6 x 2 cm',
     description: 'Fit a signature image to 6 x 2 cm at 300 DPI in your browser. See the pixel size, how a long signature fits the strip and how to keep the ink dark.',
-    lead: 'The tool below opens with a width of 6 cm and a height of 2 cm at 300 DPI already typed in. Add a signature picture and download the result.',
+    lead: 'The tool opens with a width of 6 cm and a height of 2 cm at 300 DPI already typed in. Add a signature picture and download the result.',
     sections: [
       { h2: 'A strip three times as wide as it is tall', paras: [
         `A signature box of 6 by 2 centimetres is a flat strip with a 3 to 1 shape. At 300 DPI it measures ${n(S62.w)} x ${n(S62.h)} pixels, which the tool shows under the size boxes. That is plenty of room for a handwritten name, but not for a tall or stacked signature.`,
@@ -137,7 +137,7 @@ export const DIMENSION_PAGES: DimensionPage[] = [
     title: 'Resize Signature to 50 x 20 mm Online | SizeTune',
     h1: 'Resize a signature to 50 x 20 mm',
     description: 'Fit a signature picture to 50 x 20 mm at 300 DPI in your browser. Check the pixel count, how it compares with 6 x 2 cm and how to avoid clipped strokes.',
-    lead: 'The tool below opens with 50 by 20 millimetres at 300 DPI already typed in. Add your signature, check the pixel size shown and download it.',
+    lead: 'The tool opens with 50 by 20 millimetres at 300 DPI already typed in. Add your signature, check the pixel size shown and download it.',
     sections: [
       { h2: 'Fifty by twenty millimetres', paras: [
         `A box of 50 by 20 millimetres is a strip two and a half times as wide as it is tall. At 300 DPI it is ${n(S5020.w)} x ${n(S5020.h)} pixels, shown under the size boxes. It is a little narrower than a 6 x 2 cm strip, which is ${n(S62.w)} pixels wide at the same resolution, while the height is about the same.`,
@@ -166,7 +166,7 @@ export const DIMENSION_PAGES: DimensionPage[] = [
     title: 'Resize Image to 2x2 Inch (600 x 600 px) | SizeTune',
     h1: 'Resize an image to 2 x 2 inches',
     description: 'Set a photo to 2 x 2 inches at 300 DPI in your browser. See the pixel size, how portrait pictures fit a square and how inches relate to centimetres.',
-    lead: 'The tool below opens with a width and height of 2 inches at 300 DPI already typed in. Add a picture, look at the preview and download the result.',
+    lead: 'The tool opens with a width and height of 2 inches at 300 DPI already typed in. Add a picture, look at the preview and download the result.',
     sections: [
       { h2: 'Two inches square in pixels', paras: [
         `Two inches is 50.8 millimetres, so a 2 x 2 inch picture is a small square. At 300 DPI that is ${n(IN22.w)} x ${n(IN22.h)} pixels, the same pixel count as the 600 x 600 pixel page. The difference is in the file: this page also writes the 300 DPI value into the picture, so a program that places it on paper makes it two inches wide.`,
@@ -195,7 +195,7 @@ export const DIMENSION_PAGES: DimensionPage[] = [
     title: 'Resize Image to 4x6 Inch (1200 x 1800 px) | SizeTune',
     h1: 'Resize an image to 4 x 6 inches',
     description: 'Set a photo to 4 x 6 inches at 300 DPI in your browser. See the pixel size, how a landscape photo fits an upright print and what to do about the shape.',
-    lead: 'The tool below opens with 4 by 6 inches at 300 DPI already typed in. Add a picture, check the pixel size shown and download the result.',
+    lead: 'The tool opens with 4 by 6 inches at 300 DPI already typed in. Add a picture, check the pixel size shown and download the result.',
     sections: [
       { h2: 'The familiar photo print size', paras: [
         `A print of 4 by 6 inches is about 102 by 152 millimetres, a size many photo labs and home printers use. At 300 DPI it comes to ${n(IN46.w)} x ${n(IN46.h)} pixels, shown under the size boxes. The shape is 2 to 3, which is close to what many cameras record but not the same as a phone's 3 to 4.`,

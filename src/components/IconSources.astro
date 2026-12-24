@@ -1,14 +1,45 @@
 ---
-import { ICON_SOURCES } from '../data/iconSources';
+import { ICON_SOURCES, ICON_TABLE } from '../data/iconSources';
 // Server-rendered only: this is where the official URLs live, so the tool page stays free of third-party links.
+// view="table" is the size summary at the top of the sources guide; the default is the list of source pages.
+interface Props { view?: 'table' | 'list' }
+const { view = 'list' } = Astro.props;
+const link = 'font-medium text-teal-800 underline underline-offset-4';
 ---
-<div class="space-y-4">
-  {Object.entries(ICON_SOURCES).map(([id, s]) => (
-    <div id={id} class="scroll-mt-6 rounded-2xl border border-slate-200 bg-white p-5">
-      <p class="font-semibold text-slate-950">
-        <a class="font-medium text-teal-800 underline underline-offset-4" href={s.url} target="_blank" rel="noopener noreferrer">{s.title}<span class="sr-only"> (opens in a new tab)</span></a>
-      </p>
-      <p class="mt-2 text-slate-700">{s.read} Last read 2026-11-17.</p>
-    </div>
-  ))}
-</div>
+{view === 'table' ? (
+  <div tabindex="0" role="region" aria-label="Favicon and app icon sizes table" class="relative overflow-x-auto rounded-2xl border border-slate-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+    <table class="w-full min-w-[36rem] border-collapse text-left text-[0.9375rem] leading-relaxed">
+      <caption class="sr-only">Favicon and app icon sizes, what each is for and where the size comes from</caption>
+      <thead>
+        <tr class="bg-slate-100"><th scope="col" class="px-4 py-3">File</th><th scope="col" class="px-4 py-3">Pixel size</th><th scope="col" class="px-4 py-3">Use</th><th scope="col" class="px-4 py-3">Source</th></tr>
+      </thead>
+      <tbody>
+        {ICON_TABLE.map((r) => (
+          <tr class="border-t border-slate-200">
+            <th scope="row" class="px-4 py-3 align-top font-semibold">{r.file}</th>
+            <td class="px-4 py-3 align-top">{r.size}</td>
+            <td class="px-4 py-3 align-top">{r.use}</td>
+            <td class="px-4 py-3 align-top">
+              {r.source ? (
+                <a class={link} href={ICON_SOURCES[r.source].url} target="_blank" rel="noopener noreferrer">{ICON_SOURCES[r.source].title.split(':')[0]}<span class="sr-only"> (opens in a new tab)</span></a>
+              ) : (
+                <>Common practice{r.related && <>; <a class={link} href={ICON_SOURCES[r.related.id].url} target="_blank" rel="noopener noreferrer">{r.related.text}<span class="sr-only"> (opens in a new tab)</span></a></>}</>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+) : (
+  <div class="space-y-4">
+    {Object.entries(ICON_SOURCES).map(([id, s]) => (
+      <div id={id} class="scroll-mt-6 rounded-2xl border border-slate-200 bg-white p-5">
+        <p class="font-semibold text-slate-950">
+          <a class={link} href={s.url} target="_blank" rel="noopener noreferrer">{s.title}<span class="sr-only"> (opens in a new tab)</span></a>
+        </p>
+        <p class="mt-2 text-slate-700">{s.read} Last read {s.lastRead ?? '2026-11-17'}.</p>
+      </div>
+    ))}
+  </div>
+)}

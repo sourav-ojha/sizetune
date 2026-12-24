@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-021
 opportunity: OPP-036
-status: ready
+status: implemented
+delivery: complete
 product_revision: 6
 created: 2026-11-18
 ---
@@ -132,3 +133,9 @@ Processed locally in the browser; no file content leaves the device; no retentio
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** unit tests for the search (AC-4, AC-5, AC-8); Playwright for AC-1 to AC-4 and AC-7; `pnpm verify:html`, `pnpm verify:html:strict` and `pnpm verify:privacy`.
+
+## Delivery log
+
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-25 | feat/improve-existing-pages-wt (commits baf7c4a, 3153d56, 910e1e3), not pushed | AC-1 to AC-8 | none | none | with a limit set the tool starts at quality 90 and the quality menu says it is chosen for you |

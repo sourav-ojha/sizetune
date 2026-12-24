@@ -21,10 +21,12 @@ interface Props {
   noun?: string;
   /** The line shown while the box is empty (default "Drag and drop an image here"). */
   dropText?: string;
+  /** Button label once something is chosen (default "Choose a different …"). */
+  againText?: string;
 }
 
 /** Native file input inside a label-button (keyboard + touch friendly) plus a drag-and-drop target. The input is SSR'd so a pre-hydration pick is not lost. */
-export default function Dropzone({ inputRef, hasFile, capText, disabled, onPick, accept = 'image/jpeg,image/png,image/webp', supportedText = 'Supported: JPEG, PNG and WebP.', onPickMany, tall = false, noun = 'image', dropText = 'Drag and drop an image here' }: Props) {
+export default function Dropzone({ inputRef, hasFile, capText, disabled, onPick, accept = 'image/jpeg,image/png,image/webp', supportedText = 'Supported: JPEG, PNG and WebP.', onPickMany, tall = false, noun = 'image', dropText = 'Drag and drop an image here', againText }: Props) {
   const hintId = useId();
   const [over, setOver] = useState(false);
 
@@ -70,7 +72,7 @@ export default function Dropzone({ inputRef, hasFile, capText, disabled, onPick,
       {!hasFile && <p className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">{dropText}</p>}
       {!hasFile && <p className="my-1.5 text-sm text-slate-600">or</p>}
       <label className={`${btnPrimary} cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-700 ${disabled ? 'opacity-50' : ''}`}>
-        <span>{hasFile ? `Choose a different ${noun}` : `Choose ${noun}`}</span>
+        <span>{hasFile ? againText ?? `Choose a different ${noun}` : `Choose ${noun}`}</span>
         <input
           ref={inputRef}
           data-testid="file"

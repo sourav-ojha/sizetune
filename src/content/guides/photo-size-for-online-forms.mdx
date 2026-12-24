@@ -1,12 +1,12 @@
 ---
 title: "Photo Size for Online Forms: KB, Pixels, Formats"
 description: "What a photo size limit in KB means, how pixels and file formats affect it, how to check size on any device, and how to shrink a photo with less quality loss."
-updated: 2026-11-12
+updated: 2026-12-25
 ---
+import GuideLink from '../../components/GuideLink.astro';
+import { UPSC, UPSC_SOURCE } from '../../data/upsc';
 
 Upload forms often say something short such as "photo, JPEG, maximum 50 KB". That one line hides three separate ideas: how many pixels the picture has, how many bytes the file takes up, and which format stores it. People who mix these up end up with rejected uploads and blurry pictures. This guide separates them, explains why phone photos and screenshots are so large, and shows how to meet a limit with as little loss as possible.
-
-*Published and last updated 12 November 2026 by SizeTune.*
 
 ## Three different "sizes"
 
@@ -20,7 +20,7 @@ Dimensions and file size are related, because more pixels usually need more byte
 
 ## What "KB" and "MB" mean
 
-A byte is the unit of storage, a kilobyte (KB) is about a thousand of them, and a megabyte (MB) is about a thousand kilobytes. "About" matters here. In the decimal convention 1 KB is 1,000 bytes. In the binary convention it is 1,024 bytes, and the difference grows with size: 50 KB is 50,000 bytes in one system and 51,200 in the other. Windows file properties follow the binary habit and macOS Finder follows the decimal one, so the same file can show two different numbers on two computers.
+A byte is the unit of storage, a kilobyte (KB) is about a thousand of them, and a megabyte (MB) is about a thousand kilobytes. "About" matters here. In the decimal convention 1 KB is 1,000 bytes. In the binary convention it is 1,024 bytes. The US standards institute NIST lists [both sets of prefixes](https://physics.nist.gov/cuu/Units/binary.html): kilo for 1,000 and kibi for 1,024, though many programs still write KB for either. The difference grows with size: 50 KB is 50,000 bytes in one system and 51,200 in the other. Windows file properties follow the binary habit and macOS Finder follows the decimal one, so the same file can show two different numbers on two computers.
 
 The practical rule is to land a little under the limit. A file of 49.0 KB by one count is still below 50 KB by the other. SizeTune aims below your maximum counted as 1,000 bytes per KB (and above your minimum counted as 1,024), so the file passes under either convention. Results are displayed in 1,024-byte KB, so a 20 KB target shows as up to about 19.5 KB (often a little lower). Also remember that 1 MB equals roughly 1,000 KB, so a 2 MB phone photo is about forty times larger than a 50 KB limit.
 
@@ -30,11 +30,11 @@ The format decides how the pixels are stored, and it has a large effect on size.
 
 **JPEG** is built for photographs. It is lossy: it throws away fine detail that the eye is least likely to miss, and a quality setting controls how much. Lower quality gives a smaller file and more visible blockiness around edges and in smooth skies or skin. JPEG cannot store transparency, so a see-through area is filled with a solid colour, usually white. It is accepted almost everywhere, which is why most form limits assume it.
 
-**PNG** is lossless. Every pixel comes back exactly as it went in. That is ideal for logos, line drawings and screenshots with flat colour, and poor for photographs, where PNG files can be many times larger than the same picture as a JPEG. PNG has no quality slider to turn down, so the only way to shrink one is to reduce the pixels or reduce the number of colours.
+**PNG** is [lossless by specification](https://www.w3.org/TR/png-3/). Every pixel comes back exactly as it went in. That is ideal for logos, line drawings and screenshots with flat colour, and poor for photographs, where PNG files can be many times larger than the same picture as a JPEG. PNG has no quality slider to turn down, so the only way to shrink one is to reduce the pixels or reduce the number of colours.
 
-**WebP** can work in either mode and often makes smaller files than JPEG at similar looks. It is not universally accepted by upload forms, and not every browser can create it. Use it only if the form lists it. Changing a file's extension does not convert it: renaming a PNG to .jpg gives you a PNG with a misleading name, which some portals reject.
+**WebP** can work in either mode and often makes smaller files than JPEG at similar looks; Google, which designed it, [reports 25 to 34 percent](https://developers.google.com/speed/webp) for its lossy mode. It is not universally accepted by upload forms, and not every browser can create it. Use it only if the form lists it. Changing a file's extension does not convert it: renaming a PNG to .jpg gives you a PNG with a misleading name, which some portals reject.
 
-Some phones also save photos as HEIC. HEIC is efficient but many websites cannot read it. On iPhones the camera setting for the most compatible format saves JPEG instead, and exporting or converting a copy before you upload is another route.
+Some phones also save photos as HEIC. HEIC is efficient but many websites cannot read it. On iPhones, choosing [Most Compatible under Settings, Camera, Formats](https://support.apple.com/en-us/116944) makes the camera save new photos as JPEG, and exporting or converting a copy before you upload is another route.
 
 ## Why phone photos and screenshots are so big
 
@@ -70,6 +70,10 @@ Smoother pictures compress better. A plain background, even light and a steady c
 A resizer can search for the right combination of pixels and quality, and it can show you the result. It cannot make a very detailed picture fit a tiny limit without a visible cost, and it cannot make a tiny, simple picture reach a large minimum. Both ends exist. When a form asks for a file between, say, 20 and 50 KB, a very small and plain image may fall short of the 20 even at maximum quality. The honest fixes are a larger source image, more pixels if allowed, or checking whether the minimum is really enforced. Padding a file with empty data to reach a minimum does not add any picture information, and it vanishes whenever the portal re-saves the image.
 
 Nobody can promise that a result will be accepted. Portals have their own checks, and sizes in their instructions change. Always compare the final size, pixels and format against the wording on your own form, and follow that wording rather than anything you read elsewhere, including here.
+
+## UPSC files: an example
+
+The UPSC instruction shows the kind of numbers to look for. It asks for a photo of {UPSC.photo.minKb} to {UPSC.photo.maxKb} KB and one picture of three signatures of {UPSC.signature.minKb} to {UPSC.signature.maxKb} KB and {UPSC.signature.minPx} to {UPSC.signature.maxPx} pixels, both as JPG with fixed file names. Read the <GuideLink href={UPSC_SOURCE.url}>official UPSC instruction (PDF)</GuideLink>, last read here on {UPSC_SOURCE.readOn}, and the notice for your own exam, which comes first. The [UPSC photo and signature page](/upsc-photo-signature-resizer/) prepares both files.
 
 ## Privacy when the work happens in your browser
 

@@ -31,6 +31,8 @@ export interface ErrorContext {
   width?: number;
   height?: number;
   maxPixels?: number;
+  /** The first bytes say this is a HEIC photo. */
+  heic?: boolean;
 }
 
 /** Above this many source pixels a failure is more likely about size than bad luck, so we do not push endless retries. */
@@ -43,11 +45,15 @@ export const INTERRUPTED: ToolError = { code: 'unknown', message: 'The run was i
 /** A 0-byte file: not a bad format, there is simply nothing in it. */
 export const EMPTY_FILE: ToolError = { code: 'corrupt', message: 'This file is empty (0 bytes). Choose a different file.' };
 
+/** How to get a JPEG from an iPhone photo. */
+export const HEIC_HELP = 'This is a HEIC photo, the usual iPhone format, and this tool cannot read it. On the iPhone, open Settings, Camera, Formats and choose Most Compatible, so that new photos are JPEG. For a photo you already have, export it as a JPEG and choose that file.';
+
 /** Friendly, privacy-safe copy per engine error code. 'cancelled' is silent (message is empty). */
 export function toToolError(e: unknown, ctx: ErrorContext = {}): ToolError {
   const code = errorCodeOf(e);
   switch (code) {
     case 'unsupported_type':
+      if (ctx.heic) return { code, message: HEIC_HELP };
       return { code, message: 'This file is not a JPEG, PNG or WebP image. SVG, GIF, HEIC and other formats are not supported.' };
     case 'corrupt':
       return { code, message: 'This image file looks incomplete or damaged (for example a download that did not finish). Try saving or exporting it again.' };

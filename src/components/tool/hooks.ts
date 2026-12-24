@@ -26,6 +26,13 @@ export function ensureVisible(el: Element | null | undefined, block: ScrollLogic
   if (r.bottom < 0 || r.top > window.innerHeight) el.scrollIntoView({ block });
 }
 
+/** Brings a new result to the top of the screen unless its heading is on screen and the Download control is not below the fold. */
+export function revealResult(heading: Element | null | undefined, download: Element | null | undefined): void {
+  if (!heading) return;
+  const h = heading.getBoundingClientRect();
+  if (h.bottom < 0 || h.top > window.innerHeight || (download && download.getBoundingClientRect().bottom > window.innerHeight)) heading.scrollIntoView({ block: 'start' });
+}
+
 /**
  * Keeps the tool where it is on screen when its content changes height (Safari has no scroll anchoring, so the page can jump mid-article).
  * Call hold() right before a state change; the element's viewport offset is restored after layout.

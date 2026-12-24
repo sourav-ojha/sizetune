@@ -12,10 +12,8 @@ const tinyPng = (i: number) => ({ name: `t${i}.png`, mimeType: 'image/png', buff
 async function open(page: Page) {
   await page.goto('/');
   await expect(page.getByTestId('tool')).toBeVisible();
-  await expect(async () => {
-    await page.getByTestId('preset-50').click();
-    await expect(page.getByTestId('preset-50')).toHaveAttribute('aria-pressed', 'true', { timeout: 1500 });
-  }).toPass({ timeout: 20_000 });
+  // 50 KB is already selected in the server-rendered page, so its state says nothing about hydration; typing before then is lost.
+  await page.waitForFunction(() => { const i = document.querySelector('astro-island'); return !!i && !i.hasAttribute('ssr'); });
 }
 
 const rows = (page: Page) => page.getByTestId('batch-row');

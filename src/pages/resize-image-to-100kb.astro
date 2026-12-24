@@ -1,19 +1,20 @@
 ---
+import { nextTools } from '../data/tools';
 import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import ImageTool from '../components/ImageTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
 import { webApplicationLd } from './_seo';
-const title = 'Resize Image to 100 KB Online | SizeTune';
+const title = 'Compress Photo to 100 KB: Resize Image Free | SizeTune';
 const description =
-  'Shrink a photo to 100 KB or less in your browser without uploading it. See what a 100 KB limit allows, how to keep faces sharp, and how to check the file.';
+  'Compress a photo or resize an image to 100 KB or less, free in your browser with no upload. Learn what fits in 100 KB and how to keep faces sharp.';
 const jsonLd = webApplicationLd('SizeTune: resize image to 100 KB', '/resize-image-to-100kb/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/resize-image-to-100kb/" jsonLd={jsonLd}>
-  <Hero title="Resize an image to 100 KB" lead="The tool below starts with a 100 KB maximum already selected. Add your picture, look at the preview and download the result. If your form names a different limit, or a minimum as well, change the numbers in the tool." />
+  <Hero title="Compress a photo or image to 100 KB" lead="The tool starts with a 100 KB maximum already selected. Add your picture, look at the preview and download the result. If your form names a different limit, or a minimum as well, change the numbers in the tool." />
 
-  <ImageTool client:load defaultMaxKb={100} />
+  <ImageTool client:load next={nextTools('/resize-image-to-100kb/')} defaultMaxKb={100} />
   <noscript>
     <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
       This tool works inside your browser and cannot run while JavaScript is off. Turn it on and reload to resize your
@@ -22,6 +23,11 @@ const jsonLd = webApplicationLd('SizeTune: resize image to 100 KB', '/resize-ima
   </noscript>
 
   <Prose>
+    <p lang="hi-Latn">
+      Photo ka size 100 KB tak kam kijiye, bina koi app install kiye. Photo add kijiye, pehle aur baad ka fark dekhiye, phir nayi
+      file save kar lijiye.
+    </p>
+
     <h2>What a 100 KB limit gives you</h2>
     <p>
       One hundred kilobytes is roomy compared with the tiny limits some forms use, yet it is still far smaller than a
@@ -109,6 +115,11 @@ const jsonLd = webApplicationLd('SizeTune: resize image to 100 KB', '/resize-ima
     <p>
       Usually yes, if the picture is cropped to the head and shoulders and not larger in pixels than the form needs.
       Busy backgrounds and very high pixel counts are what push a file past the limit.
+    </p>
+    <h3 lang="hi-Latn">Kya 100 KB ki photo saaf dikhegi?</h3>
+    <p lang="hi-Latn">
+      Passport jaisi photo aam taur par saaf rehti hai. Group photo ya bahut detail wali photo mein thoda fark dikh sakta
+      hai, isliye save karne se pehle preview ko bada karke dekhiye.
     </p>
     <h3>What pixel size usually fits in 100 KB?</h3>
     <p>

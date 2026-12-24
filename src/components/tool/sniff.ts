@@ -1,3 +1,4 @@
+import { detectKind } from '../../lib/avif';
 /** Cheap magic-byte sniffing of the first bytes of a file. The engine remains the authority; this gives instant feedback and an alpha hint. */
 
 export type SniffKind = 'jpeg' | 'png' | 'webp';
@@ -43,3 +44,6 @@ export function sniffImage(b: Uint8Array): Sniff {
   }
   return { kind: null, hasAlpha: null };
 }
+
+/** True for a HEIC photo, judged by its first bytes. */
+export const isHeicFile = async (file: Blob): Promise<boolean> => detectKind(new Uint8Array(await file.slice(0, 64).arrayBuffer())) === 'heic';

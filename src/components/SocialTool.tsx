@@ -2,25 +2,31 @@ import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import Dropzone from './tool/Dropzone';
 import { EngineError, getLimits, inspectSize, processImage } from './tool/engine';
 import { formatCap, formatDims, formatSize, normalizeHex } from './tool/format';
+import { HEIC_HELP } from './tool/errors';
+import { revealResult } from './tool/hooks';
+import NextSteps, { type NextTool } from './tool/NextSteps';
 import { SNIFF_BYTES, sniffImage } from './tool/sniff';
 import { btnPrimary, btnSecondary, hintCls, inputCls, labelCls, panelCls } from './tool/ui';
 import { compose, type Fit } from './social/compose';
+import { detectKind } from '../lib/avif';
 import { decodeSize, type Focus } from './social/layout';
 import { presetsFor, type PlatformId } from '../data/socialPresets';
 
 /** A message written for the user. Anything else that goes wrong is replaced by a generic one so raw browser errors never reach the page. */
 class PickError extends Error {}
 
-interface Props { platform: PlatformId }
+interface Props { platform: PlatformId; next?: NextTool[] }
 interface Out { url: string; blob: Blob; width: number; height: number; fit: Fit; note: string | null; enlarged: boolean }
 
 const FOCI: Array<[Focus, string]> = [['center', 'Centre'], ['top', 'Top'], ['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right']];
 
 /** Fit one picture to a platform's image size in the browser. The file is never sent anywhere. */
-export default function SocialTool({ platform }: Props) {
+export default function SocialTool({ platform, next }: Props) {
   const presets = presetsFor(platform);
   const uid = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const downloadRef = useRef<HTMLAnchorElement>(null);
   const bitmapRef = useRef<ImageBitmap | null>(null);
   const fileRef = useRef<File | null>(null);
   const serial = useRef(0);
@@ -57,7 +63,8 @@ export default function SocialTool({ platform }: Props) {
     setError(null);
     try {
       if (file.size > cap) throw new PickError(`This file is larger than ${formatCap(cap)}. Choose a smaller image.`);
-      if (!sniffImage(new Uint8Array(await file.slice(0, SNIFF_BYTES).arrayBuffer())).kind) throw new PickError('This is not a JPEG, PNG or WebP image. Choose one of those formats.');
+      const head = new Uint8Array(await file.slice(0, SNIFF_BYTES).arrayBuffer());
+      if (!sniffImage(head).kind) throw new PickError(detectKind(head) === 'heic' ? HEIC_HELP : 'This is not a JPEG, PNG or WebP image. Choose one of those formats.');
       const size = await inspectSize(file);
       const big = presets.reduce((m, p) => ({ w: Math.max(m.w, p.width), h: Math.max(m.h, p.height) }), { w: 0, h: 0 });
       const d = decodeSize(size.width, size.height, big.w, big.h);
@@ -126,6 +133,14 @@ export default function SocialTool({ platform }: Props) {
     return () => clearTimeout(t);
   }, [hasFile, rev, preset.id, fit, focus, bg, capKb, capInvalid]);
 
+  // A new picture brings its result into view once. A changed setting does not: the person is working on the settings below.
+  const shownRev = useRef(0);
+  useEffect(() => {
+    if (!out || shownRev.current === rev) return;
+    shownRev.current = rev;
+    revealResult(resultRef.current, downloadRef.current);
+  }, [out]);
+
   useEffect(() => () => { run.current++; serial.current++; bitmapRef.current?.close(); if (lastUrl.current) URL.revokeObjectURL(lastUrl.current); }, []);
 
   const name = (fileRef.current?.name ?? 'image').replace(/\.[^.]+$/, '') || 'image';
@@ -140,18 +155,19 @@ export default function SocialTool({ platform }: Props) {
           {error && <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{error}</div>}
           {pickNote && <p role="note" data-testid="notice" className="text-sm text-slate-800">{pickNote}</p>}
           {out && (
-            <div data-testid="social-result" data-width={out.width} data-height={out.height} data-fit={out.fit} data-bytes={out.blob.size} data-busy={busy ? 'true' : 'false'} className="space-y-3">
-              <div className="flex justify-center rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <img data-testid="social-preview" src={out.url} width={out.width} height={out.height} alt={`Preview, ${formatDims(out.width, out.height)}`} className="block h-auto max-h-[70vh] w-auto max-w-full" />
-              </div>
+            <div ref={resultRef} data-testid="social-result" data-width={out.width} data-height={out.height} data-fit={out.fit} data-bytes={out.blob.size} data-busy={busy ? 'true' : 'false'} className="scroll-mt-4 space-y-3">
               <p className="text-sm text-slate-800" data-testid="social-info">{formatDims(out.width, out.height)}, JPEG, {formatSize(out.blob.size)}</p>
               {out.note && <p className="text-sm text-slate-800" data-testid="lowered-note">{out.note}</p>}
               {busy && <p className="text-sm text-slate-700" data-testid="updating">Updating the preview.</p>}
               {out.enlarged && <p role="note" className="rounded-lg border border-amber-600 bg-amber-50 p-3 text-sm text-amber-950" data-testid="enlarge-note">Your picture is smaller than this size, so it was enlarged and may look soft. A larger original gives a sharper result.</p>}
               <div className="flex flex-col gap-2 sm:flex-row">
-                <a data-testid="download" role="button" href={out.url} download={`${name}-${preset.id}.jpg`} aria-disabled={busy ? 'true' : undefined} onClick={(e) => { if (busy) e.preventDefault(); }} className={`${btnPrimary} ${busy ? 'opacity-50' : ''}`}>Download image</a>
+                <a data-testid="download" role="button" href={out.url} download={`${name}-${preset.id}.jpg`} aria-disabled={busy ? 'true' : undefined} onClick={(e) => { if (busy) e.preventDefault(); }} ref={downloadRef} className={`${btnPrimary} ${busy ? 'opacity-50' : ''}`}>Download image</a>
                 <a data-testid="resize-link" className={btnSecondary} href="/">Resize to a KB limit</a>
               </div>
+              <div className="flex justify-center rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <img data-testid="social-preview" src={out.url} width={out.width} height={out.height} alt={`Preview, ${formatDims(out.width, out.height)}`} className="block h-auto max-h-[70vh] w-auto max-w-full" />
+              </div>
+              {next && <NextSteps tools={next} />}
             </div>
           )}
         </div>

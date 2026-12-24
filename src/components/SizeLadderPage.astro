@@ -7,7 +7,7 @@ import Hero from './Hero.astro';
 import Prose from './Prose.astro';
 import { webApplicationLd } from '../pages/_seo';
 import { SIZE_LADDER, neighbours } from '../data/sizeLadder';
-import { TOOLS } from '../data/tools';
+import { TOOLS, nextTools } from '../data/tools';
 interface Props { slug: string }
 const page = SIZE_LADDER.find((p) => p.slug === Astro.props.slug);
 if (!page) throw new Error(`Unknown size ladder page: ${Astro.props.slug}`);
@@ -18,7 +18,7 @@ const near = neighbours(page.slug).map((href) => ({ href, label: TOOLS.find((t) 
 <Base pageType="tool" width="wide" title={page.title} description={page.description} path={path} jsonLd={jsonLd}>
   <Hero title={page.h1} lead={page.lead} />
 
-  <ImageTool client:load defaultMaxKb={page.maxKb} />
+  <ImageTool client:load next={nextTools(path)} defaultMaxKb={page.maxKb} />
   <noscript>
     <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
       This tool compresses your picture inside your browser, so it needs JavaScript. Turn it on and reload to get a
@@ -41,6 +41,10 @@ const near = neighbours(page.slug).map((href) => ({ href, label: TOOLS.find((t) 
     <ul>
       {near.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
     </ul>
+    <p>
+      Not sure what the limit on your form means? Read the guide to{' '}
+      <a href="/guides/photo-size-for-online-forms/">photo size for online forms</a>.
+    </p>
     <h2>Frequently asked questions about {page.label} images</h2>
     {page.faq.map((f) => (
       <>

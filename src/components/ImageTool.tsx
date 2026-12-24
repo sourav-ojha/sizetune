@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useSyncExternalStore } from 'preact/compat';
 import type { OutputFormat, ProcessOptions } from '../lib/engine/types';
 import { AdvancedBlock, DimensionFields, MinimumField, StrategyField } from './tool/Advanced';
@@ -9,6 +9,7 @@ import Dropzone from './tool/Dropzone';
 import FormatPicker from './tool/FormatPicker';
 import ProgressBar from './tool/Progress';
 import ResultPanel from './tool/ResultPanel';
+import type { NextTool } from './tool/NextSteps';
 import SizePicker from './tool/SizePicker';
 import { getLimits } from './tool/engine';
 import { processWithDpi } from './tool/dpi';
@@ -34,11 +35,13 @@ export interface ImageToolProps {
   initialFile?: File | null;
   /** Output size typed in when the tool opens (FEATURE-054 dimension pages); the Advanced block then opens too. */
   defaultSize?: { width: number; height: number; unit: Unit; dpi?: string };
+  /** Related tools offered after a result. */
+  next?: NextTool[];
 }
 
 const ADVANCED_FIELDS = ['minKb', 'width', 'height', 'maxWidth', 'maxHeight', 'dpi'] as const;
 
-export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoLimit = false, label, initialFile = null, defaultSize }: ImageToolProps) {
+export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoLimit = false, label, initialFile = null, defaultSize, next }: ImageToolProps) {
   const { session, state } = useToolSession();
   const [form, setForm] = useForm({
     maxKb: String(defaultMaxKb), noLimit: defaultNoLimit,
@@ -85,6 +88,7 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
   const settingsKey = built.ok ? JSON.stringify(built.options) : null;
   const optsRef = useRef<ProcessOptions | null>(null);
   optsRef.current = built.ok ? built.options : null;
+  const areaRef = useRef<HTMLDivElement>(null);
   const ranFor = useRef<string | null>(null);
   const lastSerial = useRef(-1);
   const [rev, setRev] = useState(0);
@@ -123,11 +127,19 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
     if (f) setUserFormat(f);
     setForm(rest);
     anchor.hold();
+    // The settings sit below the result: keep its height until the new one is there, or they jump away under the pointer.
+    if (areaRef.current && session.getSnapshot().file) areaRef.current.style.minHeight = `${areaRef.current.offsetHeight}px`;
     session.clearResult(null); // the changed settings re-run by themselves, so no "run was cancelled" notice
     session.dismissError();
     ranFor.current = null;
     setRev((n) => n + 1);
   }, [session, setForm, anchor.hold]);
+
+  // Give the kept height back once there is a result or an error, or when no new run is coming (bad settings, Cancel, no file).
+  useLayoutEffect(() => {
+    const cancelled = state.phase === 'ready' && ranFor.current !== null;
+    if (areaRef.current && (state.result || state.error || !state.file || settingsKey === null || cancelled)) areaRef.current.style.minHeight = '';
+  }, [state.result, state.error, state.file, state.phase, settingsKey]);
 
   const run = (override?: Partial<FormState>) => {
     const b = buildOptions({ ...effective, ...override });
@@ -187,7 +199,7 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
 
       {/* One centred column: picture and result first, settings as one quiet block below. DOM order is the reading and tab order. */}
       <div className="space-y-5">
-        <div className="space-y-5">
+        <div ref={areaRef} data-testid="result-area" className="space-y-5">
           {inBatch && (
             <BatchPanel
               snapshot={batchState}
@@ -252,6 +264,7 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
               onTryJpeg={() => { setUserFormat('jpeg'); session.clearResult(); }}
               original={state.originalUrl ? { url: state.originalUrl, name: state.file?.name ?? 'original' } : null}
               gps={state.gps}
+              next={next}
               compact
             />
           )}

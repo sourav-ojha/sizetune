@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-043
 opportunity: OPP-075
-status: ready
+status: implemented
+delivery: complete
 product_revision: 3
 created: 2026-11-29
 ---
@@ -162,3 +163,9 @@ No new data or trust boundary: static copy on existing pages; no uploads, no scr
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-1 to AC-4, AC-6 and AC-10 via a build then `verify:html` and `verify:html:strict` plus a script reading `dist/`; AC-3 by diffing the sitemap; AC-5 and AC-9 by reviewer read of the diff; AC-7 via unit tests; AC-8 via `verify:privacy` and the axe e2e specs.
+
+## Delivery log
+
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-25 | feat/improve-existing-pages-wt (commits ded4d65, 910e1e3), not pushed | AC-1 to AC-8, AC-10; AC-9 for its own commit | none | Hinglish wording review by a speaker, required before publishing; Search Console: record the 28 days before release, compare 28 days after | later commits on the branch touch other pages for other specs |
