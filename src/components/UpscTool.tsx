@@ -131,10 +131,13 @@ function Step({ kind, step }: { kind: Kind; step: number }) {
   const failed = rules.filter((r) => r.status === 'fail');
   const tooSmall = !!result && result.data.window.minBytes != null && result.data.bytes < result.data.window.minBytes;
   const noun = kind === 'photo' ? 'photo' : 'signature sheet';
+  const heading = `Step ${step}: ${kind === 'photo' ? 'your photo' : 'your three signatures'}`;
+  const verdict = failed.length ? `${spec.file} does not meet every limit` : `${spec.file} meets the measured limits`;
+  // aria-label, not aria-labelledby, on both sections: the latter crashes Firefox's page process here when the accessibility of the page is read (see RelatedTools.astro).
   return (
-    <section data-testid={`step-${kind}`} aria-labelledby={`${id}-h`} className={`${panelCls} mx-auto max-w-4xl space-y-5`}>
+    <section data-testid={`step-${kind}`} aria-label={heading} className={`${panelCls} mx-auto max-w-4xl space-y-5`}>
       <div>
-        <h2 id={`${id}-h`} className="text-2xl font-bold text-slate-950">Step {step}: {kind === 'photo' ? 'your photo' : 'your three signatures'}</h2>
+        <h2 className="text-2xl font-bold text-slate-950">{heading}</h2>
         <p className="mt-1 text-slate-700">
           {kind === 'photo'
             ? 'Choose a recent colour photo with a plain white background.'
@@ -196,9 +199,9 @@ function Step({ kind, step }: { kind: Kind; step: number }) {
         : <button ref={prepare} type="button" data-testid="prepare" className={btnPrimary} disabled={!state.file || state.inspecting || !parsed.ok} onClick={run}>Prepare {kind === 'photo' ? 'photo' : 'signatures'}</button>}
 
       {result && (
-        <section data-testid="result" data-status={failed.length ? 'fail' : 'ok'} aria-labelledby={`${id}-r`} className={`space-y-4 rounded-xl border-2 p-4 sm:p-5 ${failed.length ? 'border-amber-700 bg-amber-50 text-amber-950' : 'border-emerald-700 bg-emerald-50 text-emerald-950'}`}>
-          <h3 id={`${id}-r`} ref={resultHeading} tabIndex={-1} className="scroll-mt-4 text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
-            {failed.length ? `${spec.file} does not meet every limit` : `${spec.file} meets the measured limits`}
+        <section data-testid="result" data-status={failed.length ? 'fail' : 'ok'} aria-label={verdict} className={`space-y-4 rounded-xl border-2 p-4 sm:p-5 ${failed.length ? 'border-amber-700 bg-amber-50 text-amber-950' : 'border-emerald-700 bg-emerald-50 text-emerald-950'}`}>
+          <h3 ref={resultHeading} tabIndex={-1} className="scroll-mt-4 text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+            {verdict}
           </h3>
           {tooSmall && (
             <p data-testid="too-small-advice">
