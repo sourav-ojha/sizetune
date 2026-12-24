@@ -61,6 +61,13 @@ const jsonLd = webApplicationLd('SizeTune: resize signature to 10 KB', '/resize-
       Contrast matters as well. A faint grey signature compresses into a smaller file, but may look washed out on the
       portal. A bold, dark one costs a few more bytes and reads much better.
     </p>
+    <p>
+      Grey paper wastes part of a 10 KB budget, because the encoder spends bytes describing its texture. To clear it, load
+      the photo in <a href="/photo-effects/">photo effects</a>, pick "Black and white", and slide the cut-off slider to the
+      point where the background goes white but the thinnest line survives. Save it, return to this page, crop and resize to
+      your KB limit. The ink becomes black whatever colour it was, an uneven shadow may not clear completely, and a form
+      that wants blue ink or an untouched scan rules this out.
+    </p>
 
     <h2>Common signature dimensions and formats</h2>
     <p>
@@ -102,7 +109,8 @@ const jsonLd = webApplicationLd('SizeTune: resize signature to 10 KB', '/resize-
     </p>
     <h3>Should I scan or photograph my signature?</h3>
     <p>
-      Either works. A flat scan avoids shadows, but a well-lit photo taken from above is just as good once cropped.
+      Either works. A flat scan avoids shadows, but a well-lit photo taken from above is just as good once cropped. If your
+      form accepts a signature drawn on screen, the <a href="/signature-maker/">signature maker</a> skips the camera.
     </p>
     <h3>Will a 10 KB signature look blurry on the form?</h3>
     <p>
