@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-079
 opportunity: OPP-095
-status: ready
+status: implemented
+delivery: complete
 product_revision: 6
 created: 2026-12-24
 depends_on: FEATURE-043
@@ -111,3 +112,9 @@ Icon guide: table first, explanation below. Checker: three more lines in the res
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** unit tests for AC-3 and AC-4; built-HTML tests for AC-1, AC-2
+
+## Delivery log
+
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-25 | feat/improve-existing-pages-wt (commits 477487b, 6f265ed, 910e1e3), not pushed | AC-1 to AC-4 | none | Search Console: record the 28 days before release, compare 28 days after | none |

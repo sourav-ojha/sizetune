@@ -104,10 +104,12 @@ describe('P2 CSP strictness on tool routes', () => {
   it('inline script no longer covered by a hash', () => has(onHome((s) => s.replace(/<script>([^<]{20,})<\/script>/, '<script>$1;</script>')), /not covered by a CSP hash/));
   it('CSP meta placed after a stylesheet', () => has(onHome((s) => { const m = s.match(/<meta http-equiv="content-security-policy"[^>]*>/)![0]; return s.replace(m, '').replace('</head>', m + '</head>'); }), /comes after/));
   it('the strict profile is enforced on EVERY tool route, not only the home page', () => {
-    const d = copyDist(); const tools = pagesOf(d, ['home', 'tool']); expect(tools.length).toBeGreaterThan(1);
-    for (const f of tools) { const fails = withDist((x) => edit(x, f, (s) => s.replace("connect-src 'self'", 'connect-src *')), (x) => verifyPrivacy(x).fails as string[]); has(fails, new RegExp(`/${f.replace(/index\.html$/, '')}: CSP`)); }
-    rmSync(d, { recursive: true, force: true });
-  }, 60_000); // runs the whole verifier once per tool route, so it grows with every new tool page
+    // Every tool page is weakened in one copy and each must be reported by name; one verifier run per page grew past a minute.
+    let tools: string[] = [];
+    const fails = vp((d) => { tools = pagesOf(d, ['home', 'tool']); for (const f of tools) edit(d, f, (x) => x.replace("connect-src 'self'", 'connect-src *')); });
+    expect(tools.length).toBeGreaterThan(1);
+    for (const f of tools) has(fails, new RegExp(`(^|\\s)/${f.replace(/index\.html$/, '')}: CSP`));
+  });
 });
 
 describe('P3 ad / analytics identifiers anywhere in dist', () => {

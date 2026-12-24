@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-076
 opportunity: OPP-091
-status: ready
+status: implemented
+delivery: complete
 product_revision: 6
 created: 2026-12-24
 ---
@@ -117,3 +118,9 @@ Readers see ordinary links in body text. Guides show the author under the title.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** built-HTML tests for AC-2, AC-3, AC-6; a dry run for AC-1; `pnpm test`, `verify:html`, `verify:html:strict`, `verify:privacy`.
 - **Owner tasks:** import into Bing Webmaster Tools; point `www.sizetune.com` at the site with a 301; run the ping after the release.
+
+## Delivery log
+
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-25 | feat/improve-existing-pages-wt (commits 5be54f1, 910e1e3), not pushed | AC-1 to AC-6 | none | run node scripts/indexnow.mjs after release; import the site into Bing Webmaster Tools; www DNS record; owner look at the redrawn favicon | the script has only been run dry |

@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-077
 opportunity: OPP-093
-status: ready
+status: implemented
+delivery: complete
 product_revision: 6
 created: 2026-12-24
 depends_on: FEATURE-074, FEATURE-075
@@ -114,3 +115,9 @@ Choose picture, press Auto-trim, optionally switch on "Make paper white", compar
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** unit tests with generated shaded pictures for AC-1 to AC-3; Playwright for AC-4 and AC-5
+
+## Delivery log
+
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-25 | feat/improve-existing-pages-wt (commits 0b8dbac, 910e1e3), not pushed | AC-1 to AC-8 | none | try the switch on real phone photos of signatures | tested with generated paper, shadows and ink |

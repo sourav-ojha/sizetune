@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-080
 opportunity: OPP-096
-status: ready
+status: implemented
+delivery: complete
 product_revision: 6
 created: 2026-12-24
 depends_on: FEATURE-078
@@ -108,3 +109,9 @@ Download, see "Next: ..." with two links and Share. Or: choose a HEIC file, read
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** Playwright for AC-1 to AC-4; unit test for the message choice
+
+## Delivery log
+
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-25 | feat/improve-existing-pages-wt (commits 3153d56, 910e1e3), not pushed | AC-1 to AC-4 | none | none | copying uses a text selection because verify:privacy bars the clipboard API |

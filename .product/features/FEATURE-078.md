@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-078
 opportunity: OPP-094
-status: ready
+status: implemented
+delivery: complete
 product_revision: 6
 created: 2026-12-24
 depends_on: FEATURE-043
@@ -111,3 +112,9 @@ Land, see the choose button, pick a file, see "ready" with Download under it, sc
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** Playwright viewport tests for AC-1, AC-3; existing e2e suite
+
+## Delivery log
+
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-25 | feat/improve-existing-pages-wt (commits 3153d56, 910e1e3), not pushed | AC-1 to AC-6 | none | owner look at the phone header and menu; Search Console: record the 28 days before release, compare 28 days after | menu is a native popover; browsers without it show the wrapped links as before |
