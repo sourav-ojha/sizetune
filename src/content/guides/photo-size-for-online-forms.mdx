@@ -3,6 +3,8 @@ title: "Photo Size for Online Forms: KB, Pixels, Formats"
 description: "What a photo size limit in KB means, how pixels and file formats affect it, how to check size on any device, and how to shrink a photo with less quality loss."
 updated: 2026-12-25
 ---
+import GuideLink from '../../components/GuideLink.astro';
+import { UPSC, UPSC_SOURCE } from '../../data/upsc';
 
 Upload forms often say something short such as "photo, JPEG, maximum 50 KB". That one line hides three separate ideas: how many pixels the picture has, how many bytes the file takes up, and which format stores it. People who mix these up end up with rejected uploads and blurry pictures. This guide separates them, explains why phone photos and screenshots are so large, and shows how to meet a limit with as little loss as possible.
 
@@ -68,6 +70,10 @@ Smoother pictures compress better. A plain background, even light and a steady c
 A resizer can search for the right combination of pixels and quality, and it can show you the result. It cannot make a very detailed picture fit a tiny limit without a visible cost, and it cannot make a tiny, simple picture reach a large minimum. Both ends exist. When a form asks for a file between, say, 20 and 50 KB, a very small and plain image may fall short of the 20 even at maximum quality. The honest fixes are a larger source image, more pixels if allowed, or checking whether the minimum is really enforced. Padding a file with empty data to reach a minimum does not add any picture information, and it vanishes whenever the portal re-saves the image.
 
 Nobody can promise that a result will be accepted. Portals have their own checks, and sizes in their instructions change. Always compare the final size, pixels and format against the wording on your own form, and follow that wording rather than anything you read elsewhere, including here.
+
+## UPSC files: an example
+
+A good instruction names every number, and the UPSC one shows what to look for. It asks for a photo of {UPSC.photo.minKb} to {UPSC.photo.maxKb} KB and one picture of three signatures of {UPSC.signature.minKb} to {UPSC.signature.maxKb} KB and {UPSC.signature.minPx} to {UPSC.signature.maxPx} pixels, both as JPG with fixed file names. Read the <GuideLink href={UPSC_SOURCE.url}>official UPSC instruction (PDF)</GuideLink>, last read here on {UPSC_SOURCE.readOn}, and the notice for your own exam, which comes first. The [UPSC photo and signature page](/upsc-photo-signature-resizer/) prepares both files.
 
 ## Privacy when the work happens in your browser
 

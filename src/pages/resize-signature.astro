@@ -13,7 +13,7 @@ const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature
 <Base pageType="tool" width="wide" title={title} description={description} path="/resize-signature/" jsonLd={jsonLd}>
   <Hero title="Signature resizer: 20 KB or any size" lead="Add a photo or scan of your signature, crop it close, and reduce it to the file size your form asks for. The maximum starts at 20 KB, and you can change it or add a minimum." />
 
-  <SignatureTool client:load defaultMaxKb={20} />
+  <SignatureTool client:load defaultMaxKb={20} paperSwitch />
   <noscript>
     <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
       The signature tool crops and compresses your image inside your browser, so it needs JavaScript. Turn it on and
@@ -41,7 +41,10 @@ const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature
       <li>Keep your own hand and phone from casting a shadow across the paper.</li>
       <li>Sign several times and use the best one rather than trying to repair a poor one afterwards.</li>
     </ul>
-    <p>Use only your own signature, and only on forms where you are the person signing.</p>
+    <p>
+      Use only your own signature, and only on forms where you are the person signing. The UPSC form wants three signatures on
+      one sheet; the{' '}<a href="/upsc-photo-signature-resizer/">UPSC photo and signature page</a> is set up for that.
+    </p>
 
     <h2>Crop and position</h2>
     <p>
@@ -55,7 +58,13 @@ const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature
       to be stored, which pushes the file size up.
     </p>
     <p>
-      If you cannot retake it and the paper is evenly grey, open the photo in the{' '}
+      If you cannot retake it, turn on <strong>Make paper white</strong> below the crop box. It compares each spot with the
+      paper around it, so a page that is darker on one side comes out white, and the ink keeps its colour and gets darker.
+      Look at the before and after view first: ruled or printed lines and the hard edge of a shadow can stay, and very pale
+      pencil can disappear with the paper.
+    </p>
+    <p>
+      For pure black ink instead, when the paper is evenly grey, open the photo in the{' '}
       <a href="/photo-effects/">photo effects tool</a>, choose "Black and white" and move the cut-off slider until the
       paper is white and every stroke is still whole. Download that copy, then come back here to crop it and set the KB
       limit. Three things to know first: the ink turns pure black, one cut-off covers the whole picture so an uneven shadow
@@ -146,7 +155,8 @@ const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature
     <h3>The result looks faint or grey. What went wrong?</h3>
     <p>
       Most often the ink was light or the paper was in shadow. Retake the photo with a darker pen and brighter, even
-      light, then crop again. For a photo you cannot retake, see the black and white steps under "Crop and position".
+      light, then crop again. For a photo you cannot retake, turn on Make paper white below the crop box and compare the
+      strokes before you download.
     </p>
     <h3>Is my signature uploaded to SizeTune?</h3>
     <p>

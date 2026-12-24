@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import UpscTool from '../components/UpscTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { UPSC, UPSC_SOURCE } from '../data/upsc';
+import { webApplicationLd } from './_seo';
+const path = '/upsc-photo-signature-resizer/';
+const title = 'UPSC Photo and Triple Signature Resizer | SizeTune';
+const description =
+  'Prepare photo.jpg and signature.jpg for the UPSC form: crop your photo, fit a sheet of three signatures to 350 to 500 px and check KB limits on your device.';
+const jsonLd = webApplicationLd('SizeTune: UPSC photo and signature resizer', path, description);
+const { photo, signature } = UPSC;
+const { url, readOn } = UPSC_SOURCE;
+---
+<Base pageType="tool" width="wide" title={title} description={description} path={path} jsonLd={jsonLd}>
+  <Hero title="UPSC photo and triple signature resizer" lead="Make the two files the UPSC application asks for, one step at a time. Every limit is checked for you, and the rules a computer cannot judge are listed so you can check them yourself." badge="Free · Your files stay on this device · No sign-up" />
+
+  <div tabindex="0" role="region" aria-label="File rules" class="relative mx-auto mb-3 max-w-4xl overflow-x-auto rounded-2xl border border-slate-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+    <table class="w-full border-collapse text-left text-[0.9375rem]">
+      <caption class="sr-only">Files the UPSC instruction asks for</caption>
+      <thead><tr class="bg-slate-100"><th scope="col" class="px-4 py-2.5">File</th><th scope="col" class="px-4 py-2.5">Size</th><th scope="col" class="px-4 py-2.5">Pixels</th></tr></thead>
+      <tbody>
+        <tr class="border-t border-slate-200"><th scope="row" class="px-4 py-2.5">{photo.file}</th><td class="px-4 py-2.5">{photo.minKb} to {photo.maxKb} KB</td><td class="px-4 py-2.5">Not stated</td></tr>
+        <tr class="border-t border-slate-200"><th scope="row" class="px-4 py-2.5">{signature.file}</th><td class="px-4 py-2.5">{signature.minKb} to {signature.maxKb} KB</td><td class="px-4 py-2.5">{signature.minPx} to {signature.maxPx}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="mx-auto mb-6 max-w-4xl text-sm leading-relaxed text-slate-700" data-testid="upsc-source">
+    From the UPSC photo and signature instruction, read on {readOn}. The PDF is at{' '}<span class="break-all">{url}</span>, and the{' '}<a class="font-medium text-teal-800 underline underline-offset-4" href="/guides/photo-size-for-online-forms/#upsc-files-an-example">photo size guide links to it</a>.
+    The notice for your exam comes first if it says something different. Passing these checks does not guarantee that UPSC accepts your files. SizeTune has no connection with UPSC.
+  </p>
+
+  <UpscTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      Both steps run inside your browser, so they need JavaScript. Turn it on and reload. The rules in the table and the
+      notes below can be used with any other editor.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>The portal also takes a live photograph</h2>
+    <p>
+      Uploading a file is only part of it. The UPSC portal captures a live photograph with your webcam, or with your phone
+      after you scan a QR code, and compares it with the photo you uploaded. If the two do not match, the application cannot
+      go further. So upload a recent photo that looks like you do today, with the same glasses, beard or hair. SizeTune cannot
+      take or test the live photograph.
+    </p>
+
+    <h2>How to write the signature sheet</h2>
+    <ol>
+      <li>Take a clean sheet of plain white paper. Ruled, squared and coloured paper is refused.</li>
+      <li>Sign three times with a black pen, one signature below another. Blue ink is on the refused list.</li>
+      <li>Leave a clear gap between them, so that no stroke of one runs into the next.</li>
+      <li>Hold the phone straight above the sheet, keep it upright and take one sharp picture of all three.</li>
+    </ol>
+    <p>
+      You have to write all three. A sheet with one signature stays a sheet with one signature here: the tool crops, cleans and
+      resizes your picture, and it has no control that repeats or joins signatures.
+    </p>
+
+    <h2>How the face guide works</h2>
+    <p>
+      The instruction asks for a face that covers at least 75 percent of the photo. The dashed oval inside the crop box covers
+      exactly that share, so pull the box in until your face, from chin to hair, fills it. Nothing on this page detects a
+      face, which is why the result says "check yourself" for this rule.
+    </p>
+
+    <h2>Why the signature file is almost square</h2>
+    <p>
+      The text says "350 - 500 pixels" without saying which side it means. This tool keeps both sides inside that range, which
+      is right either way. Your crop is scaled until its longer side is 500 pixels, and a narrow crop gets white paper added
+      at the sides, so the writing keeps its shape.
+    </p>
+
+    <h2>When the signature file is under 20 KB</h2>
+    <p>
+      Black strokes on white paper compress very well, so a clean sheet can end up below the minimum even at top quality. The
+      page then shows a fail instead of padding the file with hidden data. Crop closer so that the strokes are larger, try
+      again without Make paper white, or take a sharper picture of the sheet.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Can I use blue ink?</h3>
+    <p>
+      The instruction shows blue ink among the examples that are not accepted. Cleaning the paper keeps your pen's colour, so
+      it will not turn blue ink black. Sign again with a black pen.
+    </p>
+    <h3>Can the limits change?</h3>
+    <p>
+      Yes. Each exam has its own notice, so the numbers are ordinary fields that you can edit before you press Prepare. The
+      result uses the numbers you typed.
+    </p>
+    <h3>Are my photo and signatures uploaded to SizeTune?</h3>
+    <p>
+      No. Both files are made in this browser tab and are gone when you close or reload it. The{' '}
+      <a href="/privacy/">privacy page</a> has the details.
+    </p>
+    <h3>What if I need a different form?</h3>
+    <p>
+      For a form that wants one signature, use the{' '}<a href="/resize-signature/">signature resizer</a>. For a photo with
+      another limit, open the{' '}<a href="/">image resizer</a>, and test a finished file with the{' '}
+      <a href="/check-image-size/">image checker</a>.
+    </p>
+  </Prose>
+  <RelatedTools path={path} />
+</Base>

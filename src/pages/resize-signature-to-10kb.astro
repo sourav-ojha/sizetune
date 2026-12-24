@@ -13,7 +13,7 @@ const jsonLd = webApplicationLd('SizeTune: resize signature to 10 KB', '/resize-
 <Base pageType="tool" width="wide" title={title} description={description} path="/resize-signature-to-10kb/" jsonLd={jsonLd}>
   <Hero title="Resize your signature to 10 KB or less" lead="Add a photo or scan of your signature, crop it close and reduce it to 10 KB or less. The maximum starts at 10 KB, and you can change it or add a minimum if your form says something different." />
 
-  <SignatureTool client:load defaultMaxKb={10} />
+  <SignatureTool client:load defaultMaxKb={10} paperSwitch />
   <noscript>
     <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
       The signature tool crops and compresses your image inside your browser, so it needs JavaScript. Turn it on and
@@ -67,8 +67,12 @@ const jsonLd = webApplicationLd('SizeTune: resize signature to 10 KB', '/resize-
       portal. A bold, dark one costs a few more bytes and reads much better.
     </p>
     <p>
-      Grey paper wastes part of a 10 KB budget, because the encoder spends bytes describing its texture. To clear it, load
-      the photo in <a href="/photo-effects/">photo effects</a>, pick "Black and white", and slide the cut-off slider to the
+      Grey paper wastes part of a 10 KB budget, because the encoder spends bytes describing its texture. Switch on{' '}
+      <strong>Make paper white</strong> under the crop box to clear it, even when one side of the page is darker. Your pen
+      colour stays. Check the comparison it shows, because printed lines may remain and faint pencil may go.
+    </p>
+    <p>
+      If you would rather have plain black strokes, load a photo with evenly grey paper in <a href="/photo-effects/">photo effects</a>, pick "Black and white", and slide the cut-off slider to the
       point where the background goes white but the thinnest line survives. Save it, return to this page, crop and resize to
       your KB limit. The ink becomes black whatever colour it was, an uneven shadow may not clear completely, and a form
       that wants blue ink or an untouched scan rules this out.
@@ -89,7 +93,8 @@ const jsonLd = webApplicationLd('SizeTune: resize signature to 10 KB', '/resize-
       Some forms want a signature file between two sizes, for example 4 and 10 KB. Enter both in the range fields. A
       tiny, plain image can come out below your minimum, and the tool reports it instead of padding the file with
       meaningless data. If that happens, use a slightly larger crop or a sharper original. For a bigger signature
-      budget, the <a href="/resize-signature/">general signature page</a> starts at 20 KB, and the{' '}
+      budget, the <a href="/resize-signature/">general signature page</a> starts at 20 KB, the{' '}
+      <a href="/upsc-photo-signature-resizer/">UPSC page</a> prepares a sheet of three signatures, and the{' '}
       <a href="/resize-image-to-100kb/">100 KB photo page</a> handles portraits.
     </p>
 

@@ -24,6 +24,7 @@ export function page(route: string) {
     texts: (tag: string) => all(main, tag).map((n) => squash(textOf(n))),
     /** Paragraphs and list items that contain a link to `href`, as text. */
     around: (href: string) => [...all(main, 'p'), ...all(main, 'li')].filter((n) => all(n, 'a').some((a) => getAttr(a, 'href') === href)).map((n) => squash(textOf(n))),
+    ids: [...walkNodes(main)].map((n) => getAttr(n as Node, 'id')).filter(Boolean),
     links: all(main, 'a').map((a) => ({ href: getAttr(a, 'href') ?? '', text: squash(textOf(a)) })),
     lang: (code: string) => [...walkNodes(main)].filter((n) => getAttr(n as Node, 'lang') === code).map((n) => ({ tag: (n as { tagName: string }).tagName, text: squash(textOf(n as Node)) })),
     head: (tag: string) => all(all(p.doc, 'head')[0], tag).map((n) => Object.fromEntries(((n as { attrs: { name: string; value: string }[] }).attrs ?? []).map((a) => [a.name, a.value]))),

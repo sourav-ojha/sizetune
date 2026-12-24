@@ -9,6 +9,10 @@ describe.each(['/resize-signature/', '/resize-signature-to-10kb/'])('%s', (route
     for (const step of [/Black and white/, /cut-off slider/i, /(come|bring it|go) back|return/i, /crop/i, /KB/]) expect(near).toMatch(step);
     for (const limit of [/ink (turns|becomes) (pure )?black/i, /uneven shadow/i, /form/i]) expect(near).toMatch(limit);
   });
+  it('names the clean-up switch and what it cannot fix (FEATURE-077 AC-8)', () => {
+    const p = page(route).texts('p').filter((t) => t.includes('Make paper white')).join(' ');
+    for (const limit of [/lines/i, /pencil/i, /(before and after|comparison)/i]) expect(p).toMatch(limit);
+  });
   it('links to the signature maker (AC-4, AC-5)', () => {
     expect(page(route).links.map((l) => l.href)).toContain('/signature-maker/');
   });
