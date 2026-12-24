@@ -1,12 +1,12 @@
 ---
 // What each KB limit left of the two test pictures. Numbers: src/data/examples.json.
 import { LIMIT_PAGES, at, textPx } from '../data/examples';
-const th = 'px-4 py-3 font-semibold text-slate-950', td = 'px-4 py-2.5 tabular-nums';
+const th = 'px-2.5 py-3 font-semibold text-slate-950 sm:px-4', td = 'px-2.5 py-2.5 tabular-nums sm:px-4';
 ---
 <div tabindex="0" role="region" aria-label="Pixels left at each KB limit" class="overflow-x-auto rounded-2xl border border-slate-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700" data-testid="limit-table">
-  <table class="w-full min-w-[34rem] border-collapse text-left text-[0.9375rem]">
+  <table class="w-full border-collapse text-left text-sm sm:text-[0.9375rem]">
     <caption class="sr-only">Pixel size of a portrait and an A4 scan after compression to each limit</caption>
-    <thead><tr class="bg-slate-100"><th scope="col" class={th}>Limit</th><th scope="col" class={th}>Portrait photo</th><th scope="col" class={th}>A4 scan</th><th scope="col" class={th}>12-point type becomes</th></tr></thead>
+    <thead><tr class="bg-slate-100"><th scope="col" class={th}>Limit</th><th scope="col" class={th}>Portrait photo</th><th scope="col" class={th}>A4 scan</th><th scope="col" class={th}>Text height</th></tr></thead>
     <tbody>
       {LIMIT_PAGES.map(({ href, kb, label }) => {
         const p = at('portrait', kb), s = at('page', kb);
@@ -15,7 +15,7 @@ const th = 'px-4 py-3 font-semibold text-slate-950', td = 'px-4 py-2.5 tabular-n
             <th scope="row" class={`${td} font-medium`}><a href={href}>{label}</a></th>
             <td class={td}>{p.width} × {p.height}</td>
             <td class={td}>{s.width} × {s.height}</td>
-            <td class={td}>{textPx(s)}-pixel type</td>
+            <td class={td}>{textPx(s)} px</td>
           </tr>
         );
       })}

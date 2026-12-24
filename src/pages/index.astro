@@ -69,9 +69,9 @@ const jsonLd = webApplicationLd('SizeTune', '/', description);
       The photo started at {shownMb(SUBJECTS.portrait.source.bytes)} MB and the scan at {shownMb(SUBJECTS.page.source.bytes)} MB. The person, the document and the signature are made up. Select a picture to open the file itself.
     </p>
     <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <ExampleFigure file={at('portrait', 20).file!} m={at('portrait', 20)} title="Photo, 20 KB limit" note="Enough for the face on a form. Fine hair starts to soften." alt="Computer-made head and shoulders on a plain backdrop, as a 20 KB file" />
       <ExampleFigure file="/examples/signature-20kb.jpg" m={SIGNATURE[20]} title="Signature, 20 KB limit" note="Taken from a shaded photo of paper, trimmed and put on white." alt="Blue handwritten signature on white, as a 20 KB file" />
       <ExampleFigure file={at('page', 100).file!} m={at('page', 100)} title="A4 scan, 100 KB limit" note="Small print stays readable at full size." alt="Sample page with a table and small print, as a 100 KB file" />
+      <ExampleFigure file={at('portrait', 20).file!} m={at('portrait', 20)} title="Test portrait, 20 KB limit" note="Enough for the face on a form. Fine hair starts to soften." alt="Computer-made head and shoulders on a plain backdrop, as a 20 KB file" />
     </div>
   </section>
 

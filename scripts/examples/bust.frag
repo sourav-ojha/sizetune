@@ -10,7 +10,8 @@ float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mi
 float smax(float a,float b,float k){return -smin(-a,-b,k);}
 float ell(vec3 p,vec3 r){float k0=length(p/r),k1=length(p/(r*r));return k0*(k0-1.)/k1;}
 float cap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.))-r;}
-float skin(vec3 p){vec3 q=vec3(abs(p.x),p.yz);
+vec3 smile(vec3 p){return p-vec3(0,.8*p.x*p.x,0);}
+float skin(vec3 p){vec3 q=vec3(abs(p.x),p.yz),u=smile(p),v=vec3(abs(u.x),u.yz);
  float d=ell(p-vec3(0,.34,-.04),vec3(.60,.70,.68));
  d=smin(d,ell(p-vec3(0,-.17,.12),vec3(.49,.57,.50)),.24);
  d=smin(d,ell(p-vec3(0,-.60,.36),vec3(.23,.13,.16)),.18);          // chin
@@ -20,25 +21,26 @@ float skin(vec3 p){vec3 q=vec3(abs(p.x),p.yz);
  d=smin(d,ell(q-vec3(.075,-.085,.69),vec3(.05,.04,.055)),.04);
  d=smin(d,cap(q,vec3(.10,.33,.575),vec3(.36,.33,.47),.045),.10);     // brow ridge
  d=smax(d,-ell(q-vec3(.235,.19,.66),vec3(.135,.085,.12)),.09);       // sockets
- d=smin(d,ell(p-vec3(0,-.300,.600),vec3(.165,.030,.070)),.035);      // lips
- d=smin(d,ell(p-vec3(0,-.365,.590),vec3(.140,.038,.070)),.035);
- d=smax(d,-cap(q,vec3(0,-.332,.685),vec3(.15,-.325,.60),.008),.02);
+ d=smin(d,ell(u-vec3(0,-.300,.600),vec3(.165,.030,.070)),.035);      // lips
+ d=smin(d,ell(u-vec3(0,-.365,.590),vec3(.140,.038,.070)),.035);
+ d=smax(d,-cap(v,vec3(0,-.332,.685),vec3(.15,-.330,.60),.008),.02);
  d=smin(d,ell(q-vec3(.60,.10,-.06),vec3(.06,.17,.11)),.05);          // ears
  d=smin(d,cap(p,vec3(0,-.45,-.08),vec3(0,-1.25,-.14),.30),.14);      // neck
  return d;}
 float eyes(vec3 p){vec3 q=vec3(abs(p.x),p.yz);return length(q-vec3(.235,.185,.455))-.125;}
-float lids(vec3 p){vec3 q=vec3(abs(p.x),p.yz)-vec3(.235,.185,.455);float s=length(q)-.138;return max(s,-(q.y-.045+.10*abs(q.x)*abs(q.x)*8.));}
+float lids(vec3 p){vec3 q=vec3(abs(p.x),p.yz)-vec3(.235,.185,.455);float s=length(q)-.138;return max(s,-(q.y-.030+.10*abs(q.x)*abs(q.x)*8.));}
 float hair(vec3 p){float d=ell(p-vec3(0,.44,-.10),vec3(.675,.72,.74));
  float line=.62+.10*cos(p.x*4.+.6)-.10*abs(p.x);
+ line+=.05*(n3(vec3(p.x*26.,1.,p.z*8.))-.5)+.035*(n3(vec3(p.x*80.,4.,p.z*20.))-.5);
  float front=smoothstep(-.15,.30,p.z);
  d=smax(d,mix(-.62,line,front)-p.y+0.*p.x,.10);
  float st=n3(vec3(p.x*70.+p.y*6.,p.y*5.,p.z*22.))*.5+n3(vec3(p.x*160.+p.y*10.,p.y*9.,p.z*40.))*.5;
- return d-.030*st;}
+ return d-.020*st;}
 float cloth(vec3 p){vec3 q=vec3(abs(p.x),p.yz);
  float d=ell(p-vec3(0,-2.05,-.18),vec3(1.32,1.02,.66));
  d=smin(d,ell(q-vec3(1.02,-1.62,-.18),vec3(.44,.40,.42)),.25);
- float col=max(abs(length((p-vec3(0,-1.02,-.11)).xz)-.385)-.05,abs(p.y+1.02+.12*p.z)-.13);
- d=smin(d,ell(p-vec3(0,-1.22,-.12),vec3(.55,.26,.42)),.2);d=smin(d,col-.03,.10);
+ float col=max(abs(length((p-vec3(0,-1.02,-.11)).xz)-.385)-.05,abs(p.y+.98+.12*p.z)-.12);
+ d=smin(d,ell(p-vec3(0,-1.30,-.12),vec3(.60,.34,.56)),.2);d=smin(d,col-.03,.26);
  float rib=sin(p.x*95.)*.5+.5,row=sin(p.y*70.+abs(fract(p.x*15.1)-.5)*5.)*.5+.5;
  return d-.010*rib*row-.006*fbm(p*9.);}
 vec2 map(vec3 p){vec2 r=vec2(skin(p),1.);float d=eyes(p);if(d<r.x)r=vec2(d,2.);d=lids(p);r.x=r.y==1.?smin(r.x,d,.015):r.x;if(d<r.x)r=vec2(d,1.);
@@ -53,9 +55,9 @@ vec3 shade(vec2 fc){vec2 uv=(fc-.5*uRes)/uRes.y;vec3 ro=vec3(0,-.10,6.2),rd=norm
  if(!hit)return bg;
  vec3 p=ro+rd*t,n=nrm(p,m.y>2.5?.0025:.0015),c;float gl=.2,sp=24.;
  if(m.y==1.){c=vec3(.66,.43,.32);c*=.93+.14*fbm(p*5.);c=mix(c,vec3(.72,.33,.27),.35*smoothstep(.22,.0,length((vec3(abs(p.x),p.yz)-vec3(.31,-.05,.55)))));
-  float lip=smoothstep(.02,-.02,min(ell(p-vec3(0,-.300,.600),vec3(.165,.034,.10)),ell(p-vec3(0,-.365,.590),vec3(.140,.042,.10))));c=mix(c,vec3(.55,.24,.22),.75*lip);
+  float lip=smoothstep(.02,-.02,min(ell(smile(p)-vec3(0,-.300,.600),vec3(.165,.034,.10)),ell(smile(p)-vec3(0,-.365,.590),vec3(.140,.042,.10))));c=mix(c,vec3(.55,.24,.22),.75*lip);
   vec3 q=vec3(abs(p.x),p.yz);vec3 qb=vec3(q.xy,0);float br=cap(qb,vec3(.115,.345,0),vec3(.235,.385,0),.020);br=min(br,cap(qb,vec3(.235,.385,0),vec3(.37,.345,0),.012));
-  float bs=smoothstep(.035,-.01,br)*(p.z>.2?1.:0.);c=mix(c,vec3(.10,.065,.05),bs*(.55+.45*n3(vec3(p.x*130.,p.y*45.,1.))));
+  float hr=n3(vec3((q.x+q.y*.8)*150.,(q.y-q.x*.5)*22.,1.));float bs=smoothstep(.016,.002,br+.016*hr)*(p.z>.2?1.:0.);c=mix(c,vec3(.075,.05,.038),bs*(.62+.38*hr));
   float lash=smoothstep(.012,.0,abs(length(q-vec3(.235,.185,.455))-.138))*smoothstep(.02,.0,abs(q.y-.232));c=mix(c,vec3(.08,.05,.04),lash*.8);
   n=normalize(n+.10*(vec3(n3(p*140.),n3(p*140.+9.),n3(p*140.+20.))-.5));gl=.28;sp=18.;}
  else if(m.y==2.){vec3 q=vec3(abs(p.x),p.yz)-vec3(.235,.185,.455);float r=length(q.xy);c=mix(vec3(.86,.84,.82),vec3(.23,.13,.07)*(.7+.6*n3(vec3(atan(q.y,q.x)*9.,r*30.,1.))),smoothstep(.062,.057,r));c=mix(c,vec3(.015),smoothstep(.028,.024,r));gl=1.6;sp=240.;}

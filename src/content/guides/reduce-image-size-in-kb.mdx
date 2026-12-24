@@ -20,20 +20,20 @@ You can nearly always make a photo much smaller in KB without a difference you w
 1. Start from the original photo, not a copy that came through a chat app.
 2. Crop away everything the form or page does not need.
 3. Save photographs as JPEG, or as WebP if the place you send it to accepts WebP.
-4. Reduce the pixel size before you push the quality down.
+4. Lower the quality a little. If that is not enough, make the picture smaller in pixels instead of lowering the quality further.
 5. Stop as soon as the file fits. Going further only costs detail.
 
-If you have a limit to meet, the [image resizer](/) does steps 3 to 5 for you: type the number of KB and it searches for the best picture that fits.
+If you have a limit to meet, the [image resizer](/) does steps 4 and 5 for you: type the number of KB and it looks for the best picture that fits.
 
 ## What a KB limit leaves you
 
-We made two test pictures and ran both through SizeTune at every limit we have a page for. The portrait began at {portrait.source.width} × {portrait.source.height} pixels and the A4 scan at {SUBJECTS.page.source.width} × {SUBJECTS.page.source.height}. The table shows how many pixels were left.
+We made two test pictures and ran both through SizeTune at every limit we have a page for. The portrait began at {portrait.source.width} × {portrait.source.height} pixels and the A4 scan at {SUBJECTS.page.source.width} × {SUBJECTS.page.source.height}. The table shows how many pixels were left, and how tall normal printed text (12 point) on the scan became.
 
 <LimitTable />
 
-Two things stand out. The portrait keeps more pixels than the scan at every small limit, because smooth skin and a plain backdrop are cheap to store while sharp black letters are expensive. And from 1 MB up nothing is resized at all, so there is no reason to shrink a picture yourself for a limit that large.
+Two things stand out. The portrait keeps more pixels than the scan at every small limit, because smooth skin and a plain backdrop are cheap to store while sharp black letters are expensive. And from 1 MB up neither picture lost a single pixel, only some quality.
 
-These are results for two pictures, not a rule. A face in front of a hedge will end up with fewer pixels than ours.
+These are results for two pictures, not a rule. A face in front of a busy background will end up with fewer pixels than ours. A photo above 12 megapixels is also made smaller first, to 6 megapixels or less, unless you type the width and height you want.
 
 ## See it at 20 KB and at 100 KB
 
@@ -42,7 +42,7 @@ These are the real output files. Select one to open it at full size.
 <div class="grid gap-4 sm:grid-cols-2">
   <ExampleFigure file={at('portrait', 20).file} m={at('portrait', 20)} title="Portrait at 20 KB" note="Fine for a form. The hair has softened, the face has not." alt="Computer-made portrait compressed to 20 KB: the face is clear and the hair slightly soft" />
   <ExampleFigure file={at('portrait', 100).file} m={at('portrait', 100)} title="Portrait at 100 KB" note="Three times as wide, with single hairs and stitches visible." alt="The same portrait compressed to 100 KB, with sharp hair and fabric" />
-  <ExampleFigure file={at('page', 20).file} m={at('page', 20)} title="A4 scan at 20 KB" note="The table can be read, the small notes cannot." alt="Sample page compressed to 20 KB, with the smallest paragraph unreadable" />
+  <ExampleFigure file={at('page', 20).file} m={at('page', 20)} title="A4 scan at 20 KB" note="The table is clear, the small notes are very hard to read." alt="Sample page compressed to 20 KB, with the smallest paragraph very hard to read" />
   <ExampleFigure file={at('page', 100).file} m={at('page', 100)} title="A4 scan at 100 KB" note="Every line can be read, including the notes." alt="The same sample page compressed to 100 KB, with all text readable" />
 </div>
 
@@ -52,7 +52,7 @@ JPEG quality is a setting from 1 to 100. The steps are not even: the top of the 
 
 <QualityTable />
 
-Dropping from 90 to 60 removed more than half of the file. Dropping from 60 to 30 saved far less, and that is the range where skin turns blotchy and letters grow a grey fringe. So below about 60 it is usually better to give up pixels than quality. That is also how SizeTune behaves when you leave the settings alone: it lowers the quality to about 60 and then starts to shrink the picture. If your form fixes the width and height, type them in and the quality carries the whole load instead.
+Dropping from 90 to 60 removed more than half of the file. Dropping from 60 to 30 saved far less, and that is the range where skin gets patches and letters get grey smudges around them. So below about 60 it is usually better to give up pixels than quality. SizeTune follows nearly the same idea when you leave the settings alone. It keeps every pixel while quality 40 or better still fits your limit. When that is not enough, it makes the picture smaller and saves it at about quality 60. So if a result looks rough at full size, type a smaller width and try again. If your form fixes the width and height, type them in, and only the quality changes.
 
 ## Crop first: the step people skip
 

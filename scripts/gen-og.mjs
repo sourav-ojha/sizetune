@@ -1,7 +1,7 @@
 // Share pictures (1200x630) for every indexable page, drawn from the built pages so the words always match the page's own H1.
 //   pnpm run build && node scripts/gen-og.mjs && pnpm run build
 // Writes public/og/*, public/og-default.png (fallback for a page without a picture yet) and src/data/og.json. Run it by hand after adding a
-// page or changing an H1, and commit the result; tests/og-images.test.ts names any page whose picture has gone stale.
+// page or changing an H1, and commit the result; tests/examples-and-share.test.ts names any page whose picture has gone stale.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,7 +22,8 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function pictureFor(route) {
   const kb = route.match(/^\/resize-image-to-(\d+)kb\/$/)?.[1];
   if (kb && limits.portrait.limits[kb]?.file) return { src: example(`portrait-${kb}kb`), cap: `${limits.portrait.limits[kb].width} × ${limits.portrait.limits[kb].height} px` };
-  if (route === '/' || route === '/guides/reduce-image-size-in-kb/') return { src: example('portrait-50kb'), cap: 'Under 50 KB' };
+  if (route === '/') return { src: example('signature-20kb'), cap: 'Under 20 KB' };
+  if (route === '/guides/reduce-image-size-in-kb/') return { src: example('portrait-50kb'), cap: 'Under 50 KB' };
   if (route === '/resize-signature-to-10kb/') return { src: example('signature-10kb'), cap: 'Under 10 KB' };
   if (/signature/.test(route)) return { src: example('signature-20kb'), cap: route === '/resize-signature/' ? 'Under 20 KB' : '' };
   if (/pdf|online-forms/.test(route)) return { src: example('page-100kb'), cap: '' };

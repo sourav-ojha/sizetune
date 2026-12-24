@@ -10,8 +10,8 @@ interface Runs { source: { bytes: number; width: number; height: number }; limit
 export const SUBJECTS = measured.subjects as unknown as Record<Subject, Runs>;
 export const SIGNATURE = signature;
 
-/** Bytes in the KB the tool shows (1,024 bytes), cut to one decimal like a file manager, never rounded up past a limit. */
-export const shownKb = (bytes: number) => (Math.floor((bytes / 1024) * 10) / 10).toFixed(1);
+/** KB of 1,024 bytes, rounded the way the tool shows its own results (formatKb in components/tool/format.ts). */
+export const shownKb = (bytes: number) => { const kb = bytes / 1024; return kb < 100 ? kb.toFixed(1) : String(Math.round(kb)); };
 /** Megabytes of 1,024 x 1,024 bytes, one decimal. */
 export const shownMb = (bytes: number) => (bytes / 1048576).toFixed(1);
 /** The 12-point body type of the test page is 50 px at 300 DPI; this is the type size left after resizing. */
@@ -29,12 +29,12 @@ export const LIMIT_PAGES = LADDER_ORDER.map((href) => { const kb = kbOf(href); r
 
 /** What to notice in the two files at each limit. One entry per KB page; each says something different. */
 export const NOTES: Record<number, { portrait: string; page: string }> = {
-  10: { portrait: 'Eyes, nose and mouth are clear, but the picture is thumbnail-sized and the knit of the jumper is only a hint.', page: 'The heading and the table can just be made out. The notes at the foot are grey lines. A full page does not belong under 10 KB.' },
-  15: { portrait: 'There is now enough room for the edge of the hair and the eyelids to look clean instead of stepped.', page: 'The main paragraph can be read with effort. The two smaller paragraphs still cannot be relied on.' },
-  20: { portrait: 'The face holds up well for a form photo. Look at the hair: single strands have merged into soft streaks.', page: 'Table and main paragraph are legible, the small notes are not. Crop to the part your form needs before you accept this.' },
-  25: { portrait: 'Hair strands separate again and skin stays smooth, with no visible blocks around the jaw.', page: 'Names and marks in the table read easily. The notes at the foot can be guessed more than read.' },
-  30: { portrait: 'Big enough to fill a form preview without being stretched, and the irises keep their ring.', page: 'The middle paragraph becomes comfortable. Only the smallest notes still need zooming and patience.' },
-  40: { portrait: 'Fabric texture is back across the shoulders. For an ID-style crop there is little left to gain on screen.', page: 'All three paragraphs can be read at full size, the smallest one only just.' },
-  50: { portrait: 'Detail is no longer the problem: this file has more pixels than most form previews show.', page: 'Everything on the page can be read at full size, including the notes. This is the first limit we would use for a whole page of print.' },
-  100: { portrait: 'Almost every strand and stitch of the original survives. A face photo rarely needs more than this.', page: 'Small print is crisp and the stamp keeps its thin inner ring, so a certificate or marksheet stays usable.' },
+  10: { portrait: 'Eyes, nose and mouth are clear, but the picture is small. Zoom in and the edges around the jaw and ears look rough.', page: 'The heading and the table can be read if you look closely. The notes at the foot are almost lines. Do not send a full page this small if you have a choice.' },
+  15: { portrait: 'The rough edges around the jaw are nearly gone, and the eyes have a clean outline.', page: 'The main paragraph can be read with effort. The notes at the foot are too small to rely on.' },
+  20: { portrait: 'The face holds up well for a form photo. Zoom in on the hair: fine strands have joined into soft streaks.', page: 'The table and the main paragraph are clear. The notes at the foot are very small. Crop to the part your form needs before you accept this.' },
+  25: { portrait: 'Skin is smooth, with no visible blocks around the jaw, and the eyelids are sharp.', page: 'Names and marks in the table read easily. The notes at the foot need zoom and patience.' },
+  30: { portrait: 'Edges stay clean when you zoom in a little, so a form preview that enlarges the photo is no problem.', page: 'The middle paragraph is comfortable to read. Only the notes at the foot are still hard work.' },
+  40: { portrait: 'Next to the 30 KB file you gain width, not a better-looking face. For an ID photo there is little left to win.', page: 'All three paragraphs can be read at full size, the smallest one only just.' },
+  50: { portrait: 'Zoom in and single strands of hair start to separate. Detail is no longer the problem at this limit.', page: 'Everything on the page can be read at full size, including the notes. This is the smallest limit we would choose for a whole page of print.' },
+  100: { portrait: 'Single hairs and stitches are sharp. A face photo rarely needs more than this.', page: 'Small print is crisp and the stamp keeps its thin inner ring, so a certificate or marksheet stays usable.' },
 };

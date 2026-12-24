@@ -55,7 +55,7 @@ const navItems = [
 ];
 // Footer: grouped by job. The KB pages come first because they are what the site is for; every page passes a link to each of them.
 const footerGroups = [
-  { label: 'Resize to a limit', items: LIMIT_PAGES.map((p) => ({ href: p.href, label: p.label })) },
+  { label: 'Resize to a limit', items: LIMIT_PAGES.map((p) => ({ href: p.href, label: p.label, before: 'Resize to ' })) },
   { label: 'Photos and signatures', items: [
     { href: '/resize-signature/', label: 'Resize a signature' },
     { href: '/resize-signature-to-10kb/', label: 'Signature to 10 KB' },
@@ -169,7 +169,7 @@ const footerGroups = [
               <p class="font-semibold text-slate-900">{g.label}</p>
               <ul class={g.items === footerGroups[0].items ? 'mt-1 grid grid-cols-2 gap-x-2' : 'mt-1'}>
                 {g.items.map((n) => (
-                  <li><a href={n.href} class="inline-flex min-h-9 items-center rounded text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-teal-800 hover:decoration-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">{n.label}</a></li>
+                  <li><a href={n.href} class="inline-flex min-h-11 items-center rounded text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-teal-800 hover:decoration-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">{'before' in n && <span class="sr-only">{n.before}</span>}{n.label}</a></li>
                 ))}
               </ul>
             </div>

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { LIMIT_PAGES, NOTES, SIGNATURE, SUBJECTS, shownKb } from '../src/data/examples';
+import { formatKb } from '../src/components/tool/format';
 import og from '../src/data/og.json';
 import { getAttr, isHtmlEl, loadPages, textOf, walkNodes } from '../scripts/verify-lib.mjs';
 
@@ -26,7 +27,7 @@ describe('measured examples', () => {
       const buf = fs.readFileSync(`public${m.file}`);
       const meta = await sharp(buf).metadata();
       expect([buf.length, meta.width, meta.height], m.file).toEqual([m.bytes, m.width, m.height]);
-      expect(m.bytes, m.file).toBeLessThanOrEqual(m.kb * 1024);
+      expect(m.bytes, m.file).toBeLessThanOrEqual(m.kb * 1000);
     }
   });
   it('has a run for every limit page and a written note wherever a file is shown', () => {
@@ -35,9 +36,8 @@ describe('measured examples', () => {
       expect(Boolean(s.limits[kb].file), `${kb}`).toBe(Boolean(NOTES[kb]));
     }
   });
-  it('never shows a size rounded up past the limit', () => {
-    expect(shownKb(20 * 1024)).toBe('20.0');
-    expect(shownKb(20 * 1024 - 1)).toBe('19.9');
+  it('shows a size exactly as the tool does', () => {
+    for (const m of files) expect(`${shownKb(m.bytes)} KB`).toBe(formatKb(m.bytes));
   });
 });
 
