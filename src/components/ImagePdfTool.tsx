@@ -14,6 +14,8 @@ interface Made { url: string; bytes: number; pages: number; sourceBytes: number;
 
 /** JPEG quality for the pictures inside the PDF, and the longest side they are kept at. A page holds about 1,700 px of A4 at 150 dpi, so 2,000 px stays readable. */
 const QUALITIES = [['90', 'High (larger file)'], ['80', 'Balanced'], ['60', 'Small (lower quality)']] as const;
+/** With a size limit the tool chooses the quality: it starts here and goes down only as far as the limit needs. */
+const LIMIT_QUALITY = 90;
 const MAX_EDGE = 2000;
 const LIMIT_PRESETS_KB = [50, 100, 200, 500];
 const PAGE_SIZE_LABELS: Array<[PageSizeKey, string]> = [['a4', 'A4'], ['letter', 'Letter'], ['fit', 'Fit to image']];
@@ -89,7 +91,7 @@ export default function ImagePdfTool() {
 
   /** One picture as the JPEG that goes into the PDF. With `maxBytes` the engine lowers quality, then pixels, to get under it. */
   const encode = async (it: Item, maxBytes?: number) => {
-    const r = await processImage(it.file, { format: 'jpeg', strategy: 'quality-first', lockAspect: true, fit: 'contain', background: 'white', quality: Number(quality), maxWidth: MAX_EDGE, maxHeight: MAX_EDGE, ...(maxBytes ? { maxKb: maxBytes / 1000 } : {}) })
+    const r = await processImage(it.file, { format: 'jpeg', strategy: 'quality-first', lockAspect: true, fit: 'contain', background: 'white', quality: limit.kind === 'ok' ? LIMIT_QUALITY : Number(quality), maxWidth: MAX_EDGE, maxHeight: MAX_EDGE, ...(maxBytes ? { maxKb: maxBytes / 1000 } : {}) })
       .catch((e) => { throw new PickError(e instanceof EngineError ? `${it.name}: ${e.message}` : `${it.name}: could not be read. It may be damaged.`); });
     return { jpeg: new Uint8Array(await r.blob.arrayBuffer()), width: r.width, height: r.height };
   };
@@ -140,7 +142,7 @@ export default function ImagePdfTool() {
         <div role="status" aria-live="polite" data-testid="status" className="sr-only">{status}</div>
         <div className="space-y-6">
           <Dropzone
-            inputRef={inputRef} hasFile={items.length > 0} capText={`Up to ${MAX_IMAGES} images, ${formatCap(cap)} each.`} disabled={!!busy}
+            inputRef={inputRef} hasFile={items.length > 0} againText="Add more images" capText={`Up to ${MAX_IMAGES} images, ${formatCap(cap)} each.`} disabled={!!busy}
             onPick={(f) => { void addFiles([f]); }} onPickMany={(fs) => { void addFiles(fs); }}
           />
           {messages.length > 0 && (
@@ -187,10 +189,11 @@ export default function ImagePdfTool() {
             </div>
             <div>
               <label htmlFor="pdf-quality" className={labelCls}>Image quality</label>
-              <select id="pdf-quality" data-testid="quality" className={inputCls} value={quality} onChange={(e) => change(setQuality)((e.target as HTMLSelectElement).value)}>
+              <select id="pdf-quality" data-testid="quality" className={inputCls} disabled={limit.kind === 'ok'} value={limit.kind === 'ok' ? 'auto' : quality} onChange={(e) => change(setQuality)((e.target as HTMLSelectElement).value)}>
+                {limit.kind === 'ok' && <option value="auto">Chosen to fit your limit</option>}
                 {QUALITIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
-              <p className={hintCls}>Lower quality gives a smaller PDF.</p>
+              <p className={hintCls}>{limit.kind === 'ok' ? 'Your size limit decides the quality: it starts high and is lowered only as far as the limit needs.' : 'Lower quality gives a smaller PDF.'}</p>
             </div>
           </div>
 

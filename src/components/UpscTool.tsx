@@ -9,7 +9,7 @@ import ProgressBar from './tool/Progress';
 import { fitAspect, fullRect, isFullRect, padRect, type Rect } from './tool/crop';
 import { getLimits } from './tool/engine';
 import { formatCap, formatDims, formatSize } from './tool/format';
-import { ensureVisible } from './tool/hooks';
+import { revealResult } from './tool/hooks';
 import { canvasBlob, cropCanvas, cropFile, onWhite, whitenCanvas } from './tool/sheet';
 import { findInkBounds, scaleRect } from './tool/trim';
 import { useIntake } from './tool/useIntake';
@@ -41,6 +41,7 @@ function Step({ kind, step }: { kind: Kind; step: number }) {
   const { inputRef, onPick } = useIntake(session);
   const cropImg = useRef<HTMLImageElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
+  const download = useRef<HTMLAnchorElement>(null);
   const [crop, setCrop] = useState<Rect | null>(null);
   const [clean, setClean] = useState(false);
   const [trimMsg, setTrimMsg] = useState('');
@@ -79,7 +80,7 @@ function Step({ kind, step }: { kind: Kind; step: number }) {
   useEffect(() => {
     if (!state.result) return;
     resultHeading.current?.focus({ preventScroll: true });
-    ensureVisible(resultHeading.current, 'start');
+    revealResult(resultHeading.current, download.current);
   }, [state.result?.url]);
 
   const changed = () => { session.clearResult(); session.dismissError(); };
@@ -191,7 +192,7 @@ function Step({ kind, step }: { kind: Kind; step: number }) {
                 : `A mostly white sheet holds little detail, and SizeTune does not add filler.${clean ? ' Turn off Make paper white, or' : ' You can'} crop closer to the signatures so the strokes are larger, or use a sharper photo.`}
             </p>
           )}
-          <a data-testid={failed.length ? 'download-anyway' : 'download'} href={result.url} download={result.filename} className={failed.length ? btnSecondary : btnPrimary}>
+          <a ref={download} data-testid={failed.length ? 'download-anyway' : 'download'} href={result.url} download={result.filename} className={failed.length ? btnSecondary : btnPrimary}>
             {failed.length ? 'Download anyway' : `Download ${spec.file}`}
           </a>
           <img src={result.url} alt={kind === 'photo' ? 'Your prepared photo' : 'Your prepared signature sheet'} data-testid="result-image" className="block max-h-80 max-w-full border border-slate-300 bg-white" />

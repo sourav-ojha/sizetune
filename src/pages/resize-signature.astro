@@ -1,4 +1,5 @@
 ---
+import { nextTools } from '../data/tools';
 import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import SignatureTool from '../components/SignatureTool.tsx';
@@ -13,7 +14,7 @@ const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature
 <Base pageType="tool" width="wide" title={title} description={description} path="/resize-signature/" jsonLd={jsonLd}>
   <Hero title="Signature resizer: 20 KB or any size" lead="Add a photo or scan of your signature, crop it close, and reduce it to the file size your form asks for. The maximum starts at 20 KB, and you can change it or add a minimum." />
 
-  <SignatureTool client:load defaultMaxKb={20} paperSwitch />
+  <SignatureTool client:load next={nextTools('/resize-signature/')} defaultMaxKb={20} paperSwitch />
   <noscript>
     <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
       The signature tool crops and compresses your image inside your browser, so it needs JavaScript. Turn it on and

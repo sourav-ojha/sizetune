@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { ensureVisible } from './hooks';
+import { revealResult } from './hooks';
+import NextSteps, { type NextTool } from './NextSteps';
 import type { ResultStatus } from '../../lib/engine/types';
 import { describeWindow, formatChange, formatDims, formatInt, formatKb, formatSize } from './format';
 import type { ResultView } from './session';
@@ -44,20 +45,23 @@ interface Props {
   gps?: boolean;
   /** Focus the heading when this panel appears. */
   autoFocus?: boolean;
-  /** Tool-first layout: the picture comes first and the download button carries the saving. */
+  /** The download button carries the size and the saving. */
   compact?: boolean;
+  /** Two related tools and Share, shown at the end (FEATURE-080). */
+  next?: NextTool[];
 }
 
-export default function ResultPanel({ view, originalName, original, preview, onReset, onTryJpeg, resetLabel = 'Process another image', autoFocus = true, hints, gps = false, compact = false }: Props) {
+export default function ResultPanel({ view, originalName, original, preview, onReset, onTryJpeg, resetLabel = 'Process another image', autoFocus = true, hints, gps = false, compact = false, next }: Props) {
   const { data, options } = view;
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const downloadRef = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     if (!autoFocus) return;
     // move focus to the result only from the control that started the run; never steal it from a control the user has moved on to
     const a = document.activeElement;
     const trigger = !a || a === document.body || ['run', 'retry', 'use-jpeg', 'cancel'].includes(a.getAttribute('data-testid') ?? '');
     if (trigger) headingRef.current?.focus({ preventScroll: true });
-    ensureVisible(headingRef.current, 'start'); // only scrolls when the result appeared off-screen
+    revealResult(headingRef.current, downloadRef.current); // only scrolls when the heading or Download is off-screen
   }, [autoFocus, view.url]);
   const ok = isSuccess(data.status);
   const plainOk = data.status === 'ok'; // the engine's one-liner for plain success just repeats the numbers below
@@ -95,8 +99,6 @@ export default function ResultPanel({ view, originalName, original, preview, onR
         <span aria-hidden="true">{good ? '✓ ' : '⚠ '}</span>{larger && ok ? 'The result is larger than your original' : ok && dimsMissed ? 'Resized, but not to the exact dimensions you typed' : HEADING[data.status]}
       </h3>
 
-      {compact && preview}
-
       {data.message && !plainOk && <p data-testid="result-message">{data.message}</p>}
       {hint && <p data-testid="result-hint">{hint}</p>}
       {larger && (
@@ -109,6 +111,45 @@ export default function ResultPanel({ view, originalName, original, preview, onR
             : data.originalFits === false ? 'Your original does not fit your limit either, so neither file meets it.' : ''}
         </p>
       )}
+
+      {!ok && <p className="text-sm" data-testid="not-success-note">This file does not meet your target. Download it only if you can still use it.</p>}
+      <p data-testid="result-summary">{formatDims(data.width, data.height)}, {fmt}, {formatSize(data.bytes)}</p>
+
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        {keepOriginal && original && (
+          <a data-testid="keep-original" href={original.url} download={original.name} className={btnSecondary}>
+            Keep your original instead<span className="sr-only">: {original.name}</span>
+          </a>
+        )}
+        <a
+          ref={downloadRef}
+          data-testid={ok ? 'download' : 'download-anyway'}
+          href={view.url}
+          download={view.filename}
+          className={showSaved ? `${btnPrimary} min-h-14 gap-3 !pl-6 !pr-4 text-lg` : good ? btnPrimary : btnSecondary}
+        >
+          {showSaved && <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4" /><path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" /></svg>}
+          <span>{showSaved ? `Download ${formatSize(data.bytes)}` : dlLabel}</span>
+          {showSaved && <span aria-hidden="true" className="rounded-full bg-teal-100 px-3 py-1 text-[0.9375rem] font-bold text-teal-900">{savedPct}% smaller</span>}
+          <span className="sr-only">: {view.filename}{showSaved ? `, ${savedPct}% smaller` : ''}</span>
+        </a>
+        {offerJpeg && onTryJpeg && (
+          <button type="button" data-testid="try-jpeg" className={btnSecondary} onClick={onTryJpeg}>
+            Try JPEG instead
+          </button>
+        )}
+        <button type="button" data-testid="reset" className={btnSecondary} onClick={onReset}>{resetLabel}</button>
+      </div>
+      {notes.length > 0 && (
+        <div data-testid="result-notes">
+          <h4 className="text-sm font-semibold">Please note</h4>
+          <ul className="ml-5 list-disc text-sm">
+            {notes.map((n, i) => <li key={i}>{n}</li>)}
+          </ul>
+        </div>
+      )}
+
+      {preview}
 
       <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
         <div>
@@ -139,44 +180,10 @@ export default function ResultPanel({ view, originalName, original, preview, onR
         )}
       </dl>
 
-      {notes.length > 0 && (
-        <div data-testid="result-notes">
-          <h4 className="text-sm font-semibold">Please note</h4>
-          <ul className="ml-5 list-disc text-sm">
-            {notes.map((n, i) => <li key={i}>{n}</li>)}
-          </ul>
-        </div>
-      )}
-
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        {keepOriginal && original && (
-          <a data-testid="keep-original" href={original.url} download={original.name} className={btnSecondary}>
-            Keep your original instead<span className="sr-only">: {original.name}</span>
-          </a>
-        )}
-        <a
-          data-testid={ok ? 'download' : 'download-anyway'}
-          href={view.url}
-          download={view.filename}
-          className={showSaved ? `${btnPrimary} min-h-14 gap-3 !pl-6 !pr-4 text-lg` : good ? btnPrimary : btnSecondary}
-        >
-          {showSaved && <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4" /><path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" /></svg>}
-          <span>{showSaved ? `Download ${formatSize(data.bytes)}` : dlLabel}</span>
-          {showSaved && <span aria-hidden="true" className="rounded-full bg-teal-100 px-3 py-1 text-[0.9375rem] font-bold text-teal-900">{savedPct}% smaller</span>}
-          <span className="sr-only">: {view.filename}{showSaved ? `, ${savedPct}% smaller` : ''}</span>
-        </a>
-        {offerJpeg && onTryJpeg && (
-          <button type="button" data-testid="try-jpeg" className={btnSecondary} onClick={onTryJpeg}>
-            Try JPEG instead
-          </button>
-        )}
-        <button type="button" data-testid="reset" className={btnSecondary} onClick={onReset}>{resetLabel}</button>
-      </div>
-      {!compact && preview}
       {pngShrunk && <p className="text-sm" data-testid="png-tip">PNG keeps every pixel exactly, so it had to shrink the picture to reach this size. For a photograph, JPEG usually keeps more detail at the same size.</p>}
-      {!ok && <p className="text-sm" data-testid="not-success-note">This file does not meet your target. Download it only if you can still use it.</p>}
       <p className="text-xs" data-testid="kb-basis">KB figures on this page use 1 KB = 1,024 bytes; the exact byte counts are always shown.</p>
       <p className="text-sm">Saved as <span data-testid="download-name">{view.filename}</span> from “{originalName}”.</p>
+      {next && <NextSteps tools={next} />}
     </section>
   );
 }

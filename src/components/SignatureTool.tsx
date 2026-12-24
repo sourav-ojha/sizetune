@@ -7,6 +7,7 @@ import Dropzone from './tool/Dropzone';
 import FormatPicker from './tool/FormatPicker';
 import ProgressBar from './tool/Progress';
 import ResultPanel from './tool/ResultPanel';
+import type { NextTool } from './tool/NextSteps';
 import SizePicker from './tool/SizePicker';
 import { aspectOf, coversMostOf, fitAspectKeeping, fullRect, isFullRect, padRect, setRectField, type Rect, type RectField } from './tool/crop';
 import { getLimits } from './tool/engine';
@@ -29,6 +30,8 @@ export interface SignatureToolProps {
   initialFile?: File | null;
   /** Offer the "Make paper white" switch (pages that start from a photo of paper; a drawn signature has no paper). */
   paperSwitch?: boolean;
+  /** Related tools offered after a result. */
+  next?: NextTool[];
 }
 
 const ADVANCED_FIELDS = ['minKb'] as const;
@@ -38,7 +41,7 @@ const SIGNATURE_HINTS = {
   below_min: 'A small, simple signature holds very little data, and SizeTune will not pad a file with filler to reach a minimum. Crop less tightly, scan at a larger size, choose a larger output width and height, or lower the minimum.',
 } as const;
 
-export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defaultHeightPx, initialFile = null, paperSwitch = false }: SignatureToolProps) {
+export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defaultHeightPx, initialFile = null, paperSwitch = false, next }: SignatureToolProps) {
   const { session, state } = useToolSession();
   const [form, setForm] = useForm({
     maxKb: String(defaultMaxKb),
@@ -205,6 +208,11 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
       <h2 className="sr-only">Resize your signature</h2>
       <div role="status" aria-live="polite" data-testid="status" className="sr-only">{statusText(state)}</div>
 
+      <Dropzone inputRef={inputRef} hasFile={!!state.file} capText={cap ? `Up to ${formatCap(cap)}.` : null} onPick={onPick} />
+      {state.notice && <p className="text-sm text-slate-800" data-testid="notice">{state.notice}</p>}
+      {state.error && !state.file && (
+        <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{state.error.message}</div>
+      )}
       <div data-testid="signature-guidance" className="rounded-lg border border-slate-300 bg-slate-50 p-3 text-sm text-slate-900">
         <p className="font-semibold">For a clean signature</p>
         <ul className="ml-5 mt-1 list-disc space-y-0.5">
@@ -214,12 +222,6 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
           <li>Leave the output size blank unless your form states a pixel size.</li>
         </ul>
       </div>
-
-      <Dropzone inputRef={inputRef} hasFile={!!state.file} capText={cap ? `Up to ${formatCap(cap)}.` : null} onPick={onPick} />
-      {state.notice && <p className="text-sm text-slate-800" data-testid="notice">{state.notice}</p>}
-      {state.error && !state.file && (
-        <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{state.error.message}</div>
-      )}
 
       {state.file && (
         <fieldset className="min-w-0 space-y-3" data-testid="crop-section">
@@ -361,6 +363,7 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
           onTryJpeg={() => { setUserFormat('jpeg'); session.clearResult(); }}
           original={state.originalUrl ? { url: state.originalUrl, name: state.file?.name ?? 'original' } : null}
           gps={state.gps}
+          next={next}
           preview={(
             <div data-testid="signature-preview" className="rounded-lg border border-slate-300 bg-white p-3">
               <p className="mb-2 text-sm text-slate-800">Preview on white paper, at its real pixel size (reduced only if it does not fit the screen).</p>

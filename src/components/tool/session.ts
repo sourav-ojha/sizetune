@@ -2,6 +2,7 @@ import type { ProcessImage, ProcessOptions, ProcessResult } from '../../lib/engi
 import { EMPTY_FILE, errorCodeOf, INTERRUPTED, toToolError, type ErrorContext, type ToolError } from './errors';
 import type { Thumb } from './thumb';
 import { suggestFilename } from './format';
+import { detectKind } from '../../lib/avif';
 import { sniffImage, SNIFF_BYTES, type Sniff } from './sniff';
 
 export type Phase = 'empty' | 'ready' | 'processing' | 'done';
@@ -132,7 +133,7 @@ export class ToolSession {
       try { head = await (this.deps.readHead ?? defaultReadHead)(file); } catch { if (token === this.fileToken) reject(code('corrupt')); return; }
       if (token !== this.fileToken) return; // a newer selection won
       const sniff = sniffImage(head);
-      if (!sniff.kind) return reject(code('unsupported_type'));
+      if (!sniff.kind) return reject(code('unsupported_type'), { heic: detectKind(head) === 'heic' });
       let size: { width: number; height: number; hasGps?: boolean } | null = null;
       if (this.deps.inspect) {
         try { size = await this.deps.inspect(file); } catch (e) {

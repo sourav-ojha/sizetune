@@ -118,17 +118,24 @@ test('FEATURE-021 AC-1, AC-2, AC-3, AC-4: two images fit a 100 KB limit, in list
   expect(net.nonGet).toEqual([]);
 });
 
-test('FEATURE-021 AC-1: a PDF already under the limit is the same size as with no limit, and changing the limit clears it', async ({ page }) => {
+test('FEATURE-021 AC-1, AC-5: with a limit that is easy to meet the tool keeps high quality, says it chose it, and changing the limit clears the result', async ({ page }) => {
   await open(page);
   await page.getByTestId('file').setInputFiles([await jpeg('one.jpg', 600, 400)]);
-  const without = await makePdf(page);
+  const quality = page.getByTestId('quality');
+  await quality.selectOption('90');
+  const high = await makePdf(page);
+  await quality.selectOption('60');
   await page.getByTestId('limit').fill('500');
+  await expect(quality).toBeDisabled();
+  await expect(quality.locator('option:checked')).toHaveText('Chosen to fit your limit');
   await expect(page.getByTestId('pdf-result')).toHaveCount(0);
   const within = await makePdf(page);
-  expect(within.bytes.length).toBe(without.bytes.length);
+  expect(within.bytes.length).toBe(high.bytes.length);
   await page.getByTestId('limit-none').click();
   await expect(page.getByTestId('pdf-result')).toHaveCount(0);
   await expect(page.getByTestId('limit')).toHaveValue('');
+  await expect(quality).toBeEnabled();
+  await expect(quality).toHaveValue('60'); // the person's own choice is back
 });
 
 test('FEATURE-021 AC-1: a limit that cannot be met states the smallest size, warns, and still allows the download', async ({ page }) => {

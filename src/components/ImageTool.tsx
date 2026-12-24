@@ -9,6 +9,7 @@ import Dropzone from './tool/Dropzone';
 import FormatPicker from './tool/FormatPicker';
 import ProgressBar from './tool/Progress';
 import ResultPanel from './tool/ResultPanel';
+import type { NextTool } from './tool/NextSteps';
 import SizePicker from './tool/SizePicker';
 import { getLimits } from './tool/engine';
 import { processWithDpi } from './tool/dpi';
@@ -34,11 +35,13 @@ export interface ImageToolProps {
   initialFile?: File | null;
   /** Output size typed in when the tool opens (FEATURE-054 dimension pages); the Advanced block then opens too. */
   defaultSize?: { width: number; height: number; unit: Unit; dpi?: string };
+  /** Related tools offered after a result. */
+  next?: NextTool[];
 }
 
 const ADVANCED_FIELDS = ['minKb', 'width', 'height', 'maxWidth', 'maxHeight', 'dpi'] as const;
 
-export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoLimit = false, label, initialFile = null, defaultSize }: ImageToolProps) {
+export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoLimit = false, label, initialFile = null, defaultSize, next }: ImageToolProps) {
   const { session, state } = useToolSession();
   const [form, setForm] = useForm({
     maxKb: String(defaultMaxKb), noLimit: defaultNoLimit,
@@ -252,6 +255,7 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
               onTryJpeg={() => { setUserFormat('jpeg'); session.clearResult(); }}
               original={state.originalUrl ? { url: state.originalUrl, name: state.file?.name ?? 'original' } : null}
               gps={state.gps}
+              next={next}
               compact
             />
           )}

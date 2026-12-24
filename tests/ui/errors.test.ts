@@ -20,6 +20,10 @@ describe('error mapping', () => {
   it('mentions the supported formats for unsupported_type', () => {
     expect(toToolError(new EngineError('unsupported_type', 'x')).message).toContain('JPEG, PNG or WebP');
   });
+  it('tells an iPhone user how to get a JPEG when the file is HEIC (FEATURE-080 AC-4)', () => {
+    const m = toToolError(new EngineError('unsupported_type', 'x'), { heic: true }).message;
+    for (const part of [/HEIC/, /JPEG/, /iPhone/, /Settings, Camera, Formats/, /Most Compatible/]) expect(m).toMatch(part);
+  });
   it('offers the JPEG remedy for encode_unsupported', () => {
     const t = toToolError(new EngineError('encode_unsupported', 'x'), { requestedFormat: 'webp' });
     expect(t.action).toBe('use-jpeg');

@@ -1,4 +1,5 @@
 ---
+import { nextTools } from '../data/tools';
 import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import SocialTool from '../components/SocialTool.tsx';
@@ -13,7 +14,7 @@ const jsonLd = webApplicationLd('SizeTune: resize an image for LinkedIn', '/link
 <Base pageType="tool" width="wide" title={title} description={description} path="/linkedin-image-resizer/" jsonLd={jsonLd}>
   <Hero title="Resize a photo or image for LinkedIn" lead="Choose a LinkedIn size, decide how the picture should fit, and download a JPEG. The sizes come from LinkedIn's own Help pages, and nothing is uploaded." />
 
-  <SocialTool client:load platform="linkedin" />
+  <SocialTool client:load next={nextTools('/linkedin-image-resizer/')} platform="linkedin" />
   <noscript>
     <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
       This tool fits images inside your browser, so it will not run while JavaScript is turned off. Enable JavaScript and

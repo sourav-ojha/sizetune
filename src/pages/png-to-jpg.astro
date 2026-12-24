@@ -1,4 +1,5 @@
 ---
+import { nextTools } from '../data/tools';
 import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import ImageTool from '../components/ImageTool.tsx';
@@ -13,7 +14,7 @@ const jsonLd = webApplicationLd('SizeTune: convert PNG to JPG', '/png-to-jpg/', 
 <Base pageType="tool" width="wide" title={title} description={description} path="/png-to-jpg/" jsonLd={jsonLd}>
   <Hero title="Convert PNG to JPG" lead="Add a PNG picture and download it as a JPG, which is usually much smaller for a photograph. The tool opens with JPEG chosen and no size limit." />
 
-  <ImageTool client:load defaultFormat="jpeg" defaultNoLimit label="PNG to JPG converter" />
+  <ImageTool client:load next={nextTools('/png-to-jpg/')} defaultFormat="jpeg" defaultNoLimit label="PNG to JPG converter" />
   <noscript>
     <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
       This converter works inside your browser, so it will not run while JavaScript is turned off. Enable JavaScript and

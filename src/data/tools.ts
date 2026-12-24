@@ -108,6 +108,9 @@ export function relatedTools(href: string): Tool[] {
   return out.slice(0, 4);
 }
 
+/** The first two related tools, trimmed to what the result panel shows (it is sent to the page as a prop). */
+export const nextTools = (href: string) => relatedTools(href).slice(0, 2).map(({ href, title }) => ({ href, title }));
+
 /** Families that have at least one tool, in display order. */
 export function toolsByFamily() {
   return (Object.keys(FAMILIES) as FamilyKey[])

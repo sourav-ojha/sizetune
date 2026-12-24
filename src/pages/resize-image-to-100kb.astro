@@ -1,4 +1,5 @@
 ---
+import { nextTools } from '../data/tools';
 import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import ImageTool from '../components/ImageTool.tsx';
@@ -13,7 +14,7 @@ const jsonLd = webApplicationLd('SizeTune: resize image to 100 KB', '/resize-ima
 <Base pageType="tool" width="wide" title={title} description={description} path="/resize-image-to-100kb/" jsonLd={jsonLd}>
   <Hero title="Compress a photo or image to 100 KB" lead="The tool below starts with a 100 KB maximum already selected. Add your picture, look at the preview and download the result. If your form names a different limit, or a minimum as well, change the numbers in the tool." />
 
-  <ImageTool client:load defaultMaxKb={100} />
+  <ImageTool client:load next={nextTools('/resize-image-to-100kb/')} defaultMaxKb={100} />
   <noscript>
     <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
       This tool works inside your browser and cannot run while JavaScript is off. Turn it on and reload to resize your
