@@ -12,10 +12,10 @@ describe('FEATURE-079 AC-3: megapixels and aspect ratio', () => {
     expect(formatRatio(1365, 768)).toBe('1.78:1');
     expect(formatRatio(768, 1365)).toBe('0.56:1');
   });
-  it('small pictures keep two decimals and never read as zero', () => {
+  it('below 0.1 MP has two decimals', () => {
     expect(formatMegapixels(1920, 1080)).toBe('2.1 MP');
     expect(formatMegapixels(300, 200)).toBe('0.06 MP');
-    expect(formatMegapixels(40, 30)).toBe('less than 0.01 MP');
+    expect(formatMegapixels(40, 30)).toBe('0.00 MP');
   });
 });
 

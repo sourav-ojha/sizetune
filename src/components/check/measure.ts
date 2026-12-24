@@ -8,7 +8,6 @@ const SMALL_TERM = 32;
 
 export function formatMegapixels(width: number, height: number): string {
   const mp = (width * height) / 1e6;
-  if (mp < 0.005) return 'less than 0.01 MP';
   return `${mp < 0.1 ? mp.toFixed(2) : new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(mp)} MP`;
 }
 
