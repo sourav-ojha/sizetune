@@ -33,7 +33,7 @@ const generated = (file: string): { file: string; size: string } => {
 export const ICON_TABLE: IconTableRow[] = [
   { ...generated('favicon.ico'), use: 'Browser tab and bookmarks', related: { id: 'google-favicon', text: 'Google lists ICO as a supported format' } },
   { ...generated('favicon-48x48.png'), use: 'Browser tab and bookmarks' },
-  { ...generated('favicon-96x96.png'), use: 'Google Search results: square, at least 8 × 8 px, larger than 48 × 48 px recommended', source: 'google-favicon' },
+  { ...generated('favicon-96x96.png'), use: 'Google Search results: square, larger than 48 × 48 px recommended', source: 'google-favicon' },
   { ...generated('apple-touch-icon.png'), use: 'Website added to an iPhone home screen', related: { id: 'apple-web-app', text: 'Apple archived sample' } },
   { ...generated('icon-192.png'), use: 'Installable web app in Chromium browsers', source: 'web-dev-manifest' },
   { ...generated('icon-512.png'), use: 'Installable web app in Chromium browsers', source: 'web-dev-manifest' },

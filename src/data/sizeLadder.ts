@@ -23,7 +23,7 @@ export const SIZE_LADDER: LadderPage[] = [
     title: 'Resize Image to 10 KB Online | SizeTune',
     h1: 'Resize an image to 10 KB',
     description: 'Get a small photo or scan under 10 KB in your browser without uploading it. See what survives at 10 KB, which pictures suit it and what to do if it is tight.',
-    lead: 'The tool below starts with a 10 KB maximum already selected. Add a picture, look at the preview and download the result. Change the numbers if your form says something else.',
+    lead: 'The tool starts with a 10 KB maximum already selected. Add a picture, look at the preview and download the result. Change the numbers if your form says something else.',
     sections: [
       { h2: 'What a 10 KB picture really is', paras: [
         'Ten kilobytes is about the size of a short email with no attachment. A picture that small is a thumbnail, not a photograph: expect something close to a postage stamp on screen, and a face that is recognisable but soft.',
@@ -51,7 +51,7 @@ export const SIZE_LADDER: LadderPage[] = [
     title: 'Compress Image to 15 KB Online, Free | SizeTune',
     h1: 'Compress an image to 15 KB',
     description: 'Shrink a photo to 15 KB or less in your browser. Learn why 15 KB is a good middle ground between very small and comfortable, and how to protect a face.',
-    lead: 'The tool below opens with a 15 KB maximum chosen for you. Add your file, check how it looks and download it. If your form lists a minimum as well, enter that too.',
+    lead: 'The tool opens with a 15 KB maximum chosen for you. Add your file, check how it looks and download it. If your form lists a minimum as well, enter that too.',
     sections: [
       { h2: 'Why forms pick 15 KB', paras: [
         'Fifteen kilobytes sits between the tightest limits and the roomy ones. It is a common choice for application portals that want a recognisable face and a legible signature without storing large files. You get a little more room than at 10 KB, and the difference shows most in skin tones and edges.',
@@ -79,7 +79,7 @@ export const SIZE_LADDER: LadderPage[] = [
     title: 'Reduce Image Size to 25 KB Online | SizeTune',
     h1: 'Reduce an image to 25 KB',
     description: 'Bring a photo under 25 KB in your browser, no upload. For forms that ask for 25 KB: what to crop, what to expect and how to check the final file.',
-    lead: 'The tool below starts with a 25 KB maximum already selected. Add a photo, compare it with the preview and download the result. You can change the limit at any time.',
+    lead: 'The tool starts with a 25 KB maximum already selected. Add a photo, compare it with the preview and download the result. You can change the limit at any time.',
     sections: [
       { h2: 'The 25 KB middle of the ladder', paras: [
         'A 25 KB limit is a quarter of a hundred, and it is a comfortable size for a portrait. A cropped photo usually keeps a clear face and natural skin at this weight, which is why it appears on forms that ask for a passport-style picture alongside a few documents.',
@@ -107,7 +107,7 @@ export const SIZE_LADDER: LadderPage[] = [
     title: 'Resize a Photo to 30 KB Online, No Upload | SizeTune',
     h1: 'Resize a photo to 30 KB',
     description: 'Make a photo 30 KB or smaller without sending it anywhere. Tips for keeping detail at 30 KB, how it compares with 25 and 40 KB, and how to confirm it.',
-    lead: 'The tool below begins with a 30 KB maximum selected for you. Add your photo, look over the preview and download the file. Adjust the settings if your form wants something different.',
+    lead: 'The tool begins with a 30 KB maximum selected for you. Add your photo, look over the preview and download the file. Adjust the settings if your form wants something different.',
     sections: [
       { h2: 'Where 30 KB helps', paras: [
         'Thirty kilobytes is a popular figure for exam and job application portals that collect thousands of photos. It is small enough to keep their storage light, and large enough for a face that a person can match against you at a desk.',
@@ -135,7 +135,7 @@ export const SIZE_LADDER: LadderPage[] = [
     title: 'Resize Image to 40 KB or Less Online | SizeTune',
     h1: 'Resize an image to 40 KB',
     description: 'Keep a picture under 40 KB in your browser while holding on to as much detail as the limit allows. Notes on portraits, scans and what to check.',
-    lead: 'The tool below opens with a 40 KB maximum already in place. Add a picture, read the preview and download the result. Change the limit if your form names another one.',
+    lead: 'The tool opens with a 40 KB maximum already in place. Add a picture, read the preview and download the result. Change the limit if your form names another one.',
     sections: [
       { h2: 'What 40 KB can hold', paras: [
         'At forty kilobytes a portrait looks properly clear: hair has texture, and skin shows gentle gradients instead of flat patches. This is the size where many portals stop asking you to compromise on the face and start asking you to watch the paperwork.',
@@ -163,7 +163,7 @@ export const SIZE_LADDER: LadderPage[] = [
     title: 'Compress Image to 1 MB Online | SizeTune',
     h1: 'Compress an image to 1 MB',
     description: 'Get a large photo down to 1 MB in your browser without uploading it. For email and forms that cap files at one megabyte, with tips to keep it sharp.',
-    lead: 'The tool below starts with a maximum of 1,000 KB, which is 1 MB. Add your picture, check the preview and download the result. You can enter another number at any time.',
+    lead: 'The tool starts with a maximum of 1,000 KB, which is 1 MB. Add your picture, check the preview and download the result. You can enter another number at any time.',
     sections: [
       { h2: 'Megabytes and kilobytes', paras: [
         'The tool works in kilobytes, so a limit of 1 MB is entered as 1,000 KB. SizeTune counts 1 KB as 1,000 bytes. Some systems count 1,024, which would make a megabyte slightly larger, so a file that fits the lower count passes the higher one as well.',
@@ -191,7 +191,7 @@ export const SIZE_LADDER: LadderPage[] = [
     title: 'Reduce Image Size to 2 MB Online | SizeTune',
     h1: 'Reduce an image to 2 MB',
     description: 'Bring a large photo or scan under 2 MB in your browser with no upload. For forms and attachments with a two-megabyte limit, keeping as much quality as you can.',
-    lead: 'The tool below starts with a 2,000 KB maximum, which is 2 MB. Add your picture, check the result and download it. Change the number if your form names a different limit.',
+    lead: 'The tool starts with a 2,000 KB maximum, which is 2 MB. Add your picture, check the result and download it. Change the number if your form names a different limit.',
     sections: [
       { h2: 'Two megabytes in kilobytes', paras: [
         'The tool counts in kilobytes, so 2 MB appears as 2,000 KB. SizeTune uses 1 KB as 1,000 bytes. A system that counts 1,024 sees a file that fits the lower count as comfortably inside its limit.',

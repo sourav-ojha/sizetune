@@ -37,7 +37,7 @@ const jsonLd = webApplicationLd('SizeTune: resize signature to 10 KB', '/resize-
     </p>
     <p>
       Different forms use 10 KB for different reasons, and some also fix a pixel size such as a short, wide strip.
-      Read your own form for the exact numbers. We do not list organisations here, because rules change.
+      Read your own form for the exact numbers, because rules differ and change.
     </p>
 
     <h2>What to do before you open the tool</h2>
@@ -50,8 +50,8 @@ const jsonLd = webApplicationLd('SizeTune: resize signature to 10 KB', '/resize-
 
     <h2>How the crop saves bytes</h2>
     <p>
-      The crop box is the most powerful control for a 10 KB target. Drag it until the signature fills most of the
-      frame. Then use the automatic trim to remove spare white at the edges. Fewer pixels means fewer bytes, and the
+      The crop box is the most powerful control for a 10 KB target. Press Auto-trim first to set it
+      around the ink, then drag its edges until the signature fills most of the frame. Fewer pixels means fewer bytes, and the
       strokes stay thicker relative to the frame, which keeps them readable after compression. A signature that took
       up a fifth of the original photo can become several times sharper in the same file size once cropped.
     </p>
@@ -81,12 +81,12 @@ const jsonLd = webApplicationLd('SizeTune: resize signature to 10 KB', '/resize-
 
     <h2>Common signature dimensions and formats</h2>
     <p>
-      Online job portals, public examinations, and official forms commonly impose strict pixel dimensions alongside the 10 KB file size ceiling:
+      Some forms ask for a pixel size and a file type as well as the 10 KB limit:
     </p>
     <ul>
-      <li><strong>Standard dimensions:</strong> Most government and exam portals require dimensions such as 140×60 pixels (an aspect ratio of roughly 7:3) or 300×100 pixels (aspect ratio 3:1). A few specify 160×70 or 200×60. Setting custom dimensions in the tool ensures your image will not be rejected for wrong proportions.</li>
-      <li><strong>Format recommendations (JPG vs PNG):</strong> Almost all portals mandate JPEG (.jpg or .jpeg). PNG preserves stroke edges cleanly without compression noise, but PNG files for signatures typically exceed 25 KB. Standard JPEG is essential to reach 10 KB or below while preserving legibility.</li>
-      <li><strong>Official form requirements:</strong> Use clean, unruled paper and dark black or blue ink. Avoid background shadows or yellowish lighting, which waste file size on background compression instead of stroke clarity.</li>
+      <li><strong>Pixel size:</strong> There is no standard. Forms that fix a size each choose their own, for example 140×60 pixels, which is a shape of about 7:3. Type the width and height your form states. If it states none, leave both blank.</li>
+      <li><strong>Format recommendations (JPG vs PNG):</strong> Use the type your form names. PNG keeps stroke edges free of compression noise, but it can only get smaller by using fewer pixels, so JPEG usually keeps a photographed signature larger and easier to read at 10 KB.</li>
+      <li><strong>Paper and ink:</strong> Use clean, unruled paper and the ink colour your form asks for, black or dark blue if it names none. Avoid background shadows or yellowish lighting, which waste file size on background compression instead of stroke clarity.</li>
     </ul>
 
     <h2>If you also need a minimum size</h2>
@@ -113,7 +113,7 @@ const jsonLd = webApplicationLd('SizeTune: resize signature to 10 KB', '/resize-
       Usually yes, if it is cropped tightly and photographed on clean white paper. Cluttered backgrounds and shadows are
       what make it hard.
     </p>
-    <h3 lang="hi-Latn">Sign 10 KB mein halka ya toota hua dikhe to kya kare?</h3>
+    <h3 lang="hi-Latn">Sign 10 KB mein halka ya toota hua dikhe to kya karein?</h3>
     <p lang="hi-Latn">
       Thode mote, gehre pen se dobara sign kijiye aur nayi photo lijiye. Crop box ko sign ke paas rakhiye, kyunki khaali kagaz
       bhi file mein jagah leta hai.

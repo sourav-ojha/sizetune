@@ -12,7 +12,7 @@ const description =
 const jsonLd = webApplicationLd('SizeTune: resize or compress image to 50 KB', '/resize-image-to-50kb/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/resize-image-to-50kb/" jsonLd={jsonLd}>
-  <Hero title="Compress an image or photo to 50 KB" lead="The tool below starts with a 50 KB maximum already selected. Add a photo or a scan, check the preview and download the result. Change the numbers if your form asks for something different." />
+  <Hero title="Compress an image or photo to 50 KB" lead="The tool starts with a 50 KB maximum already selected. Add a photo or a scan, check the preview and download the result. Change the numbers if your form asks for something different." />
 
   <ImageTool client:load next={nextTools('/resize-image-to-50kb/')} defaultMaxKb={50} />
   <noscript>
@@ -109,7 +109,7 @@ const jsonLd = webApplicationLd('SizeTune: resize or compress image to 50 KB', '
       For a cropped portrait, usually yes. For a full-frame picture with lots of detail, you will see a loss. Crop
       first and compare the preview with your original.
     </p>
-    <h3 lang="hi-Latn">50 KB ki photo kaise banaye?</h3>
+    <h3 lang="hi-Latn">50 KB ki photo kaise banayein?</h3>
     <p lang="hi-Latn">
       Photo ya document ka scan chuniye. Limit pehle se 50 KB par set hai, aur file bante hi uska asli size dikh jata hai.
       Marksheet jaisa document ho to download se pehle chhote akshar zoom karke padh lijiye.

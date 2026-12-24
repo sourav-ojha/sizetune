@@ -166,7 +166,7 @@ export default function ImagePdfTool() {
           )}
           {items.length === 0 && <p className={hintCls} data-testid="pdf-empty">Add one or more images. Each becomes one page of the PDF.</p>}
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <fieldset aria-label="Page and quality" disabled={!!busy} className="grid min-w-0 gap-4 sm:grid-cols-2">
             <fieldset className={fieldsetCls}>
               <legend className={legendCls}>Page size</legend>
               <div className="flex flex-wrap gap-2">
@@ -195,7 +195,7 @@ export default function ImagePdfTool() {
               </select>
               <p className={hintCls}>{limit.kind === 'ok' ? 'Your size limit decides the quality: it starts high and is lowered only as far as the limit needs.' : 'Lower quality gives a smaller PDF.'}</p>
             </div>
-          </div>
+          </fieldset>
 
           <fieldset className={fieldsetCls} disabled={!!busy}>
             <legend className={legendCls}>PDF size limit (optional)</legend>

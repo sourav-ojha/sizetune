@@ -12,7 +12,7 @@ const description =
 const jsonLd = webApplicationLd('SizeTune: resize image to 20 KB', '/resize-image-to-20kb/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/resize-image-to-20kb/" jsonLd={jsonLd}>
-  <Hero title="Resize an image or photo to 20 KB" lead="The tool below starts with a 20 KB maximum already selected. Add your picture, check the result and download it. You can change the limit, or add a minimum, if your form says something different." />
+  <Hero title="Resize an image or photo to 20 KB" lead="The tool starts with a 20 KB maximum already selected. Add your picture, check the result and download it. You can change the limit, or add a minimum, if your form says something different." />
 
   <ImageTool client:load next={nextTools('/resize-image-to-20kb/')} defaultMaxKb={20} />
   <noscript>
@@ -134,9 +134,9 @@ const jsonLd = webApplicationLd('SizeTune: resize image to 20 KB', '/resize-imag
       The tool leaves a margin so the file passes under both ways of counting a kilobyte. It also stops at the highest
       quality that fits, and the sizes between two quality steps are not always evenly spaced.
     </p>
-    <h3 lang="hi-Latn">Photo 20 KB mein karne par chehra dhundhla ho jaye to kya kare?</h3>
+    <h3 lang="hi-Latn">Photo 20 KB mein karne par chehra dhundhla ho jaye to kya karein?</h3>
     <p lang="hi-Latn">
-      Pehle photo ko chehre aur kandhon tak crop kar lijiye, phir dobara try kijiye. Saada background ho to photo aur saaf
+      Pehle phone ke photo editor mein chehre aur kandhon tak crop kar lijiye, phir yahan dobara try kijiye. Saada background ho to photo aur saaf
       aati hai. Limit apne form mein zaroor dekh lijiye, kyunki har form alag hota hai.
     </p>
     <h3>Can I avoid a blurry result?</h3>

@@ -12,7 +12,7 @@ const description =
 const jsonLd = webApplicationLd('SizeTune: resize image to 100 KB', '/resize-image-to-100kb/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/resize-image-to-100kb/" jsonLd={jsonLd}>
-  <Hero title="Compress a photo or image to 100 KB" lead="The tool below starts with a 100 KB maximum already selected. Add your picture, look at the preview and download the result. If your form names a different limit, or a minimum as well, change the numbers in the tool." />
+  <Hero title="Compress a photo or image to 100 KB" lead="The tool starts with a 100 KB maximum already selected. Add your picture, look at the preview and download the result. If your form names a different limit, or a minimum as well, change the numbers in the tool." />
 
   <ImageTool client:load next={nextTools('/resize-image-to-100kb/')} defaultMaxKb={100} />
   <noscript>
@@ -24,7 +24,7 @@ const jsonLd = webApplicationLd('SizeTune: resize image to 100 KB', '/resize-ima
 
   <Prose>
     <p lang="hi-Latn">
-      100 KB tak photo size kam kare, bina koi app install kiye. Photo add kijiye, pehle aur baad ka fark dekhiye, phir nayi
+      Photo ka size 100 KB tak kam kijiye, bina koi app install kiye. Photo add kijiye, pehle aur baad ka fark dekhiye, phir nayi
       file save kar lijiye.
     </p>
 

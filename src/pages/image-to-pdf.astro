@@ -48,8 +48,8 @@ const jsonLd = webApplicationLd('SizeTune: image to PDF', '/image-to-pdf/', desc
     <h2>Setting a size limit in KB</h2>
     <p>
       The limit is optional and applies to the finished PDF, not to each picture. 1 KB is counted as 1,000 bytes, so a
-      file under the limit also passes a form that counts 1 KB as 1,024 bytes. If the PDF already fits at the quality
-      you chose, nothing else changes. If it is too large, the larger pictures are saved again at lower quality and, if
+      file under the limit also passes a form that counts 1 KB as 1,024 bytes. With a limit set, the tool chooses
+      the image quality. It starts high, and if the PDF already fits, nothing is reduced. If it is too large, the larger pictures are saved again at lower quality and, if
       needed, with fewer pixels, until the PDF fits.
     </p>
     <p>

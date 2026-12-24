@@ -12,7 +12,7 @@ const description =
 const jsonLd = webApplicationLd('SizeTune: resize an image for Instagram', '/instagram-image-resizer/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/instagram-image-resizer/" jsonLd={jsonLd}>
-  <Hero title="Resize a photo or image for Instagram" lead="Pick a size, choose how the picture should fit, check the preview and download a JPEG. Every size on this page comes from Instagram's own Help Center, and nothing is uploaded." />
+  <Hero title="Resize a photo or image for Instagram" lead="Pick a size, choose how the picture should fit, check the preview and download a JPEG. To keep the whole picture, choose the size marked (no crop). Every size on this page comes from Instagram's own Help Center, and nothing is uploaded." />
 
   <SocialTool client:load next={nextTools('/instagram-image-resizer/')} platform="instagram" />
   <noscript>

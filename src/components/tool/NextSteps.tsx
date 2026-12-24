@@ -40,10 +40,13 @@ export default function NextSteps({ tools }: { tools: NextTool[] }) {
       {tools.length > 0 && <span className="font-semibold">Next:</span>}
       {tools.map((t) => <a key={t.href} href={t.href} className={`inline-flex min-h-11 items-center font-medium text-teal-800 underline underline-offset-4 ${focusRing}`}>{t.title}</a>)}
       <button type="button" data-testid="share" className={`${btnSecondary} sm:ml-auto`} onClick={() => void share()}>Share this page</button>
-      <div className={address ? 'sm:basis-full' : 'sr-only'}>
-        <span role="status" data-testid="share-status">{said}</span>
-        {address && <input ref={field} data-testid="share-address" readOnly aria-label="Address of this page" value={address} className={`mt-1 min-h-11 w-full rounded-xl border border-slate-500 bg-white px-3 text-slate-900 ${focusRing}`} />}
-      </div>
+      {/* Exists only after Share fell back to copying, so the result panel has no live region of its own next to the tool's. */}
+      {address && (
+        <div className="sm:basis-full">
+          <span role="status" data-testid="share-status">{said}</span>
+          <input ref={field} data-testid="share-address" readOnly aria-label="Address of this page" value={address} className={`mt-1 min-h-11 w-full rounded-xl border border-slate-500 bg-white px-3 text-slate-900 ${focusRing}`} />
+        </div>
+      )}
     </div>
   );
 }

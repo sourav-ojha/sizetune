@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { downloaded, file, makePng, openTool, pick, resize, signaturePng } from './ui/helpers';
 import { shadedSheet } from '../tests/helpers/sheet';
@@ -77,4 +78,11 @@ test('photo effects clear an evenly grey sheet and keep the strokes, as the sign
   const after = await seen();
   expect(after.grey).toBe(0);
   expect(after.black).toBeGreaterThan((INK.x1 - INK.x0) * 3); // the stroke is still there along its whole length
+  const [saved] = await Promise.all([page.waitForEvent('download'), page.getByTestId('save-jpg').click()]);
+  await openTool(page, '/resize-signature/');
+  await page.getByTestId('file').setInputFiles(await saved.path().then((p) => ({ name: 'cleaned.jpg', mimeType: 'image/jpeg', buffer: readFileSync(p) })));
+  await page.getByTestId('auto-trim').click();
+  await expect(page.getByTestId('trim-status')).toContainText('Cropped to the ink');
+  await resize(page);
+  expect(await corner(page, (await downloaded(page)).buf)).toBeGreaterThanOrEqual(245);
 });

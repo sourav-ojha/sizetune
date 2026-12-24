@@ -1,6 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import fs from 'node:fs';
-import { NOISE, file, isJpeg, makePng, watchNetwork } from './ui/helpers';
+import { NOISE, writeBigPng, file, isJpeg, makePng, watchNetwork } from './ui/helpers';
 import { format, runAxe, unexpected } from './ui/axe-helper';
 import { shadedSheet, type Stroke } from '../tests/helpers/sheet';
 
@@ -99,6 +99,32 @@ test('edited limits are used and shown; a wrong pair is explained; changing one 
   expect(f.n).toBeGreaterThan(210 * 1024);
   await photo.getByTestId('maxKb').fill('250');
   await expect(photo.getByTestId('result')).toHaveCount(0);
+});
+
+test('a picture too large to preview is used whole, as the page says', async ({ page }) => {
+  const { photo } = await open(page);
+  const big = await writeBigPng(8000, 6000);
+  try {
+    await photo.getByTestId('file').setInputFiles(big);
+    await expect(photo).toContainText('The whole picture will be used');
+    await photo.getByTestId('minKb').fill('1');
+    await photo.getByTestId('prepare').click();
+    await expect(photo.getByTestId('result')).toBeVisible({ timeout: 60_000 });
+    const f = await save(page, photo, 'download');
+    expect(f.w / f.h).toBeCloseTo(4 / 3, 1);
+  } finally { fs.rmSync(big, { force: true }); }
+});
+
+test('focus: a finished step leaves the other step alone, and takes focus only when nothing else has it', async ({ page }) => {
+  const { photo, signature } = await open(page);
+  await photo.getByTestId('file').setInputFiles(NOISE);
+  await photo.getByTestId('prepare').click();
+  await signature.getByTestId('minKb').focus();
+  await expect(photo.getByTestId('result')).toBeVisible({ timeout: 60_000 });
+  await expect(signature.getByTestId('minKb')).toBeFocused();
+  await photo.getByTestId('maxKb').fill('150');
+  await photo.getByTestId('prepare').click();
+  await expect(photo.getByRole('heading', { name: /photo.jpg/ })).toBeFocused({ timeout: 60_000 });
 });
 
 for (const width of [1280, 375]) {

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import sharp from 'sharp';
 import { NOISE, file, tab, transparentPng } from './ui/helpers';
 import { format, runAxe, unexpected } from './ui/axe-helper';
 
@@ -18,9 +19,16 @@ const onScreen = (page: Page, testId: string) => page.getByTestId(testId).evalua
   const r = e.getBoundingClientRect();
   return { top: Math.round(r.top), bottom: Math.round(r.bottom), ok: r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight };
 });
+/** A large photo-like JPEG (12 megapixels, several MB). */
+let big: Promise<Buffer> | null = null;
+const bigJpeg = () => (big ??= (async () => {
+  const w = 1000, h = 750, raw = Buffer.alloc(w * h * 3); let s = 7;
+  for (let i = 0; i < raw.length; i++) { s = (s * 48271) % 2147483647; raw[i] = (s & 127) + 64; }
+  return sharp(raw, { raw: { width: w, height: h, channels: 3 } }).resize(4000, 3000).jpeg({ quality: 92 }).toBuffer();
+})());
 async function process(page: Page, url: string) {
   await ready(page, url);
-  await page.getByTestId('file').setInputFiles(NOISE);
+  await page.getByTestId('file').setInputFiles(file('large.jpg', await bigJpeg(), 'image/jpeg'));
   if (url === SIGNATURE) await page.getByTestId('run').click();
   await expect(page.getByTestId('download')).toBeVisible({ timeout: 60_000 });
 }
@@ -113,10 +121,12 @@ for (const [mode, said] of [['sheet', ''], ['cancel', ''], ['copy', 'Page addres
   test(`Share, ${mode}: only the title and public address are used (080 AC-2, AC-3)`, async ({ page }) => {
     await stub(page, mode);
     await process(page, '/resize-image-to-20kb/?private=1');
+    const title = await page.title();
     await page.getByTestId('share').click();
-    await expect(page.getByTestId('share-status')).toHaveText(said);
     const sheet = mode === 'sheet' || mode === 'cancel';
-    expect(await calls(page)).toEqual(sheet ? [{ title: await page.title(), url: ADDRESS }] : mode === 'copy' ? [ADDRESS] : []);
+    if (sheet) await expect(page.getByTestId('share-status')).toHaveCount(0);
+    else await expect(page.getByTestId('share-status')).toHaveText(said);
+    await expect.poll(() => calls(page)).toEqual(sheet ? [{ title, url: ADDRESS }] : mode === 'copy' ? [ADDRESS] : []);
     if (sheet) await expect(page.getByTestId('share-address')).toHaveCount(0);
     else await expect(page.getByTestId('share-address')).toHaveValue(ADDRESS);
   });

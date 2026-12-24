@@ -120,7 +120,9 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
     const file = state.file!;
     try {
       const { crop: _done, ...rest } = options; // the crop is applied here
-      return { file: await canvasBlob(whitenCanvas(await cropFile(file, state.natural!, crop))), options: rest, notes: ['The paper was made white. Compare the strokes with your original before you use the file.'] };
+      const sheet = await canvasBlob(whitenCanvas(await cropFile(file, state.natural!, crop)));
+      if (cap && sheet.size > cap) throw new Error('cleaned picture is too large for the engine');
+      return { file: sheet, options: rest, notes: ['The paper was made white. Compare the strokes with your original before you use the file.'] };
     } catch {
       return { file, options, notes: ['The paper could not be cleaned on this device, so this file was made from your original picture.'] };
     }

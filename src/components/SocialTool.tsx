@@ -155,7 +155,7 @@ export default function SocialTool({ platform, next }: Props) {
           {error && <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{error}</div>}
           {pickNote && <p role="note" data-testid="notice" className="text-sm text-slate-800">{pickNote}</p>}
           {out && (
-            <div ref={resultRef} data-testid="social-result" data-width={out.width} data-height={out.height} data-fit={out.fit} data-bytes={out.blob.size} data-busy={busy ? 'true' : 'false'} className="space-y-3">
+            <div ref={resultRef} data-testid="social-result" data-width={out.width} data-height={out.height} data-fit={out.fit} data-bytes={out.blob.size} data-busy={busy ? 'true' : 'false'} className="scroll-mt-4 space-y-3">
               <p className="text-sm text-slate-800" data-testid="social-info">{formatDims(out.width, out.height)}, JPEG, {formatSize(out.blob.size)}</p>
               {out.note && <p className="text-sm text-slate-800" data-testid="lowered-note">{out.note}</p>}
               {busy && <p className="text-sm text-slate-700" data-testid="updating">Updating the preview.</p>}

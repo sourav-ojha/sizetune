@@ -22,14 +22,14 @@ const { url, readOn } = UPSC_SOURCE;
       <caption class="sr-only">Files the UPSC instruction asks for</caption>
       <thead><tr class="bg-slate-100"><th scope="col" class="px-4 py-2.5">File</th><th scope="col" class="px-4 py-2.5">Size</th><th scope="col" class="px-4 py-2.5">Pixels</th></tr></thead>
       <tbody>
-        <tr class="border-t border-slate-200"><th scope="row" class="px-4 py-2.5">{photo.file}</th><td class="px-4 py-2.5">{photo.minKb} to {photo.maxKb} KB</td><td class="px-4 py-2.5">Not stated</td></tr>
+        <tr class="border-t border-slate-200"><th scope="row" class="px-4 py-2.5">{photo.file}</th><td class="px-4 py-2.5">{photo.minKb} to {photo.maxKb} KB</td><td class="px-4 py-2.5">Not stated here</td></tr>
         <tr class="border-t border-slate-200"><th scope="row" class="px-4 py-2.5">{signature.file}</th><td class="px-4 py-2.5">{signature.minKb} to {signature.maxKb} KB</td><td class="px-4 py-2.5">{signature.minPx} to {signature.maxPx}</td></tr>
       </tbody>
     </table>
   </div>
   <p class="hero-keep mx-auto mb-6 max-w-4xl text-sm leading-relaxed text-slate-700" data-testid="upsc-source">
     From the UPSC photo and signature instruction, read on {readOn}. The PDF is at{' '}<span class="break-all">{url}</span>, and the{' '}<a class="font-medium text-teal-800 underline underline-offset-4" href="/guides/photo-size-for-online-forms/#upsc-files-an-example">photo size guide links to it</a>.
-    The notice for your exam comes first if it says something different. Passing these checks does not guarantee that UPSC accepts your files. SizeTune has no connection with UPSC.
+    An older UPSC FAQ gives other limits, with a pixel range for the photo, so the notice for your exam comes first if it says something different. Passing these checks does not guarantee that UPSC accepts your files. SizeTune has no connection with UPSC.
   </p>
 
   <UpscTool client:load />
@@ -71,8 +71,8 @@ const { url, readOn } = UPSC_SOURCE;
     <h2>Why the signature file is almost square</h2>
     <p>
       The text says "350 - 500 pixels" without saying which side it means. This tool keeps both sides inside that range, which
-      is right either way. Your crop is scaled until its longer side is 500 pixels, and a narrow crop gets white paper added
-      at the sides, so the writing keeps its shape.
+      is right either way. Your crop is scaled until its longer side is 500 pixels, and white is added around a crop that
+      would be too short on one side, so the writing keeps its shape.
     </p>
 
     <h2>When the signature file is under 20 KB</h2>

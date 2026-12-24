@@ -95,7 +95,7 @@ export default function ResultPanel({ view, originalName, original, preview, onR
       aria-labelledby="sizetune-result-heading"
       className={`space-y-4 rounded-xl border-2 p-4 sm:p-5 ${frame}`}
     >
-      <h3 id="sizetune-result-heading" ref={headingRef} tabIndex={-1} className="text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700" data-testid="result-heading">
+      <h3 id="sizetune-result-heading" ref={headingRef} tabIndex={-1} className="scroll-mt-4 text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700" data-testid="result-heading">
         <span aria-hidden="true">{good ? '✓ ' : '⚠ '}</span>{larger && ok ? 'The result is larger than your original' : ok && dimsMissed ? 'Resized, but not to the exact dimensions you typed' : HEADING[data.status]}
       </h3>
 
@@ -129,7 +129,7 @@ export default function ResultPanel({ view, originalName, original, preview, onR
           className={showSaved ? `${btnPrimary} min-h-14 gap-3 !pl-6 !pr-4 text-lg` : good ? btnPrimary : btnSecondary}
         >
           {showSaved && <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4" /><path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" /></svg>}
-          <span>{showSaved ? `Download ${formatSize(data.bytes)}` : dlLabel}</span>
+          <span>{showSaved ? `Download ${data.bytes < 1024 ? `${formatInt(data.bytes)} bytes` : formatKb(data.bytes)}` : dlLabel}</span>
           {showSaved && <span aria-hidden="true" className="rounded-full bg-teal-100 px-3 py-1 text-[0.9375rem] font-bold text-teal-900">{savedPct}% smaller</span>}
           <span className="sr-only">: {view.filename}{showSaved ? `, ${savedPct}% smaller` : ''}</span>
         </a>

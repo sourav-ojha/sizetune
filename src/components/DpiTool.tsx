@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import Dropzone from './tool/Dropzone';
 import { EngineError, getLimits, inspectSize } from './tool/engine';
-import { toToolError } from './tool/errors';
+import { HEIC_HELP, toToolError } from './tool/errors';
+import { isHeicFile } from './tool/sniff';
 import { formatCap, formatDims, formatSize } from './tool/format';
 import { btnPrimary, btnSecondary, errCls, fieldsetCls, hintCls, inputCls, labelCls, legendCls, panelCls } from './tool/ui';
 import { DPI_PRESETS, HEAD_BYTES, describeDpi, outputName, parseDpi, printSize, readFileDpi, setDpi, sniffDpiKind } from './tool/dpi-page';
@@ -53,7 +54,11 @@ export default function DpiTool() {
     } catch (e) {
       if (mine !== serial.current) return;
       setStatus('');
-      if (e instanceof EngineError && e.code === 'unsupported_type') setError({ message: 'This file type is not supported. DPI can be read and written for JPEG and PNG files only.', convert: true });
+      if (e instanceof EngineError && e.code === 'unsupported_type') {
+        const heic = await isHeicFile(file).catch(() => false);
+        if (mine !== serial.current) return;
+        setError(heic ? { message: HEIC_HELP } : { message: 'This file type is not supported. DPI can be read and written for JPEG and PNG files only.', convert: true });
+      }
       else setError({ message: toToolError(e, { maxFileBytes: cap }).message });
     }
   };

@@ -28,6 +28,7 @@ export default function CleanPreview({ on, onChange, imgRef, natural, crop, tran
   const live = useRef<string[]>([]);
   const drop = () => { live.current.forEach((u) => URL.revokeObjectURL(u)); live.current = []; };
   useEffect(() => drop, []);
+  useEffect(() => setFailed(false), [natural]); // a new picture
 
   useEffect(() => {
     if (!on || !natural || !crop) { drop(); setUrls(null); return; }

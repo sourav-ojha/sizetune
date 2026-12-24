@@ -20,8 +20,8 @@ type Kind = 'photo' | 'signature';
 
 /** A portrait shape to start the photo crop from. The visitor can pull it into any shape. */
 const PORTRAIT = 3.5 / 4.5;
-/** Longest side of the photo. The instruction names no pixel size; this keeps a face sharp at 200 KB. */
-const PHOTO_SIDE = 1200;
+/** Longest side of the photo. The instruction names no pixel size; an older UPSC FAQ says 550 to 1000, and this stays inside that too. */
+const PHOTO_SIDE = 1000;
 /** The sheet is cleaned at this size before it is reduced, so thin strokes stay whole. */
 const SHEET_SIDE = 2000;
 
@@ -40,6 +40,10 @@ function Step({ kind, step }: { kind: Kind; step: number }) {
   const { session, state } = useToolSession();
   const { inputRef, onPick } = useIntake(session);
   const cropImg = useRef<HTMLImageElement>(null);
+  const prepare = useRef<HTMLButtonElement>(null);
+  const [ran, setRan] = useState(false); // an error after Prepare is shown beside it, an error about the chosen file beside the chooser
+  /** Focus is nowhere, which is where it goes when the pressed Prepare or Cancel button disappears. */
+  const mayMoveFocus = () => { const a = document.activeElement; return !a || a === document.body; };
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const download = useRef<HTMLAnchorElement>(null);
   const [crop, setCrop] = useState<Rect | null>(null);
@@ -69,7 +73,7 @@ function Step({ kind, step }: { kind: Kind; step: number }) {
 
   useEffect(() => {
     setClean(false); setTrimMsg('');
-    setCrop(!natural ? null : kind === 'photo' ? fitAspect(fullRect(natural), PORTRAIT, natural) : fullRect(natural));
+    setCrop(!natural ? null : kind === 'photo' && state.previewUrl ? fitAspect(fullRect(natural), PORTRAIT, natural) : fullRect(natural));
     if (kind !== 'signature' || !natural || !state.previewUrl) return;
     const img = cropImg.current;
     let live = true;
@@ -79,19 +83,29 @@ function Step({ kind, step }: { kind: Kind; step: number }) {
 
   useEffect(() => {
     if (!state.result) return;
+    if (!mayMoveFocus()) return; // the visitor has moved on, for example to the other step
     resultHeading.current?.focus({ preventScroll: true });
     revealResult(resultHeading.current, download.current);
   }, [state.result?.url]);
+
+  // Prepare is replaced by the progress bar during a run. After a cancel or a failure it comes back, and so does the focus.
+  const wasRunning = useRef(false);
+  useEffect(() => {
+    const running = state.phase === 'processing';
+    if (wasRunning.current && !running && !state.result && mayMoveFocus()) prepare.current?.focus({ preventScroll: true });
+    wasRunning.current = running;
+  }, [state.phase]);
 
   const changed = () => { session.clearResult(); session.dismissError(); };
   const moveCrop = (r: Rect) => { setCrop(r); setTrimMsg(''); changed(); };
 
   const run = () => {
     if (!parsed.ok || !natural || !state.file) return;
+    setRan(true);
     const { minKb, maxKb, minPx, maxPx } = parsed.limits;
     const base: ProcessOptions = { format: 'jpeg', strategy: 'quality-first', lockAspect: true, fit: 'contain', background: 'white', minKb, maxKb };
     if (kind === 'photo') {
-      void session.run({ ...base, maxWidth: PHOTO_SIDE, maxHeight: PHOTO_SIDE, ...(crop && !isFullRect(crop, natural) ? { crop } : {}) }, { filename: spec.file });
+      void session.run({ ...base, maxWidth: PHOTO_SIDE, maxHeight: PHOTO_SIDE, ...(crop && state.previewUrl && !isFullRect(crop, natural) ? { crop } : {}) }, { filename: spec.file });
       return;
     }
     const file = state.file;
@@ -99,12 +113,12 @@ function Step({ kind, step }: { kind: Kind; step: number }) {
       filename: spec.file,
       prepare: async () => {
         const cut = await cropFile(file, natural, crop);
-        const { width, height } = cut;
-        const box = sheetBox(width, height, minPx!, maxPx!);
+        const box = sheetBox(cut.width, cut.height, minPx!, maxPx!);
+        const real = crop ?? natural; // a very large photo is decoded smaller, so `cut` can have fewer pixels than the crop
         const sheet = clean ? whitenCanvas(cropCanvas(cut, cut, fullRect(cut), SHEET_SIDE)) : cut;
         const notes = [
-          ...(box.enlarged ? [`The crop is only ${formatDims(width, height)}, so it was enlarged. That does not add detail. A closer or sharper photo gives a better file.`] : []),
-          ...(box.w < box.width || box.h < box.height ? ['White was added at the sides to reach the smallest side. The signatures were not stretched.'] : []),
+          ...(sheetBox(real.width, real.height, minPx!, maxPx!).enlarged ? [`The crop is only ${formatDims(Math.round(real.width), Math.round(real.height))}, so it was enlarged. That does not add detail. A closer or sharper photo gives a better file.`] : []),
+          ...(box.w < box.width || box.h < box.height ? ['White was added around the crop to reach the smallest side. The signatures were not stretched.'] : []),
           ...(clean ? ['The paper was made white. Compare the strokes with your sheet.'] : []),
         ];
         return { file: await canvasBlob(onWhite(sheet, box)), options: { ...base, width: box.width, height: box.height }, notes };
@@ -129,9 +143,9 @@ function Step({ kind, step }: { kind: Kind; step: number }) {
       </div>
       <div role="status" aria-live="polite" className="sr-only">{state.phase === 'processing' ? 'Preparing your file.' : result ? `${spec.file} is ready. ${failed.length ? `${failed.length} limit not met.` : 'All measured limits are met.'}` : ''}</div>
 
-      <Dropzone inputRef={inputRef} hasFile={!!state.file} capText={cap ? `Up to ${formatCap(cap)}.` : null} onPick={onPick} noun={noun} dropText={`Drag and drop your ${noun} here`} />
+      <Dropzone inputRef={inputRef} hasFile={!!state.file} capText={cap ? `Up to ${formatCap(cap)}.` : null} onPick={(f, extra) => { setRan(false); onPick(f, extra); }} noun={noun} dropText={`Drag and drop your ${noun} here`} />
       {state.notice && <p className="text-sm text-slate-800" data-testid="notice">{state.notice}</p>}
-      {state.error && <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{state.error.message}</div>}
+      {state.error && !ran && <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{state.error.message}</div>}
 
       {state.file && (
         <div className="space-y-3" data-testid="crop-section">
@@ -176,13 +190,14 @@ function Step({ kind, step }: { kind: Kind; step: number }) {
         </div>
       </fieldset>
 
+      {state.error && ran && <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{state.error.message}</div>}
       {state.phase === 'processing'
         ? <ProgressBar progress={state.progress} onCancel={() => session.cancel()} />
-        : <button type="button" data-testid="prepare" className={btnPrimary} disabled={!state.file || state.inspecting || !parsed.ok} onClick={run}>Prepare {kind === 'photo' ? 'photo' : 'signatures'}</button>}
+        : <button ref={prepare} type="button" data-testid="prepare" className={btnPrimary} disabled={!state.file || state.inspecting || !parsed.ok} onClick={run}>Prepare {kind === 'photo' ? 'photo' : 'signatures'}</button>}
 
       {result && (
         <section data-testid="result" data-status={failed.length ? 'fail' : 'ok'} aria-labelledby={`${id}-r`} className={`space-y-4 rounded-xl border-2 p-4 sm:p-5 ${failed.length ? 'border-amber-700 bg-amber-50 text-amber-950' : 'border-emerald-700 bg-emerald-50 text-emerald-950'}`}>
-          <h3 id={`${id}-r`} ref={resultHeading} tabIndex={-1} className="text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+          <h3 id={`${id}-r`} ref={resultHeading} tabIndex={-1} className="scroll-mt-4 text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
             {failed.length ? `${spec.file} does not meet every limit` : `${spec.file} meets the measured limits`}
           </h3>
           {tooSmall && (

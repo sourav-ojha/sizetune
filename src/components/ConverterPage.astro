@@ -8,7 +8,7 @@ import Hero from './Hero.astro';
 import Prose from './Prose.astro';
 import { webApplicationLd } from '../pages/_seo';
 import { CONVERTER_PAGES } from '../data/converterPages';
-import { TOOLS, nextTools } from '../data/tools';
+import { TOOLS } from '../data/tools';
 interface Props { slug: string }
 const page = CONVERTER_PAGES.find((p) => p.slug === Astro.props.slug);
 if (!page) throw new Error(`Unknown converter page: ${Astro.props.slug}`);
@@ -22,7 +22,7 @@ const near = page.near.map((href) => ({ href, label: TOOLS.find((t) => t.href ==
 
   {page.reads === 'any'
     ? <AvifTool client:load label={toolLabel} />
-    : <ImageTool client:load next={nextTools(path)} defaultFormat={page.format} defaultNoLimit label={toolLabel} />}
+    : <ImageTool client:load defaultFormat={page.format} defaultNoLimit label={toolLabel} />}
   <noscript>
     <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
       This converter works inside your browser, so it will not run while JavaScript is turned off. Enable JavaScript and
