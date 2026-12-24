@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import sharp from 'sharp';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 import { file, watchNetwork } from './ui/helpers';
 
 const jpeg = async (name: string, w: number, h: number) =>
@@ -23,6 +23,11 @@ async function makePdf(page: Page) {
   return { bytes, doc: await PDFDocument.load(bytes), name: dl.suggestedFilename() };
 }
 const shapes = (doc: PDFDocument) => doc.getPages().map((p) => Math.round((p.getSize().width / p.getSize().height) * 100) / 100);
+
+/** The stored pictures, byte for byte. Whole files made at different times differ by a few bytes: the creation time is stored compressed. */
+const pictures = (doc: PDFDocument) => doc.context.enumerateIndirectObjects().map(([, o]) => o)
+  .filter((o): o is PDFRawStream => o instanceof PDFRawStream && o.dict.get(PDFName.of('Subtype')) === PDFName.of('Image'))
+  .map((o) => Buffer.from(o.contents).toString('base64'));
 
 test('AC-1, AC-2, NFR-3: pages follow the list order after a keyboard-only move, and a removed image is absent', async ({ page }) => {
   await open(page);
@@ -123,14 +128,15 @@ test('FEATURE-021 AC-1, AC-5: with a limit that is easy to meet the tool keeps h
   await page.getByTestId('file').setInputFiles([await jpeg('one.jpg', 600, 400)]);
   const quality = page.getByTestId('quality');
   await quality.selectOption('90');
-  const high = await makePdf(page);
+  const high = pictures((await makePdf(page)).doc);
+  expect(high).toHaveLength(1);
   await quality.selectOption('60');
+  expect(pictures((await makePdf(page)).doc), 'quality 60 stores a different picture, so the comparison below means something').not.toEqual(high);
   await page.getByTestId('limit').fill('500');
   await expect(quality).toBeDisabled();
   await expect(quality.locator('option:checked')).toHaveText('Chosen to fit your limit');
   await expect(page.getByTestId('pdf-result')).toHaveCount(0);
-  const within = await makePdf(page);
-  expect(within.bytes.length).toBe(high.bytes.length);
+  expect(pictures((await makePdf(page)).doc), 'same picture as quality 90').toEqual(high);
   await page.getByTestId('limit-none').click();
   await expect(page.getByTestId('pdf-result')).toHaveCount(0);
   await expect(page.getByTestId('limit')).toHaveValue('');
