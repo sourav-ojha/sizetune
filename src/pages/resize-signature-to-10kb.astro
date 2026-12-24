@@ -5,13 +5,13 @@ import SignatureTool from '../components/SignatureTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
 import { webApplicationLd } from './_seo';
-const title = 'Resize Signature to 10 KB Online | SizeTune';
+const title = 'Resize Signature to 10 KB for Online Forms | SizeTune';
 const description =
-  'Crop and shrink a photo of your signature to 10 KB or less in your browser. Learn why 10 KB is tight, how to keep strokes readable and how to check the file.';
+  'Resize a signature to 10 KB or less in your browser, free and without an upload. See how a tight crop keeps strokes readable and which mistakes waste bytes.';
 const jsonLd = webApplicationLd('SizeTune: resize signature to 10 KB', '/resize-signature-to-10kb/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/resize-signature-to-10kb/" jsonLd={jsonLd}>
-  <Hero title="Resize a signature to 10 KB" lead="Add a photo or scan of your signature, crop it close and reduce it to 10 KB or less. The maximum starts at 10 KB, and you can change it or add a minimum if your form says something different." />
+  <Hero title="Resize your signature to 10 KB or less" lead="Add a photo or scan of your signature, crop it close and reduce it to 10 KB or less. The maximum starts at 10 KB, and you can change it or add a minimum if your form says something different." />
 
   <SignatureTool client:load defaultMaxKb={10} />
   <noscript>
@@ -22,6 +22,11 @@ const jsonLd = webApplicationLd('SizeTune: resize signature to 10 KB', '/resize-
   </noscript>
 
   <Prose>
+    <p lang="hi-Latn">
+      Signature 10 KB se kam chahiye? Sign ke aas-paas ki khaali jagah crop kar dijiye, phir Resize signature dabaiye. File ka
+      size turant dikh jayega.
+    </p>
+
     <h2>Why 10 KB is a tight target for a signature</h2>
     <p>
       Ten kilobytes is about ten thousand characters of plain text. A signature on white paper is mostly empty space
@@ -101,6 +106,11 @@ const jsonLd = webApplicationLd('SizeTune: resize signature to 10 KB', '/resize-
     <p>
       Usually yes, if it is cropped tightly and photographed on clean white paper. Cluttered backgrounds and shadows are
       what make it hard.
+    </p>
+    <h3 lang="hi-Latn">Sign 10 KB mein halka ya toota hua dikhe to kya kare?</h3>
+    <p lang="hi-Latn">
+      Thode mote, gehre pen se dobara sign kijiye aur nayi photo lijiye. Crop box ko sign ke paas rakhiye, kyunki khaali kagaz
+      bhi file mein jagah leta hai.
     </p>
     <h3>Why is my result only 6 or 7 KB?</h3>
     <p>

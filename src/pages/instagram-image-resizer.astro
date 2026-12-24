@@ -5,13 +5,13 @@ import SocialTool from '../components/SocialTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
 import { webApplicationLd } from './_seo';
-const title = 'Resize an Image for Instagram, No Upload | SizeTune';
+const title = 'Resize Photo for Instagram Without Cropping | SizeTune';
 const description =
-  "Fit a photo to Instagram's feed and Reel cover sizes in your browser, with crop, colour bars or a blurred background. Sizes come from Instagram's Help Center.";
+  "Resize a photo or image for Instagram's feed or a Reel cover: keep the whole picture with bars or blur, or crop it. Free, no upload, sizes from Instagram Help.";
 const jsonLd = webApplicationLd('SizeTune: resize an image for Instagram', '/instagram-image-resizer/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/instagram-image-resizer/" jsonLd={jsonLd}>
-  <Hero title="Resize an image for Instagram" lead="Pick a size, choose how the picture should fit, check the preview and download a JPEG. Every size on this page comes from Instagram's own Help Center, and nothing is uploaded." />
+  <Hero title="Resize a photo or image for Instagram" lead="Pick a size, choose how the picture should fit, check the preview and download a JPEG. Every size on this page comes from Instagram's own Help Center, and nothing is uploaded." />
 
   <SocialTool client:load platform="instagram" />
   <noscript>

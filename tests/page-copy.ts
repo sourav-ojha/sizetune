@@ -7,7 +7,8 @@ const pages = new Map<string, { doc: Node }>(loadPages('dist').map((p: { route: 
 const all = (root: Node, tag: string): Node[] => [...walkNodes(root)].filter((n) => isHtmlEl(n, tag)) as Node[];
 const squash = (s: string) => s.replace(/\s+/g, ' ').trim();
 // The hydration scripts Astro places inside <main> are not text anybody reads.
-const textOf = (n: Node) => rawText(n, (el: { tagName: string }) => el.tagName === 'script' || el.tagName === 'style');
+const skip = (el: { tagName: string }) => el.tagName === 'script' || el.tagName === 'style';
+const textOf = (n: Node) => rawText(n, skip as () => boolean); // the .mjs default argument makes TypeScript infer a function without parameters
 
 export function page(route: string) {
   const p = pages.get(route);

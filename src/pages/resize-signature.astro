@@ -5,13 +5,13 @@ import SignatureTool from '../components/SignatureTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
 import { webApplicationLd } from './_seo';
-const title = 'Resize Signature to 20 KB Online for Forms | SizeTune';
+const title = 'Signature Resizer: Resize Signature to 20 KB | SizeTune';
 const description =
-  'Crop and shrink a photo of your signature to 20 KB or any size in KB, in your browser. Capture tips, size guidance and why a tiny signature can miss a minimum.';
+  'Resize a signature photo to 20 KB or any size in KB for an online form. Crop to the ink, set pixels if your form asks, and download. Free, with no upload.';
 const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/resize-signature/" jsonLd={jsonLd}>
-  <Hero title="Resize a signature to 20 KB or any size" lead="Add a photo or scan of your signature, crop it close, and reduce it to the file size your form asks for. The maximum starts at 20 KB, and you can change it or add a minimum." />
+  <Hero title="Signature resizer: 20 KB or any size" lead="Add a photo or scan of your signature, crop it close, and reduce it to the file size your form asks for. The maximum starts at 20 KB, and you can change it or add a minimum." />
 
   <SignatureTool client:load defaultMaxKb={20} />
   <noscript>
@@ -23,6 +23,11 @@ const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature
   </noscript>
 
   <Prose>
+    <p lang="hi-Latn">
+      Signature ka size kam karna hai? Sign ki photo add kijiye, Auto-trim se khaali kagaz hataiye aur apni limit ke hisaab se
+      file bana lijiye.
+    </p>
+
     <h2>Capture a clean signature first</h2>
     <p>
       The quality of the final file depends mostly on the starting picture. A clean source also compresses into fewer
@@ -50,7 +55,7 @@ const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature
       to be stored, which pushes the file size up.
     </p>
     <p>
-      If you cannot retake it and the paper is evenly grey, open the photo in the
+      If you cannot retake it and the paper is evenly grey, open the photo in the{' '}
       <a href="/photo-effects/">photo effects tool</a>, choose "Black and white" and move the cut-off slider until the
       paper is white and every stroke is still whole. Download that copy, then come back here to crop it and set the KB
       limit. Three things to know first: the ink turns pure black, one cut-off covers the whole picture so an uneven shadow
@@ -126,6 +131,11 @@ const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature
     <h2>Frequently asked questions about signature images</h2>
     <h3>Do I need a scanner?</h3>
     <p>No. A phone photo in good light is enough, as long as the paper is flat and evenly lit.</p>
+    <h3 lang="hi-Latn">Sign ki photo kaise le taaki form mein saaf dikhe?</h3>
+    <p lang="hi-Latn">
+      Safed, bina line wale kagaz par kaale ya gehre neele pen se sign kijiye. Din ki roshni mein bilkul upar se photo lijiye
+      aur dhyan rakhiye ki haath ki parchhai kagaz par na pade.
+    </p>
     <h3>Can I draw my signature on screen?</h3>
     <p>
       Yes, in the <a href="/signature-maker/">signature maker</a>, where you can draw or type one and then set its size.

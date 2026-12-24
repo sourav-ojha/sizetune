@@ -5,13 +5,13 @@ import SocialTool from '../components/SocialTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
 import { webApplicationLd } from './_seo';
-const title = 'Resize an Image for LinkedIn, No Upload | SizeTune';
+const title = 'Resize Photo for LinkedIn: Cover, Logo, Link | SizeTune';
 const description =
-  "Fit a picture to LinkedIn's profile cover, company logo and shared link image sizes in your browser. Sizes come from LinkedIn's own Help pages, with dates.";
+  "Resize a photo or image for a LinkedIn profile cover, company logo or shared link, free in your browser. Sizes come from LinkedIn's own Help pages, with dates.";
 const jsonLd = webApplicationLd('SizeTune: resize an image for LinkedIn', '/linkedin-image-resizer/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/linkedin-image-resizer/" jsonLd={jsonLd}>
-  <Hero title="Resize an image for LinkedIn" lead="Choose a LinkedIn size, decide how the picture should fit, and download a JPEG. The sizes come from LinkedIn's own Help pages, and nothing is uploaded." />
+  <Hero title="Resize a photo or image for LinkedIn" lead="Choose a LinkedIn size, decide how the picture should fit, and download a JPEG. The sizes come from LinkedIn's own Help pages, and nothing is uploaded." />
 
   <SocialTool client:load platform="linkedin" />
   <noscript>
@@ -35,7 +35,7 @@ const jsonLd = webApplicationLd('SizeTune: resize an image for LinkedIn', '/link
 
     <h2>A size we left out on purpose</h2>
     <p>
-      A company Page also has a cover image. the sources we found give different numbers for
+      A company Page also has a cover image. The sources we found give different numbers for
       it. Rather than offer a number we cannot stand behind, the tool
       leaves it out. If you need it, read the current figure on LinkedIn's Page image specifications help page before
       you upload.
