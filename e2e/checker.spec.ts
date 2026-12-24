@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import path from 'node:path';
 import fs from 'node:fs';
+import sharp from 'sharp';
 import { makePng } from './ui/helpers';
 
 const PAGE = '/check-image-size/';
@@ -85,4 +86,32 @@ test('H1: a HEIC file is named, and an accepted-type rule fails it', async ({ pa
   await page.getByTestId('rule-type-jpeg').check();
   await expect(page.getByTestId('rule-row-type')).toHaveAttribute('data-status', 'fail');
   await expect(page.getByTestId('unsupported-note')).toBeVisible();
+});
+
+const jpeg = (width: number, height: number, density?: number) => {
+  const img = sharp({ create: { width, height, channels: 3, background: '#888' } });
+  return (density ? img.withMetadata({ density }) : img).jpeg().toBuffer();
+};
+
+test('FEATURE-079 AC-3: megapixels and aspect ratio are shown', async ({ page }) => {
+  await check(page, { name: 'big.jpg', mimeType: 'image/jpeg', buffer: await jpeg(4000, 3000) });
+  await expect(page.getByTestId('file-megapixels')).toHaveText('12 MP');
+  await expect(page.getByTestId('file-ratio')).toHaveText('4:3');
+});
+
+test('FEATURE-079 AC-4: print size at the recorded density', async ({ page }) => {
+  await check(page, { name: 'print.jpg', mimeType: 'image/jpeg', buffer: await jpeg(1200, 1800, 300) });
+  await expect(page.getByTestId('file-print')).toHaveText('10.2 x 15.2 cm (4.00 x 6.00 in) at the recorded 300 DPI');
+});
+
+test('FEATURE-079 AC-4: without a density the 300 DPI assumption is stated', async ({ page }) => {
+  await check(page, { name: 'flat.png', mimeType: 'image/png', buffer: makePng(1200, 1800, () => [10, 20, 30, 255]) });
+  await expect(page.getByTestId('file-print')).toContainText('10.2 x 15.2 cm (4.00 x 6.00 in) at 300 DPI (assumed');
+});
+
+test('FEATURE-079: the icon guide table does not scroll the page sideways at 375 px', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/guides/icon-sizes-and-sources/');
+  await expect(page.getByRole('region', { name: 'Favicon and app icon sizes table' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });

@@ -33,6 +33,11 @@ const jsonLd = webApplicationLd('SizeTune: check image type, size and pixels', '
       this without decoding the whole picture, so it is quick even on a large photo.
     </p>
     <p>
+      From the width and height it also works out the megapixels, the aspect ratio and the size the picture prints at,
+      in centimetres and inches. The print size uses the resolution recorded in the file; when none is read it assumes
+      300 DPI and says so.
+    </p>
+    <p>
       If you type in the limits from your form, each one gets its own pass or fail line with the number measured from
       your file next to the number the rule asks for. The page has no list of exam or portal rules. You enter what
       your own form says, so the answer matches the form in front of you and not an old copy of someone else's.
