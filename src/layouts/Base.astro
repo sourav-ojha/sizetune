@@ -98,7 +98,9 @@ const footerItems = [
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
     <link rel="preload" as="font" type="font/woff2" href={geistLatin} crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {ldBlocks.map((b) => <script type="application/ld+json" set:html={JSON.stringify(b).replace(/</g, '\\u003c')} />)}
   </head>
   <body data-page-type={pageType} data-ads={adsOn ? 'on' : undefined} class="text-slate-900 antialiased">

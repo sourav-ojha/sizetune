@@ -41,6 +41,10 @@ const near = neighbours(page.slug).map((href) => ({ href, label: TOOLS.find((t) 
     <ul>
       {near.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
     </ul>
+    <p>
+      Not sure what the limit on your form means? Read the guide to{' '}
+      <a href="/guides/photo-size-for-online-forms/">photo size for online forms</a>.
+    </p>
     <h2>Frequently asked questions about {page.label} images</h2>
     {page.faq.map((f) => (
       <>
