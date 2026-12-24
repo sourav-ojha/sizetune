@@ -88,11 +88,15 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
   const settingsKey = built.ok ? JSON.stringify(built.options) : null;
   const optsRef = useRef<ProcessOptions | null>(null);
   optsRef.current = built.ok ? built.options : null;
+  // File + settings as last drawn. The timer below reads this, not its own copy: it can fire after a change is drawn but before the effect clears it.
+  const token = state.file && settingsKey !== null ? `${state.fileSerial}|${settingsKey}` : null;
+  const tokenRef = useRef<string | null>(null);
+  tokenRef.current = token;
   const areaRef = useRef<HTMLDivElement>(null);
   const ranFor = useRef<string | null>(null);
   const lastSerial = useRef(-1);
   const [rev, setRev] = useState(0);
-  const attempted = !!state.file && settingsKey !== null && ranFor.current === `${state.fileSerial}|${settingsKey}`;
+  const attempted = token !== null && ranFor.current === token;
 
   const startBatch = (opts: ProcessOptions | null, key: string | null) => { if (opts) { setRanKey(key); setRanHasTarget(opts.maxKb !== undefined || opts.minKb !== undefined); batch.start(opts); } };
   const onPickMany = (files: File[]) => {
@@ -147,14 +151,12 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
   };
 
   useEffect(() => {
-    if (!state.file || state.inspecting || settingsKey === null) return;
-    const token = `${state.fileSerial}|${settingsKey}`;
-    if (ranFor.current === token) return;
+    if (token === null || state.inspecting || ranFor.current === token) return;
     const fresh = lastSerial.current !== state.fileSerial; // a new file starts at once; typed settings wait for a pause
     lastSerial.current = state.fileSerial;
-    const t = setTimeout(() => { ranFor.current = token; anchor.hold(); if (optsRef.current) void session.run(optsRef.current, { keepNotice: true }); }, fresh ? 0 : 350);
+    const t = setTimeout(() => { ranFor.current = tokenRef.current; anchor.hold(); if (optsRef.current) void session.run(optsRef.current, { keepNotice: true }); }, fresh ? 0 : 350);
     return () => clearTimeout(t);
-  }, [state.file, state.fileSerial, state.inspecting, settingsKey, rev, session, anchor.hold]);
+  }, [token, state.fileSerial, state.inspecting, rev, session, anchor.hold]);
 
   // Escape cancels a run from anywhere. Attached once at mount and checked against the live session state at key time,
   // so it works from the very first moment of a run (no wait for a render or an effect).
