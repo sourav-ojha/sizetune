@@ -120,4 +120,4 @@ Choose picture, press Auto-trim, optionally switch on "Make paper white", compar
 
 | Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
 |---|---|---|---|---|---|
-| 2026-12-25 | feat/improve-existing-pages-wt (commits 0b8dbac, 910e1e3), not pushed | AC-1 to AC-8 | none | try the switch on real phone photos of signatures | tested with generated paper, shadows and ink |
+| 2026-12-25 | PR #97, squash c1dd37d (commits 0b8dbac, 910e1e3) | AC-1 to AC-8 | none | try the switch on real phone photos of signatures | tested with generated paper, shadows and ink |

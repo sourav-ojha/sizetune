@@ -117,4 +117,4 @@ Land, see the choose button, pick a file, see "ready" with Download under it, sc
 
 | Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
 |---|---|---|---|---|---|
-| 2026-12-25 | feat/improve-existing-pages-wt (commits 3153d56, 910e1e3), not pushed | AC-1 to AC-6 | none | owner look at the phone header and menu; Search Console: record the 28 days before release, compare 28 days after | menu is a native popover; browsers without it show the wrapped links as before |
+| 2026-12-25 | PR #97, squash c1dd37d (commits 3153d56, 910e1e3) | AC-1 to AC-6 | none | owner look at the phone header and menu; Search Console: record the 28 days before release, compare 28 days after | menu is a native popover; browsers without it show the wrapped links as before |

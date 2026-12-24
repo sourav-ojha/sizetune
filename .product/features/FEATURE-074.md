@@ -132,4 +132,4 @@ Link clicks are not measured, because the site has no analytics.
 
 | Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
 |---|---|---|---|---|---|
-| 2026-12-25 | feat/improve-existing-pages-wt (commits 7997b29, 0b8dbac, 910e1e3), not pushed | AC-1 to AC-6 | none | Search Console: record the 28 days before release, compare 28 days after | the cleaned picture is saved from photo effects and resized in the AC-6 browser test |
+| 2026-12-25 | PR #97, squash c1dd37d (commits 7997b29, 0b8dbac, 910e1e3) | AC-1 to AC-6 | none | Search Console: record the 28 days before release, compare 28 days after | the cleaned picture is saved from photo effects and resized in the AC-6 browser test |

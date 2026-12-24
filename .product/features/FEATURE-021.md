@@ -138,4 +138,4 @@ Processed locally in the browser; no file content leaves the device; no retentio
 
 | Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
 |---|---|---|---|---|---|
-| 2026-12-25 | feat/improve-existing-pages-wt (commits baf7c4a, 3153d56, 910e1e3), not pushed | AC-1 to AC-8 | none | none | with a limit set the tool starts at quality 90 and the quality menu says it is chosen for you |
+| 2026-12-25 | PR #97, squash c1dd37d (commits baf7c4a, 3153d56, 910e1e3) | AC-1 to AC-8 | none | none | with a limit set the tool starts at quality 90 and the quality menu says it is chosen for you |
