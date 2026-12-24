@@ -7,11 +7,11 @@ import Prose from '../components/Prose.astro';
 import { webApplicationLd } from './_seo';
 const title = 'Image to PDF and JPG to PDF, in Your Browser | SizeTune';
 const description =
-  'Turn one or more JPG, PNG or WebP images into a single PDF. Put them in order, choose A4, Letter or fit to image, then download. Made in your browser.';
+  'Turn JPG, PNG or WebP images into one PDF in your browser. Put them in order, pick the page size, set a KB limit if a form needs one, then download.';
 const jsonLd = webApplicationLd('SizeTune: image to PDF', '/image-to-pdf/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/image-to-pdf/" jsonLd={jsonLd}>
-  <Hero badge="Free · Your images stay on this device · No sign-up" title="Image to PDF" lead="Add a JPG, PNG or WebP picture, or several, put them in order and download one PDF with a page for each. It is built in your browser, so your documents are never uploaded." />
+  <Hero badge="Free · Your images stay on this device · No sign-up" title="Image to PDF" lead="Add a JPG, PNG or WebP picture, or several, put them in order and download one PDF with a page for each, under a KB limit if you set one. It is built in your browser, so your documents are never uploaded." />
 
   <ImagePdfTool client:load />
   <noscript>
@@ -26,7 +26,7 @@ const jsonLd = webApplicationLd('SizeTune: image to PDF', '/image-to-pdf/', desc
     <ol>
       <li>Choose your pictures, or drop them on the box. A photo of a certificate, a scan, or the front and back of an ID all work.</li>
       <li>Check the order of the list. Use Earlier and Later to move a picture, or Remove to take one out. Page 1 is the top of the list.</li>
-      <li>Pick the page size, the orientation and the margin, then press Make PDF.</li>
+      <li>Pick the page size, the orientation and the margin. If a form caps the file size, choose or type a limit in KB. Then press Make PDF.</li>
       <li>When the result appears, read the page count and file size, then press Download PDF.</li>
     </ol>
 
@@ -42,9 +42,20 @@ const jsonLd = webApplicationLd('SizeTune: image to PDF', '/image-to-pdf/', desc
       Phone photos are often several megabytes, and a PDF made from them can be too big for a form that sets a limit.
       Before a picture goes into the PDF, SizeTune saves it again as a JPEG and limits its longest side to 2,000 pixels,
       which is still sharp on an A4 page. The image quality setting changes how much detail is kept: High keeps the most,
-      Small gives the smallest file. The size of a PDF depends on image quality and on how many pictures it holds, so if
-      the file is still too large, lower the quality or add fewer pictures. To fit a single picture to an exact limit
-      first, use the <a href="/">image resizer</a>, then bring the result here.
+      Small gives the smallest file. The size of a PDF depends on image quality and on how many pictures it holds.
+    </p>
+
+    <h2>Setting a size limit in KB</h2>
+    <p>
+      The limit is optional and applies to the finished PDF, not to each picture. 1 KB is counted as 1,000 bytes, so a
+      file under the limit also passes a form that counts 1 KB as 1,024 bytes. If the PDF already fits at the quality
+      you chose, nothing else changes. If it is too large, the larger pictures are saved again at lower quality and, if
+      needed, with fewer pixels, until the PDF fits.
+    </p>
+    <p>
+      Not every limit can be reached. When it cannot, the page says so, shows the smallest size it got to and still lets
+      you download that file. Heavily reduced pictures can be hard to read, so open the PDF and check it before you send
+      it. A higher limit or fewer pictures gives a clearer result.
     </p>
 
     <h2>What the page does with different pictures</h2>
@@ -76,8 +87,8 @@ const jsonLd = webApplicationLd('SizeTune: image to PDF', '/image-to-pdf/', desc
     </p>
     <h3>Can this shrink a PDF I already have?</h3>
     <p>
-      No. This tool makes a new PDF from pictures. It does not open, merge or compress an existing PDF, and it
-      does not set a size target in KB for the whole file.
+      No. This tool makes a new PDF from pictures. It does not open, merge or compress an existing PDF. The KB limit
+      works only on the PDF it builds from your images.
     </p>
   </Prose>
   <RelatedTools path="/image-to-pdf/" />
