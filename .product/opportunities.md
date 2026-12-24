@@ -2,8 +2,8 @@
 type: opportunity-registry
 last_research: 2026-12-24
 review_mode: independent
-decision_count: 100
-decision_head: 01686d1f930c
+decision_count: 110
+decision_head: 6385bbb1b541
 ---
 # Opportunities
 
@@ -421,6 +421,10 @@ The owner reported traffic close to zero. Three parallel agents covered channels
 | OPP-090 | UPSC photo and triple-signature page (prepare and check both files in one visit) | Ready for Implementation | 67 | Low | Needs evidence | M | 2026-12-24 | FEATURE-075 |
 | OPP-091 | Discovery and trust basics (Bing and IndexNow, links to the PDF guides, icons, www redirect, guide sources and byline) | Ready for Implementation | 55 | Low | Needs evidence | S | 2026-12-24 | FEATURE-076 |
 | OPP-092 | Copy a link that opens the tool with the same settings | Discovered | 51 | Low | Backlog | S | 2026-12-24 | - |
+| OPP-093 | Clean shaded paper and trim correctly on the signature page | Ready for Implementation | 59 | Low | Needs evidence | M | 2026-12-24 | FEATURE-077 |
+| OPP-094 | Finish the task on a phone without long scrolling | Ready for Implementation | 66 | Low | Needs evidence | S | 2026-12-24 | FEATURE-078 |
+| OPP-095 | Fill content gaps on pages that already appear in search | Ready for Implementation | 69 | Low | Needs evidence | S | 2026-12-24 | FEATURE-079 |
+| OPP-096 | Next step after download and help for HEIC photos | Ready for Implementation | 51 | Low | Backlog | S | 2026-12-24 | FEATURE-080 |
 
 ## Review Summary
 
@@ -438,6 +442,7 @@ Independent review by separate sub-agents (general-purpose agent following the i
 - Widened pass (2026-12-07, OPP-078 and OPP-079), review round 9 (PASS WITH CHANGES, 0 Critical, 2 High, 5 Medium, 4 Low), by a separate general-purpose agent following the independent-reviewer role, which fetched 10 sources and re-computed both scores. Applied: Ahrefs claim narrowed and reply rates re-sourced, Raptive thresholds completed, TCF v2.3 and Switzerland claims dropped or flagged, favicon and IONOS sources split, OPP-078 gated on OPP-011 with its reason for surviving stated, weak tags lowered, Product Hunt and HEIC drop reasons reworded. Not applied: the reviewer ran no independent searches, so the missed-candidate check rests on reasoning.
 - Refresh and opportunity pass (2026-12-23, OPP-088), review round 11 (FAIL as first written: 1 Critical, 3 High, 3 Medium, 2 Low), by a separate general-purpose agent that re-fetched about 18 sources. Applied: a wrong claim that qpdf skips existing JPEGs corrected, page-best positions replaced with per-query positions, OPP-088 lowered from 55 to 47 and returned to Discovered, a missed competitor and source bias added. Round 12, same reviewer: PASS WITH CHANGES, 0 Critical, 0 High, 1 Medium, 4 Low, all applied.
 - Backlog ranking and OPP-089 (2026-12-24), review round 13 (PASS WITH CHANGES: 0 Critical, 4 High, 5 Medium, 2 Low), by a separate general-purpose agent that re-fetched the cited sources. All 11 findings applied; the corrected text was not reviewed again.
+- Existing-page fixes, OPP-093 to OPP-096 (2026-12-24), review round 15 (PASS WITH CHANGES), findings applied.
 - Traffic pass, OPP-011 evidence and OPP-090 to OPP-092 (2026-12-24), review round 14 (PASS WITH CHANGES: 0 Critical, 5 High, 4 Medium, 1 Low), by a separate general-purpose agent that re-fetched over 20 sources. All 10 findings applied; the corrected text was not reviewed again.
 - Still open: no search volumes, rankings, RPM or real-user data exist for any opportunity; competitor no-upload claims were not network-tested; Reddit, Quora, VisaJourney and Stack Exchange were unreadable; codec and decoder licences need legal review. Net effect: no opportunity reaches Recommend. The review pushed every score down, and the honest overall state is that demand is unmeasured.
 
@@ -545,6 +550,16 @@ Independent review by separate sub-agents (general-purpose agent following the i
 | 2026-12-24 | OPP-037 | defer | sourav | User: 'Agree to all four' (item 2: defer increasing PDF size, because it relies on padding files) | 9734747608b7 | 1042cea52bdb |
 | 2026-12-24 | OPP-090 | approve | sourav | User: 'Approve both' (asked: approve both ideas, including the exception to the growth-plan hold on UPSC pages) | 4fe22a38a40a | 5176fd3c4897 |
 | 2026-12-24 | OPP-091 | approve | sourav | User: 'Approve both' | bfdf8b2b9bf2 | 01686d1f930c |
+| 2026-12-24 | OPP-093 | approve | sourav | User: 'Yes, write specs' (asked: write specs for these existing-page fixes, the listed phone, signature clean-up, content and after-download fixes) | 95994306a567 | 3fdc376c7470 |
+| 2026-12-24 | OPP-094 | approve | sourav | User: 'Yes, write specs' (asked: write specs for these existing-page fixes, the listed phone, signature clean-up, content and after-download fixes) | 258949e61361 | d3f7dc5f3889 |
+| 2026-12-24 | OPP-095 | approve | sourav | User: 'Yes, write specs' (asked: write specs for these existing-page fixes, the listed phone, signature clean-up, content and after-download fixes) | e467251f79ec | f8e94175f07f |
+| 2026-12-24 | OPP-096 | approve | sourav | User: 'Yes, write specs' (asked: write specs for these existing-page fixes, the listed phone, signature clean-up, content and after-download fixes) | 8c810ee958de | c3e7fe42223d |
+| 2026-12-24 | OPP-093 | research | sourav | Mechanical: evidence tag confidence lowered after approval to pass validation; re-recording the same decision | 4e6659ced52b | fd49b1d11098 |
+| 2026-12-24 | OPP-093 | approve | sourav | User: 'Yes, write specs'. Re-recorded: only evidence-tag confidence changed (medium to low) since the first record | 4e6659ced52b | bcb15254fe52 |
+| 2026-12-24 | OPP-094 | research | sourav | Mechanical: evidence tag confidence lowered after approval to pass validation; re-recording the same decision | 30a66f9ee9f3 | 9d9ddef2243f |
+| 2026-12-24 | OPP-094 | approve | sourav | User: 'Yes, write specs'. Re-recorded: only evidence-tag confidence changed (medium to low) since the first record | 30a66f9ee9f3 | 49feb831d207 |
+| 2026-12-24 | OPP-096 | research | sourav | Mechanical: evidence tag confidence lowered after approval to pass validation; re-recording the same decision | 09441b0dfc75 | fdbe7190cec4 |
+| 2026-12-24 | OPP-096 | approve | sourav | User: 'Yes, write specs'. Re-recorded: only evidence-tag confidence changed (medium to low) since the first record | 09441b0dfc75 | 6385bbb1b541 |
 
 ## Opportunity Details
 
@@ -2031,3 +2046,67 @@ Almost every pi7 tool already has a registry entry; the new gaps are OPP-080 to 
 - **Dependencies:** None.
 - **Ratings:** user_value=2, strategic_alignment=4, market_opportunity=2, competitive_differentiation=2, business_impact=1, implementation_feasibility=5
 - **Reviewer notes:** Independent review 2026-12-24 (round 14): 59 to 51, Backlog. Not proposed.
+
+### OPP-093 — Clean shaded paper and trim correctly on the signature page
+
+- **Category:** product improvement
+- **Source direction:** internal product gap
+- **Problem:** On a photographed signature with strong side shading, auto-trim kept a wide shaded area with the strokes in the top part of the result while saying it cropped to the ink, and the paper stayed grey. Test picture was generated, not a real photo. [E: fact; low; ref:visitor test of the live page; 2026-12-24] The trim uses one paper level for the whole picture. [E: fact; high; repo:src/components/tool/trim.ts; 2026-12-24]
+- **Proposed solution:** Estimate the paper level locally before finding ink, and add a "make paper white" switch with before and after. This is step 2 of OPP-089; FEATURE-075 needs the same module.
+- **Why it matters:** A signature that looks grey or badly cropped is likely to be rejected or abandoned. [E: assumption; low; ref:visitor test; 2026-12-24]
+- **Evidence:** Two general rivals offer a white-paper option. [E: fact; medium; https://imageonline.io/resize-signature/; 2026-12-24]
+- **Competitive context:** General rivals offer a white-paper option. [E: fact; medium; https://imageonline.io/resize-signature/; 2026-12-24] [E: fact; medium; https://cloudinary.com/tools/resize-signature; 2026-12-24]
+- **Expected value:** Visitors who get a usable file; effect on traffic unknown.
+- **Effort:** M — a pure module with tests, then the switch.
+- **Risks:** Clean-up can erase faint ink, so it must be optional and comparable.
+- **Dependencies:** Shares its module with FEATURE-075.
+- **Ratings:** user_value=3, strategic_alignment=5, market_opportunity=2, competitive_differentiation=2, business_impact=2, implementation_feasibility=3
+- **Reviewer notes:** Independent review 2026-12-24 (round 15, PASS WITH CHANGES: 0 Critical, 6 High, 7 Medium, 3 Low), all applied; corrected text not reviewed again. Ratings aligned with OPP-089.
+
+### OPP-094 — Finish the task on a phone without long scrolling
+
+- **Category:** product improvement
+- **Source direction:** internal product gap
+- **Problem:** At 375x667 the Download button after processing sat at about 1090 to 1730 px down the page on five tools, and the choose-file button was below the first screen on several tool pages. [E: fact; low; ref:visitor test of the live site in headless Chrome; 2026-12-24]
+- **Proposed solution:** Put Download directly under the result heading, move details below it, and shorten the phone header and intro so the choose-file button is on the first screen.
+- **Why it matters:** People who do not see the button may think the tool failed. [E: assumption; low; ref:visitor test; 2026-12-24]
+- **Evidence:** No analytics, so how many give up is unknown. [E: unknown; low; search:none found; 2026-12-24]
+- **Competitive context:** Not compared.
+- **Expected value:** Better completion; no direct traffic effect expected.
+- **Effort:** S.
+- **Risks:** Header change affects every page; browser tests select these controls.
+- **Dependencies:** None.
+- **Ratings:** user_value=4, strategic_alignment=5, market_opportunity=2, competitive_differentiation=1, business_impact=3, implementation_feasibility=4
+- **Reviewer notes:** Independent review 2026-12-24 (round 15, PASS WITH CHANGES: 0 Critical, 6 High, 7 Medium, 3 Low), all applied; corrected text not reviewed again.
+
+### OPP-095 — Fill content gaps on pages that already appear in search
+
+- **Category:** product improvement
+- **Source direction:** internal product gap
+- **Problem:** Pages shown in search earn almost no clicks, and some lack what was searched: the icon guide has no size table and the image checker no megapixels or aspect ratio. [E: fact; high; repo:src/content/guides/icon-sizes-and-sources.mdx; 2026-12-24] [E: fact; high; repo:src/components/check; 2026-12-24]
+- **Proposed solution:** A sourced size table on the icon guide, and megapixels, aspect ratio and print size on the image checker. No Story preset (no readable official size) and no YouTube change (1280x720 is already a preset).
+- **Why it matters:** The icon guide and these pages hold most non-brand impressions. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-24]
+- **Evidence:** Gain cannot be estimated; positions are mostly low. [E: inference; low; ref:audit table; 2026-12-24]
+- **Competitive context:** Rival icon guides lead with a size table. [E: fact; medium; https://favicon.io/tutorials/favicon-sizes/; 2026-12-24]
+- **Expected value:** The best chance among the existing-page fixes of adding clicks.
+- **Effort:** S.
+- **Risks:** Sizes must come from official pages; unofficial ones must be labelled.
+- **Dependencies:** Checker title is changed by FEATURE-043; build after it. Includes OPP-088.
+- **Ratings:** user_value=3, strategic_alignment=5, market_opportunity=3, competitive_differentiation=2, business_impact=3, implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-12-24 (round 15, PASS WITH CHANGES: 0 Critical, 6 High, 7 Medium, 3 Low), all applied; corrected text not reviewed again. Print size (from OPP-088) is kept because the checker already reads the density and has a helper, so it costs a few lines.
+
+### OPP-096 — Next step after download and help for HEIC photos
+
+- **Category:** product improvement
+- **Source direction:** internal product gap
+- **Problem:** After a download there is no suggested next tool and no way to share; a HEIC file gets a refusal with no way forward. [E: fact; low; ref:visitor test; 2026-12-24] [E: fact; high; repo:src/components/tool/errors.ts; 2026-12-24]
+- **Proposed solution:** A small panel after the result with two related tools and a share button (device share sheet or copy link), and a HEIC message that says how to get a JPEG.
+- **Why it matters:** May bring people back or to others. [E: assumption; low; ref:judgement; 2026-12-24]
+- **Evidence:** No sharing data exists. [E: unknown; low; search:none found; 2026-12-24]
+- **Competitive context:** Not compared.
+- **Expected value:** Unknown and unmeasurable without a visit count.
+- **Effort:** S.
+- **Risks:** Share must send only the page address, never a file or its name.
+- **Dependencies:** HEIC decoding itself stays deferred (OPP-002).
+- **Ratings:** user_value=2, strategic_alignment=4, market_opportunity=2, competitive_differentiation=1, business_impact=2, implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-12-24 (round 15, PASS WITH CHANGES: 0 Critical, 6 High, 7 Medium, 3 Low), all applied; corrected text not reviewed again.
