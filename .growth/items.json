@@ -263,7 +263,8 @@
     ],
     "needs_design": true,
     "id": "GRO-009",
-    "status": "handed-off"
+    "status": "superseded",
+    "superseded_by": "GRO-023"
   },
   {
     "type": "landing-page",
@@ -532,6 +533,247 @@
       "Padding to fake size may violate product principles"
     ],
     "id": "GRO-019",
+    "status": "superseded",
+    "superseded_by": "GRO-023"
+  },
+  {
+    "type": "measurement",
+    "title": "Check the sitemap and the generative AI setting in Search Console",
+    "rationale": "On 21 December, 27 pages were unknown to Google although the sitemap lists them, so the first question is whether Google has read the sitemap. A site must also be included in the generative AI setting to appear in AI Overviews and AI Mode.",
+    "keywords": [],
+    "sources": [
+      "S-075",
+      "S-059",
+      "S-060",
+      "S-061"
+    ],
+    "evidence": "fact",
+    "confidence": "high",
+    "impact": "H",
+    "effort": "S",
+    "window": "weeks 1-4",
+    "owner": "human",
+    "acceptance": [
+      "Done when the owner has noted that the sitemap status is Success with 80 discovered pages and a recent read date (or resubmitted it), confirmed the site is included in Search generative AI features, noted AI impressions and clicks if the report shows, and saved Queries and Pages exports to .growth/performance/"
+    ],
+    "risks": [
+      "The generative AI report may not show at all while AI impressions are few"
+    ],
+    "id": "GRO-020",
+    "status": "approved"
+  },
+  {
+    "type": "measurement",
+    "title": "Import the site into Bing Webmaster Tools and watch its AI Performance report",
+    "rationale": "It is the only free first-party report found that shows citations in Copilot and Bing AI answers. It also shows whether Bing has the sitemap.",
+    "keywords": [],
+    "sources": [
+      "S-062"
+    ],
+    "evidence": "fact",
+    "confidence": "high",
+    "impact": "M",
+    "effort": "S",
+    "window": "weeks 1-4",
+    "owner": "human",
+    "acceptance": [
+      "Done when the site is verified in Bing Webmaster Tools, the sitemap is listed there and the first AI Performance check is noted"
+    ],
+    "risks": [
+      "Bing use among the target audience is unknown"
+    ],
+    "id": "GRO-021",
+    "status": "approved"
+  },
+  {
+    "type": "measurement",
+    "title": "Decide whether to switch on cookieless visit counts",
+    "rationale": "Visits from ChatGPT, Copilot and other AI tools cannot be seen today: Cloudflare Web Analytics is injected but blocked by the site security policy. GRO-001 holds the build work and waits on this choice.",
+    "keywords": [],
+    "sources": [
+      "S-068",
+      "S-036"
+    ],
+    "evidence": "fact",
+    "confidence": "high",
+    "impact": "H",
+    "effort": "S",
+    "window": "weeks 1-4",
+    "owner": "human",
+    "acceptance": [
+      "Done when the owner has chosen Cloudflare Web Analytics, another cookieless tool, or none, and GRO-001 is updated or closed to match"
+    ],
+    "risks": [
+      "The privacy page says there is no analytics, so its text must change first",
+      "Not checked: whether Cloudflare Web Analytics can count tool events such as downloads; if not, it covers visits only and GRO-001 must be split"
+    ],
+    "id": "GRO-022",
+    "status": "approved"
+  },
+  {
+    "type": "landing-page",
+    "title": "Add an \"Increase image size in KB\" page on the existing tool",
+    "rationale": "Autocomplete shows many phrasings and the site has no page for them. WPS, W3Schools and imresizer already serve this search, so it is winnable only with an honest, better result. The engine reaches a minimum by raising quality and can enlarge pixels, without padding. Replaces GRO-009 and answers GRO-019.",
+    "keywords": [
+      "increase image size in kb"
+    ],
+    "sources": [
+      "S-070",
+      "S-076",
+      "S-017",
+      "S-074"
+    ],
+    "evidence": "inference",
+    "confidence": "medium",
+    "impact": "M",
+    "effort": "S",
+    "window": "weeks 5-8",
+    "owner": "implementer",
+    "acceptance": [
+      "Given a photo below the chosen minimum, When the page runs, Then the file is at or above the minimum and the result says whether quality or pixel size was raised",
+      "Given a minimum that cannot be reached without padding, When the page runs, Then it says so and offers the closest honest result",
+      "Given the page, When it is read, Then it says that more KB adds no detail and shows a measured example",
+      "Given the build, When verify:html, verify:privacy and the browser tests run, Then they pass"
+    ],
+    "risks": [
+      "Enlarging pixels can break a form that also sets a pixel limit",
+      "\"Without changing pixels\" is a searched phrase, and quality alone has a ceiling; the page must say when pixels cannot stay the same",
+      "Owner step before the build: record the GRO-019 method (raise quality, then enlarge pixels, never pad) and close GRO-009 as superseded"
+    ],
+    "id": "GRO-023",
+    "status": "handed-off"
+  },
+  {
+    "type": "content",
+    "title": "Make the online forms guide worth indexing: add tested reasons a photo or signature is refused",
+    "rationale": "Google crawled the online forms guide and chose not to index it. Autocomplete names five exam forms after \"signature not uploading\". Extending this guide with first-hand tests fixes a page Google has already judged, and avoids a second guide on the same need.",
+    "keywords": [],
+    "sources": [
+      "S-075",
+      "S-071",
+      "S-072",
+      "S-059"
+    ],
+    "evidence": "inference",
+    "confidence": "medium",
+    "impact": "M",
+    "effort": "M",
+    "window": "weeks 1-4",
+    "owner": "implementer",
+    "acceptance": [
+      "Given each fault the checker can test (type, renamed file, KB, pixels), When the guide is read, Then it shows a file we made with that fault, what the checker reports and the step that fixes it",
+      "Given a cause we could not test, When it is mentioned, Then it is labelled as not tested",
+      "Given an exam is named, When a rule is stated, Then it links to an official source with the date read; otherwise no rule is stated",
+      "Given the guide is released, When the owner requests indexing, Then its state is read again after four weeks"
+    ],
+    "risks": [
+      "Portals fail for reasons nobody outside can see, so the guide must not promise a fix",
+      "Google last crawled the guide on 10 December, before the 25 December edit, so its decision may concern the older text; request indexing of the current version now"
+    ],
+    "id": "GRO-024",
+    "status": "handed-off"
+  },
+  {
+    "type": "content",
+    "title": "Publish the method and raw numbers behind the KB examples",
+    "rationale": "The measured tables are the most original thing on the site, but only two test pictures stand behind them and readers cannot check them. Extends the existing guide; no new page.",
+    "keywords": [],
+    "sources": [
+      "S-059",
+      "S-068"
+    ],
+    "evidence": "inference",
+    "confidence": "medium",
+    "impact": "M",
+    "effort": "M",
+    "window": "weeks 9-13",
+    "owner": "implementer",
+    "acceptance": [
+      "Given the KB guide, When it is read, Then it states the pictures, settings, tool version and date used",
+      "Given a reader wants the numbers, When they follow the link, Then a CSV with every measured row downloads from the site",
+      "Given the test set, When it is generated, Then it covers at least six pictures of different kinds and the script reproduces it"
+    ],
+    "risks": [
+      "Pictures need a clear licence or must be made by us"
+    ],
+    "id": "GRO-025",
+    "status": "handed-off"
+  },
+  {
+    "type": "internal-linking",
+    "title": "Get the unindexed pages found: stronger links from related pages, then recheck",
+    "rationale": "On 21 December 18 of 50 checked pages were indexed and 32 were not. Most of the missing ones had shipped on 18 December, so part of the gap is normal delay, and about 30 newer or unchecked pages have no reading at all. Counting only related pages, not the home page or the two hubs, 21 of the 32 have fewer than three links from pages outside that list.",
+    "keywords": [],
+    "sources": [
+      "S-075",
+      "S-068"
+    ],
+    "evidence": "inference",
+    "confidence": "medium",
+    "impact": "H",
+    "effort": "M",
+    "window": "weeks 1-4",
+    "owner": "implementer",
+    "acceptance": [
+      "Given each page on the 21 December unindexed list, When the site is built, Then at least three related pages outside that list link to it, not counting the home page, /tools/ or /guides/; /jpeg-to-jpg/ and /add-watermark-to-photo/ come first",
+      "Given those links, When read, Then each one makes sense for the visitor and the footer has not grown",
+      "Given four weeks after release, When all 80 sitemap pages are inspected, Then the indexed count and the pages still missing are recorded"
+    ],
+    "risks": [
+      "Links help Google find pages but do not guarantee indexing; a new site can wait weeks",
+      "Pages that stay unindexed may need merging, which GRO-027 decides"
+    ],
+    "id": "GRO-026",
+    "status": "handed-off"
+  },
+  {
+    "type": "landing-page",
+    "title": "Add no more number-only pages and review the existing ones with real data",
+    "rationale": "The ten image KB pages share up to 38% of their wording once numbers are ignored. That is not duplicate text, but Google warns against pages for every query variation. Data should decide which stay.",
+    "keywords": [],
+    "sources": [
+      "S-059",
+      "S-068",
+      "S-075"
+    ],
+    "evidence": "inference",
+    "confidence": "medium",
+    "impact": "M",
+    "effort": "S",
+    "window": "weeks 9-13",
+    "owner": "human",
+    "acceptance": [
+      "Done when at least eight weeks of Search Console data after 25 December 2026 has been read for the KB, format and dimension pages, and each page without impressions is marked keep, improve or merge with a 301"
+    ],
+    "risks": [
+      "Too little data on a new site can look like failure; do not merge early"
+    ],
+    "id": "GRO-027",
+    "status": "approved"
+  },
+  {
+    "type": "distribution",
+    "title": "Publish two or three short screen recordings on YouTube",
+    "rationale": "Outside mentions of SizeTune look scarce. In one large study YouTube mentions had the strongest link with AI visibility, but that is correlation, and the study covered only established domains, so it may not carry over to a new site. GRO-014 comes first.",
+    "keywords": [],
+    "sources": [
+      "S-065",
+      "S-073"
+    ],
+    "evidence": "inference",
+    "confidence": "low",
+    "impact": "M",
+    "effort": "M",
+    "window": "weeks 9-13",
+    "owner": "human",
+    "acceptance": [
+      "Done when two or three real recordings (signature to 20 KB, photo to 50 KB, UPSC photo and signature) are published on a channel the owner controls, each linking to its page, and the channel is added to Search Console"
+    ],
+    "risks": [
+      "Needs a channel owned by the owner",
+      "Templated or misleading videos break YouTube rules"
+    ],
+    "id": "GRO-028",
     "status": "approved"
   }
 ]

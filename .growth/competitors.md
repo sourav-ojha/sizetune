@@ -3,6 +3,8 @@
 <!-- Owned by the research phase (search-researcher). -->
 
 ## Summary
+**Update, 25 December 2026.** The 20 KB results still mix large platforms (Cloudinary, Zamzar, CapCut) with small browser-only tools, and "no upload" is now a common claim, so it no longer sets SizeTune apart. [E: inference; medium; https://www.google.com/search?q=resize+image+to+20kb+online+without+upload; 2026-12-25] Many sites already offer a UPSC photo and signature tool, and the SSC pages found disagree with each other on pixel sizes. [E: fact; medium; search:UPSC and SSC photo signature tools; 2026-12-25]
+
 Fixed-KB queries ("resize image to 20kb") are crowded: big converters (Zamzar, Cloudinary) mix with dozens of clone tool pages. [E: inference; medium; S-001; 2026-11-19] Signature-size queries show signNow programmatic pages plus small tools. [E: inference; medium; S-002; 2026-11-19] Exam-specific queries (SSC, IBPS, GDS, PAN) are won by one-page-per-exam sites, and their stated specs conflict. [E: inference; medium; S-004; 2026-11-19] PDF-under-X-KB queries are held by vendor suites and SizeTune has no PDF tool. [E: inference; medium; S-006; 2026-11-19] No competitor traffic is known.
 
 ## Competitors

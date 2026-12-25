@@ -3,6 +3,8 @@
 <!-- Owned by the research phase (distribution-researcher). Research only: nothing is posted, submitted or signed up for. -->
 
 ## Summary
+**Update, 25 December 2026.** Outside mentions look scarce: one search for the name found none. In a study of 75,000 brands on established domains (rating above 40), mentions, above all on YouTube, went along with AI visibility far more than page count did. That is correlation, not cause. [E: fact; medium; S-065; 2026-12-25] Google says inauthentic mentions do not help, so only real ones count. [E: fact; high; S-059; 2026-12-25] GRO-014 is approved and still waits on the owner.
+
 Best-documented fits are Hacker News Show HN (try-it-without-signup suits SizeTune) and AlternativeTo (free suggestion, nofollow). Reddit, Quora, Stack Exchange and exam forums look relevant but their rules could not be read, so they stay unverified. Directories and backlinks are the slow lever; competition among no-upload tools is heavy. No traffic or signup prediction is made.
 
 ## Channels
