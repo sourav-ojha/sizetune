@@ -58,7 +58,7 @@ await Promise.all(Array.from({ length: 6 }, async () => {
     const shot = sharp(await page.screenshot());
     const name = `${j.route === '/' ? 'home' : j.route.replace(/^\/|\/$/g, '').replaceAll('/', '-')}.${j.pic ? 'jpg' : 'png'}`;
     await (j.pic ? shot.jpeg({ quality: 82, mozjpeg: true }) : shot.png({ palette: true, colours: 64 })).toFile(path.join(OUT, name));
-    manifest[j.route] = { file: `/og/${name}`, h1: j.h1 };
+    manifest[j.route] = { file: `/og/${name}`, h1: j.h1, ...(j.pic?.cap && { caption: j.pic.cap }) };
     if (j.route === '/') await sharp(await page.screenshot()).png({ palette: true }).toFile(path.join(ROOT, 'public/og-default.png'));
   }
   await page.close();

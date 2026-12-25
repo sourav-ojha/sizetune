@@ -8,7 +8,7 @@ import og from '../src/data/og.json';
 import { getAttr, isHtmlEl, loadPages, textOf, walkNodes } from '../scripts/verify-lib.mjs';
 
 const sharp = createRequire(import.meta.url)('sharp');
-const share = og as Record<string, { file: string; h1: string }>;
+const share = og as Record<string, { file: string; h1: string; caption?: string }>;
 const built = fs.existsSync('dist/index.html');
 const pages = built ? loadPages('dist') : [];
 const page = (route: string) => {
@@ -48,6 +48,19 @@ describe.skipIf(!built)('built pages', () => {
     const links = main.filter((n) => isHtmlEl(n, 'a')).map((a) => getAttr(a, 'href'));
     for (const l of LIMIT_PAGES) if (l.href !== href) expect(links, l.href).toContain(l.href);
   });
+  it('has something after the tool on every page with a hero, or the lead would stay hidden on phones (global.css)', () => {
+    const has = (n: unknown, c: string) => (getAttr(n, 'class') ?? '').split(' ').includes(c);
+    let heroes = 0;
+    for (const p of pages) {
+      const kids = [...walkNodes(p.doc)].find((n) => isHtmlEl(n, 'main'))!.childNodes.filter((n: { tagName?: string }) => n.tagName);
+      const hero = kids.findIndex((n: unknown) => has(n, 'hero'));
+      if (hero < 0) continue;
+      heroes++;
+      const after = kids.slice(hero + 1).filter((n: { tagName: string }) => !['style', 'script'].includes(n.tagName) && !has(n, 'hero-keep'));
+      expect(after.length, p.route).toBeGreaterThan(1);
+    }
+    expect(heroes).toBeGreaterThan(50);
+  });
   it('links to every limit page from the footer of an unrelated page', () => {
     const links = hrefs('/about/');
     for (const l of LIMIT_PAGES) expect(links).toContain(l.href);
@@ -56,6 +69,12 @@ describe.skipIf(!built)('built pages', () => {
     const title = textOf(els('/', 'title')[0]);
     expect(title).toMatch(/Resize Image to KB/);
     expect(title).not.toMatch(/no upload limit/i);
+  });
+  it('prints the current pixel size on the share picture of each limit page (stale: run scripts/gen-og.mjs)', () => {
+    for (const { href, kb } of LIMIT_PAGES.filter((l) => NOTES[l.kb])) {
+      const m = SUBJECTS.portrait.limits[kb];
+      expect(share[href].caption, href).toBe(`${m.width} × ${m.height} px`);
+    }
   });
   it('has a current share picture for every indexable page (stale: run scripts/gen-og.mjs)', async () => {
     const routes = pages.map((p: { route: string }) => p.route).filter((r: string) => !r.includes('404'));

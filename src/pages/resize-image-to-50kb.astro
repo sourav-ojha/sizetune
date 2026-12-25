@@ -58,8 +58,8 @@ const jsonLd = webApplicationLd('SizeTune: resize or compress image to 50 KB', '
       </li>
       <li>
         <strong>A document, certificate or marksheet.</strong> Thin black text on white is harsh on JPEG, which leaves
-        grey fuzz around letters. Keep more pixels, accept a lower quality number and read the preview at full size
-        before you download.
+        grey fuzz around letters. Small print is easier to read with more pixels and a lower quality number, so type a
+        larger width than the tool chose and compare the two results at full size.
       </li>
       <li>
         <strong>A signature.</strong> Use the <a href="/resize-signature/">signature tool</a>. It crops to the ink and
@@ -70,8 +70,8 @@ const jsonLd = webApplicationLd('SizeTune: resize or compress image to 50 KB', '
     <h2>Two ways to reach 50 KB, and when to use each</h2>
     <p>
       A file shrinks when it holds fewer pixels or when each pixel is stored with less detail. The tool can lean on
-      either. Quality-first keeps your pixel size and lowers the compression quality until the file fits, which suits a
-      form that fixes the width and height. Dimensions-first keeps quality reasonable and reduces the pixels, which
+      either. Quality-first lowers the compression quality first, and makes the picture smaller only if that is not
+      enough. If you type a width and height, it keeps them, which suits a form that fixes both. Dimensions-first keeps quality reasonable and reduces the pixels, which
       suits a form that names only a size in KB. For a photo that started life at several megabytes, dimensions-first
       often looks cleaner at 50 KB, because pushing quality to the floor is what produces blocky patches.
     </p>

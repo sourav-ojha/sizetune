@@ -29,7 +29,7 @@ const COPY_IN = {
   ConverterPage: ['src/data/converterPages.ts'],
   DimensionPage: ['src/data/dimensionPages.ts'],
   EffectPage: ['src/data/effectPages.ts'],
-  KbExample: ['src/data/examples.ts', 'src/data/examples.json'],
+  KbExample: ['src/components/KbExample.astro', 'src/data/examples.ts', 'src/data/examples.json'],
   LimitTable: ['src/data/examples.json'],
   QualityTable: ['src/data/examples.json'],
   ExampleFigure: ['src/data/examples.json'],
@@ -39,8 +39,12 @@ const COPY_IN = {
   IconSources: ['src/data/iconSources.ts'],
   UpscTool: ['src/data/upsc.ts'],
 };
-/** Pages that print a whole data file themselves. */
-const COPY_OF = { '/tools/': ['src/data/tools.ts'] };
+/** Pages that print from a data file themselves, without one of the components above. */
+const COPY_OF = {
+  '/': ['src/data/signature-example.json'],
+  '/tools/': ['src/data/tools.ts'],
+  '/guides/photo-size-for-online-forms/': ['src/data/upsc.ts'],
+};
 
 /** Every file whose change is a change of the page's own content, the page file first. */
 export function sourcesFor(pathname) {

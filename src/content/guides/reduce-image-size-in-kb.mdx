@@ -20,7 +20,7 @@ You can nearly always make a photo much smaller in KB without a difference you w
 1. Start from the original photo, not a copy that came through a chat app.
 2. Crop away everything the form or page does not need.
 3. Save photographs as JPEG, or as WebP if the place you send it to accepts WebP.
-4. Lower the quality a little. If that is not enough, make the picture smaller in pixels instead of lowering the quality further.
+4. Lower the quality a little. If that is not enough, make the picture smaller in pixels instead of lowering the quality further. Scans with small print are [the exception](#scans-are-the-exception).
 5. Stop as soon as the file fits. Going further only costs detail.
 
 If you have a limit to meet, the [image resizer](/) does steps 4 and 5 for you: type the number of KB and it looks for the best picture that fits.
@@ -52,7 +52,13 @@ JPEG quality is a setting from 1 to 100. The steps are not even: the top of the 
 
 <QualityTable />
 
-Dropping from 90 to 60 removed more than half of the file. Dropping from 60 to 30 saved far less, and that is the range where skin gets patches and letters get grey smudges around them. So below about 60 it is usually better to give up pixels than quality. SizeTune follows nearly the same idea when you leave the settings alone. It keeps every pixel while quality 40 or better still fits your limit. When that is not enough, it makes the picture smaller and saves it at about quality 60. So if a result looks rough at full size, type a smaller width and try again. If your form fixes the width and height, type them in, and only the quality changes.
+Dropping from 90 to 60 removed more than half of the file. Dropping from 60 to 30 saved far less, and that is the range where skin gets patches and letters get grey smudges around them. So for a photo below about 60, it is usually better to give up pixels than quality. SizeTune follows nearly the same idea when you leave the settings alone. It keeps every pixel while quality 40 or better still fits your limit. When that is not enough, it makes the picture smaller and saves it at about quality 60. So if a result looks rough at full size, type a smaller width and try again. If your form fixes the width and height, type them in, and only the quality changes.
+
+## Scans are the exception
+
+Small print needs pixels more than it needs clean edges. We saved the test page at the same file size in two ways: fewer pixels at quality 60, and more pixels at quality 30. The second had grey marks around the letters, but the smallest notes were easier to read.
+
+To try this, open Advanced options in the resizer and type a larger width than the tool gave you. The limit stays the same, so only the quality goes down. Compare both results at full size and keep the one you can read.
 
 ## Crop first: the step people skip
 

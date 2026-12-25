@@ -79,6 +79,9 @@
   .hero > p.hero-more:first-of-type { align-self: center; margin-top: 1.5rem; }
   .hero > p.hero-more:last-child { margin-bottom: 1.5rem; }
   .hero ~ :not(.hero-keep) { order: 2; }
+  /* The lead is drawn below the tool but arrives before it. On a slow connection it would show at the top and then be pushed away,
+     so it waits until the tool has arrived in full, which is when something follows the tool. */
+  .hero:not(:has(~ :not(.hero-keep, style, script) ~ *)) > .hero-more { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

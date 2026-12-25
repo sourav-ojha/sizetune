@@ -7,7 +7,7 @@ const { file, m, alt, title, note } = Astro.props;
 ---
 <figure class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white" data-testid="example">
   <a href={file} class="flex flex-1 items-center justify-center bg-slate-100 p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-700">
-    <img src={file} width={m.width} height={m.height} alt={alt} loading="lazy" decoding="async" class="h-auto max-h-96 w-auto max-w-full" />
+    <img src={file} width={m.width} height={m.height} alt={alt} loading="lazy" decoding="async" class="h-auto max-h-96 w-full object-scale-down" />
   </a>
   <figcaption class="p-3 text-sm leading-relaxed text-slate-700 sm:p-4 sm:text-[0.9375rem]">
     <strong class="block text-slate-950">{title}</strong>

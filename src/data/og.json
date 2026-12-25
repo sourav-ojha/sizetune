@@ -1,7 +1,8 @@
 {
  "/": {
   "file": "/og/home.jpg",
-  "h1": "Resize an image to a size in KB"
+  "h1": "Resize an image to a size in KB",
+  "caption": "Under 20 KB"
  },
  "/about/": {
   "file": "/og/about.png",
@@ -93,7 +94,8 @@
  },
  "/guides/reduce-image-size-in-kb/": {
   "file": "/og/guides-reduce-image-size-in-kb.jpg",
-  "h1": "Reduce Image Size in KB Without Losing Quality"
+  "h1": "Reduce Image Size in KB Without Losing Quality",
+  "caption": "Under 50 KB"
  },
  "/guides/reduce-pdf-to-100kb/": {
   "file": "/og/guides-reduce-pdf-to-100kb.jpg",
@@ -193,15 +195,18 @@
  },
  "/resize-image-to-100kb/": {
   "file": "/og/resize-image-to-100kb.jpg",
-  "h1": "Compress a photo or image to 100 KB"
+  "h1": "Compress a photo or image to 100 KB",
+  "caption": "1460 × 1824 px"
  },
  "/resize-image-to-10kb/": {
   "file": "/og/resize-image-to-10kb.jpg",
-  "h1": "Resize an image to 10 KB"
+  "h1": "Resize an image to 10 KB",
+  "caption": "307 × 384 px"
  },
  "/resize-image-to-15kb/": {
   "file": "/og/resize-image-to-15kb.jpg",
-  "h1": "Compress an image to 15 KB"
+  "h1": "Compress an image to 15 KB",
+  "caption": "403 × 503 px"
  },
  "/resize-image-to-1mb/": {
   "file": "/og/resize-image-to-1mb.png",
@@ -209,11 +214,13 @@
  },
  "/resize-image-to-20kb/": {
   "file": "/og/resize-image-to-20kb.jpg",
-  "h1": "Resize an image or photo to 20 KB"
+  "h1": "Resize an image or photo to 20 KB",
+  "caption": "492 × 616 px"
  },
  "/resize-image-to-25kb/": {
   "file": "/og/resize-image-to-25kb.jpg",
-  "h1": "Reduce an image to 25 KB"
+  "h1": "Reduce an image to 25 KB",
+  "caption": "567 × 709 px"
  },
  "/resize-image-to-2mb/": {
   "file": "/og/resize-image-to-2mb.png",
@@ -225,11 +232,13 @@
  },
  "/resize-image-to-30kb/": {
   "file": "/og/resize-image-to-30kb.jpg",
-  "h1": "Resize a photo to 30 KB"
+  "h1": "Resize a photo to 30 KB",
+  "caption": "650 × 812 px"
  },
  "/resize-image-to-40kb/": {
   "file": "/og/resize-image-to-40kb.jpg",
-  "h1": "Resize an image to 40 KB"
+  "h1": "Resize an image to 40 KB",
+  "caption": "791 × 988 px"
  },
  "/resize-image-to-4x6-inch/": {
   "file": "/og/resize-image-to-4x6-inch.png",
@@ -237,7 +246,8 @@
  },
  "/resize-image-to-50kb/": {
   "file": "/og/resize-image-to-50kb.jpg",
-  "h1": "Compress an image or photo to 50 KB"
+  "h1": "Compress an image or photo to 50 KB",
+  "caption": "918 × 1147 px"
  },
  "/resize-image-to-600x600-pixel/": {
   "file": "/og/resize-image-to-600x600-pixel.png",
@@ -249,7 +259,8 @@
  },
  "/resize-signature-to-10kb/": {
   "file": "/og/resize-signature-to-10kb.jpg",
-  "h1": "Resize your signature to 10 KB or less"
+  "h1": "Resize your signature to 10 KB or less",
+  "caption": "Under 10 KB"
  },
  "/resize-signature-to-50x20-mm/": {
   "file": "/og/resize-signature-to-50x20-mm.jpg",
@@ -261,7 +272,8 @@
  },
  "/resize-signature/": {
   "file": "/og/resize-signature.jpg",
-  "h1": "Signature resizer: 20 KB or any size"
+  "h1": "Signature resizer: 20 KB or any size",
+  "caption": "Under 20 KB"
  },
  "/rotate-image/": {
   "file": "/og/rotate-image.png",

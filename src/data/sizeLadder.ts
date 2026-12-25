@@ -146,7 +146,7 @@ export const SIZE_LADDER: LadderPage[] = [
         'If the text still smears, the page may simply hold too much for this limit, and splitting a long document across two uploads may be the only honest answer.',
       ] },
       { h2: 'Just under the next step', paras: [
-        'Forty sits just below the 50 KB limit that many forms use. If yours allows 50, the next page gives a visible improvement on faces. If it allows only 40, stay there and let the tool do the balancing.',
+        'Forty sits just below the 50 KB limit that many forms use. If yours allows 50, the next page gives a slightly larger picture with finer hair detail. If it allows only 40, stay there and let the tool do the balancing.',
       ] },
       { h2: 'An example at 40 KB', paras: [
         "A student uploading a marksheet to a scholarship portal faces a 40 KB limit for a single page. They scan in black and white, crop the margins, and run the file through the tool. The preview shows whether the printed lines are still readable, and the reported size shows whether the file fits.",

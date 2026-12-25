@@ -13,11 +13,13 @@ describe('seo-build', () => {
   it('counts the file that holds the copy when the page file only names a template', () => {
     expect(sourcesFor('/resize-image-to-10kb/')).toEqual(['src/pages/resize-image-to-10kb.astro', 'src/data/sizeLadder.ts', 'src/data/examples.ts', 'src/data/examples.json']);
     expect(sourcesFor('/png-to-jpeg/')).toContain('src/data/converterPages.ts');
-    expect(sourcesFor('/resize-image-to-20kb/')).toEqual(['src/pages/resize-image-to-20kb.astro', 'src/data/examples.ts', 'src/data/examples.json']);
+    expect(sourcesFor('/resize-image-to-20kb/')).toEqual(['src/pages/resize-image-to-20kb.astro', 'src/components/KbExample.astro', 'src/data/examples.ts', 'src/data/examples.json']);
     expect(sourcesFor('/resize-signature/')).toContain('src/data/signature-example.json');
     expect(sourcesFor('/guides/reduce-image-size-in-kb/')).toContain('src/data/examples.json');
     expect(sourcesFor('/tools/')).toContain('src/data/tools.ts');
     expect(sourcesFor('/upsc-photo-signature-resizer/')).toContain('src/data/upsc.ts');
+    expect(sourcesFor('/guides/photo-size-for-online-forms/')).toContain('src/data/upsc.ts');
+    expect(sourcesFor('/')).toContain('src/data/signature-example.json');
     expect(sourcesFor('/privacy/')).toEqual(['src/pages/privacy.astro']);
     expect(sourcesFor('/nope/')).toEqual([]);
     for (const f of fs.readdirSync('src/pages').filter((x) => x.endsWith('.astro'))) for (const s of sourcesFor(`/${f.replace('.astro', '')}/`)) expect(fs.existsSync(s), s).toBe(true);

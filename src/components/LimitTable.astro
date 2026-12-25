@@ -12,7 +12,7 @@ const th = 'px-2.5 py-3 font-semibold text-slate-950 sm:px-4', td = 'px-2.5 py-2
         const p = at('portrait', kb), s = at('page', kb);
         return (
           <tr class="border-t border-slate-200">
-            <th scope="row" class={`${td} font-medium`}><a href={href}>{label}</a></th>
+            <th scope="row" class={`${td} font-medium`}><a href={href} class="inline-flex min-h-11 items-center">{label}</a></th>
             <td class={td}>{p.width} × {p.height}</td>
             <td class={td}>{s.width} × {s.height}</td>
             <td class={td}>{textPx(s)} px</td>
