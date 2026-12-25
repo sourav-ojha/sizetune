@@ -3,6 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { NOISE, bombPng, unreadablePng, file, flatPng, openTool, pick, resize, signaturePng, transparentPng } from './helpers';
 import { format, runAxe, unexpected } from './axe-helper';
 import { affects, pagesToVisit } from '../affected';
+import { buildZip } from '../../tests/helpers/raw-zip';
 
 /** Fails on ANY axe violation (all impacts) not in the justified ALLOW list (e2e/ui/axe-helper.ts). */
 async function expectClean(page: Page, label: string, scope?: string) {
@@ -11,7 +12,7 @@ async function expectClean(page: Page, label: string, scope?: string) {
 }
 
 const expectCleanIn = expectClean;
-const PAGES = ['/', '/resize-image-to-20kb/', '/resize-image-to-100kb/', '/resize-image-to-25kb/', '/resize-image-to-1mb/', '/resize-image-to-a4-size/', '/resize-signature/', '/resize-signature-to-10kb/', '/upsc-photo-signature-resizer/', '/rotate-image/', '/check-image-size/', '/remove-exif-data/', '/image-dpi-checker-converter/', '/webp-to-jpg/', '/png-to-jpg/', '/jpg-to-png/', '/image-to-jpg/', '/instagram-image-resizer/', '/instagram-grid-splitter/', '/linkedin-image-resizer/', '/youtube-thumbnail-resizer/', '/guides/photo-size-for-online-forms/', '/guides/reduce-pdf-to-100kb/', '/guides/social-image-sizes/', '/favicon-generator/', '/guides/icon-sizes-and-sources/', '/guides/reduce-pdf-to-200kb/', '/tools/', '/date-calculators/', '/price-and-cost-calculators/', '/text-tools/', '/fancy-text-generator/', '/data-converter/', '/code-formatter/', '/developer-converters/', '/qr-code-generator/', '/barcode-generator/', '/whatsapp-link-generator/', '/latex-to-image/', '/image-to-pdf/', '/merge-pdf/', '/split-pdf/', '/rotate-pdf/', '/add-page-numbers-to-pdf/', '/signature-maker/', '/add-name-date-to-photo/', '/meme-maker/', '/timers-and-notepad/', '/merge-photo-and-signature/', '/crop-shapes/', '/join-images/', '/blur-pixelate-censor/', '/photo-effects/', '/add-watermark-to-photo/', '/adjust-image-contrast/', '/adjust-image-brightness/', '/motion-blur-image/', '/deep-fry-image/', '/colour-picker-from-image/', '/kb-mb-size-converter/', '/avif-jfif-to-jpg/', '/text-to-handwriting/', '/privacy/', '/about/', '/terms/', '/definitely-missing/'];
+const PAGES = ['/', '/resize-image-to-20kb/', '/resize-image-to-100kb/', '/resize-image-to-25kb/', '/resize-image-to-1mb/', '/resize-image-to-a4-size/', '/resize-signature/', '/resize-signature-to-10kb/', '/upsc-photo-signature-resizer/', '/rotate-image/', '/check-image-size/', '/remove-exif-data/', '/image-dpi-checker-converter/', '/webp-to-jpg/', '/png-to-jpg/', '/jpg-to-png/', '/image-to-jpg/', '/instagram-image-resizer/', '/instagram-grid-splitter/', '/linkedin-image-resizer/', '/youtube-thumbnail-resizer/', '/guides/photo-size-for-online-forms/', '/guides/reduce-pdf-to-100kb/', '/guides/social-image-sizes/', '/favicon-generator/', '/guides/icon-sizes-and-sources/', '/guides/reduce-pdf-to-200kb/', '/tools/', '/date-calculators/', '/price-and-cost-calculators/', '/text-tools/', '/fancy-text-generator/', '/data-converter/', '/code-formatter/', '/developer-converters/', '/qr-code-generator/', '/barcode-generator/', '/whatsapp-link-generator/', '/latex-to-image/', '/image-to-pdf/', '/merge-pdf/', '/split-pdf/', '/rotate-pdf/', '/add-page-numbers-to-pdf/', '/zip-and-unzip-files/', '/signature-maker/', '/add-name-date-to-photo/', '/meme-maker/', '/timers-and-notepad/', '/merge-photo-and-signature/', '/crop-shapes/', '/join-images/', '/blur-pixelate-censor/', '/photo-effects/', '/add-watermark-to-photo/', '/adjust-image-contrast/', '/adjust-image-brightness/', '/motion-blur-image/', '/deep-fry-image/', '/colour-picker-from-image/', '/kb-mb-size-converter/', '/avif-jfif-to-jpg/', '/text-to-handwriting/', '/privacy/', '/about/', '/terms/', '/definitely-missing/'];
 const VIEWPORTS = [{ name: 'desktop', width: 1280, height: 800 }, { name: 'mobile 375', width: 375, height: 800 }];
 
 for (const vp of VIEWPORTS) {
@@ -293,5 +294,32 @@ if (affects('/price-and-cost-calculators/')) for (const vp of VIEWPORTS) {
     await page.getByTestId('tip-people').fill('3');
     await expect(page.getByTestId('tip-note')).toBeVisible();
     await expectClean(page, 'tip result', scope);
+  });
+}
+
+if (affects('/zip-and-unzip-files/')) for (const vp of VIEWPORTS) {
+  test(`axe: ZIP tool states, ${vp.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto('/zip-and-unzip-files/');
+    await page.waitForFunction(() => { const i = document.querySelector('astro-island'); return !!i && !i.hasAttribute('ssr'); });
+    const scope = '[data-testid=tool]';
+    const make = page.getByTestId('panel-make');
+    const open = page.getByTestId('panel-open');
+    const pick = (panel: typeof make, name: string, data: Uint8Array) => panel.getByTestId('file').setInputFiles({ name, mimeType: 'application/zip', buffer: Buffer.from(data) });
+    const long = `${'a-very-long-name-without-any-space'.repeat(5)}.pdf`;
+    await pick(make, long, new Uint8Array(10));
+    await make.getByTestId('zip-create').click();
+    await expect(make.getByTestId('zip-result')).toBeVisible();
+    await expectClean(page, 'ZIP made', scope);
+    await page.getByTestId('tab-open').click();
+    await pick(open, 'a.zip', buildZip([{ name: long, data: new Uint8Array(10) }, { name: 'bomb', data: new Uint8Array(1e6) }, { name: 'bad', data: new Uint8Array(10), crc: 1 }]));
+    await expect(open.getByTestId('open-problem')).toBeVisible();
+    await page.getByRole('button', { name: 'Download bad' }).click();
+    await expect(open.getByTestId('zip-error')).toBeVisible();
+    await expectClean(page, 'archive listed, refused file and error', scope);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await pick(open, 'b.zip', buildZip([{ name: 'a', data: new Uint8Array(10), flags: 1 }]));
+    await expect(open.getByTestId('zip-refused')).toBeVisible();
+    await expectClean(page, 'archive refused', scope);
   });
 }
