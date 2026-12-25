@@ -39,7 +39,8 @@ test('AC-2, AC-8, AC-13: make a ZIP; the worker is fetched only then, and no req
   await make(page).getByTestId('file').setInputFiles(Object.entries(files).map(([n, d]) => upload(n, d)));
   await make(page).getByTestId('file').setInputFiles([upload('form.txt', text('another')), upload('extra.txt', text('x'))]);
   await expect(make(page).getByTestId('make-total')).toContainText('5 files');
-  await page.getByRole('button', { name: 'Remove extra.txt' }).click();
+  await page.getByRole('button', { name: 'Remove extra.txt' }).press('Enter');
+  await expect(make(page).getByTestId('make-list')).toBeFocused();
   await make(page).getByTestId('zip-name').fill('Asha: form.zip');
   await make(page).getByTestId('zip-create').click();
   await expect(make(page).getByTestId('zip-filename')).toHaveText('Asha_ form.zip');
@@ -158,6 +159,7 @@ test('AC-12: a long job shows progress, leaves the page responsive and stops on 
   await expect.poll(() => page.workers().length).toBe(0);
   expect(await page.evaluate(() => (window as unknown as { gap: number }).gap)).toBeLessThan(500);
   await expect(page.getByRole('button', { name: 'Download big.bin' })).toBeEnabled();
+  expect(await page.evaluate(() => !!document.activeElement?.closest('[data-testid=panel-open]'))).toBe(true); // keyboard focus did not fall out of the tool
   expect(cancelled).toEqual([]);
 });
 
@@ -170,4 +172,28 @@ test('a worker that cannot load gives a message, not a hang; the tabs work by ke
   await expect(open(page)).toBeVisible();
   await open(page).getByTestId('file').setInputFiles(upload('a.zip', buildZip([{ name: 'a' }])));
   await expect(open(page).getByTestId('zip-error')).toContainText('could not be loaded');
+});
+
+test('files picked before the page is ready are kept; a dropped folder and a second ZIP are named, not swallowed', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((r) => { release = r; });
+  await page.route('**/ZipTool*', async (r) => { await held; await r.continue(); });
+  await page.goto(URL_, { waitUntil: 'commit' });
+  await make(page).getByTestId('file').setInputFiles(upload('early.txt', text('x')));
+  release();
+  await expect(make(page).getByTestId('make-item')).toHaveText(/early\.txt/);
+
+  const drop = (panel: string, names: string[]) => page.getByTestId(panel).getByTestId('dropzone').evaluate((el, list) => {
+    DataTransferItem.prototype.webkitGetAsEntry = function () { const { name } = this.getAsFile()!; return { name, isDirectory: name === 'folder' } as FileSystemEntry; };
+    const dataTransfer = new DataTransfer();
+    for (const n of list) dataTransfer.items.add(new File([], n));
+    el.dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }));
+  }, names);
+  await drop('panel-make', ['folder', 'b.txt']);
+  await expect(make(page).getByTestId('zip-notes')).toHaveText('Folders cannot be added. Open the folder and add the files in it.');
+  await expect(make(page).getByTestId('make-item')).toHaveCount(2);
+  await page.getByTestId('tab-open').click();
+  await drop('panel-open', ['a.zip', 'b.zip']);
+  await expect(open(page).getByTestId('open-extra')).toContainText('Only the first file was used');
+  await expect(open(page).getByTestId('zip-error')).toContainText('not a valid ZIP');
 });

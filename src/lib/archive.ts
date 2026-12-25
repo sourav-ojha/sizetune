@@ -19,6 +19,9 @@ export const ZIP_LIMITS = {
   maxInputBytes: 300 * MB,
   /** The archive's own list of files. A normal list of 1,000 files takes about 0.2 MB. */
   maxDirectoryBytes: 4 * MB,
+  /** Time the decompressor may take: this much, plus an allowance for every MB read and written. Ordinary data needs a small part of it; crafted data can need hours. */
+  maxUnpackMs: 5000,
+  maxUnpackMsPerMb: 500,
 };
 export type ZipLimits = typeof ZIP_LIMITS;
 
@@ -36,16 +39,18 @@ export interface RepackResult { blob: Blob; count: number; failed: Array<{ index
 export interface Source { name: string; file: Blob }
 
 const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i;
-// Control characters, line separators and marks that change the reading direction ("photo[RLO]gpj.exe" would show as "photoexe.jpg").
+// Control characters, line separators, characters without any width and marks that change the reading direction ("photo[RLO]gpj.exe" would show as "photoexe.jpg").
 // Joiners stay, because Indian scripts and emoji need them.
-const INVISIBLE = /[\p{Cc}\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069\ufeff]/gu;
+const INVISIBLE = /[\p{Cc}\u00ad\u061c\u200b\u2060\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069\ufeff]/gu;
 const MAX_NAME_BYTES = 200; // file systems accept 255; the rest is room for a "-2" suffix
 const enc = new TextEncoder();
 
 /** A name that is safe to show and to save on any system: the last part of the path, without characters that some system refuses. */
 export function safeName(raw: string): string {
-  const leaf = (raw.split(/[\\/]/).pop() ?? '').slice(-65_536);
-  let name = leaf.replace(INVISIBLE, '').replace(/[<>:"|?*]/g, '_').replace(/\.{2,}/g, '.').replace(/^\s+|[\s.]+$/g, '');
+  let name = (raw.split(/[\\/]/).pop() ?? '').normalize('NFC').replace(INVISIBLE, '').replace(/[<>:"|?*]/g, '_').replace(/\.{2,}/g, '.').trimStart();
+  let end = name.length; // a loop, because /[\s.]+$/ takes minutes on a hostile name full of spaces
+  while (end > 0 && /[\s.]/.test(name[end - 1])) end--;
+  name = name.slice(0, end);
   if (enc.encode(name).length > MAX_NAME_BYTES) {
     const ext = /\.[^.\s]{1,15}$/.exec(name)?.[0] ?? '';
     const room = MAX_NAME_BYTES - enc.encode(ext).length;

@@ -9,28 +9,36 @@ import { runArchiveJob, type ArchiveJob } from '../lib/archive-client';
 const filesText = (n: number) => `${formatInt(n)} file${n === 1 ? '' : 's'}`;
 const stemOf = (name: string) => name.replace(/\.zip$/i, '');
 
+/** True when the control that had keyboard focus is gone or switched off. Focus is only ever moved then, never taken from another control. */
+const focusLost = () => { const a = document.activeElement; return !a || a === document.body || (a instanceof HTMLButtonElement && a.disabled); };
+/** After the next paint, puts lost focus on `el`, so a keyboard user stays in the tool. */
+const keepFocus = (el: () => HTMLElement | null) => requestAnimationFrame(() => { if (focusLost()) el()?.focus({ preventScroll: true }); });
+
 /** One job at a time, with progress and cancel. The job is cancelled when the panel goes away. */
 function useJob() {
   const [job, setJob] = useState<{ text: string; done: number; total: number } | null>(null);
   const running = useRef<AbortController | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
   useEffect(() => () => running.current?.abort(), []);
   const run = async <T extends ArchiveJob>(spec: T, text: string) => {
     const ac = new AbortController();
     running.current = ac;
     setJob({ text, done: 0, total: 0 });
     try { return await runArchiveJob(spec, { signal: ac.signal, onProgress: (done, total) => setJob({ text, done, total }) }); }
-    finally { running.current = null; setJob(null); }
+    finally { running.current = null; setJob(null); keepFocus(() => panel.current); }
   };
-  return { job, run, cancel: () => running.current?.abort() };
+  return { job, run, panel, cancel: () => running.current?.abort() };
 }
 
 function Working({ job, onCancel }: { job: { text: string; done: number; total: number }; onCancel: () => void }) {
   const known = job.total > 0;
+  const stop = useRef<HTMLButtonElement>(null);
+  useEffect(() => { keepFocus(() => stop.current); }, []);
   return (
     <div data-testid="zip-progress" className="space-y-2 rounded-xl border border-slate-300 bg-slate-50 p-4">
       <p className="text-sm font-medium text-slate-900">{job.text}{known && <> <span data-testid="zip-percent">{Math.min(100, Math.floor((job.done / job.total) * 100))}%</span></>}</p>
       <progress className="h-3 w-full accent-teal-700" aria-label="Progress" max={known ? job.total : undefined} value={known ? job.done : undefined} />
-      <button type="button" data-testid="zip-cancel" className={btnSecondary} onClick={onCancel}>Cancel</button>
+      <button ref={stop} type="button" data-testid="zip-cancel" className={btnSecondary} onClick={onCancel}>Cancel</button>
     </div>
   );
 }
@@ -66,9 +74,7 @@ function SavedBox({ saved }: { saved: Saved }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const link = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
-    // The pressed button was disabled while working, so keyboard focus may be lost: put it on the result, never take it from another control.
-    const a = document.activeElement;
-    if (!a || a === document.body || (a instanceof HTMLButtonElement && a.disabled)) heading.current?.focus({ preventScroll: true });
+    if (focusLost()) heading.current?.focus({ preventScroll: true });
     if (saved.auto) link.current?.click();
     heading.current?.scrollIntoView({ block: 'nearest' });
   }, [saved.url]);
@@ -103,15 +109,22 @@ function MakePanel() {
   const [zipName, setZipName] = useState('');
   const [problem, setProblem] = useState<Problem | null>(null);
   const [status, setStatus] = useState('');
-  const { job, run, cancel } = useJob();
+  const { job, run, panel, cancel } = useJob();
   const { saved, save, clear } = useSaved();
+  // A dropped folder arrives as a file, in some browsers an empty one, that would be packed as such. Only the drop itself tells them apart.
+  const folders = useRef(new Set<string>());
+  const onDropCapture = (e: DragEvent) => { folders.current = new Set(Array.from(e.dataTransfer?.items ?? []).map((i) => i.webkitGetAsEntry?.()).filter((x) => x?.isDirectory).map((x) => x!.name)); };
+  const list = useRef<HTMLUListElement>(null);
   const names = archiveNames(files.map((f) => f.name));
   const total = files.reduce((n, f) => n + f.size, 0);
   const filename = `${safeName(stemOf(zipName.trim()) || 'files')}.zip`;
   const change = (next: File[], say: string) => { setFiles(next); clear(); setProblem(null); setStatus(say); };
 
   const add = (picked: File[]) => {
-    const { fit, notes: left } = fitFiles(files, picked);
+    const loose = picked.filter((f) => !folders.current.has(f.name));
+    const { fit, notes: left } = fitFiles(files, loose);
+    if (loose.length < picked.length) left.unshift('Folders cannot be added. Open the folder and add the files in it.');
+    folders.current.clear();
     setNotes(left);
     if (fit.length) change([...files, ...fit], `${filesText(fit.length)} added.`);
   };
@@ -127,7 +140,7 @@ function MakePanel() {
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={panel} tabIndex={-1} className="space-y-6 outline-none" onDropCapture={onDropCapture}>
       <div role="status" className="sr-only" data-testid="make-status">{status}</div>
       <Dropzone
         inputRef={input} hasFile={files.length > 0} disabled={!!job} accept="" noun="file" dropText="Drag and drop one or more files here" againText="Add more files"
@@ -141,11 +154,11 @@ function MakePanel() {
         <>
           <div className="space-y-2">
             <p className="font-medium text-slate-900" data-testid="make-total">{filesText(files.length)}, {formatKb(total)} in all</p>
-            <ul data-testid="make-list" aria-label="Files to put in the ZIP" tabIndex={0} className={listCls}>
+            <ul ref={list} data-testid="make-list" aria-label="Files to put in the ZIP" tabIndex={0} className={listCls}>
               {files.map((f, i) => (
                 <li key={`${i}-${names[i]}`} data-testid="make-item" className={rowCls}>
                   <span className={nameCls}>{names[i]} <span className="whitespace-nowrap text-slate-600">({formatKb(f.size)})</span></span>
-                  <button type="button" className={btnSecondary} disabled={!!job} aria-label={`Remove ${names[i]}`} onClick={() => change(files.filter((_, k) => k !== i), `${names[i]} removed.`)}>Remove</button>
+                  <button type="button" className={btnSecondary} disabled={!!job} aria-label={`Remove ${names[i]}`} onClick={() => { change(files.filter((_, k) => k !== i), `${names[i]} removed.`); keepFocus(() => list.current ?? panel.current); }}>Remove</button>
                 </li>
               ))}
             </ul>
@@ -166,10 +179,11 @@ function MakePanel() {
 
 function OpenPanel() {
   const input = useRef<HTMLInputElement>(null);
+  const [extra, setExtra] = useState(false);
   const [archive, setArchive] = useState<(Listing & { file: File }) | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [status, setStatus] = useState('');
-  const { job, run, cancel } = useJob();
+  const { job, run, panel, cancel } = useJob();
   const { saved, save, clear } = useSaved();
   const usable = archive ? archive.entries.filter((x) => !x.problem) : [];
   const flagged = archive ? archive.entries.length - usable.length : 0;
@@ -178,9 +192,8 @@ function OpenPanel() {
   const flag = (bad: Array<{ index: number; message: string }>) => setArchive((a) => a && { ...a, entries: a.entries.map((x, i) => { const b = bad.find((y) => y.index === i); return b ? { ...x, problem: b.message } : x; }) });
   const fail = (e: unknown) => { setProblem(asProblem(e)); setStatus(e instanceof ArchiveError ? '' : 'Cancelled.'); };
 
-  const open = async (picked: File[]) => {
-    const file = picked[0];
-    setArchive(null); clear(); setProblem(null); setStatus('');
+  const open = async (file: File, others = 0) => {
+    setExtra(others > 0); setArchive(null); clear(); setProblem(null); setStatus('');
     if (file.size > ZIP_LIMITS.maxInputBytes) { setProblem({ kind: 'refused', message: `This ZIP is larger than ${formatMb(ZIP_LIMITS.maxInputBytes)}, the most this page can open.` }); return; }
     try {
       const list = await run({ type: 'list', file }, 'Reading the list of files…');
@@ -188,7 +201,7 @@ function OpenPanel() {
       setStatus(`${filesText(list.entries.length)} found.`);
     } catch (e) { fail(e); }
   };
-  usePickedEarly(input, (f) => { void open(f); });
+  usePickedEarly(input, (f) => { void open(f[0], f.length - 1); });
 
   const one = async (index: number) => {
     if (!archive) return;
@@ -209,6 +222,7 @@ function OpenPanel() {
     try {
       const r = await run({ type: 'all', file: archive.file }, 'Unpacking all files…');
       flag(r.failed);
+      if (!r.count) { setProblem({ kind: 'failed', message: 'None of the files in this ZIP could be unpacked. The list says why.' }); setStatus(''); return; }
       const left = archive.entries.length - r.count;
       save(r.blob, { filename: `${safeName(`${stemOf(archive.file.name)}-files`)}.zip`, title: 'Your files are ready', note: `${filesText(r.count)} in one new ZIP, without folders.${left ? ` ${filesText(left)} left out; the list says why.` : ''}`, auto: true });
       setStatus('Your files are ready.');
@@ -216,12 +230,13 @@ function OpenPanel() {
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={panel} tabIndex={-1} className="space-y-6 outline-none">
       <div role="status" className="sr-only" data-testid="open-status">{status}</div>
       <Dropzone
         inputRef={input} hasFile={!!archive} disabled={!!job} accept=".zip,application/zip,application/x-zip-compressed" noun="ZIP file" dropText="Drag and drop a ZIP file here"
-        supportedText="Supported: ZIP archives without a password." capText={`Up to ${formatMb(ZIP_LIMITS.maxInputBytes)}.`} onPick={(f) => { void open([f]); }}
+        supportedText="Supported: ZIP archives without a password." capText={`Up to ${formatMb(ZIP_LIMITS.maxInputBytes)}.`} onPick={(f, others) => { void open(f, others); }}
       />
+      {extra && <p role="alert" data-testid="open-extra" className="rounded-lg border border-amber-500 bg-amber-50 p-3 text-amber-950">Only the first file was used. This page opens one ZIP at a time.</p>}
       {problem && <ProblemBox problem={problem} />}
       {job && <Working job={job} onCancel={cancel} />}
       {saved && <SavedBox saved={saved} />}

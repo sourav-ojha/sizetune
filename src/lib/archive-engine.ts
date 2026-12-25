@@ -31,9 +31,9 @@ const U32 = 0xffffffff;
 const refused = (m: string) => new ArchiveError('refused', m);
 const failed = (m: string) => new ArchiveError('failed', m);
 const badFile = (m: string) => new ArchiveError('file', m);
-const DAMAGED_ARCHIVE = 'This ZIP is damaged or incomplete. If you downloaded it, try downloading it again.';
+const DAMAGED_ARCHIVE = 'This ZIP is damaged or incomplete, or has extra data at its end. If you downloaded it, try downloading it again.';
 const DAMAGED_ENTRY = 'This file is damaged inside the ZIP, so it was left out.';
-const ZIP64 = 'This is a ZIP64 archive, a variant for very large files, which is not supported here.';
+const ZIP64 = 'This is a ZIP64 archive, which is not supported here. The format is meant for very large archives, but some programs use it for small ones too. The unzip tool of your computer can probably open it.';
 const PASSWORD = 'This archive is password protected, which is not supported here. Open it with an app that can ask for the password.';
 
 async function read(file: Blob, from: number, to: number): Promise<Uint8Array> {
@@ -137,8 +137,11 @@ export async function openArchive(file: Blob, limits: ZipLimits = ZIP_LIMITS): P
   return { entries, folders: all.length - entries.length };
 }
 
+/** Time and bytes of the decompressor over a whole job. */
+interface Work { ms: number; bytes: number }
+
 /** Unpacks one file, sending its bytes to `emit` piece by piece. Throws an ArchiveError when the file is not what the archive says it is. */
-async function unpack(file: Blob, x: Entry, emit: (chunk: Uint8Array) => void): Promise<void> {
+async function unpack(file: Blob, x: Entry, emit: (chunk: Uint8Array) => void, work: Work, limits: ZipLimits): Promise<void> {
   if (x.problem) throw badFile(x.problem);
   const h = await read(file, x.start, x.start + 30 + x.rawName.length);
   const v = view(h);
@@ -150,6 +153,7 @@ async function unpack(file: Blob, x: Entry, emit: (chunk: Uint8Array) => void): 
   let size = 0;
   let crc = 0;
   const take = (chunk: Uint8Array) => {
+    if (!chunk.length) return; // no output is no progress
     if (size + chunk.length > x.size) throw badFile('Refused: unpacks to more than the ZIP says it does. Harmful ZIPs do this, so it was stopped.');
     size += chunk.length;
     crc = crc32(chunk, crc);
@@ -163,10 +167,14 @@ async function unpack(file: Blob, x: Entry, emit: (chunk: Uint8Array) => void): 
     for (let p = 0; p < block.length; p += PUSH) {
       const part = block.subarray(p, p + PUSH);
       const before = size;
-      try { inflate.push(part, at + p + part.length === x.packed); } catch (err) {
-        if (err instanceof ArchiveError || isMemoryError(err)) throw err;
-        throw badFile(DAMAGED_ENTRY); // whatever the decompressor throws on bad data
-      }
+      const began = performance.now();
+      let thrown: unknown;
+      try { inflate.push(part, at + p + part.length === x.packed); } catch (err) { thrown = err; }
+      // Counted before anything else, so a thousand files that each fail slowly still add up.
+      work.ms += performance.now() - began;
+      work.bytes += part.length + size - before;
+      if (work.ms > limits.maxUnpackMs + (work.bytes / READ) * limits.maxUnpackMsPerMb) throw refused('Stopped: this ZIP takes far too long to unpack for its size. Harmful ZIPs do this.');
+      if (thrown) throw thrown instanceof ArchiveError || isMemoryError(thrown) ? thrown : badFile(DAMAGED_ENTRY); // whatever the decompressor throws on bad data
       idle = size > before ? 0 : idle + part.length;
       if (idle > IDLE) throw badFile(DAMAGED_ENTRY); // data that leads nowhere, or bytes after the end of the stream
     }
@@ -177,9 +185,9 @@ async function unpack(file: Blob, x: Entry, emit: (chunk: Uint8Array) => void): 
 export const isMemoryError = (e: unknown): boolean => e instanceof Error && /alloc|out of memory/i.test(e.message);
 
 /** One file. The type is generic on purpose, so a browser saves an .html or .svg from an archive instead of showing it on this site. */
-export async function extractEntry(file: Blob, x: Entry, onBytes?: OnBytes): Promise<Blob> {
+export async function extractEntry(file: Blob, x: Entry, onBytes?: OnBytes, limits = ZIP_LIMITS, work: Work = { ms: 0, bytes: 0 }): Promise<Blob> {
   const out = new Output();
-  await unpack(file, x, (c) => { out.add(c); onBytes?.(c.length); });
+  await unpack(file, x, (c) => { out.add(c); onBytes?.(c.length); }, work, limits);
   return out.finish('application/octet-stream');
 }
 
@@ -214,22 +222,22 @@ export async function createArchive(files: Source[], onBytes?: OnBytes): Promise
   return zip.finish();
 }
 
-/** Every file that can be read, in a new ZIP without folders. Files that turn out to be bad are left out and reported. Each byte is counted twice: unpacked, then packed. */
+/** Every file that can be read, in a new ZIP without folders. Files that turn out to be bad are left out and reported; `count` is 0 when all are. Each byte is counted twice: unpacked, then packed. */
 export async function extractAll(file: Blob, archive: Archive, onBytes?: OnBytes): Promise<RepackResult> {
   const zip = zipWriter();
   const failures: RepackResult['failed'] = [];
+  const work: Work = { ms: 0, bytes: 0 };
   let count = 0;
   for (const [index, x] of archive.entries.entries()) {
     if (x.problem) continue;
     let data: Blob;
-    try { data = await extractEntry(file, x, onBytes); } catch (e) {
-      if (!(e instanceof ArchiveError)) throw e;
+    try { data = await extractEntry(file, x, onBytes, ZIP_LIMITS, work); } catch (e) {
+      if (!(e instanceof ArchiveError && e.kind === 'file')) throw e;
       failures.push({ index, message: e.message });
       continue;
     }
     await zip.add(x.name, data, undefined, onBytes);
     count++;
   }
-  if (!count) throw failed('None of the files in this ZIP could be unpacked.');
   return { blob: zip.finish(), count, failed: failures };
 }

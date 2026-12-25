@@ -46,16 +46,15 @@ const entries = formatCount(ZIP_LIMITS.maxEntries);
       <li>Press Download beside one file, or "Download all as one ZIP".</li>
     </ol>
     <p>
-      Browsers do not let a page save many files in one go without asking each time, so "Download all" gives you one new
-      ZIP. All files in it sit side by side, without the original folders, and with today's date. To keep the folders, unpack
+      Browsers often ask before a page may save many files in one go, so "Download all" gives you one new ZIP instead. All files in it sit side by side, without the original folders, and with today's date. To keep the folders, unpack
       the original ZIP with the tool built into your computer or phone.
     </p>
 
     <h2>Limits on this page</h2>
-    <p>The work happens in your browser's memory, and a phone has little to spare. These limits keep the page from crashing:</p>
+    <p>The work happens in your browser's memory, and a phone has little to spare. These limits are there so that the page does not run out of it:</p>
     <ul>
       <li>Making a ZIP: up to {entries} files, {each} for each file and {input} in all.</li>
-      <li>Opening a ZIP: the ZIP can be up to {input}, with up to {entries} files and folders that unpack to {total} in all.</li>
+      <li>Opening a ZIP: the ZIP can be up to {input}, with up to {entries} files and folders that unpack to {total} in all. The list of file names itself can be up to {formatMb(ZIP_LIMITS.maxDirectoryBytes)}, far more than a normal ZIP needs.</li>
       <li>A single file inside a ZIP can be up to {each} unpacked, and no more than {ZIP_LIMITS.maxRatio} times its packed size.</li>
     </ul>
     <p>
@@ -67,9 +66,9 @@ const entries = formatCount(ZIP_LIMITS.maxEntries);
     <ul>
       <li>ZIPs with a password. The page tells you when it finds one, but it cannot ask for the password or remove it.</li>
       <li>RAR, 7z, TAR and GZ files. They are different formats, even if someone renames them to .zip.</li>
-      <li>ZIPs split into several parts, and ZIP64, the variant used for very large archives.</li>
+      <li>ZIPs split into several parts, and ZIP64, a variant meant for very large archives that some programs use for small ones too.</li>
       <li>Files packed with a rare compression method. They are marked in the list. Ordinary ZIPs use the two methods this page reads.</li>
-      <li>ZIPs that were cut off during a download. Fetch the file again and compare its size with the sender's.</li>
+      <li>ZIPs that were cut off during a download, or that have extra data after their end. Fetch the file again and compare its size with the sender's.</li>
     </ul>
 
     <h2>Is it safe to open a ZIP from a stranger?</h2>
@@ -103,8 +102,8 @@ const entries = formatCount(ZIP_LIMITS.maxEntries);
     </p>
     <h3>A file is marked as damaged. Can I still get it?</h3>
     <p>
-      Not here. Every ZIP stores a checksum for each file, and this one does not match. Ask for a new copy. The other files in the
-      list are not affected.
+      Not here. The file does not match what the ZIP says about it, for example its checksum, so its content cannot be
+      trusted. Ask for a new copy. Each file is checked by itself, so you can still download the others that pass.
     </p>
     <h3>Are my files uploaded?</h3>
     <p>

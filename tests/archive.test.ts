@@ -85,7 +85,7 @@ describe('opening a ZIP (AC-3)', () => {
     expect(a.entries[3].problem).toMatch(/compression method/);
     expect(seen).toBeGreaterThan(0);
     const allBad = zip([{ name: 'bad.txt', data: text('two'), crc: 1 }]);
-    await expect(extractAll(allBad, await openArchive(allBad))).rejects.toThrow(/None of the files/);
+    expect(await extractAll(allBad, await openArchive(allBad))).toMatchObject({ count: 0, failed: [{ index: 0 }] });
   });
 });
 
@@ -167,7 +167,14 @@ describe('names (AC-10)', () => {
     ['CON', '_CON'], ['nul.txt', '_nul.txt'], ['com1.tar.gz', '_com1.tar.gz'], ['console.log', 'console.log'],
     ['a\u0000b\u001f\u007f.txt', 'ab.txt'], ['photo\u202Egpj.exe', 'photogpj.exe'], ['what?<b>.txt', 'what__b_.txt'], ['name. . ', 'name'], ['a...b.txt', 'a.b.txt'],
     ['.env', '.env'], ['क\u094D\u200Dष.txt', 'क\u094D\u200Dष.txt'], ['', 'file'],
+    ['e\u0301.txt', '\u00e9.txt'], ['a\u200bb\u2060.txt', 'ab.txt'], // the same name to a disk, or to the eye
   ])('makes %j safe', (raw, want) => expect(safeName(raw)).toBe(want));
+
+  it('is quick on names made to be slow', () => {
+    const began = performance.now();
+    archiveNames(Array.from({ length: 60 }, () => `a${' '.repeat(65_000)}b`));
+    expect(performance.now() - began).toBeLessThan(2000); // minutes with a backtracking trim
+  });
 
   it('shortens a very long name, keeps its extension and stays within what a disk accepts', () => {
     const n = safeName(`${'अ'.repeat(30_000)}.pdf`);
@@ -222,6 +229,19 @@ describe('archives that are refused or flagged (AC-11, sections 11 and 12)', () 
     const a = await openArchive(b);
     for (const [i] of bad.entries()) await expect(extractEntry(b, a.entries[i]), `case ${i}`).rejects.toThrow(/damaged/);
     expect(await bytes(await extractEntry(b, a.entries[bad.length]))).toEqual(data);
+  });
+
+  it('stops data crafted to keep the decompressor busy, and does not report it as progress', async () => {
+    // A deflate block whose code table has 256 one-bit codes: 34 bytes that cost fflate about 4 million steps and produce nothing.
+    const bits = ['0', '01', '00000', '00000', '1111', '100', ...[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2].map((n) => (n ? '010' : '000')),
+      '10', ...Array(42).fill('0' + '11'), '0' + '00', '11', '10', '0'.repeat(15)].join('');
+    const all = bits.repeat(200);
+    const busy = Uint8Array.from({ length: Math.floor(all.length / 8) }, (_, i) => parseInt([...all.slice(i * 8, i * 8 + 8)].reverse().join(''), 2));
+    const b = zip([{ name: 'busy', data: noise(10), packed: busy }]);
+    const a = await openArchive(b);
+    const reports: number[] = [];
+    await expect(extractEntry(b, a.entries[0], (n) => reports.push(n), { ...ZIP_LIMITS, maxUnpackMs: 50 })).rejects.toThrow(/far too long/);
+    expect(reports).toEqual([]);
   });
 
   it('gives up on compressed data that never produces anything, instead of reading it all', async () => {
