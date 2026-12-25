@@ -388,7 +388,7 @@ The owner reported traffic close to zero. Three parallel agents covered channels
 | OPP-057 | Face and skin retouching (skin smoothing, wrinkles, blemishes) | Deferred | 43 | Low | Backlog | L | 2026-12-24 | FEATURE-042 |
 | OPP-058 | Health calculators workbench (BMI, calorie and TDEE, body fat, water intake, ideal weight, due date, ovulation) | Ready for Implementation | 61 | Low | Needs evidence | S | 2026-11-29 | FEATURE-050 |
 | OPP-059 | Maths and education calculators workbench (percentage, fraction, average, standard deviation, quadratic, ratio) | Ready for Implementation | 61 | Low | Needs evidence | M | 2026-11-29 | FEATURE-051 |
-| OPP-060 | Everyday money calculators (discount, profit margin and markup, tip split, fuel cost and mileage) | Ready for Implementation | 64 | Low | Needs evidence | S | 2026-11-29 | FEATURE-047 |
+| OPP-060 | Everyday money calculators (discount, profit margin and markup, tip split, fuel cost and mileage) | Implemented | 64 | Low | Needs evidence | S | 2026-12-26 | FEATURE-047 |
 | OPP-061 | Unit converter workbench (length, mass, temperature, area, volume, speed, plus pixel, cm and inch) | Deferred | 58 | Low | Needs evidence | M | 2026-11-29 | - |
 | OPP-062 | Text toolkit extension (remove duplicate lines, sort lines, text diff, find and replace, repeater, reverse, slug, reading time) | Implemented | 58 | Low | Needs evidence | S | 2026-12-24 | FEATURE-065 |
 | OPP-063 | Fancy text and social bio generators (Unicode fonts, text to emoji letters, username and bio ideas) | Implemented | 54 | Low | Backlog | S | 2026-12-24 | FEATURE-067 |

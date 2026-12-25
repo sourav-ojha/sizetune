@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-047
 opportunity: OPP-060
-status: ready
+status: implemented
+delivery: complete
 product_revision: 3
 created: 2026-11-29
 ---
@@ -188,3 +189,8 @@ No traffic target is set because demand is unmeasured. [E: unknown; low; search:
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-2 to AC-5, AC-10, AC-11 and AC-17 via Vitest with the fixed vectors; AC-1 via a one-page guard test like `tests/date-page.test.ts`; AC-6, AC-7, AC-9 and AC-18 via a Playwright spec like `e2e/date-tools.spec.ts`; AC-8 by copy review and a text search for "GST" fields; AC-12 via the network log; AC-13 to AC-16 via `pnpm run verify:html`, `pnpm run verify:privacy` and the axe spec (add the route to PAGES).
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-26 | feat/feature-047-everyday-money-calculators-discount-prof (commit 003e87e) | AC-1 to AC-18 | none | owner copy review; Search Console data after launch | Page `/price-and-cost-calculators/`. **Decisions:** (1) a sale price above the original shows a negative discount with a note; (2) the open tab is kept in page state, not in the URL hash; (3) tip buttons 5, 10 and 15%, nothing filled in by default; (4) an untouched calculator shows neutral hints, and once one field is filled each empty field asks for its value; (5) fields accept up to ₹10,000 crore and 6 decimals, larger answers show a message; a comma that cannot be a thousands separator is refused; (6) prices, cost, bill, distance and fuel must be above 0; (7) the calculators group on the tools and home pages is renamed "Calculators and timers", because it is no longer only dates. Independent review by a separate reviewer: no critical finding; its High (a mistake in the new browser test) and Medium findings were fixed, and the fixes were tested but not reviewed again. Checked in Chrome only; Firefox and WebKit run in CI. |
