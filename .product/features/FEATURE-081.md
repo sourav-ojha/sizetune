@@ -2,11 +2,11 @@
 type: feature-spec
 id: FEATURE-081
 title: Faster CI: test what changed, run everything daily and before a release
-status: ready
+status: implemented
 origin: intake
 risk: elevated
 depends_on:
-delivery: none
+delivery: complete
 source_sha: none
 ---
 
@@ -124,3 +124,8 @@ The main risk is a skipped test that would have caught a bug. Unknown files run 
 | Date | Action | By | Note | Content hash |
 |------|--------|----|------|--------------|
 | 2026-12-25 | approve | sourav ojha | Approve FEATURE-081 | sha256:97d3069cfbb5f9c8ce7600899205085ce3b9c787824869eae88d37aa6acfff0f |
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-25 | feat/feature-081-faster-ci-test-what-changed-run-everythi (commits 858b7a6 and later) | AC-1, AC-2, AC-3 proved by unit tests; AC-4 to AC-14 built, the parts that need GitHub not proved yet | none | GitHub runs on the pull request: AC-4, AC-5, AC-9 to AC-14 (AC-14 needs three runs of each kind). Next release pull request: AC-6. After that release, daily run started by hand: AC-7, AC-8. **AC-6, AC-7 and AC-8 are not proved** | Built and tested locally; no GitHub run yet. **Mapping audit** (Chrome, all 787 tests through a logging proxy, not committed): no test file opened a page the map misses (58 of 58); 6 files map to one or two pages they never open, which only runs more. For the 3 files that visit every page, all 274 tests were checked page by page against the limit (344 visits, none missed), and every built page passes the accessibility test. **Split** by file and test count: Chrome 3, Firefox 3, WebKit 5 jobs; listed counts add up to 787 / 783 / 783. A QR change picks 21 tests per browser, passed locally in all three. **Decisions:** (1) FR-8 says "the commit before the push"; the run compares with the last push to `dev` whose whole run passed, because otherwise a failed or replaced push followed by a good one would reach staging untested. (2) Pushes that change only documents do not deploy, to either site, as before. (3) A deleted or renamed file runs everything. (4) A file used by more than 12 pages is shared code. (5) One LaTeX test that opens other tools' pages moved to its own file, unchanged. (6) A QR change also runs two hub tests, because they request the QR page. (7) The daily run uses no cache, since it would save caches for `main`. (8) No rollback guard on the production deploy: pushes to `main` stay serialised by the unchanged `ci-<ref>` group, and only a manual re-run of an old run could deploy older code, as before. (9) `retarget.yml` covers a pull request moved to `main`, but the older `verify` stays green until the next commit. (10) Unit tests run in 2 jobs, to meet the 6 minutes. An independent review found no critical issue; its High finding (addresses joined at run time) and the count, query and re-run findings were fixed. Known limit: Tailwind's shared stylesheet, see `docs/ci.md`. |

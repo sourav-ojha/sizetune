@@ -20,7 +20,7 @@ describe('plan', () => {
 
   it('ER-1: when the selection cannot start or fails, everything runs and the reason is given', async () => {
     const r = await plan({ z: 'M\0docs/a.md\0', load: async () => { throw new Error('broken'); } });
-    expect(r).toMatchObject({ mode: 'all', reasons: ['the selection failed: broken'], deploy: true });
+    expect(r).toMatchObject({ mode: 'all', reasons: ['the selection failed: broken'], deploy: true, changes: [{ status: 'M', path: 'docs/a.md' }] });
     expect(await plan({ z: 'M\0half' })).toMatchObject({ mode: 'all', deploy: true });
   });
 

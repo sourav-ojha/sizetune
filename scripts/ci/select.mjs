@@ -10,13 +10,6 @@ export const SHARED_ABOVE = 12;
 export const isDocument = (file) => DOCUMENTS.some((re) => re.test(file));
 export const onlyDocuments = (changes) => changes.length > 0 && changes.every((c) => isDocument(c.path));
 
-/** `git diff --name-status -z --no-renames`: a rename arrives as the old path deleted and the new path added. */
-export function parseChanges(z) {
-  const t = z.split('\0');
-  if (t.pop() !== '' || t.length % 2) throw new Error('the list of changed files is not readable');
-  return t.flatMap((x, i) => (i % 2 ? [] : [{ status: x, path: t[i + 1] }]));
-}
-
 export const readMaps = (root) => { const site = buildSiteMap(root); return { site, specs: buildSpecMap(root, site.routes) }; };
 
 /**

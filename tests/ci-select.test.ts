@@ -3,7 +3,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { SHARED_ABOVE, parseChanges, readMaps, selectTests } from '../scripts/ci/select.mjs';
+import { parseChanges } from '../scripts/ci/plan.mjs';
+import { SHARED_ABOVE, readMaps, selectTests } from '../scripts/ci/select.mjs';
 
 const root = process.cwd();
 const changed = (...files: string[]) => files.map((f) => ({ status: 'M', path: f }));

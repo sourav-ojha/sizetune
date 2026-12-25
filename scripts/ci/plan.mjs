@@ -12,6 +12,13 @@ const MAX_JOBS = 6;
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28 });
 const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 
+/** `git diff --name-status -z --no-renames`: a rename arrives as the old path deleted and the new path added. */
+export function parseChanges(z) {
+  const t = z.split('\0');
+  if (t.pop() !== '' || t.length % 2) throw new Error('the list of changed files is not readable');
+  return t.flatMap((x, i) => (i % 2 ? [] : [{ status: x, path: t[i + 1] }]));
+}
+
 /** Tests of a Playwright JSON report: `{ chrome: { 'e2e/x.spec.ts': 12 }, ... }`. */
 export function testsPerFile(report) {
   const out = Object.fromEntries(BROWSERS.map((b) => [b, {}]));
@@ -90,8 +97,8 @@ export async function makePlan({ full, z, why, root, load = () => import('./sele
   let documentsOnly = false;
   let picked;
   try {
-    const { parseChanges, onlyDocuments, selectTests, everything } = await load();
-    if (z !== undefined) changes = parseChanges(z);
+    if (z !== undefined) changes = parseChanges(z); // before the selection, so the summary has the files even when that fails
+    const { onlyDocuments, selectTests, everything } = await load();
     documentsOnly = onlyDocuments(changes);
     picked = full ? everything([full], z === undefined ? [] : newPagesOf(selectTests, root, changes)) : z === undefined ? everything([why]) : selectTests({ root, changes });
   } catch (e) {
