@@ -354,3 +354,33 @@ describe('ToolSession', () => {
     expect(st.inspecting).toBe(false);
   });
 });
+
+describe('ToolSession: a step before the engine (paper clean-up)', () => {
+  it('sends the prepared picture, but reports the size of the file the visitor chose', async () => {
+    const { s: sess, eng } = setup();
+    await sess.selectFile(pngFile('sheet.png'));
+    const cleaned = new Blob([new Uint8Array(99_999)], { type: 'image/png' });
+    const done = sess.run({ ...opts, crop: { x: 0, y: 0, width: 1, height: 1 } }, { filename: 'signature.jpg', prepare: async () => ({ file: cleaned, options: opts, notes: ['cleaned'] }) });
+    await tick();
+    expect(eng.calls[0].file).toBe(cleaned);
+    expect(eng.calls[0].opts.crop).toBeUndefined();
+    eng.calls[0].resolve(makeResult({ originalFits: false, window: { minBytes: null, maxBytes: 20_000 }, source: { bytes: 99_999, width: 5, height: 5, mime: 'image/png', hasAlpha: false, orientationApplied: false } }));
+    await done;
+    const r = sess.getSnapshot().result!;
+    expect(r.filename).toBe('signature.jpg');
+    expect(r.data.source.bytes).toBe(pngFile().size);
+    expect(r.data.originalFits).toBe(true);
+    expect(r.data.notes).toContain('cleaned');
+  });
+  it('cancelling while the picture is prepared never starts the engine', async () => {
+    const { s: sess, eng } = setup();
+    await sess.selectFile(pngFile());
+    let ready = () => {};
+    const done = sess.run(opts, { prepare: () => new Promise((res) => { ready = () => res({ file: new Blob(['x']), options: opts }); }) });
+    sess.cancel();
+    ready();
+    await done;
+    expect(eng.calls).toHaveLength(0);
+    expect(sess.getSnapshot().phase).toBe('ready');
+  });
+});

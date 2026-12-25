@@ -7,13 +7,43 @@ test.describe('audit remediation', () => {
   test('ST-001: no quality slider when the real output is PNG; slider stays for JPEG', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE); // PNG source
+    // A new result moves the settings below it: wait for each one, so a click cannot land where a setting used to be.
+    const result = page.getByTestId('result');
+    await expect(result).toBeVisible({ timeout: 60_000 });
     await page.getByTestId('preset-none').click();
+    await expect(page.getByTestId('preset-none')).toHaveAttribute('aria-pressed', 'true');
+    await expect(result).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId('quality')).toHaveCount(0); // Auto on a PNG source stays PNG
     await page.getByTestId('format-png').check();
+    await expect(result).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId('quality')).toHaveCount(0);
     await page.getByTestId('format-jpeg').check();
     await expect(page.getByTestId('quality')).toBeVisible();
     await expect(page.getByTestId('nolimit-note')).toContainText('12 megapixels'); // ST-006
+  });
+
+  test('the settings stay where they are while a changed setting makes a new result, so the next click still lands', async ({ page }) => {
+    await openTool(page);
+    await pick(page, NOISE);
+    await expect(page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
+    await page.getByTestId('format-jpeg').scrollIntoViewIfNeeded();
+    // every position of the JPEG option from the change until the new result is in the page
+    const moved = await page.evaluate(() => new Promise<number>((done) => {
+      const el = document.querySelector<HTMLInputElement>('[data-testid=format-jpeg]')!;
+      const start = el.getBoundingClientRect().top;
+      let max = 0, gone = false;
+      const look = () => {
+        const here = !!document.querySelector('[data-testid=result]');
+        if (gone && here) return done(max);
+        if (!here) { gone = true; max = Math.max(max, Math.abs(el.getBoundingClientRect().top - start)); }
+        requestAnimationFrame(look);
+      };
+      document.querySelector<HTMLInputElement>('[data-testid=format-png]')!.click();
+      requestAnimationFrame(look);
+    }));
+    expect(moved).toBeLessThanOrEqual(2);
+    // nothing stays reserved once the new result is there
+    expect(await page.getByTestId('result-area').evaluate((e) => (e as HTMLElement).style.minHeight)).toBe('');
   });
 
   test('ST-003: the keep-original blob is typed from its bytes, not its .html name, and still downloads with the right name', async ({ page }) => {

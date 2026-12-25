@@ -13,6 +13,10 @@ interface Props {
   zoom?: number;
   /** Zoomed + touch: a finger on the box scrolls the picture instead of moving the box (handles still resize). */
   pan?: boolean;
+  /** Description of the picture (default: the signature wording). */
+  alt?: string;
+  /** Draws an oval that covers three quarters of the box, to judge how much of a photo the face fills. */
+  faceGuide?: boolean;
 }
 
 const MIN_SIZE = 4; // source px
@@ -31,7 +35,7 @@ const HANDLES: Array<[Handle, string]> = [
 interface Drag { kind: 'move' | Handle; px: number; py: number; start: Rect; w: number; h: number }
 
 /** Crop box over the picture. Geometry lives in CSS variables set from JS; all maths is in ./crop (source pixels). */
-export default function CropEditor({ src, natural, rect, lockAspect, imgRef, onChange, zoom = 1, pan = false }: Props) {
+export default function CropEditor({ src, natural, rect, lockAspect, imgRef, onChange, zoom = 1, pan = false, alt = 'Your signature image, with the crop box on top', faceGuide = false }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const zoomed = zoom > 1;
@@ -89,7 +93,7 @@ export default function CropEditor({ src, natural, rect, lockAspect, imgRef, onC
       <img
         ref={imgRef}
         src={src}
-        alt="Your signature image, with the crop box on top"
+        alt={alt}
         data-testid="crop-image"
         draggable={false}
         className={zoomed ? 'block h-auto w-full select-none' : 'block max-h-[60vh] max-w-full select-none'}
@@ -112,6 +116,8 @@ export default function CropEditor({ src, natural, rect, lockAspect, imgRef, onC
           onPointerCancel={end}
           className={`absolute left-[var(--cx)] top-[var(--cy)] h-[var(--ch)] w-[var(--cw)] cursor-move ${pan && zoomed ? 'touch-pan-x touch-pan-y' : 'touch-none'} border-2 border-white outline outline-1 outline-teal-900 focus-visible:outline-[3px] focus-visible:outline-teal-900`}
         >
+          {/* An oval inscribed in a box covers 78.5% of it; 1.1% off each edge leaves 75%. */}
+          {faceGuide && <div aria-hidden="true" data-testid="face-guide" className="pointer-events-none absolute inset-[1.1%] rounded-[50%] border-2 border-dashed border-white outline-1 outline-dashed outline-teal-900" />}
           {HANDLES.map(([h, pos]) => (
             <div
               key={h}

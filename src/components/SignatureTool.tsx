@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import type { OutputFormat } from '../lib/engine/types';
+import type { OutputFormat, ProcessOptions } from '../lib/engine/types';
 import { AdvancedBlock, DimensionFields, MinimumField, StrategyField } from './tool/Advanced';
+import CleanPreview from './tool/CleanPreview';
 import CropEditor from './tool/CropEditor';
 import Dropzone from './tool/Dropzone';
 import FormatPicker from './tool/FormatPicker';
 import ProgressBar from './tool/Progress';
 import ResultPanel from './tool/ResultPanel';
+import type { NextTool } from './tool/NextSteps';
 import SizePicker from './tool/SizePicker';
 import { aspectOf, coversMostOf, fitAspectKeeping, fullRect, isFullRect, padRect, setRectField, type Rect, type RectField } from './tool/crop';
 import { getLimits } from './tool/engine';
 import { formatCap, formatDims, formatSize } from './tool/format';
 import { ensureVisible, useForm, useScrollAnchor, useWebpSupport } from './tool/hooks';
 import { buildOptions, parseNumber, type FormState } from './tool/options';
+import { canvasBlob, cropFile, whitenCanvas } from './tool/sheet';
 import { findInkBounds, scaleRect } from './tool/trim';
 import { statusText, useIntake } from './tool/useIntake';
 import { useToolSession } from './tool/useSession';
@@ -25,6 +28,10 @@ export interface SignatureToolProps {
   defaultHeightPx?: number;
   /** A picture to load as if the visitor had chosen it (used by the signature maker on the same page). */
   initialFile?: File | null;
+  /** Offer the "Make paper white" switch (pages that start from a photo of paper; a drawn signature has no paper). */
+  paperSwitch?: boolean;
+  /** Related tools offered after a result. */
+  next?: NextTool[];
 }
 
 const ADVANCED_FIELDS = ['minKb'] as const;
@@ -34,7 +41,7 @@ const SIGNATURE_HINTS = {
   below_min: 'A small, simple signature holds very little data, and SizeTune will not pad a file with filler to reach a minimum. Crop less tightly, scan at a larger size, choose a larger output width and height, or lower the minimum.',
 } as const;
 
-export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defaultHeightPx, initialFile = null }: SignatureToolProps) {
+export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defaultHeightPx, initialFile = null, paperSwitch = false, next }: SignatureToolProps) {
   const { session, state } = useToolSession();
   const [form, setForm] = useForm({
     maxKb: String(defaultMaxKb),
@@ -50,6 +57,7 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
   const [pan, setPan] = useState(true);
   const [draft, setDraft] = useState<Partial<Record<RectField, string>>>({});
   const [trimMsg, setTrimMsg] = useState('');
+  const [clean, setClean] = useState(false);
   const webp = useWebpSupport();
   const anchor = useScrollAnchor();
   const { inputRef, onPick } = useIntake(session);
@@ -59,7 +67,7 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
   const cap = getLimits().maxFileBytes;
 
   // New picture (natural is reset to null on every selection): the crop starts as the whole picture.
-  useEffect(() => { setCrop(state.natural ? fullRect(state.natural) : null); setDraft({}); setTrimMsg(''); setZoom(1); setPan(true); }, [state.natural]);
+  useEffect(() => { setCrop(state.natural ? fullRect(state.natural) : null); setDraft({}); setTrimMsg(''); setZoom(1); setPan(true); setClean(false); }, [state.natural]);
 
   const hasAlpha = state.result?.data.source.hasAlpha ?? state.alpha;
   const format: OutputFormat = userFormat ?? (hasAlpha === true ? 'png' : 'jpeg'); // JPEG unless the picture has transparency
@@ -103,7 +111,21 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
 
   const run = (overrideFormat?: OutputFormat) => {
     const b = buildOptions(overrideFormat ? { ...effective, format: overrideFormat } : effective, { crop: sendCrop });
-    if (b.ok) { anchor.hold(); void session.run(b.options); }
+    if (!b.ok) return;
+    anchor.hold();
+    void session.run(b.options, clean ? { prepare: () => cleaned(b.options) } : undefined);
+  };
+  /** The cropped sheet with white paper, ready for the engine. If the device cannot do it, the original goes through and the page says so. */
+  const cleaned = async (options: ProcessOptions) => {
+    const file = state.file!;
+    try {
+      const { crop: _done, ...rest } = options; // the crop is applied here
+      const sheet = await canvasBlob(whitenCanvas(await cropFile(file, state.natural!, crop)));
+      if (cap && sheet.size > cap) throw new Error('cleaned picture is too large for the engine');
+      return { file: sheet, options: rest, notes: ['The paper was made white. Compare the strokes with your original before you use the file.'] };
+    } catch {
+      return { file, options, notes: ['The paper could not be cleaned on this device, so this file was made from your original picture.'] };
+    }
   };
   const reset = () => {
     anchor.hold();
@@ -188,6 +210,11 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
       <h2 className="sr-only">Resize your signature</h2>
       <div role="status" aria-live="polite" data-testid="status" className="sr-only">{statusText(state)}</div>
 
+      <Dropzone inputRef={inputRef} hasFile={!!state.file} capText={cap ? `Up to ${formatCap(cap)}.` : null} onPick={onPick} />
+      {state.notice && <p className="text-sm text-slate-800" data-testid="notice">{state.notice}</p>}
+      {state.error && !state.file && (
+        <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{state.error.message}</div>
+      )}
       <div data-testid="signature-guidance" className="rounded-lg border border-slate-300 bg-slate-50 p-3 text-sm text-slate-900">
         <p className="font-semibold">For a clean signature</p>
         <ul className="ml-5 mt-1 list-disc space-y-0.5">
@@ -197,12 +224,6 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
           <li>Leave the output size blank unless your form states a pixel size.</li>
         </ul>
       </div>
-
-      <Dropzone inputRef={inputRef} hasFile={!!state.file} capText={cap ? `Up to ${formatCap(cap)}.` : null} onPick={onPick} />
-      {state.notice && <p className="text-sm text-slate-800" data-testid="notice">{state.notice}</p>}
-      {state.error && !state.file && (
-        <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{state.error.message}</div>
-      )}
 
       {state.file && (
         <fieldset className="min-w-0 space-y-3" data-testid="crop-section">
@@ -283,6 +304,17 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
             <button type="button" data-testid="crop-reset" className={btnSecondary} onClick={() => { if (state.natural) { changeCrop(fullRect(state.natural)); setDraft({}); setTrimMsg(''); } }} disabled={!crop}>Use the whole picture</button>
           </div>
           <p role="status" className={hintCls} data-testid="trim-status">{trimMsg}</p>
+          {paperSwitch && (
+            <CleanPreview
+              on={clean}
+              onChange={(on) => { setClean(on); anchor.hold(); session.clearResult(); session.dismissError(); }}
+              imgRef={cropImg}
+              natural={state.natural}
+              crop={crop}
+              transparent={hasAlpha === true}
+              disabled={!state.previewUrl}
+            />
+          )}
           {crop && <p className="text-sm text-slate-800" data-testid="crop-summary">Crop: {formatDims(crop.width, crop.height)} (shape {aspectOf(crop).toFixed(2)} : 1)</p>}
         </fieldset>
       )}
@@ -333,6 +365,7 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
           onTryJpeg={() => { setUserFormat('jpeg'); session.clearResult(); }}
           original={state.originalUrl ? { url: state.originalUrl, name: state.file?.name ?? 'original' } : null}
           gps={state.gps}
+          next={next}
           preview={(
             <div data-testid="signature-preview" className="rounded-lg border border-slate-300 bg-white p-3">
               <p className="mb-2 text-sm text-slate-800">Preview on white paper, at its real pixel size (reduced only if it does not fit the screen).</p>

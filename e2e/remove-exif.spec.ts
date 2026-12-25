@@ -88,6 +88,9 @@ test('AC-11: a truncated file and an unsupported one give an error and no output
   await expect(page.getByTestId('exif-error')).toContainText('incomplete or damaged');
   await expect(page.getByTestId('make')).toHaveCount(0);
   await page.getByTestId('file').setInputFiles({ name: 'x.heic', mimeType: 'image/heic', buffer: fixture('heic-header.heic') });
+  await expect(page.getByTestId('exif-error')).toContainText('Most Compatible'); // the converter page cannot open HEIC either, so no link to it
+  await expect(page.getByTestId('exif-error').getByRole('link')).toHaveCount(0);
+  await page.getByTestId('file').setInputFiles({ name: 'x.gif', mimeType: 'image/gif', buffer: Buffer.from('GIF89a and some more bytes') });
   await expect(page.getByTestId('exif-error')).toContainText('This tool handles JPEG, PNG and WebP.');
   await expect(page.getByTestId('exif-error').getByRole('link')).toHaveAttribute('href', '/avif-jfif-to-jpg/');
   await expect(page.getByTestId('exif-download')).toHaveCount(0);

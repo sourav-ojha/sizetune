@@ -27,3 +27,15 @@ Per-stage attribution (Phase 4). After the table, `runs-factory` joins each reco
 
 - Resumed or forked sessions start with a copy of the parent transcript. `si` drops entries an earlier session in the same project already holds (same timestamp and content), so shared turns count once. The skill active at the fork point is carried over so the child's own work stays attributed to it.
 - `si report --top N` shows only the N costliest skills (by total minutes), and the cost table is always sorted that way, so truncating long output cuts the cheap tail, not the expensive skills.
+
+## `si retro`
+
+Read-only, counts only. Use it on a finished run to see where the loop needed a person, not to rank agents.
+
+- **Active share** is the time between events with gaps under 30 minutes, over wall time; a gap that ends in a person's message is theirs, not the agent's. Wall time includes idle days inside one session, and sessions are summed (not de-overlapped), so compare runs of one project, not projects. It is low when a person is the clock. It says nothing about quality.
+- **Advance-only messages** are short messages like "go" or "merge it". Heuristic: only a short message that starts with a loop verb counts; a question, a negation ("don't merge yet") or a longer message is other. A high share with a low merge count means the loop is not running itself.
+- **Loop steps never used** (`init next built pr ci merge`) shows a bypassed helper. A call through an unusual wrapper is missed, so the counts are lower bounds.
+- **By hand or around a safeguard**: `gh pr create`, `gh pr merge`, `core.hooksPath` and `--no-verify` in command position (quoted text is ignored). A count above 0 is a policy question, not an accusation: decide whether it should be a stated setting.
+- **Repeated errors** are tool errors with the same first line (after a bare `Exit code N` line) once numbers, paths and ids are folded away, shown as a short hash with a count of 2 or more.
+- **Tokens per merged PR** counts in + out + cache-write (subagents included) over `gh pr merge` calls (not `--auto`) plus helper `merge` calls whose command did not fail; `n/a` when none merged. It is cost, not value.
+- **Baseline note.** The audit's first reading of the OffenFlow run (9% active) counted every gap under 30 minutes as agent time. `si retro` does not count a gap that ends in a person's message, so the same run reads about 6%; compare later runs with `si retro`, not with the 9%.

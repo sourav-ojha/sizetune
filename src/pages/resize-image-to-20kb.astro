@@ -1,19 +1,21 @@
 ---
+import { nextTools } from '../data/tools';
 import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import ImageTool from '../components/ImageTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
+import KbExample from '../components/KbExample.astro';
 import { webApplicationLd } from './_seo';
-const title = 'Resize Image to 20 KB Online | SizeTune';
+const title = 'Resize Image to 20 KB: Reduce Photo Size | SizeTune';
 const description =
-  'Get a photo under 20 KB in your browser with the least quality loss. Learn how KB is counted, what to do if the image is too complex, and how to check the file.';
+  'Resize an image or photo to 20 KB or less in your browser, free and without an upload. See how KB is counted and how to keep a face clear at this size.';
 const jsonLd = webApplicationLd('SizeTune: resize image to 20 KB', '/resize-image-to-20kb/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/resize-image-to-20kb/" jsonLd={jsonLd}>
-  <Hero title="Resize an image to 20 KB" lead="The tool below starts with a 20 KB maximum already selected. Add your picture, check the result and download it. You can change the limit, or add a minimum, if your form says something different." />
+  <Hero title="Resize an image or photo to 20 KB" lead="The tool starts with a 20 KB maximum already selected. Add your picture, check the result and download it. You can change the limit, or add a minimum, if your form says something different." />
 
-  <ImageTool client:load defaultMaxKb={20} />
+  <ImageTool client:load next={nextTools('/resize-image-to-20kb/')} defaultMaxKb={20} />
   <noscript>
     <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
       This tool shrinks images inside your browser, so it will not run while JavaScript is turned off. Enable JavaScript
@@ -21,6 +23,15 @@ const jsonLd = webApplicationLd('SizeTune: resize image to 20 KB', '/resize-imag
       editor.
     </p>
   </noscript>
+
+  <Prose>
+    <p lang="hi-Latn">
+      Photo ka size 20 KB se kam karna hai? Upar photo chuniye, tool use apne aap chhota kar dega. Phir result dekhiye aur
+      file download kar lijiye.
+    </p>
+  </Prose>
+
+  <KbExample kb={20} path="/resize-image-to-20kb/" />
 
   <Prose>
     <h2>When a form asks for 20 KB or less</h2>
@@ -127,6 +138,11 @@ const jsonLd = webApplicationLd('SizeTune: resize image to 20 KB', '/resize-imag
     <p>
       The tool leaves a margin so the file passes under both ways of counting a kilobyte. It also stops at the highest
       quality that fits, and the sizes between two quality steps are not always evenly spaced.
+    </p>
+    <h3 lang="hi-Latn">Photo 20 KB mein karne par chehra dhundhla ho jaye to kya karein?</h3>
+    <p lang="hi-Latn">
+      Pehle phone ke photo editor mein chehre aur kandhon tak crop kar lijiye, phir yahan dobara try kijiye. Saada background ho to photo aur saaf
+      aati hai. Limit apne form mein zaroor dekh lijiye, kyunki har form alag hota hai.
     </p>
     <h3>Can I avoid a blurry result?</h3>
     <p>

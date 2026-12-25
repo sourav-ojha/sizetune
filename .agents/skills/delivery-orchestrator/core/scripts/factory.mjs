@@ -1728,6 +1728,7 @@ export async function cmdRun(ctx) {
   sweep(ctx);
   let q = fs.existsSync(ctx.queueFile) ? readQueue(ctx) : null;
   if (q && (q.repo !== ctx.id.repo || q.base !== ctx.base)) refuse('the stored queue is for another repository or base', `DELIVER_QUEUE=${ctx.queueFile} node deliver.mjs reset --yes`);
+  if (q && q.features.some((f) => (f.parts_total || 1) > 1)) refuse('a feature in this queue ships in several PRs (a build plan\'s prs), and the factory driver runs one PR per feature', 'run it with the interactive loop (deliver next / built / pr / ci / merge), or remove prs from the plan');
   const resuming = q && q.features.some((f) => !['merged', 'skipped'].includes(f.state));
   // Before anything is written (no checkout, no deliver init): a raise needs a run in progress.
   if (opt['raise-budget'] !== undefined && !resuming) refuse('--raise-budget needs a run in progress: no feature is held for a budget');

@@ -4,11 +4,20 @@ import { NOISE, bombPng, unreadablePng, tab, file, flatPng, isJpeg, openTool, pi
 
 /** Presses Tab until the element with this data-testid has focus (fails if it takes more than `max` presses = unreachable by keyboard). */
 async function tabTo(page: Page, testId: string, max = 120, back = false) {
+  const path: string[] = [];
   for (let i = 0; i < max; i++) {
-    if (await page.evaluate((id) => document.activeElement?.getAttribute('data-testid') === id, testId)) return i;
+    const at = await page.evaluate(() => {
+      const w = window as unknown as { lastFocus: Element | null };
+      w.lastFocus = document.activeElement;
+      return document.activeElement?.getAttribute('data-testid') ?? document.activeElement?.tagName ?? 'none';
+    });
+    if (at === testId) return i;
+    path.push(at);
     await tab(page, back);
+    // let this press land before the next one, or a stop can be passed without being seen
+    await page.waitForFunction(() => document.activeElement !== (window as unknown as { lastFocus: Element | null }).lastFocus, undefined, { timeout: 500 }).catch(() => undefined);
   }
-  throw new Error(`"${testId}" not reachable by Tab within ${max} presses`);
+  throw new Error(`"${testId}" not reachable by Tab within ${max} presses. Path: ${path.join(' > ')}`);
 }
 
 const focusVisible = (page: Page) => page.evaluate(() => {

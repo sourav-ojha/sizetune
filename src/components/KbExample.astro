@@ -1,0 +1,40 @@
+---
+// "What does N KB look like?" for one KB page: two real files made by the tool at that limit, and links to every other limit.
+import ExampleFigure from './ExampleFigure.astro';
+import KbLinks from './KbLinks.astro';
+import { NOTES, SUBJECTS, at, shownMb, textPx } from '../data/examples';
+import { formatInt } from './tool/format';
+interface Props { kb: number; path: string }
+const { kb, path } = Astro.props;
+const label = kb >= 1000 ? `${kb / 1000} MB` : `${kb} KB`;
+const note = NOTES[kb];
+const portrait = at('portrait', kb), sheet = at('page', kb);
+const src = SUBJECTS;
+if (!note && (portrait.width !== src.portrait.source.width || sheet.width !== src.page.source.width)) throw new Error(`${label}: a test picture lost pixels, so this page needs published example files and a note in NOTES`);
+---
+<section aria-label={`What ${label} looks like`} class="mx-auto mt-10 max-w-3xl" data-testid="kb-example">
+  <h2 class="text-2xl font-bold text-slate-950">{note ? `What ${label} looks like` : `What we got at ${label}`}</h2>
+  {note ? (
+    <>
+      <p class="mt-2 leading-relaxed text-slate-700">
+        Two real files made by this tool with the limit set to {label} and nothing else changed. Select one to open it at full size.
+      </p>
+      <div class="mt-4 grid grid-cols-2 gap-3 sm:gap-4">
+        <ExampleFigure file={portrait.file!} m={portrait} title="Test portrait" note={note.portrait}
+          alt={`Computer-made head and shoulders on a plain backdrop, compressed to ${label}`} />
+        <ExampleFigure file={sheet.file!} m={sheet} title="Scan of an A4 page" note={note.page}
+          alt={`Sample page with a heading, a table and three paragraphs of shrinking print, compressed to ${label}`} />
+      </div>
+      <p class="mt-3 text-sm leading-relaxed text-slate-600">
+        The photo began as {shownMb(src.portrait.source.bytes)} MB and the scan as {shownMb(src.page.source.bytes)} MB. Normal printed text (12 point) on the scan is now about {textPx(sheet)} pixels tall. The portrait is computer-made and the document is invented. A photo with a busy background keeps fewer pixels.
+      </p>
+    </>
+  ) : (
+    <p class="mt-2 leading-relaxed text-slate-700">
+      We ran two made-up test pictures through this tool. A {src.portrait.source.width} × {src.portrait.source.height} pixel portrait came out at {formatInt(portrait.bytes)} bytes and a
+      {' '}{src.page.source.width} × {src.page.source.height} pixel scan at {formatInt(sheet.bytes)} bytes, both under the {formatInt(kb * 1000)} bytes this limit allows. Both kept every pixel, at JPEG quality {portrait.quality} and {sheet.quality} out of 100, so only the compression changed. A larger or busier picture may still lose some pixels at {label}.
+    </p>
+  )}
+  <div class="mt-5"><KbLinks path={path} /></div>
+  <p class="mt-3 text-sm text-slate-700">All limits side by side, and why quality 60 is often enough: <a href="/guides/reduce-image-size-in-kb/" class="font-medium text-teal-800 underline decoration-teal-300 underline-offset-4 hover:decoration-teal-700">reduce image size without losing quality</a>.</p>
+</section>

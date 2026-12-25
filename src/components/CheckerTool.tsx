@@ -5,6 +5,7 @@ import { formatCap, formatDims, formatSize } from './tool/format';
 import type { SniffKind } from './tool/sniff';
 import { btnSecondary, hintCls, inputCls, labelCls, panelCls } from './tool/ui';
 import { readDpi, type Dpi } from './check/dpi';
+import { formatMegapixels, formatRatio, printLine } from './check/measure';
 import { evaluate, parseRules, resizerHref, type RuleField, type RuleInput, type Status } from './check/rules';
 import { nameMismatch, realType } from './check/type';
 
@@ -91,6 +92,13 @@ export default function CheckerTool() {
               <dt className="font-semibold text-slate-900">Real type</dt><dd data-testid="real-type">{info.label}</dd>
               <dt className="font-semibold text-slate-900">Size</dt><dd data-testid="file-size">{formatSize(info.bytes)}</dd>
               <dt className="font-semibold text-slate-900">Pixels</dt><dd data-testid="file-dims">{info.dims}</dd>
+              {info.width !== null && info.height !== null && (
+                <>
+                  <dt className="font-semibold text-slate-900">Megapixels</dt><dd data-testid="file-megapixels">{formatMegapixels(info.width, info.height)}</dd>
+                  <dt className="font-semibold text-slate-900">Aspect ratio</dt><dd data-testid="file-ratio">{formatRatio(info.width, info.height)}</dd>
+                  <dt className="font-semibold text-slate-900">Print size</dt><dd data-testid="file-print">{printLine(info.width, info.height, info.dpi)}</dd>
+                </>
+              )}
               <dt className="font-semibold text-slate-900">Resolution</dt>
               <dd data-testid="file-dpi">
                 {info.dpi ? `${info.dpi.x} × ${info.dpi.y} dpi (from the file header)` : info.kind ? 'Not found in the JPEG (JFIF or EXIF) or PNG fields this page reads. WebP resolution is not read.' : 'Not available for this file type.'}

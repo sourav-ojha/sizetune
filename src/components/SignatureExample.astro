@@ -1,0 +1,30 @@
+---
+// Before and after for the signature pages: a shaded phone photo and the file the signature tool made from it (scripts/gen-signature-example.mjs).
+import ExampleFigure from './ExampleFigure.astro';
+import { SIGNATURE, shownKb } from '../data/examples';
+interface Props { kb: 10 | 20 }
+const { kb } = Astro.props;
+const photo = SIGNATURE.photo, out = SIGNATURE[kb];
+---
+<section aria-label={`Example of a ${kb} KB signature`} class="mx-auto mt-10 max-w-3xl" data-testid="signature-example">
+  <h2 class="text-2xl font-bold text-slate-950">{kb === 20 ? 'From a shaded photo to a clean 20 KB signature' : 'The same signature at 10 KB'}</h2>
+  <p class="mt-2 leading-relaxed text-slate-700">
+    {kb === 20
+      ? 'This is one run of the tool above: Auto-trim to find the ink, “Make paper white” switched on, limit left at 20 KB. The signature is an invented scribble.'
+      : `Ten kilobytes was enough for ${out.width} × ${out.height} pixels here, because a close crop on white paper leaves little to store. Auto-trim and “Make paper white” were on.`}
+  </p>
+  <div class="mt-4 grid gap-4 sm:grid-cols-2">
+    <figure class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white" data-testid="example">
+      <div class="flex flex-1 items-center justify-center bg-slate-100 p-3">
+        <img src="/examples/signature-photo.jpg" width="640" height="480" loading="lazy" decoding="async" alt="Signature in blue ink on paper that is light on the left and grey with shadow on the right" class="h-auto w-full" />
+      </div>
+      <figcaption class="p-4 text-[0.9375rem] leading-relaxed text-slate-700">
+        <strong class="block text-slate-950">Before: photo of the paper</strong>
+        <span class="block font-medium text-teal-900">{shownKb(photo.bytes)} KB, {photo.width} × {photo.height} pixels</span>
+        <span class="mt-1 block">Most of the picture is empty, shaded paper. (Shown here as a smaller copy.)</span>
+      </figcaption>
+    </figure>
+    <ExampleFigure file={`/examples/signature-${kb}kb.jpg`} m={out} title={`After: ready for a ${kb} KB limit`} note="Cropped to the ink, with the shadow gone and the strokes kept."
+      alt="The same signature filling the frame on a plain white background" />
+  </div>
+</section>

@@ -26,3 +26,29 @@ for (const p of SIZE_PAGES) {
     await expect(page.getByRole('heading', { level: 2, name: /questions/i })).toBeVisible();
   });
 }
+
+test('example pictures hold their space before they load, so the page does not jump', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.route('**/examples/*', (r) => r.abort());
+  for (const url of ['/', '/resize-image-to-20kb/', '/resize-signature/', '/guides/reduce-image-size-in-kb/']) {
+    await page.goto(url);
+    const heights = await page.getByTestId('example').locator('img').evaluateAll((imgs) => imgs.map((i) => i.getBoundingClientRect().height));
+    expect(heights.length, url).toBeGreaterThan(0);
+    for (const h of heights) expect(h, url).toBeGreaterThan(50);
+  }
+});
+
+test('on a phone the lead waits for the tool above it, so a slow connection does not push it down the page', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  const lead = page.locator('.hero-more').last();
+  await page.goto('/resize-image-to-20kb/');
+  await expect(lead).toBeVisible();
+  // the same page as it stands when only part of the tool has arrived
+  const html = await (await page.request.get('/resize-image-to-20kb/')).text();
+  const cut = html.slice(0, html.indexOf('data-testid="preset-20"'));
+  expect(cut).toContain('hero-more');
+  await page.route('**/resize-image-to-20kb/', (r) => r.fulfill({ contentType: 'text/html', body: cut }));
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(lead).toBeHidden();
+});

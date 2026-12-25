@@ -32,3 +32,7 @@ State is in `.delivery/queue.json`. In a new session say "continue the delivery 
 ## Tips
 - Add `.delivery/` and `.implementation/` to `.gitignore` if you like; `init` already adds them to `.git/info/exclude`.
 - A long queue is many sessions' worth of context; the agent can stop after any feature and be resumed.
+
+## Preflight
+
+Run `deliver preflight --permissions-file .claude/settings.json,.claude/settings.local.json` before a run: it lists `permissions.deny` rules that match git, gh or `deliver` commands, which would stop the run to ask. The core helper never names these files itself; this adapter does.

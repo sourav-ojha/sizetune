@@ -10,7 +10,7 @@ import { ICON_MODES, filesFor } from '../data/iconSets';
         {filesFor(m.id).map((f) => (
           <li>
             <strong>{f.file}</strong>{f.size ? `, ${f.size} × ${f.size} px` : ''}. {f.note}
-            {' '}<a href={`/guides/icon-sizes-and-sources/#${f.source.id}`}>{f.source.type === 'official' ? `Source: ${f.source.name}` : `Common practice (${f.source.name} gives no size)`}</a>.
+            {' '}<a href={`/guides/icon-sizes-and-sources/#${f.source.id}`}>{f.source.type === 'official' ? `Source: ${f.source.name}` : `Common practice, related page: ${f.source.name}`}</a>.
           </li>
         ))}
       </ul>

@@ -1,0 +1,14 @@
+---
+// Every KB limit that has its own page, as one row of links. Shown on each of those pages and in the guides.
+import { LIMIT_PAGES } from '../data/examples';
+interface Props { path?: string; label?: string }
+const { path, label = 'Other limits:' } = Astro.props;
+---
+<nav aria-label="Pages for other KB limits" class="flex flex-wrap items-center gap-1.5 text-sm" data-testid="kb-links">
+  <span class="mr-1 text-slate-600">{label}</span>
+  {LIMIT_PAGES.map((p) => (
+    p.href === path
+      ? <span aria-current="page" class="inline-flex min-h-11 items-center rounded-lg bg-teal-50 px-2.5 font-semibold text-teal-900">{p.label}</span>
+      : <a href={p.href} class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-2.5 !font-medium !text-slate-800 !no-underline hover:border-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">{p.label}</a>
+  ))}
+</nav>

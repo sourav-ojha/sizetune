@@ -74,7 +74,7 @@ export function parseAnswer(e, text, current) {
     case 'local_checks': {
       if (t === 'clear') return set([]);
       if (t.startsWith('[')) { try { const v = JSON.parse(t); return Array.isArray(v) ? set(v) : bad('expected a JSON array'); } catch (x) { return bad(`not a JSON array: ${x.message}`); } }
-      return bad('Enter keeps, "clear" empties, or give a JSON array of { name, command, timeout_s } on one line');
+      return bad('Enter keeps, "clear" empties, or give a JSON array of { name, command, timeout_s, advisory } on one line');
     }
     case 'url': {
       if (num !== null) return num >= 1 && num <= 65535 ? set(`http://127.0.0.1:${num}`) : bad('port must be 1-65535');

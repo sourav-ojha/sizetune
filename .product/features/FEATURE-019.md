@@ -2,7 +2,7 @@
 type: feature-spec
 id: FEATURE-019
 opportunity: OPP-031
-status: draft
+status: superseded
 product_revision: 3
 created: 2026-11-17
 ---

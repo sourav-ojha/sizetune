@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-043
 opportunity: OPP-075
-status: ready
+status: implemented
+delivery: complete
 product_revision: 3
 created: 2026-11-29
 ---
@@ -45,9 +46,21 @@ Objective: more organic entry from India for pages that already exist, with no n
 | FR-4 | The edited pages shall pass the existing near-duplicate gates and the `STRICT=1` HTML verifier. | [Approved] |
 | FR-5 | The edited copy shall not contradict the approved FEATURE-001 text (limit-specific preset pages with their own guidance and FAQ, distinct from each other). | [Approved] |
 | FR-6 | The copy shall not stuff keywords: each page's Hinglish phrases appear in natural sentences, and no phrase is repeated to inflate density. | [Approved] |
-| FR-7 | The pages edited in this wave: the three KB-size pages (20, 50, 100 KB) and the two signature pages (20 KB, 10 KB). The home page and other tools are not edited in this wave. | [Suggestion] |
+| FR-7 | The pages edited in this wave are Group A and Group B. Group A: the three KB-size pages (20, 50, 100 KB) and the two signature pages (20 KB, 10 KB). Group B (added 2026-12-24 on the owner's decision): `/instagram-image-resizer/`, `/linkedin-image-resizer/` and `/check-image-size/`. The home page and other tools are not edited in this wave. | [Approved] |
 | FR-8 | Titles within 60 characters and descriptions within 70 to 160 characters (the verifier limits), each unique across the site. | [Approved] |
+| FR-10 | Group B titles, descriptions and H1s shall use the wording in the Group B query table below, in natural phrasing, and promise only what the page already does. | [Approved] |
+| FR-11 | Hinglish phrasing (FR-2) applies to Group A only; Group B is edited in English, because the searches recorded for those pages are in English. | [Suggestion] |
 | FR-9 | Tool names and links in `src/data/tools.ts`, breadcrumbs and JSON-LD names stay consistent with each edited title. | [Suggestion] |
+
+**Group B queries** (Search Console, 90 days to 2026-12-17). [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-24]
+
+| Page | Queries (impressions) | Words missing from the title and H1 |
+|---|---|---|
+| `/instagram-image-resizer/` | resize photo for instagram (29), resize image for instagram (26), resize photos for instagram (18), image resizer for instagram (10) | "photo" |
+| `/linkedin-image-resizer/` | resize photo for linkedin (36) | "photo" |
+| `/check-image-size/` | photo pixel checker (14), check photo resolution (5) | "photo", "resolution" |
+
+"Without cropping" may be used on the Instagram page, whose tool already keeps the whole picture. [E: fact; high; repo:src/pages/instagram-image-resizer.astro; 2026-12-24] No Search Console query with that wording was recorded, so it comes second to "photo".
 
 ## 7. Non-functional requirements
 
@@ -73,13 +86,14 @@ A visitor searches "photo size kam kare to 100kb", sees a title that leads with 
 | ID | Covers | Criterion |
 |---|---|---|
 | AC-1 | FR-1, FR-8 | **Given** each edited page **When** its built HTML is read **Then** the title, description and H1 differ from the previous text and from every other page, the title is at most 60 characters and the description is 70 to 160 characters. |
-| AC-2 | FR-2 | **Given** each edited page **When** its main text is read **Then** it contains at least one romanised Hinglish sentence in the intro and at least one Hinglish FAQ question, in Latin script. |
+| AC-2 | FR-2, FR-11 | **Given** each Group A page **When** its main text is read **Then** it contains at least one romanised Hinglish sentence in the intro and at least one Hinglish FAQ question, in Latin script. |
 | AC-3 | FR-3 | **Given** the built site **When** the sitemap and `dist/` routes are compared with the state before the change **Then** the list of URLs is identical and no Devanagari-only page exists. |
 | AC-4 | FR-4, FR-6 | **Given** the build **When** `pnpm run verify:html` and `pnpm run verify:html:strict` run **Then** both pass, with no near-duplicate failure (similarity at most 0.35). |
 | AC-5 | FR-5 | **Given** the edited size pages **When** reviewed against FEATURE-001 **Then** each still has its own preset, its own FAQ, 300 or more unique words, and no statement that conflicts with FEATURE-001's text. |
 | AC-6 | FR-6 | **Given** an edited page **When** any single Hinglish or query phrase is counted in its main text **Then** it appears at most twice, and the reviewer finds no list of repeated variants. |
 | AC-7 | FR-9 | **Given** the edited pages **When** the tools list, breadcrumbs and JSON-LD names are read **Then** none contradicts the new titles, and the tests `tools-data` and `seo-breadcrumbs` pass. |
 | AC-8 | NFR-1, NFR-2, NFR-3 | **Given** the build **When** `pnpm run verify:privacy`, the size checks and the existing axe e2e specs run **Then** all pass unchanged. |
+| AC-10 | FR-10 | **Given** each Group B page **When** its built HTML is read **Then** the title and H1 both contain "photo", the Instagram and LinkedIn titles still name the platform, the title or H1 of `/check-image-size/` also contains "resolution", and nothing names a size or feature the page does not offer. |
 | AC-9 | FR-7 | **Given** the diff **When** it is reviewed **Then** only the pages named in the owner's list for this wave are touched, with no source change outside copy and its tests. |
 
 ## 11. Edge cases
@@ -88,6 +102,8 @@ A visitor searches "photo size kam kare to 100kb", sees a title that leads with 
 - Two pages' new Hinglish text becomes similar → rewrite one; the near-duplicate gate must pass without relaxing it.
 - A Hinglish sentence sounds like a form's official limit → state only what the tool does, and keep "check your own form for the exact maximum".
 - Hinglish spelling varies (kam/kum, kare/karen) → pick one natural spelling per sentence; do not list spelling variants.
+- A LinkedIn title suggests a profile photo size → check `src/data/socialPresets.ts` first; do not promise a preset the tool lacks.
+- "Photo" replaces "image" everywhere on a Group B page → keep both words in natural use, since both are searched.
 - JavaScript off → existing noscript notice stays accurate.
 
 ## 12. Error and failure scenarios
@@ -120,6 +136,7 @@ No new data or trust boundary: static copy on existing pages; no uploads, no scr
 | Metric | Baseline | Target | Measurement |
 |---|---|---|---|
 | Impressions and clicks per edited page | unknown (record the 28 days before release first) | none set until a baseline exists | Search Console performance, compare before and after, by page |
+| Average position of the Group B queries | photo pixel checker 13.3, check photo resolution 20.4; per-query positions for the Instagram and LinkedIn queries not recorded | none set; core updates make short-term trends unreliable | Search Console, 28 days before against 28 days after |
 | Queries shown containing Hinglish wording | unknown | none set | Search Console queries report |
 | Near-duplicate and strict gates | pass | pass | `verify:html`, `verify:html:strict` |
 
@@ -134,14 +151,21 @@ No new data or trust boundary: static copy on existing pages; no uploads, no scr
 
 ## 18. Unresolved decisions
 
-- Exact page list for this wave: the suggested set is the five preset pages; the home page title is left to the owner (not blocking; implement the five, flag the home page).
+- Resolved 2026-12-24: the owner extended the page list to eight pages (Group A and Group B in FR-7). The home page title is still left to the owner (not blocking; flag it).
+- Whether Group B should also carry Hinglish (FR-11 suggests not; not blocking).
 - Final Hinglish wording and tone: the implementer drafts; the owner or a Hinglish speaker reviews before release (not blocking for implementation; blocking for publish).
 - Whether to record a Search Console baseline before release (recommended; not blocking).
 
 ## 19. Implementation handoff
 
 - **Product baseline:** PRODUCT.md revision 3
-- **Read first:** `.product/features/FEATURE-001.md`, `src/pages/resize-image-to-{20,50,100}kb.astro`, `src/pages/resize-signature.astro`, `src/pages/resize-signature-to-10kb.astro`, `src/data/tools.ts`, `scripts/verify-html.mjs`, `tests/tools-data.test.ts`, `tests/seo-breadcrumbs.test.ts`
+- **Read first:** `.product/features/FEATURE-001.md`, `src/pages/resize-image-to-{20,50,100}kb.astro`, `src/pages/resize-signature.astro`, `src/pages/resize-signature-to-10kb.astro`, `src/pages/{instagram,linkedin}-image-resizer.astro`, `src/pages/check-image-size.astro`, `src/data/socialPresets.ts`, `src/data/tools.ts`, `scripts/verify-html.mjs`, `tests/tools-data.test.ts`, `tests/seo-breadcrumbs.test.ts`
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
-- **Suggested verification:** AC-1 to AC-4 and AC-6 via a build then `verify:html` and `verify:html:strict` plus a script reading `dist/`; AC-3 by diffing the sitemap; AC-5 and AC-9 by reviewer read of the diff; AC-7 via unit tests; AC-8 via `verify:privacy` and the axe e2e specs.
+- **Suggested verification:** AC-1 to AC-4, AC-6 and AC-10 via a build then `verify:html` and `verify:html:strict` plus a script reading `dist/`; AC-3 by diffing the sitemap; AC-5 and AC-9 by reviewer read of the diff; AC-7 via unit tests; AC-8 via `verify:privacy` and the axe e2e specs.
+
+## Delivery log
+
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-25 | PR #97, squash c1dd37d (commits ded4d65, 910e1e3) | AC-1 to AC-8, AC-10; AC-9 for its own commit | none | Hinglish wording review by a speaker, required before publishing; Search Console: record the 28 days before release, compare 28 days after | later commits on the branch touch other pages for other specs |

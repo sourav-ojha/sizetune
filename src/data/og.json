@@ -1,0 +1,334 @@
+{
+ "/": {
+  "file": "/og/home.jpg",
+  "h1": "Resize an image to a size in KB",
+  "caption": "Under 20 KB"
+ },
+ "/about/": {
+  "file": "/og/about.png",
+  "h1": "About SizeTune"
+ },
+ "/add-name-date-to-photo/": {
+  "file": "/og/add-name-date-to-photo.png",
+  "h1": "Add a name and date to a photo"
+ },
+ "/add-page-numbers-to-pdf/": {
+  "file": "/og/add-page-numbers-to-pdf.jpg",
+  "h1": "Add page numbers to a PDF"
+ },
+ "/add-watermark-to-photo/": {
+  "file": "/og/add-watermark-to-photo.png",
+  "h1": "Add a watermark, text or logo to a photo"
+ },
+ "/adjust-image-brightness/": {
+  "file": "/og/adjust-image-brightness.png",
+  "h1": "Adjust image brightness"
+ },
+ "/adjust-image-contrast/": {
+  "file": "/og/adjust-image-contrast.png",
+  "h1": "Adjust image contrast"
+ },
+ "/avif-jfif-to-jpg/": {
+  "file": "/og/avif-jfif-to-jpg.png",
+  "h1": "AVIF and JFIF to JPG"
+ },
+ "/barcode-generator/": {
+  "file": "/og/barcode-generator.png",
+  "h1": "Barcode generator"
+ },
+ "/blur-pixelate-censor/": {
+  "file": "/og/blur-pixelate-censor.png",
+  "h1": "Blur, pixelate or black out"
+ },
+ "/check-image-size/": {
+  "file": "/og/check-image-size.png",
+  "h1": "Photo pixel and image resolution checker"
+ },
+ "/code-formatter/": {
+  "file": "/og/code-formatter.png",
+  "h1": "SQL and HTML formatter, minifier, URL encoder and px to rem"
+ },
+ "/colour-picker-from-image/": {
+  "file": "/og/colour-picker-from-image.png",
+  "h1": "Colour picker from an image"
+ },
+ "/crop-shapes/": {
+  "file": "/og/crop-shapes.png",
+  "h1": "Crop to a shape or ratio"
+ },
+ "/data-converter/": {
+  "file": "/og/data-converter.png",
+  "h1": "CSV, JSON, XML and YAML converter"
+ },
+ "/date-calculators/": {
+  "file": "/og/date-calculators.png",
+  "h1": "Age, dates and timestamps"
+ },
+ "/deep-fry-image/": {
+  "file": "/og/deep-fry-image.png",
+  "h1": "Deep fry an image"
+ },
+ "/developer-converters/": {
+  "file": "/og/developer-converters.png",
+  "h1": "Base64, colour, JSON, UUID and hash converters"
+ },
+ "/fancy-text-generator/": {
+  "file": "/og/fancy-text-generator.png",
+  "h1": "Fancy text generator"
+ },
+ "/favicon-generator/": {
+  "file": "/og/favicon-generator.png",
+  "h1": "Favicon and app icon generator"
+ },
+ "/guides/": {
+  "file": "/og/guides.png",
+  "h1": "SizeTune guides"
+ },
+ "/guides/icon-sizes-and-sources/": {
+  "file": "/og/guides-icon-sizes-and-sources.png",
+  "h1": "Favicon Size and App Icon Sizes, With Sources"
+ },
+ "/guides/photo-size-for-online-forms/": {
+  "file": "/og/guides-photo-size-for-online-forms.jpg",
+  "h1": "Photo Size for Online Forms: KB, Pixels, Formats"
+ },
+ "/guides/reduce-image-size-in-kb/": {
+  "file": "/og/guides-reduce-image-size-in-kb.jpg",
+  "h1": "Reduce Image Size in KB Without Losing Quality",
+  "caption": "Under 50 KB"
+ },
+ "/guides/reduce-pdf-to-100kb/": {
+  "file": "/og/guides-reduce-pdf-to-100kb.jpg",
+  "h1": "How to Get a PDF Under 100 KB"
+ },
+ "/guides/reduce-pdf-to-200kb/": {
+  "file": "/og/guides-reduce-pdf-to-200kb.jpg",
+  "h1": "How to Get a PDF Under 200 KB"
+ },
+ "/guides/social-image-sizes/": {
+  "file": "/og/guides-social-image-sizes.png",
+  "h1": "Social Image Sizes and Where They Come From"
+ },
+ "/image-dpi-checker-converter/": {
+  "file": "/og/image-dpi-checker-converter.png",
+  "h1": "Image DPI checker and converter"
+ },
+ "/image-to-jpg/": {
+  "file": "/og/image-to-jpg.png",
+  "h1": "Convert any image to JPG"
+ },
+ "/image-to-pdf/": {
+  "file": "/og/image-to-pdf.jpg",
+  "h1": "Image to PDF"
+ },
+ "/instagram-grid-splitter/": {
+  "file": "/og/instagram-grid-splitter.png",
+  "h1": "Instagram grid splitter"
+ },
+ "/instagram-image-resizer/": {
+  "file": "/og/instagram-image-resizer.png",
+  "h1": "Resize a photo or image for Instagram"
+ },
+ "/join-images/": {
+  "file": "/og/join-images.png",
+  "h1": "Join images into one"
+ },
+ "/jpeg-to-jpg/": {
+  "file": "/og/jpeg-to-jpg.png",
+  "h1": "Convert JPEG to JPG"
+ },
+ "/jpg-to-png/": {
+  "file": "/og/jpg-to-png.png",
+  "h1": "Convert JPG to PNG"
+ },
+ "/kb-mb-size-converter/": {
+  "file": "/og/kb-mb-size-converter.png",
+  "h1": "KB and MB size converter"
+ },
+ "/latex-to-image/": {
+  "file": "/og/latex-to-image.png",
+  "h1": "LaTeX to image"
+ },
+ "/linkedin-image-resizer/": {
+  "file": "/og/linkedin-image-resizer.png",
+  "h1": "Resize a photo or image for LinkedIn"
+ },
+ "/meme-maker/": {
+  "file": "/og/meme-maker.png",
+  "h1": "Meme maker"
+ },
+ "/merge-pdf/": {
+  "file": "/og/merge-pdf.jpg",
+  "h1": "Merge PDF"
+ },
+ "/merge-photo-and-signature/": {
+  "file": "/og/merge-photo-and-signature.jpg",
+  "h1": "Merge a photo and a signature"
+ },
+ "/motion-blur-image/": {
+  "file": "/og/motion-blur-image.png",
+  "h1": "Add motion blur to an image"
+ },
+ "/photo-effects/": {
+  "file": "/og/photo-effects.png",
+  "h1": "Effects, border and logo"
+ },
+ "/png-to-jpeg/": {
+  "file": "/og/png-to-jpeg.png",
+  "h1": "Convert PNG to JPEG"
+ },
+ "/png-to-jpg/": {
+  "file": "/og/png-to-jpg.png",
+  "h1": "Convert PNG to JPG"
+ },
+ "/privacy/": {
+  "file": "/og/privacy.png",
+  "h1": "Privacy policy"
+ },
+ "/qr-code-generator/": {
+  "file": "/og/qr-code-generator.png",
+  "h1": "QR code generator"
+ },
+ "/remove-exif-data/": {
+  "file": "/og/remove-exif-data.png",
+  "h1": "Remove EXIF data from a photo"
+ },
+ "/resize-image-to-100kb/": {
+  "file": "/og/resize-image-to-100kb.jpg",
+  "h1": "Compress a photo or image to 100 KB",
+  "caption": "1460 × 1824 px"
+ },
+ "/resize-image-to-10kb/": {
+  "file": "/og/resize-image-to-10kb.jpg",
+  "h1": "Resize an image to 10 KB",
+  "caption": "307 × 384 px"
+ },
+ "/resize-image-to-15kb/": {
+  "file": "/og/resize-image-to-15kb.jpg",
+  "h1": "Compress an image to 15 KB",
+  "caption": "403 × 503 px"
+ },
+ "/resize-image-to-1mb/": {
+  "file": "/og/resize-image-to-1mb.png",
+  "h1": "Compress an image to 1 MB"
+ },
+ "/resize-image-to-20kb/": {
+  "file": "/og/resize-image-to-20kb.jpg",
+  "h1": "Resize an image or photo to 20 KB",
+  "caption": "492 × 616 px"
+ },
+ "/resize-image-to-25kb/": {
+  "file": "/og/resize-image-to-25kb.jpg",
+  "h1": "Reduce an image to 25 KB",
+  "caption": "567 × 709 px"
+ },
+ "/resize-image-to-2mb/": {
+  "file": "/og/resize-image-to-2mb.png",
+  "h1": "Reduce an image to 2 MB"
+ },
+ "/resize-image-to-2x2-inch/": {
+  "file": "/og/resize-image-to-2x2-inch.png",
+  "h1": "Resize an image to 2 x 2 inches"
+ },
+ "/resize-image-to-30kb/": {
+  "file": "/og/resize-image-to-30kb.jpg",
+  "h1": "Resize a photo to 30 KB",
+  "caption": "650 × 812 px"
+ },
+ "/resize-image-to-40kb/": {
+  "file": "/og/resize-image-to-40kb.jpg",
+  "h1": "Resize an image to 40 KB",
+  "caption": "791 × 988 px"
+ },
+ "/resize-image-to-4x6-inch/": {
+  "file": "/og/resize-image-to-4x6-inch.png",
+  "h1": "Resize an image to 4 x 6 inches"
+ },
+ "/resize-image-to-50kb/": {
+  "file": "/og/resize-image-to-50kb.jpg",
+  "h1": "Compress an image or photo to 50 KB",
+  "caption": "918 × 1147 px"
+ },
+ "/resize-image-to-600x600-pixel/": {
+  "file": "/og/resize-image-to-600x600-pixel.png",
+  "h1": "Resize an image to 600 x 600 pixels"
+ },
+ "/resize-image-to-a4-size/": {
+  "file": "/og/resize-image-to-a4-size.png",
+  "h1": "Resize an image to A4 size"
+ },
+ "/resize-signature-to-10kb/": {
+  "file": "/og/resize-signature-to-10kb.jpg",
+  "h1": "Resize your signature to 10 KB or less",
+  "caption": "Under 10 KB"
+ },
+ "/resize-signature-to-50x20-mm/": {
+  "file": "/og/resize-signature-to-50x20-mm.jpg",
+  "h1": "Resize a signature to 50 x 20 mm"
+ },
+ "/resize-signature-to-6x2-cm/": {
+  "file": "/og/resize-signature-to-6x2-cm.jpg",
+  "h1": "Resize a signature to 6 x 2 cm"
+ },
+ "/resize-signature/": {
+  "file": "/og/resize-signature.jpg",
+  "h1": "Signature resizer: 20 KB or any size",
+  "caption": "Under 20 KB"
+ },
+ "/rotate-image/": {
+  "file": "/og/rotate-image.png",
+  "h1": "Rotate or flip an image"
+ },
+ "/rotate-pdf/": {
+  "file": "/og/rotate-pdf.jpg",
+  "h1": "Rotate PDF pages"
+ },
+ "/signature-maker/": {
+  "file": "/og/signature-maker.jpg",
+  "h1": "Make a signature"
+ },
+ "/split-pdf/": {
+  "file": "/og/split-pdf.jpg",
+  "h1": "Split PDF and extract pages"
+ },
+ "/terms/": {
+  "file": "/og/terms.png",
+  "h1": "Terms of use"
+ },
+ "/text-to-handwriting/": {
+  "file": "/og/text-to-handwriting.png",
+  "h1": "Text to handwriting"
+ },
+ "/text-tools/": {
+  "file": "/og/text-tools.png",
+  "h1": "Count, clean, compare and convert text"
+ },
+ "/timers-and-notepad/": {
+  "file": "/og/timers-and-notepad.png",
+  "h1": "Timers and a notepad for your day"
+ },
+ "/tools/": {
+  "file": "/og/tools.png",
+  "h1": "All SizeTune tools"
+ },
+ "/upsc-photo-signature-resizer/": {
+  "file": "/og/upsc-photo-signature-resizer.jpg",
+  "h1": "UPSC photo and triple signature resizer"
+ },
+ "/webp-to-jpg/": {
+  "file": "/og/webp-to-jpg.png",
+  "h1": "Convert WebP to JPG"
+ },
+ "/webp-to-png/": {
+  "file": "/og/webp-to-png.png",
+  "h1": "Convert WebP to PNG"
+ },
+ "/whatsapp-link-generator/": {
+  "file": "/og/whatsapp-link-generator.png",
+  "h1": "WhatsApp link generator"
+ },
+ "/youtube-thumbnail-resizer/": {
+  "file": "/og/youtube-thumbnail-resizer.png",
+  "h1": "YouTube thumbnail resizer"
+ }
+}

@@ -1,11 +1,11 @@
 ---
 type: product-context
 status: approved
-revision: 4
-last_reviewed: 2026-12-07
-approved_by: product-intelligence (auto run)
-approved_at: 2026-12-07
-content_hash: "sha256:cefbe61852950e4a74ddc21819863f6ea4d646e58157d29a84adae0a82e8460c"
+revision: 6
+last_reviewed: 2026-12-24
+approved_by: sourav
+approved_at: 2026-12-24
+content_hash: "sha256:f96c32db1996b5c41dcc1e14037a534a6d7ed118a8f7d75699dccd6f267ff7e6"
 ---
 # SizeTune — Product Context
 
@@ -55,11 +55,11 @@ Demonstrated: byte-accurate targeting using real `blob.size` and magic-byte veri
 | Compression engine (JPEG/PNG/WebP in; JPEG/PNG/WebP out where encodable) | complete | [E: fact; high; repo:src/lib/engine; 2026-11-17] |
 | Image tool UI (presets, min–max, dims, aspect lock, fit, strategy, compare) | complete | [E: fact; high; repo:src/components/ImageTool.tsx; 2026-11-17] |
 | Signature tool (crop, trim, size) | complete | [E: fact; high; repo:src/components/SignatureTool.tsx; 2026-11-17] |
-| Site: 38 indexable pages (about 28 tool and preset pages, 5 guides, about, privacy, terms, tools hub, guides hub); 24 opportunities implemented on `dev` (per-size pages, converters, rotate, checker, social and favicon tools, calculators, text tools, QR, signature maker, text to handwriting and more) | complete | [E: fact; high; repo:.product/opportunities.md; 2026-12-07] |
+| Site: 78 URLs in the live sitemap on 2026-12-24, including 5 guides. 44 opportunities implemented. New since 7 December: exact-size and dimension pages, more converters, image to PDF, PDF merge/split/rotate/page numbers, EXIF remover, watermark, grid splitter, meme maker, text, data and developer tools, barcode and QR modes, timers, DPI tool, tool search. | complete | [E: fact; high; https://sizetune.com/sitemap-0.xml; 2026-12-24] |
 | Verification gates (HTML/SEO, privacy, CSP, a11y, e2e, mutation tests) | complete | [E: fact; high; repo:scripts/verify-html.mjs; 2026-11-17] |
 | CI with staging/production deploy jobs | partial (production job gated) | [E: fact; medium; repo:.github/workflows/ci.yml; 2026-11-17] |
-| HEIC input, bulk ZIP, PDF tools, other-language pages, AI image tools | not implemented (specified or deferred, see registry) | [E: fact; high; repo:.product/opportunities.md; 2026-12-07] |
-| Ads | consent-gated AdSense foundation merged (FEATURE-002), off until AdSense IDs are set | [E: fact; high; repo:src/config/ads.mjs; 2026-12-07] |
+| HEIC input, PDF compression, PDF to image, OCR, other-language pages, AI image tools. | not implemented (specified or deferred, see registry) | [E: fact; high; repo:.product/opportunities.md; 2026-12-24] |
+| Ads | AdSense verification tag and ads.txt are live. Ads are still off. | [E: fact; high; repo:src/config/ads.mjs; 2026-12-24] |
 | Analytics, accounts | none; Cloudflare Web Analytics is blocked by the site CSP by design | [E: fact; high; repo:public/_headers; 2026-12-07] |
 
 ## 7. Business model
@@ -74,7 +74,7 @@ Not yet monetised. Plan is ads (AdSense) on content pages only, never on tool pa
 - Geography: no preference. [E: fact; high; user:chat answer 2026-11-17; 2026-11-17]
 - Tools need not stay ad-free; analytics and accounts are also not ruled out (owner answered "No" to keeping tools ad-free, without analytics and without accounts). Accounts must still fit the no-backend constraint. [E: fact; high; user:chat answer 2026-11-17; 2026-11-17]
 - Branding: new tools may share the SizeTune brand or get their own, as suitable. [E: fact; high; user:chat answer 2026-11-17; 2026-11-17]
-- Traffic (updated 2026-12-07): Search Console, 6 Sep to 4 Dec 2026: 10 clicks, 2,678 impressions, average position 16.0; 8 of the 10 clicks came from brand searches; non-brand demand is 444 impressions across 181 queries (largest: YouTube thumbnail resizer, 42 impressions at position 34). CrUX has no field data. No AdSense or revenue data. [E: fact; medium; user:SizeTune SEO Handoff.md (Search Console export, 2026-12-06); 2026-12-07]
+- Traffic (updated 2026-12-24): 19 Sep to 17 Dec 2026: 21 clicks (18 from brand searches), 4,625 impressions, average position 13.8. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-24]
 
 ## 8. Technical overview
 
@@ -90,7 +90,7 @@ Not yet monetised. Plan is ads (AdSense) on content pages only, never on tool pa
 - 20 KB output quality on real portraits unreviewed by a human; quality pinned ≈q60 with pixel shrink; WebP slower. [E: fact; high; repo:BLOCKERS.md; 2026-11-12]
 - Safari encoder sizes 1–7× Chrome; sources >100 MP refused, 16 MP output cap, >36 MP no preview. [E: fact; high; repo:BLOCKERS.md; 2026-11-12]
 - Signature tool: no live crop preview, no pinch zoom; touch handle size on short crops unverified. [E: fact; high; repo:BLOCKERS.md; 2026-11-14]
-- 5 guides and about 28 tool pages exist; the open gap is ranking and links, not page count: technically healthy (Lighthouse about 99 mobile, 100 accessibility and SEO) yet almost invisible in search. [E: fact; medium; user:SEO audit handoff 2026-12-05/06; 2026-12-07]
+- The open gap is indexing, ranking and links, not page count: 15 of 50 inspected URLs were indexed on 2026-12-19, one day after a large release. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-24]
 - HSTS and the http to https redirect are now sent (HSTS via PR 57; 301 slash redirects and sitemap lastmod via PR 59); Cloudflare Web Analytics auto-injection, Search Console re-authentication and Brotli remain owner dashboard actions. [E: fact; medium; repo:public/_headers; 2026-12-07]
 - Documentation drift (may persist): README/BUILD_STATUS still say "not deployed, no remote", while later commits and BLOCKERS record staging deploy and a GitHub remote. [E: fact; high; repo:README.md:3; 2026-11-17]
 
@@ -134,3 +134,7 @@ Repository inspected at: 607a648 on 2026-11-17. Agents used: none — single-age
 | 3 | 2026-12-07 | product-intelligence (auto run) | reopened | edit requested |
 | 4 | 2026-12-07 | product-intelligence | reviewed | Auto run: refreshed capabilities, traffic (Search Console data now exists), limitations and ads status; awaiting delegated approval |
 | 4 | 2026-12-07 | product-intelligence (auto run) | re-approved | delegated (auto run): Auto run: only factual refresh of capabilities, traffic (Search Console export 2026-12-06), limitations and ads status; strategy, audience, goals unchanged from owner-approved revision 3. Undo with pi reopen-product. |
+| 4 | 2026-12-24 | sourav | reopened | edit requested |
+| 5 | 2026-12-24 | sourav | re-approved |  |
+| 5 | 2026-12-24 | sourav | reopened | edit requested |
+| 6 | 2026-12-24 | sourav | re-approved | User: 'Agree to all four' (item 4: correct the line that wrongly says bulk ZIP download isn't built). Only that phrase was removed. |

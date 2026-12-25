@@ -55,6 +55,43 @@ export function classifyCommand(cmd) {
   return ORDER.find((c) => found.has(c)) ?? null;
 }
 
+// What a Bash command did that a retrospective counts, decided in memory; the text is never kept. Heredoc bodies, $(...) and quoted
+// text are blanked, the command is split into shell segments, and each segment loses its prefixes (the same PREFIX list as
+// classifyCommand), so only a command position counts. bypass: a per-command hooksPath override (`git -c core.hooksPath=...`),
+// --no-verify, and by-hand PR steps (gh-pr-create, gh-pr-merge, gh-pr-auto-merge for `--auto`); one entry per occurrence.
+// helpers: the deliver.mjs subcommands, only from a fixed list. The helper is also read through a variable or a function named in
+// the same command (D=".../deliver.mjs"; node "$D" init, or dv() { node .../deliver.mjs "$@"; }; dv init). Input is capped.
+export const HELPER_SUBS = ['config', 'init', 'readiness', 'prepare', 'next', 'built', 'pr', 'preflight', 'adopt-pr', 'ci', 'fix', 'push', 'reviewed', 'merge', 'retry', 'hold', 'unhold', 'block', 'skip', 'status', 'reset'];
+const MAX_CMD = 8000;
+const stripPrefix = (seg) => { let h = seg; let prev; do { prev = h; for (const re of PREFIX) h = h.replace(re, ''); } while (h !== prev); return h.trim(); };
+export function commandFacts(cmd) {
+  const out = { bypass: [], helpers: [] };
+  if (typeof cmd !== 'string' || !cmd) return out;
+  const raw = cmd.slice(0, MAX_CMD);
+  const names = new Set();
+  for (const m of raw.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)=["']?(?:node\s+)?(?:\$\([^)]*\))?[^\s"';&|]*deliver\.mjs\b/g)) names.add(`\\$\\{?${m[1]}\\}?`);
+  for (const m of raw.matchAll(/(?:function\s+)?\b([A-Za-z_][A-Za-z0-9_]*)\s*(?:\(\))?\s*\{[^}]*deliver\.mjs/g)) names.add(m[1]);
+  const alias = names.size ? new RegExp(`^(?:node\\s+(?:--\\S+\\s+)*)?(?:${[...names].join('|')})\\s+(?:--[a-z-]+(?:=\\S+)?\\s+)*([a-z-]+)`) : null;
+  const text = raw
+    .replace(/<<-?\s*(['"]?)(\w+)\1[^\n]*\n[\s\S]*?\n[ \t]*\2(?=\n|$)/g, '')   // heredoc bodies
+    .replace(/\\\n/g, ' ')                                                       // line continuations
+    .replace(/"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?"/g, '$$$1')                      // "$D" -> $D, so the name survives blanking
+    .replace(/\$'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|'[^']*'/g, '""')
+    .replace(/\$\((?:[^()]|\([^()]*\))*\)|`[^`]*`/g, '""');
+  for (const r of text.split(/&&|\|\||[;|&\n]/)) {
+    const seg = stripPrefix(r.trim());
+    if (/^git\s/.test(seg)) {
+      if (/\s-c\s+core\.hooksPath=/.test(seg)) out.bypass.push('hooks-path');
+      if (/\s--no-verify(?![\w-])/.test(seg)) out.bypass.push('no-verify');
+    }
+    const g = seg.match(/^gh\s+pr\s+(create|merge)\b/);
+    if (g) out.bypass.push(g[1] === 'merge' && /\s--auto\b/.test(seg) ? 'gh-pr-auto-merge' : `gh-pr-${g[1]}`);
+    const h = seg.match(/^node\s+(?:--\S+\s+)*\S*deliver\.mjs\s+(?:--[a-z-]+(?:=\S+)?\s+)*([a-z-]+)/) || (alias && seg.match(alias));
+    if (h && HELPER_SUBS.includes(h[1])) out.helpers.push(h[1]);
+  }
+  return out;
+}
+
 // The implementer role a subagent works as: the first role file it reads (skills/implementer/core/roles/<role>.md).
 const ROLE_FILE = /\/implementer\/core\/roles\/([a-z-]+)\.md$/;
 export function subagentRole(entries) {

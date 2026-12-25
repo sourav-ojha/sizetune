@@ -1,0 +1,8 @@
+---
+// Links written in a guide's Markdown. An address on another site opens in a new tab and passes on no referrer, like every other outside link here.
+const { href = '', ...rest } = Astro.props;
+const external = /^https?:\/\//.test(href);
+---
+{external
+  ? <a href={href} target="_blank" rel="noopener noreferrer" {...rest}><slot /><span class="sr-only"> (opens in a new tab)</span></a>
+  : <a href={href} {...rest}><slot /></a>}

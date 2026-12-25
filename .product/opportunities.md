@@ -1,9 +1,9 @@
 ---
 type: opportunity-registry
-last_research: 2026-12-07
+last_research: 2026-12-24
 review_mode: independent
-decision_count: 88
-decision_head: ea025be6ca3c
+decision_count: 110
+decision_head: 6385bbb1b541
 ---
 # Opportunities
 
@@ -12,7 +12,7 @@ decision_head: ea025be6ca3c
 
 ## Market Landscape
 
-Last researched: 2026-11-17. Search scope and queries: four parallel web-research agents (direct/indirect competitors, open source, emerging/adjacent/monetisation, user pain points); roughly 40 web searches and 60 page or API fetches. Live SERP rankings, search volumes and third-party traffic estimates were not obtainable, so demand is largely unquantified. Reddit, Quora, VisaJourney and Stack Exchange could not be read. Product context: client-side only, ad revenue goal, no traffic yet (see PRODUCT.md).
+Last researched: 2026-12-23 (see "Refresh, 2026-12-23" below); the base tables date from 2026-11-17. Search scope and queries: four parallel web-research agents (direct/indirect competitors, open source, emerging/adjacent/monetisation, user pain points); roughly 40 web searches and 60 page or API fetches. Live SERP rankings, search volumes and third-party traffic estimates were not obtainable, so demand is largely unquantified. Reddit, Quora, VisaJourney and Stack Exchange could not be read. Product context: client-side only, ad revenue goal, no traffic yet (see PRODUCT.md).
 
 ### Direct competitors
 
@@ -130,9 +130,9 @@ Not profiled: reduceimages.com and pixelssize.com did not load; mergeimages.net 
 - No permissive HEIC decoder turned up in npm and GitHub licence checks; this is an absence in one pass, not proof none exists. [E: inference; low; search:npm and GitHub licence checks of heic decoder packages; 2026-11-17]
 - pdf-lib is MIT; its last release date (2021) is unconfirmed by the reviewer, who saw no release dates on GitHub. [E: inference; medium; https://github.com/Hopding/pdf-lib; 2026-11-17]
 - pdf.js is Apache-2.0 and active (read and render only, it does not write PDFs). [E: fact; medium; https://github.com/mozilla/pdf.js; 2026-11-17]
-- qpdf WASM wrappers are ISC or Apache-2.0 and restructure streams but do not recompress images. [E: fact; medium; https://github.com/neslinesli93/qpdf-wasm; 2026-11-17]
+- qpdf WASM wrappers are ISC or Apache-2.0 and restructure streams; corrected 2026-12-23: qpdf can also recompress images, including existing JPEGs when `--jpeg-quality` is used with `--optimize-images`. [E: fact; high; https://github.com/qpdf/qpdf/blob/main/manual/cli.rst; 2026-12-23]
 - Ghostscript WASM builds are AGPL-3.0. [E: fact; high; https://github.com/alam00000/bentopdf-gs-wasm; 2026-11-17]
-- No single permissive library recompresses images inside a PDF; a build from pdf-lib, qpdf-wasm and the existing canvas worker is plausible but unproven. [E: inference; medium; https://github.com/Hopding/pdf-lib; 2026-11-17]
+- (Superseded 2026-12-23: qpdf is a permissive candidate and PDFium is a candidate pending a licence check, see the refresh below.) No single permissive library recompresses images inside a PDF; a build from pdf-lib, qpdf-wasm and the existing canvas worker is plausible but unproven. [E: inference; medium; https://github.com/Hopding/pdf-lib; 2026-11-17]
 
 **Widened pass tally.** About 13 candidates examined; 3 registered (OPP-011, OPP-012, OPP-013, all Low confidence after review); 1 merged (PDF to JPG into OPP-013); 5 dropped (background removal: no evidence of an audience need, extreme competition, and RMBG-1.4 is non-commercial (other models not checked); video compress: no evidence tying it to the audience; OCR and QR/text utilities: no evidence or product link; standalone HEIC page: already Deferred as OPP-002, licence finding is not new demand evidence); 4 existing items updated with evidence (OPP-005, OPP-010, plus flags on OPP-001 and OPP-004, which are approved and left unchanged).
 
@@ -226,6 +226,105 @@ Scope: four parallel web-research agents on new angles (SERPs for the queries Se
 
 Widened pass: 12 candidates considered, 2 admitted (OPP-078, OPP-079), 10 dropped or merged. Dropped or merged: JPEG XL input (no user-problem evidence); bulk outreach and community answers (owner actions, not a product feature; see attention items); checker preset chips (merged into deferred OPP-011, new evidence: no competitor checker gives a pass or fail against a form's limits); favicon sizes table and LinkedIn or Instagram tables (merged into OPP-075 query-led edits); PDF to exact KB with pdf.js (evidence added to Ready OPP-003: pdf.js and permissive path viable, MuPDF avoided); MediaPipe passport crop (evidence added to approved OPP-008: face detection has a permissive option, background replacement stays an open decision); HEIC (stays Deferred; the licence concern is a risk note, demand was not re-examined); embeddable widget (already OPP-077); Product Hunt (rules ban upvote requests; a cheap owner action, listed in the attention queue instead of the registry); awesome-lists (many require open-source projects).
 
+### Refresh, 2026-12-23 (`research`: first-party query data, indexing, competitor and open-source changes)
+
+Scope: four parallel research agents: pages surfacing for the queries Search Console already shows, Reddit pain points, indexing and authority for new sites, and competitor and open-source changes since 2026-12-07. The orchestrator re-read twelve of the sources; an independent reviewer then checked this section (review round 11). Search results came from a US-only search tool, so result order is not Google ranking. Processing claims were not network-tested. Reddit could not be read (archive outage), so user voice is still the largest gap.
+
+**Where the site stands.** 90 days to 2026-12-17: 21 clicks (18 from brand searches), 4,625 impressions, average position 13.8; 15 of 50 inspected URLs indexed, 26 unknown to Google, 8 discovered but not indexed, 1 crawled but not indexed. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-23] Most of the 26 shipped on 2026-12-18, one day before the audit [E: fact; high; https://github.com/sourav-ojha/sizetune/pull/89; 2026-12-23], so their status says nothing yet about quality.
+
+**Queries already earning impressions (90 days), and what the surfaced pages offer.** The outlook column is inference. Positions are per query where the run gives them; "page best" is the best position of any query on that page, so the named query may rank lower. Impressions and positions come from the audit run. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-23]
+
+| Query group (impressions) | Our page, average position | What the surfaced pages have | Outlook | Evidence |
+|---|---|---|---|---|
+| photo pixel checker (14), check photo resolution (5) | `/check-image-size/`, 13.3 and 20.4 | DPI, EXIF, print sizes in cm and inches, batch check with export, FAQ; small sites surface | Plausible; small volume | [E: fact; high; https://imagedimensionchecker.pages.dev/; 2026-12-23] |
+| signature size reducer 20 kb (5), signature converter (4) | `/resize-signature/`, 8.4; `/signature-maker/`, 15.8 | KB range, pixel presets, paper cleanup, per-exam content | Best chance; many small rivals, tiny volume | [E: fact; high; https://resizer.exammint.in/signature-resizer/; 2026-12-23] |
+| youtube thumbnail resizer (42) | `/youtube-thumbnail-resizer/`, 34.1 | 1280x720 and 4K, fit modes, batch of 12; one page previews small sizes | Hard from this position | [E: fact; high; https://imresizer.com/resize-image-for-youtube-thumbnail; 2026-12-23] |
+| resize photo or image for instagram (73 across three wordings) | `/instagram-image-resizer/`, page best 12 | Named presets, crop or pad, batch, HEIC; Adobe and Picsart surface | Hard; "without cropping" is the narrower angle | [E: fact; high; https://imresizer.com/resize-image-for-instagram; 2026-12-23] |
+| resize photo for linkedin (36) | `/linkedin-image-resizer/`, page best 29 | Separate profile and banner presets with adjustable crop | Unlikely soon | [E: fact; high; https://socialbee.com/free-tools/linkedin-image-resizer/; 2026-12-23] |
+| favicon size, dimensions, ico size (84 across three wordings) | `/guides/icon-sizes-and-sources/`, page best 23 | Size-by-use table and HTML snippet; IONOS, Mailchimp, favicon.io | Unlikely for the head term | [E: fact; high; https://www.ionos.com/digitalguide/websites/web-design/favicon-size-and-dimensions/; 2026-12-23] |
+
+**Indexing: more pages are unlikely to be the fix.**
+- John Mueller (reported 2026-11-11) said a large share of discovered or crawled but unindexed pages is usually a sign that Google's quality systems are unconvinced about the site, and that making the site smaller does not significantly raise its quality either. [E: fact; medium; https://www.seroundtable.com/google-crawled-discovered-currently-not-indexed-42507.html; 2026-12-23]
+- Google's guide says a high quantity of pages does not make a website higher quality or more relevant. [E: fact; high; https://developers.google.com/search/docs/fundamentals/ai-optimization-guide; 2026-12-23]
+- Google's FAQ gives being too new as the most common reason a site is not indexed. [E: fact; high; https://developers.google.com/search/help/crawling-index-faq; 2026-12-23]
+- No Google statement on a safe publishing speed was found. [E: unknown; low; search:Google guidance on publishing many pages quickly on a new site]
+- Two core updates (10 to 24 November, and one completed 18 December) and two spam updates (24 September to 8 October, 8 to 9 December) overlapped the measurement window, and another core update is announced for January 2027. [E: fact; high; https://status.search.google.com/incidents.json; 2026-12-23] Position trends are therefore a weak baseline for now. [E: inference; medium; https://status.search.google.com/incidents.json; 2026-12-23]
+- Two self-reported new-site logs, neither isolating a cause: a 106-tool site reported 69% of its English pages (186 of 342 URLs overall) indexed two weeks after launch, after indexing requests made by hand and then by an automated browser job, which is not a method to copy. [E: fact; low; https://dev.to/ajiezai/from-0-to-69-indexed-in-14-days-a-new-domains-cold-start-log-2ih7; 2026-12-23] A file-tool site moved from generic resize pages (positions 80 to 87) to niche format problems and reached 21 page-one queries, but only 2 clicks. [E: fact; low; https://dev.to/ritusmoikaushik/11-weeks-of-search-console-data-from-a-new-site-including-the-part-that-failed-10ig; 2026-12-23]
+
+**AI answers.** Google's AI Mode can build an interactive loan calculator inside the answer. [E: fact; high; https://blog.google/products-and-platforms/products/search/gemini-3-search-ai-mode/; 2026-12-23] Calculators therefore look more exposed than tools that process a user's own file to an exact limit, which bears on OPP-025, OPP-026 and OPP-074. [E: inference; low; https://blog.google/products-and-platforms/products/search/gemini-3-search-ai-mode/; 2026-12-23]
+
+**Links.** One developer reported about 200 directory submissions across three products, giving about 30 live listings and 8 confirmed followed links, with no traffic effect reported. [E: fact; low; https://jqzdev.com/blog/free-backlink-directories-indie-launch; 2026-12-23] No dated evidence was found that embed widgets earn links for a small tool site, which bears on OPP-077. [E: unknown; low; search:embed widget backlinks small tool site case study]
+
+**Competitor changes.**
+- photoresizer.in's privacy policy (effective 2026-12-15) now says some tools send images to a server engine and hold them in memory. [E: fact; high; https://photoresizer.in/privacy-policy; 2026-12-23] SizeTune's no-upload design is a clearer difference against its closest rival than before. [E: inference; medium; https://photoresizer.in/privacy-policy; 2026-12-23]
+- photoresizer.in still offers exam presets, HEIC, Hindi, background removal and a print sheet, which SizeTune lacks. [E: fact; medium; https://photoresizer.in/; 2026-12-23]
+- docset.in lists compress-PDF-to-exact-KB and per-exam pages, and claims no uploads. [E: fact; medium; https://docset.in/; 2026-12-23]
+- imresizer now mentions an optional paid ad-free plan; its price was not found. [E: fact; medium; https://imresizer.com/; 2026-12-23]
+- image.pi7.org's paid plan is unchanged at Rs 49 a month or Rs 299 a year. [E: fact; medium; https://pro.pi7.org/plus; 2026-12-23]
+
+**New entrants (dates are launch-post dates).**
+
+| Name | What it is | Evidence |
+|---|---|---|
+| Compress Image Hub (Show HN 2026-12-14) | In-browser exact-KB compressor, HEIC to JPG, translated into many languages, exam presets | [E: fact; medium; https://compressimagehub.com/; 2026-12-23] |
+| OfflaneAI (Show HN 2026-12-04) | About 50 in-browser AI tools, including passport photo and background removal | [E: fact; medium; https://offlaneai.com/; 2026-12-23] |
+| Balgyeon PDF (Show HN 2026-12-21) | Korean and English PDF compressor: lossless, or turns pages into images | [E: fact; medium; https://pdf.balgyeon.kr/; 2026-12-23] |
+| FileCompressor.dev (post dated 2026-11-30) | In-browser compressor with a PDF target-size search | [E: fact; low; https://dev.to/_9f58d702d6d94745c2c6f0/building-a-zero-upload-file-compressor-in-webassembly-mozjpeg-oxipng-pdf-target-size-search--1p06; 2026-12-23] |
+
+**Open source: PDF compression (OPP-003, FEATURE-003).**
+- `@embedpdf/pdfium` 2.15.1 is MIT and exposes calls to read an image, load a replacement JPEG and save the PDF, so shrinking images with the existing canvas encoder looks possible without an AGPL library. Untested; the package is about 7.5 MB unpacked, and PDFium's own licence still needs checking. [E: inference; medium; https://unpkg.com/@embedpdf/pdfium@2.15.1/dist/vendor/functions.d.ts; 2026-12-23]
+- qpdf is a second candidate: with `--optimize-images` and `--jpeg-quality` it recompresses images, including ones already stored as JPEG, with possible extra quality loss. [E: fact; high; https://github.com/qpdf/qpdf/blob/main/manual/cli.rst; 2026-12-23] The documented options do not shrink pixel dimensions, so a KB target may still be missed. [E: inference; medium; https://github.com/qpdf/qpdf/blob/main/manual/cli.rst; 2026-12-23] A WASM build is maintained (`@neslinesli93/qpdf-wasm` 0.3.1, ISC, 2026-11-03). [E: fact; high; https://registry.npmjs.org/@neslinesli93/qpdf-wasm; 2026-12-23] `--jpeg-quality` arrived in qpdf 12.1.0, and that build bundles 12.2.0. [E: fact; medium; https://github.com/qpdf/qpdf/blob/main/manual/release-notes.rst; 2026-12-23] Neither candidate was run.
+- `@cantoo/pdf-lib` 2.11.1 (MIT, 2026-09-15) is a maintained fork of pdf-lib, whose 1.17.1 release SizeTune uses. [E: fact; high; https://registry.npmjs.org/@cantoo/pdf-lib; 2026-12-23]
+
+**Open source: HEIC (OPP-002).** Chrome and Firefox still do not decode HEIC natively; Safari 17 and later does. [E: fact; high; https://caniuse.com/heif; 2026-12-23] `@su-engineering/heic` (MIT, 0.3.0, 2026-11-06) uses the platform's own decoder where one exists, with an optional LGPL fallback, so without the fallback some users would still fail. [E: fact; high; https://github.com/su-engineering/heic-web/blob/master/docs/compatibility.md; 2026-12-23] No permissively licensed full decoder was found. [E: unknown; low; search:npm heic decode; permissive HEIC decoder]
+
+**User pain points.** The Reddit archive returned errors throughout, and a later retry failed too: no relevant posts were read, which is an outage and not a sign of low demand. [E: unknown; low; search:reddit archive for UPSC, SSC, immigration and software; photo upload, signature, compress pdf] In one Hacker News thread (May 2025), an author launching their own compressor said other shrink tools barely helped or enlarged a PDF, and a commenter said that new compressor left text blurry and unsearchable; the first claim is self-interested. [E: fact; low; https://news.ycombinator.com/item?id=43884344; 2026-12-23] Readable text after compression may matter as much as hitting the KB limit. [E: hypothesis; low; n/a]
+
+**What this changes.** The binding constraint is trust and indexing, not the number of tools. [E: inference; medium; https://www.seroundtable.com/google-crawled-discovered-currently-not-indexed-42507.html; 2026-12-23] Candidate directions, as listed before the opportunity pass below: print size and batch checking on `/check-image-size/` (print size since registered as OPP-088, Backlog); "without cropping" wording and small-size previews on the social resizers; a feasibility test of PDFium and qpdf for FEATURE-003.
+
+### Opportunity pass, 2026-12-23
+
+Three directions from the refresh above were examined. One was registered (OPP-088) and fell to Backlog in review, so nothing is proposed. Two are not new opportunities:
+
+- **"Without cropping" wording on `/instagram-image-resizer/`:** the tool already keeps the whole picture with bars or blur, and the page explains it. [E: fact; high; repo:src/pages/instagram-image-resizer.astro; 2026-12-23] Only the title and H1 wording is missing, which is the approved scope of OPP-075. FEATURE-043's suggested page list covers only the five KB-size and signature pages, while the Search Console queries point to the Instagram, LinkedIn and checker pages. [E: fact; high; repo:.product/features/FEATURE-043.md; 2026-12-23] The owner extended the list to those three pages on 2026-12-24 ("Yes, extend it").
+- **PDFium and qpdf feasibility test:** it falls under approved FEATURE-003, whose FR-5 builds the tool only if the two PDF guides show demand and a permissive library works. [E: fact; high; repo:.product/features/FEATURE-003.md; 2026-12-23] Both guides are still not indexed, so there is no demand reading yet. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-23]
+
+### Backlog ranking, 2026-12-24 (`full`)
+
+Research was one day old and Reddit was still unreachable, so this pass ranked the 28 approved but unfinished opportunities instead of repeating the market scan. Order is a judgement from fit with the KB-limit job, what is already built, open blockers and effort; it is not a traffic forecast, and no recorded score or status was changed. [E: inference; low; repo:.product/opportunities.md; 2026-12-24] One new opportunity was registered (OPP-089).
+
+| Group | Opportunities | Why |
+|---|---|---|
+| 1. Build next | OPP-075 (FEATURE-043), then OPP-036 (FEATURE-021) | Titles for pages already shown in search, with no new URL; then a KB target on the existing image-to-PDF page. Hinglish copy needs a speaker's review before publishing |
+| 2. Other PDF work, one rule for all | OPP-020, OPP-048, OPP-003 | Each adds a page or a larger engine. On hold until the two PDF guides show demand (owner decision) |
+| 3. Later | OPP-065, OPP-066, OPP-069, OPP-024 | Ready, but further from the core job and each adds pages |
+| 4. Hold | OPP-058, OPP-059, OPP-060, OPP-025 | Calculators: off the core job; OPP-025 also lacks sourced formulas |
+| 5. Deferred by the owner, 2026-12-24 | OPP-031, OPP-037, OPP-049, OPP-050, OPP-051, OPP-052, OPP-054, OPP-057, OPP-077 | OPP-037 relies on padding files. The rest are large or low-scored, each blocked by a licence, model, server, scope or security decision |
+| 6. Waiting on an owner decision | OPP-008, OPP-055, OPP-068, OPP-076 | OPP-008: liability wording and background replacement. OPP-055: encryption library and redaction wording. OPP-068: licence read and PDF sequencing (its third blocker, OPP-019 not delivered, is stale). OPP-076: official Indonesian notice |
+| Mostly built | OPP-006, OPP-034 | OPP-006 needs a real-device test. OPP-034 needs directory submissions and a decision on adding the guide block to every tool page |
+
+- **OPP-036.** Suggestions for "jpg to pdf under" are KB and MB limits. [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=jpg%20to%20pdf%20under; 2026-12-24] `/image-to-pdf/` builds the PDF but sets no size target. [E: fact; high; repo:src/pages/image-to-pdf.astro; 2026-12-24] FEATURE-021 was updated on 2026-12-24 to extend that page with the library already shipped.
+- **OPP-037.** The architecture record rejects padding for images (D11, D15) and SizeTune never pads them, so this opportunity's phrase "as SizeTune already does for images" is wrong. [E: fact; high; repo:ARCHITECTURE_DECISION_RECORD.md; 2026-12-24] The owner deferred it on 2026-12-24.
+- **A-003 restated by the owner, 2026-12-24.** OPP-003, OPP-020 and OPP-048 wait until the two PDF guides show demand; OPP-036 is exempt.
+- **Indexing context.** 15 of 50 inspected URLs were indexed on 2026-12-19; 26 were unknown to Google, most of them released the day before. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-24]
+- **PRODUCT.md corrected.** Revision 5 listed bulk ZIP download as not implemented although FEATURE-005 shipped it; the owner approved the correction on 2026-12-24 (revision 6).
+
+### Traffic pass, 2026-12-24 (`full`, widened)
+
+The owner reported traffic close to zero. Three parallel agents covered channels beyond Google, tools with beatable results, and the site itself.
+
+- **Age explains most of it.** sizetune.com was registered on 2026-11-12, six weeks before this pass. [E: fact; high; https://rdap.verisign.com/com/v1/domain/sizetune.com; 2026-12-24] Of 21 clicks in 90 days, 18 were brand searches. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-24]
+- **Nothing technical blocks indexing.** All 78 sitemap addresses return 200 with correct canonicals, and main text is not duplicated. [E: fact; medium; https://sizetune.com/sitemap-0.xml; 2026-12-24]
+- **Breadth may work against the site.** Google's guidance warns against covering many topics in the hope that some rank. That it applies here is an inference. [E: inference; low; https://developers.google.com/search/docs/fundamentals/creating-helpful-content; 2026-12-24]
+- **Hypothesis: exam-named tools can bring visitors.** One young rival reports large, strongly seasonal traffic from them; see the new evidence under OPP-011. OPP-090 is the test.
+- **No proven channel beyond search was found for this audience.** Show HN results vary widely: a local PDF tool reached 177 points. [E: fact; high; https://news.ycombinator.com/item?id=46675231; 2026-12-24] An agent judged that most such posts get few points, but its count could not be reproduced. [E: inference; low; ref:traffic channel research; 2026-12-24] One curated list accepts no-signup tools by pull request. [E: fact; high; https://github.com/Zio-Tibia/awesome-no-signup-tools/blob/HEAD/contributing.md; 2026-12-24]
+- **Indexing risk.** The nearest page to an exam plan, `/guides/photo-size-for-online-forms/`, was crawled but not indexed. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-24]
+- **Order.** Planned titles (FEATURE-043) and OPP-091 first, then the UPSC page (OPP-090).
+- **Owner decision, 2026-12-24.** Both approved, with an exception to the growth plan's UPSC hold for this one page. Specs: FEATURE-075 (UPSC) and FEATURE-076 (basics).
+- **Searches with no result:** documented results from YouTube, Quora, Telegram, cyber cafes, browser extensions or installable apps for comparable tools.
+
+**Widened pass: 24 considered, 2 proposed (OPP-090, OPP-091), 1 to backlog (OPP-092), 1 left deferred with new evidence (OPP-011), 20 dropped.** Dropped: self-attested photo maker (whether forms accept a digital signature is unverified); ID front and back on one page (a large rival already does it in the browser); Annexure J joint photo (tiny audience); Philippines 2x2 name tag (crowded); Indian passport 630x810 (belongs in OPP-008); a separate IBPS declaration tool and a thumb impression tool (taken into OPP-011); Bangladesh Teletalk, OCI, C2PA checker, DV lottery and stamp size (well served); AI-provenance removal (harmful); Nepal, Pakistan, Nigeria and Kenya sizes (size-only pages); China visa (OPP-008); PAN and postcard photo (presets); increase image size (OPP-009).
+
 ## Registry
 
 | ID | Title | Status | Score | Confidence | Tier | Effort | Updated | Feature |
@@ -242,31 +341,31 @@ Widened pass: 12 candidates considered, 2 admitted (OPP-078, OPP-079), 10 droppe
 | OPP-010 | Localised pages for other languages | Discovered | 55 | Low | Needs evidence | L | 2026-11-17 | - |
 | OPP-011 | Exam-form preset pack with a pixel, KB and file-type compliance check | Deferred | 63 | Low | Needs evidence | M | 2026-11-17 | - |
 | OPP-012 | Client-side image format converters (WebP and PNG to JPG) | Implemented | 57 | Low | Needs evidence | S | 2026-11-17 | FEATURE-006 |
-| OPP-013 | Client-side image-to-PDF and JPG-to-PDF | Ready for Implementation | 53 | Low | Backlog | M | 2026-12-13 | FEATURE-058 |
+| OPP-013 | Client-side image-to-PDF and JPG-to-PDF | Implemented | 53 | Low | Backlog | M | 2026-12-24 | FEATURE-058 |
 | OPP-014 | Image rotator and flipper | Implemented | 50 | Low | Backlog | S | 2026-11-17 | FEATURE-007 |
 | OPP-015 | "Will this file pass?" image checker (format, KB, pixels, type) | Implemented | 60 | Low | Needs evidence | M | 2026-11-17 | FEATURE-008 |
 | OPP-016 | Social media (Instagram, LinkedIn, YouTube) image resizers | Implemented | 46 | Low | Backlog | S | 2026-11-17 | FEATURE-009 |
 | OPP-017 | Favicon and app icon generator | Implemented | 49 | Low | Backlog | M | 2026-11-18 | FEATURE-010 |
 | OPP-018 | Print-unit and DPI controls (cm, inch, mm plus KB) | Implemented | 62 | Low | Needs evidence | S | 2026-11-18 | FEATURE-013 |
-| OPP-019 | PDF page tools: merge, split, extract pages, rotate, page numbers | Ready for Implementation | 51 | Low | Backlog | M | 2026-12-13 | FEATURE-059 |
+| OPP-019 | PDF page tools: merge, split, extract pages, rotate, page numbers | Implemented | 51 | Low | Backlog | M | 2026-12-24 | FEATURE-059 |
 | OPP-020 | PDF to JPG or PNG with a KB target | Ready for Implementation | 61 | Low | Needs evidence | M | 2026-11-17 | FEATURE-014 |
-| OPP-021 | Image metadata (EXIF) remover | Ready for Implementation | 54 | Low | Backlog | S | 2026-12-13 | FEATURE-060 |
-| OPP-022 | Canvas image-edit mini-tools (watermark, add text, blur or pixelate, circle crop, grayscale, side-by-side) | Ready for Implementation | 50 | Low | Backlog | M | 2026-12-13 | FEATURE-061 |
-| OPP-023 | Instagram grid splitter | Ready for Implementation | 53 | Low | Backlog | S | 2026-12-13 | FEATURE-062 |
+| OPP-021 | Image metadata (EXIF) remover | Implemented | 54 | Low | Backlog | S | 2026-12-24 | FEATURE-060 |
+| OPP-022 | Canvas image-edit mini-tools (watermark, add text, blur or pixelate, circle crop, grayscale, side-by-side) | Implemented | 50 | Low | Backlog | M | 2026-12-24 | FEATURE-061 |
+| OPP-023 | Instagram grid splitter | Implemented | 53 | Low | Backlog | S | 2026-12-24 | FEATURE-062 |
 | OPP-024 | Image to text (OCR) in the browser | Ready for Implementation | 58 | Low | Needs evidence | M | 2026-11-17 | FEATURE-015 |
 | OPP-025 | Academic grade calculators (CGPA to percentage, SGPA to CGPA, marks percentage, attendance, GPA) | Approved | 62 | Low | Needs evidence | S | 2026-12-13 | FEATURE-064 |
 | OPP-026 | Finance calculators (SIP, EMI, GST, compound interest) | Deferred | 56 | Low | Needs evidence | M | 2026-11-17 | - |
 | OPP-027 | Date and time calculators (age, days between dates, timestamp converter) | Implemented | 55 | Low | Needs evidence | S | 2026-11-18 | FEATURE-016 |
 | OPP-028 | Text counters and converters (word counter, character counter, case converter, dummy text) | Implemented | 55 | Low | Needs evidence | S | 2026-11-18 | FEATURE-017 |
-| OPP-029 | Developer and encoder converters (base64 image and text, hex to RGBA, JSON formatter, UUID and hash) | Ready for Implementation | 51 | Low | Backlog | S | 2026-12-13 | FEATURE-069 |
+| OPP-029 | Developer and encoder converters (base64 image and text, hex to RGBA, JSON formatter, UUID and hash) | Implemented | 51 | Low | Backlog | S | 2026-12-24 | FEATURE-069 |
 | OPP-030 | QR code generator | Implemented | 56 | Low | Needs evidence | M | 2026-11-18 | FEATURE-018 |
-| OPP-031 | In-browser background remover | Approved | 56 | Low | Needs evidence | L | 2026-11-17 | FEATURE-019 |
+| OPP-031 | In-browser background remover | Deferred | 56 | Low | Needs evidence | L | 2026-12-24 | FEATURE-019 |
 | OPP-032 | Small generators: Roman numerals, number to words (rupees), random name picker | Discovered | 53 | Low | Backlog | S | 2026-11-17 | - |
 | OPP-033 | In-browser audio and video trim and convert | Discovered | 48 | Low | Backlog | L | 2026-11-17 | - |
 | OPP-034 | Tool hub, per-tool guide template and directory listings | Ready for Implementation | 67 | Low | Needs evidence | M | 2026-11-17 | FEATURE-012 |
 | OPP-035 | Signature maker (typed or drawn signature as a ready-to-resize image) | Implemented | 63 | Low | Needs evidence | M | 2026-11-18 | FEATURE-020 |
-| OPP-036 | Image or JPG to PDF under a KB limit | Ready for Implementation | 76 | Low | Needs evidence | M | 2026-11-18 | FEATURE-021 |
-| OPP-037 | Increase PDF size to a minimum KB | Ready for Implementation | 61 | Low | Needs evidence | M | 2026-11-18 | FEATURE-022 |
+| OPP-036 | Image or JPG to PDF under a KB limit | Implemented | 76 | Low | Needs evidence | M | 2026-12-25 | FEATURE-021 |
+| OPP-037 | Increase PDF size to a minimum KB | Deferred | 61 | Low | Needs evidence | M | 2026-12-24 | FEATURE-022 |
 | OPP-038 | Add name and date on a photo (exam photo caption) | Implemented | 68 | Low | Needs evidence | S | 2026-11-18 | FEATURE-023 |
 | OPP-039 | Merge photo and signature into one image | Implemented | 48 | Low | Backlog | S | 2026-11-18 | FEATURE-024 |
 | OPP-040 | Crop shapes and aspect ratio workbench (freehand, square, rounded corners, change aspect ratio, zoom out) | Implemented | 63 | Low | Needs evidence | M | 2026-11-18 | FEATURE-025 |
@@ -278,35 +377,35 @@ Widened pass: 12 candidates considered, 2 admitted (OPP-078, OPP-079), 10 droppe
 | OPP-046 | More format converters: AVIF and JFIF to JPG | Implemented | 63 | Low | Needs evidence | S | 2026-11-19 | FEATURE-031 |
 | OPP-047 | More social sizes: WhatsApp DP, YouTube banner and Instagram no-crop | Implemented | 53 | Low | Backlog | S | 2026-11-19 | FEATURE-032 |
 | OPP-048 | PDF layout tools: multiple pages per sheet and shipping-label cropper | Ready for Implementation | 60 | Low | Needs evidence | M | 2026-11-18 | FEATURE-033 |
-| OPP-049 | Word and PDF document conversion (Word to PDF, PDF to Word, Word to JPG, image to Word) | Approved | 52 | Low | Backlog | L | 2026-11-18 | FEATURE-034 |
-| OPP-050 | AI object, text and logo remover (and blemish or retouch) | Approved | 58 | Low | Needs evidence | L | 2026-11-18 | FEATURE-035 |
-| OPP-051 | AI image enhance: upscale, unblur and super-resolution | Approved | 58 | Low | Needs evidence | L | 2026-11-18 | FEATURE-036 |
-| OPP-052 | Photos to video, slideshow, JPG to MP4 and MP4 to JPG | Approved | 43 | Low | Backlog | L | 2026-11-18 | FEATURE-037 |
+| OPP-049 | Word and PDF document conversion (Word to PDF, PDF to Word, Word to JPG, image to Word) | Deferred | 52 | Low | Backlog | L | 2026-12-24 | FEATURE-034 |
+| OPP-050 | AI object, text and logo remover (and blemish or retouch) | Deferred | 58 | Low | Needs evidence | L | 2026-12-24 | FEATURE-035 |
+| OPP-051 | AI image enhance: upscale, unblur and super-resolution | Deferred | 58 | Low | Needs evidence | L | 2026-12-24 | FEATURE-036 |
+| OPP-052 | Photos to video, slideshow, JPG to MP4 and MP4 to JPG | Deferred | 43 | Low | Backlog | L | 2026-12-24 | FEATURE-037 |
 | OPP-053 | Text to handwriting | Implemented | 47 | Low | Backlog | M | 2026-11-19 | FEATURE-038 |
-| OPP-054 | GIF tools, audio tool and invoice generator | Approved | 39 | Low | Backlog | L | 2026-11-18 | FEATURE-039 |
+| OPP-054 | GIF tools, audio tool and invoice generator | Deferred | 39 | Low | Backlog | L | 2026-12-24 | FEATURE-039 |
 | OPP-055 | PDF security and signing tools (protect, unlock, redact, sign) | Approved | 58 | Low | Needs evidence | L | 2026-11-18 | FEATURE-040 |
 | OPP-056 | Indian-language signature fonts (Hindi, Marathi, Tamil and others) | Implemented | 60 | Low | Needs evidence | S | 2026-11-19 | FEATURE-041 |
-| OPP-057 | Face and skin retouching (skin smoothing, wrinkles, blemishes) | Approved | 43 | Low | Backlog | L | 2026-11-18 | FEATURE-042 |
+| OPP-057 | Face and skin retouching (skin smoothing, wrinkles, blemishes) | Deferred | 43 | Low | Backlog | L | 2026-12-24 | FEATURE-042 |
 | OPP-058 | Health calculators workbench (BMI, calorie and TDEE, body fat, water intake, ideal weight, due date, ovulation) | Ready for Implementation | 61 | Low | Needs evidence | S | 2026-11-29 | FEATURE-050 |
 | OPP-059 | Maths and education calculators workbench (percentage, fraction, average, standard deviation, quadratic, ratio) | Ready for Implementation | 61 | Low | Needs evidence | M | 2026-11-29 | FEATURE-051 |
 | OPP-060 | Everyday money calculators (discount, profit margin and markup, tip split, fuel cost and mileage) | Ready for Implementation | 64 | Low | Needs evidence | S | 2026-11-29 | FEATURE-047 |
 | OPP-061 | Unit converter workbench (length, mass, temperature, area, volume, speed, plus pixel, cm and inch) | Deferred | 58 | Low | Needs evidence | M | 2026-11-29 | - |
-| OPP-062 | Text toolkit extension (remove duplicate lines, sort lines, text diff, find and replace, repeater, reverse, slug, reading time) | Ready for Implementation | 58 | Low | Needs evidence | S | 2026-12-13 | FEATURE-065 |
-| OPP-063 | Fancy text and social bio generators (Unicode fonts, text to emoji letters, username and bio ideas) | Ready for Implementation | 54 | Low | Backlog | S | 2026-12-13 | FEATURE-067 |
-| OPP-064 | Data converters and formatters (CSV, JSON, XML, YAML; SQL, HTML formatters; minifiers; URL encode; px to rem) | Ready for Implementation | 58 | Low | Needs evidence | M | 2026-12-13 | FEATURE-068 |
+| OPP-062 | Text toolkit extension (remove duplicate lines, sort lines, text diff, find and replace, repeater, reverse, slug, reading time) | Implemented | 58 | Low | Needs evidence | S | 2026-12-24 | FEATURE-065 |
+| OPP-063 | Fancy text and social bio generators (Unicode fonts, text to emoji letters, username and bio ideas) | Implemented | 54 | Low | Backlog | S | 2026-12-24 | FEATURE-067 |
+| OPP-064 | Data converters and formatters (CSV, JSON, XML, YAML; SQL, HTML formatters; minifiers; URL encode; px to rem) | Implemented | 58 | Low | Needs evidence | M | 2026-12-24 | FEATURE-068 |
 | OPP-065 | Vector and legacy image converters (SVG to PNG, JPG and PDF; PNG to ICO; TIFF and BMP to JPG; image to SVG trace) | Ready for Implementation | 66 | Low | Needs evidence | M | 2026-11-29 | FEATURE-044 |
 | OPP-066 | Image inspection tools (EXIF viewer and before/after compare slider) | Ready for Implementation | 62 | Low | Needs evidence | S | 2026-11-29 | FEATURE-048 |
-| OPP-067 | Meme maker (canvas text on an image) | Ready for Implementation | 48 | Low | Backlog | M | 2026-12-13 | FEATURE-070 |
+| OPP-067 | Meme maker (canvas text on an image) | Implemented | 48 | Low | Backlog | M | 2026-12-24 | FEATURE-070 |
 | OPP-068 | PDF extras (PDF to text and PDF crop) | Approved | 64 | Low | Needs evidence | M | 2026-11-29 | FEATURE-045 |
 | OPP-069 | ZIP maker and unzip in the browser | Ready for Implementation | 61 | Low | Needs evidence | S | 2026-11-29 | FEATURE-049 |
 | OPP-070 | Browser recorders and text to speech (text to speech, screen recorder, voice recorder) | Discovered | 52 | Low | Backlog | S | 2026-11-29 | - |
-| OPP-071 | QR extra modes (vCard, UPI), barcode generator and WhatsApp link generator | Ready for Implementation | 59 | Low | Needs evidence | S | 2026-12-13 | FEATURE-066 |
+| OPP-071 | QR extra modes (vCard, UPI), barcode generator and WhatsApp link generator | Implemented | 59 | Low | Needs evidence | S | 2026-12-24 | FEATURE-066 |
 | OPP-072 | SEO and marketing toolkit (meta tags, robots.txt, OG preview, UTM builder, schema JSON-LD, keyword density) | Deferred | 55 | Low | Needs evidence | M | 2026-11-29 | - |
 | OPP-073 | Timers and bookmarkable daily tools (countdown, pomodoro, stopwatch, notepad) | Implemented | 46 | Low | Backlog | S | 2026-12-15 | FEATURE-071 |
 | OPP-074 | Income tax, salary and loan workbench (India tax regimes, in-hand salary, EMI amortisation, FD and RD) | Discovered | 50 | Low | Backlog | M | 2026-11-29 | - |
-| OPP-075 | Query-led titles and Hinglish phrasing on existing tool pages (SEO edit, not a new tool) | Ready for Implementation | 72 | Low | Needs evidence | S | 2026-11-29 | FEATURE-043 |
+| OPP-075 | Query-led titles and Hinglish phrasing on existing tool pages (SEO edit, not a new tool) | Implemented | 72 | Low | Needs evidence | S | 2026-12-25 | FEATURE-043 |
 | OPP-076 | Indonesian exam-season pack (CPNS selfie and document sizes, pas foto 3x4 and 4x6) | Approved | 64 | Low | Needs evidence | M | 2026-11-29 | FEATURE-046 |
-| OPP-077 | Embeddable widget with an attribution link (KB checker or QR) | Approved | 52 | Low | Backlog | M | 2026-12-13 | FEATURE-063 |
+| OPP-077 | Embeddable widget with an attribution link (KB checker or QR) | Deferred | 52 | Low | Backlog | M | 2026-12-24 | FEATURE-063 |
 | OPP-078 | Sourced exam photo and signature spec reference (dated, cited, with links to the matching tool) | Deferred | 69 | Low | Needs evidence | M | 2026-12-08 | - |
 | OPP-079 | YouTube thumbnail tool: add a 1280x720 preset beside the 3840x2160 recommendation | Implemented | 62 | Low | Needs evidence | S | 2026-12-08 | FEATURE-052 |
 | OPP-080 | Exact-size ladder pages (extends OPP-001): image to 10, 15, 25, 30, 40 KB and 1, 2 MB first, later 5, 60 to 90, 150, 300, 500 KB | Implemented | 74 | Low | Needs evidence | M | 2026-12-13 | FEATURE-053 |
@@ -317,6 +416,15 @@ Widened pass: 12 candidates considered, 2 admitted (OPP-078, OPP-079), 10 droppe
 | OPP-085 | Home-page tool directory and search on /tools/ (builds on the existing hub, OPP-034) | Implemented | 65 | Low | Needs evidence | S | 2026-12-15 | FEATURE-072 |
 | OPP-086 | DPI checker and converter page (read DPI, set 200, 300 or 600 DPI in the saved file) | Implemented | 61 | Low | Needs evidence | S | 2026-12-15 | FEATURE-073 |
 | OPP-087 | WhatsApp profile picture preset (no official size published; needs an owner decision) | Rejected | 47 | Low | Backlog | S | 2026-12-13 | - |
+| OPP-088 | Print size in cm and inches on the image checker | Discovered | 47 | Low | Backlog | S | 2026-12-23 | - |
+| OPP-089 | Clean the paper background of a photographed signature (white JPG or transparent PNG) | Implemented | 61 | Low | Needs evidence | M | 2026-12-25 | FEATURE-074 |
+| OPP-090 | UPSC photo and triple-signature page (prepare and check both files in one visit) | Ready for Implementation | 67 | Low | Needs evidence | M | 2026-12-24 | FEATURE-075 |
+| OPP-091 | Discovery and trust basics (Bing and IndexNow, links to the PDF guides, icons, www redirect, guide sources and byline) | Implemented | 55 | Low | Needs evidence | S | 2026-12-25 | FEATURE-076 |
+| OPP-092 | Copy a link that opens the tool with the same settings | Discovered | 51 | Low | Backlog | S | 2026-12-24 | - |
+| OPP-093 | Clean shaded paper and trim correctly on the signature page | Implemented | 59 | Low | Needs evidence | M | 2026-12-25 | FEATURE-077 |
+| OPP-094 | Finish the task on a phone without long scrolling | Implemented | 66 | Low | Needs evidence | S | 2026-12-25 | FEATURE-078 |
+| OPP-095 | Fill content gaps on pages that already appear in search | Implemented | 69 | Low | Needs evidence | S | 2026-12-25 | FEATURE-079 |
+| OPP-096 | Next step after download and help for HEIC photos | Implemented | 51 | Low | Backlog | S | 2026-12-25 | FEATURE-080 |
 
 ## Review Summary
 
@@ -332,6 +440,10 @@ Independent review by separate sub-agents (general-purpose agent following the i
 - Traffic-tools pass (2026-11-29, 20 new opportunities OPP-058 to OPP-077), review round 8 (PASS WITH CHANGES, 0 Critical, 5 High, 11 Medium, 4 Low), by a separate general-purpose agent following the independent-reviewer role, which re-fetched 27 sources and recomputed seven scores (all arithmetic matched). Applied: OPP-058 ad-category claim corrected and ratings lowered (67 to 61); OPP-074 kept as Discovered, not presented, and flagged as a reopen of deferred OPP-026 with the ClearTax claim lowered; OPP-073 Semrush figures corrected and item parked; OPP-071 scope cut because WiFi already exists in the built QR page; OPP-077 re-tagged as hypothesis, the framing-gate conflict recorded, and item parked; OPP-070 limited to local voices; OPP-067 cut to a meme maker and parked; OPP-068 cut to PDF to text and crop; OPP-072 and OPP-076 claims split or caveated; landscape licence, language and Ahrefs claims split to one source per tag; an acceptance gate and extra competitors added. Not re-reviewed after fixes (changes were corrections and scope cuts, no new opportunities; ratings changed on four items). Items the reviewer wanted merged (OPP-063 into 062, OPP-066 into 021, the calculator group as one decision) are kept as separate rows and presented as clusters.
 - pi7 gap pass (2026-12-13, OPP-080 to OPP-084), review round 10 (PASS WITH CHANGES, 0 Critical, 2 High, 3 Medium, 3 Low), by a separate general-purpose agent that re-fetched image.pi7.org. Applied: counts corrected, scores lowered, scope trimmed against OPP-001, 008, 018, 036, 065, batching and content rules added. Not applied: coverage map left as prose.
 - Widened pass (2026-12-07, OPP-078 and OPP-079), review round 9 (PASS WITH CHANGES, 0 Critical, 2 High, 5 Medium, 4 Low), by a separate general-purpose agent following the independent-reviewer role, which fetched 10 sources and re-computed both scores. Applied: Ahrefs claim narrowed and reply rates re-sourced, Raptive thresholds completed, TCF v2.3 and Switzerland claims dropped or flagged, favicon and IONOS sources split, OPP-078 gated on OPP-011 with its reason for surviving stated, weak tags lowered, Product Hunt and HEIC drop reasons reworded. Not applied: the reviewer ran no independent searches, so the missed-candidate check rests on reasoning.
+- Refresh and opportunity pass (2026-12-23, OPP-088), review round 11 (FAIL as first written: 1 Critical, 3 High, 3 Medium, 2 Low), by a separate general-purpose agent that re-fetched about 18 sources. Applied: a wrong claim that qpdf skips existing JPEGs corrected, page-best positions replaced with per-query positions, OPP-088 lowered from 55 to 47 and returned to Discovered, a missed competitor and source bias added. Round 12, same reviewer: PASS WITH CHANGES, 0 Critical, 0 High, 1 Medium, 4 Low, all applied.
+- Backlog ranking and OPP-089 (2026-12-24), review round 13 (PASS WITH CHANGES: 0 Critical, 4 High, 5 Medium, 2 Low), by a separate general-purpose agent that re-fetched the cited sources. All 11 findings applied; the corrected text was not reviewed again.
+- Existing-page fixes, OPP-093 to OPP-096 (2026-12-24), review round 15 (PASS WITH CHANGES), findings applied.
+- Traffic pass, OPP-011 evidence and OPP-090 to OPP-092 (2026-12-24), review round 14 (PASS WITH CHANGES: 0 Critical, 5 High, 4 Medium, 1 Low), by a separate general-purpose agent that re-fetched over 20 sources. All 10 findings applied; the corrected text was not reviewed again.
 - Still open: no search volumes, rankings, RPM or real-user data exist for any opportunity; competitor no-upload claims were not network-tested; Reddit, Quora, VisaJourney and Stack Exchange were unreadable; codec and decoder licences need legal review. Net effect: no opportunity reaches Recommend. The review pushed every score down, and the honest overall state is that demand is unmeasured.
 
 ## Decision Log
@@ -426,6 +538,28 @@ Independent review by separate sub-agents (general-purpose agent following the i
 | 2026-12-13 | OPP-085 | approve | sourav | User: 'Approve OPP-085' (2026-12-13) | 074bbe339500 | 03640f11ca81 |
 | 2026-12-13 | OPP-086 | approve | sourav | User: 'Approve 086, reject 087' (2026-12-13) | e8a73416b989 | bded33e268de |
 | 2026-12-13 | OPP-087 | reject | sourav | User: 'Approve 086, reject 087' (2026-12-13) | 3a55fa59701a | ea025be6ca3c |
+| 2026-12-24 | OPP-089 | approve | sourav | User: 'Approve OPP-089' (recommendation shown: start with links to the existing effect and signature maker, full shadow removal later) | 597373619cc7 | 517965075806 |
+| 2026-12-24 | OPP-031 | defer | sourav | User: 'Agree to all four' (item 1: defer the eight large or low-scored ideas) | 7fdfeda84780 | 8c2bfe957914 |
+| 2026-12-24 | OPP-049 | defer | sourav | User: 'Agree to all four' (item 1: defer the eight large or low-scored ideas) | a84b219728e7 | 4373af2d43d4 |
+| 2026-12-24 | OPP-050 | defer | sourav | User: 'Agree to all four' (item 1: defer the eight large or low-scored ideas) | 4fefb8cf149d | 073395c40f59 |
+| 2026-12-24 | OPP-051 | defer | sourav | User: 'Agree to all four' (item 1: defer the eight large or low-scored ideas) | 3ea1882b7452 | b004c9a23fc2 |
+| 2026-12-24 | OPP-052 | defer | sourav | User: 'Agree to all four' (item 1: defer the eight large or low-scored ideas) | 6c4bf62f2d9f | 0d24103724fe |
+| 2026-12-24 | OPP-054 | defer | sourav | User: 'Agree to all four' (item 1: defer the eight large or low-scored ideas) | 4988136c64c8 | 761124157d51 |
+| 2026-12-24 | OPP-057 | defer | sourav | User: 'Agree to all four' (item 1: defer the eight large or low-scored ideas) | 86a7b9c2382e | 0521aab909f3 |
+| 2026-12-24 | OPP-077 | defer | sourav | User: 'Agree to all four' (item 1: defer the eight large or low-scored ideas) | 5f4f671c49f1 | b4bb9d46e6d1 |
+| 2026-12-24 | OPP-037 | defer | sourav | User: 'Agree to all four' (item 2: defer increasing PDF size, because it relies on padding files) | 9734747608b7 | 1042cea52bdb |
+| 2026-12-24 | OPP-090 | approve | sourav | User: 'Approve both' (asked: approve both ideas, including the exception to the growth-plan hold on UPSC pages) | 4fe22a38a40a | 5176fd3c4897 |
+| 2026-12-24 | OPP-091 | approve | sourav | User: 'Approve both' | bfdf8b2b9bf2 | 01686d1f930c |
+| 2026-12-24 | OPP-093 | approve | sourav | User: 'Yes, write specs' (asked: write specs for these existing-page fixes, the listed phone, signature clean-up, content and after-download fixes) | 95994306a567 | 3fdc376c7470 |
+| 2026-12-24 | OPP-094 | approve | sourav | User: 'Yes, write specs' (asked: write specs for these existing-page fixes, the listed phone, signature clean-up, content and after-download fixes) | 258949e61361 | d3f7dc5f3889 |
+| 2026-12-24 | OPP-095 | approve | sourav | User: 'Yes, write specs' (asked: write specs for these existing-page fixes, the listed phone, signature clean-up, content and after-download fixes) | e467251f79ec | f8e94175f07f |
+| 2026-12-24 | OPP-096 | approve | sourav | User: 'Yes, write specs' (asked: write specs for these existing-page fixes, the listed phone, signature clean-up, content and after-download fixes) | 8c810ee958de | c3e7fe42223d |
+| 2026-12-24 | OPP-093 | research | sourav | Mechanical: evidence tag confidence lowered after approval to pass validation; re-recording the same decision | 4e6659ced52b | fd49b1d11098 |
+| 2026-12-24 | OPP-093 | approve | sourav | User: 'Yes, write specs'. Re-recorded: only evidence-tag confidence changed (medium to low) since the first record | 4e6659ced52b | bcb15254fe52 |
+| 2026-12-24 | OPP-094 | research | sourav | Mechanical: evidence tag confidence lowered after approval to pass validation; re-recording the same decision | 30a66f9ee9f3 | 9d9ddef2243f |
+| 2026-12-24 | OPP-094 | approve | sourav | User: 'Yes, write specs'. Re-recorded: only evidence-tag confidence changed (medium to low) since the first record | 30a66f9ee9f3 | 49feb831d207 |
+| 2026-12-24 | OPP-096 | research | sourav | Mechanical: evidence tag confidence lowered after approval to pass validation; re-recording the same decision | 09441b0dfc75 | fdbe7190cec4 |
+| 2026-12-24 | OPP-096 | approve | sourav | User: 'Yes, write specs'. Re-recorded: only evidence-tag confidence changed (medium to low) since the first record | 09441b0dfc75 | 6385bbb1b541 |
 
 ## Opportunity Details
 
@@ -606,6 +740,10 @@ Independent review by separate sub-agents (general-purpose agent following the i
 - **Dependencies:** OPP-001 wave 1; an owner process for verifying presets against official notices.
 - **Ratings:** user_value=3, strategic_alignment=4, market_opportunity=3, competitive_differentiation=2, business_impact=3, implementation_feasibility=4
 - **Reviewer notes:** Widened-pass review (independent agent): evidence split into one source per tag; no rating changes. Confidence Low; depends on OPP-001 wave 1.
+- **New evidence, 2026-12-24 (re-opened for a decision after the 2026-11-17 deferral):** ExamMint, whose domain was registered on 2025-11-13, [E: fact; high; https://rdap.org/domain/exammint.in; 2026-12-24] states that its exam photo resizer earned 3,000,354 Google clicks from 2025-11-22 to 2026-11-17, 99.79% from India, average position 4.42. [E: fact; low; https://exammint.in/about/; 2026-12-24] That is self-published and unaudited. Its resizer lists 140 addresses, mostly one per exam. [E: fact; high; https://resizer.exammint.in/sitemap-index.xml; 2026-12-24] Eight sampled pages were 0.62 similar on average, so the method carries the doorway risk recorded above. [E: fact; medium; https://resizer.exammint.in/ibps; 2026-12-24] Autocomplete lists "resizer" wording for IBPS, SSC, NEET, UPSC and RRB. [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&gl=in&q=ibps%20photo%20resizer; 2026-12-24]
+- **Limits of that evidence, 2026-12-24:** The same page reports a peak of 68,954 clicks on 19 September and 4,803 on 17 November, and 1.7 million of the clicks in the last 90 days, so demand is strongly seasonal. [E: fact; low; https://exammint.in/about/; 2026-12-24] It covers far more exams than three and had a year's start. It shows demand, not that a new site with three tools can win.
+- **Recommendation, 2026-12-24:** Keep deferred. Test exam demand with the single UPSC page in OPP-090 first; reopen for bank exams if Search Console shows that page earning exam-name impressions. GATE 2027 registration has closed, so it is not a candidate before mid-2027. The IBPS address in the project's spec table now returns an empty file and needs a new official source.
+- **Suggested ratings if reopened, 2026-12-24:** user_value=4, strategic_alignment=4, market_opportunity=3, competitive_differentiation=2, business_impact=3, implementation_feasibility=3 (score 66, Low confidence). The recorded score and status are unchanged.
 
 ### OPP-012 — Client-side image format converters (WebP and PNG to JPG)
 
@@ -1013,7 +1151,7 @@ Independent review by separate sub-agents (general-purpose agent following the i
 - **Category:** product extension
 - **Source direction:** competitor gap
 - **Problem:** Some forms require a PDF of at least a minimum size; autocomplete shows "increase pdf size to 200kb" and "change pdf size to 200kb". [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=increase+pdf+size+to+200kb; 2026-11-18]
-- **Proposed solution:** Pad a PDF to a chosen minimum KB in the browser without changing how it looks, as SizeTune already does for images.
+- **Proposed solution:** Pad a PDF to a chosen minimum KB in the browser without changing how it looks. (Corrected 2026-12-24: SizeTune does not pad images.)
 - **Why it matters:** It mirrors the minimum-KB feature SizeTune has for images. pi7 lists an "Increase PDF Size" tool. [E: fact; medium; https://image.pi7.org/; 2026-11-18]
 - **Evidence:** Autocomplete only; no volume or page-one read. [E: unknown; low; search:none beyond autocomplete; 2026-11-18]
 - **Competitive context:** pi7 and generic PDF sites; strength not assessed.
@@ -1828,3 +1966,147 @@ Almost every pi7 tool already has a registry entry; the new gaps are OPP-080 to 
 - **Dependencies:** OPP-016, OPP-047.
 - **Ratings:** user_value=2,strategic_alignment=2,market_opportunity=3,competitive_differentiation=2,business_impact=2,implementation_feasibility=4
 - **Reviewer notes:** Independent review 2026-12-13 (PASS WITH CHANGES): prior owner decision and the test now cited; size claim removed; rescored 47.
+
+### OPP-088 — Print size in cm and inches on the image checker
+
+- **Category:** UX improvement
+- **Source direction:** internal product gap
+- **Problem:** People looking for a photo pixel or resolution checker already see `/check-image-size/` (photo pixel checker 14 impressions at average position 13.3, check photo resolution 5 at 20.4, 90 days to 2026-12-17). [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-23] The page reports pixels, KB, type and stored DPI, but not how large the picture is in centimetres or inches. [E: fact; high; repo:src/components/CheckerTool.tsx; 2026-12-23] Autocomplete for "photo resolution checker" suggests "photo size checker in cm", "in mm" and "in inches", which shows the wording exists, not how often it is searched. [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=photo%20resolution%20checker; 2026-12-23]
+- **Proposed solution:** Show the picture's print size in cm and inches on the existing checker, at 300, 200 and 150 DPI and at the file's own DPI when it stores one, with a plain note that the size depends on the DPI chosen. Reuse the existing `printSize` helper. No new URL. Batch checking is left out: only one surfaced competitor was seen with it, and no user request was found.
+- **Why it matters:** It answers a question the page's visitors plausibly have, on a page that already gets checker searches. [E: inference; low; ref:problem evidence above; 2026-12-23]
+- **Evidence:** Visitors can already get this result one click away: the DPI page shows print size at the stored DPI and at 200, 300, 600 or a custom DPI, and the checker links to it as a related tool. The gain is one less click, plus WebP, which the DPI page does not accept. [E: fact; high; repo:src/components/DpiTool.tsx; 2026-12-23] [E: fact; high; repo:src/data/tools.ts; 2026-12-23] Three surfaced checkers show print size: imagetoolsuite [E: fact; medium; https://imagetoolsuite.pages.dev/dpi-checker; 2026-12-23], imageonline.io [E: fact; high; https://imageonline.io/ppi-checker/; 2026-12-23] and imagedimensionchecker [E: fact; high; https://imagedimensionchecker.pages.dev/; 2026-12-23]. No user statement asking for this was found. [E: unknown; low; search:Reddit archive was down; no forum post found]
+- **Competitive context:** Catching up, not a differentiator. SizeTune's pass or fail against typed-in form rules remains the distinct part.
+- **Expected value:** Small. The two queries total 19 impressions in 90 days. The audit estimates 0.5 extra clicks per 90 days for the whole page if its queries reached the bottom of page one. [E: inference; low; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-23] Too small to measure in 4 to 6 weeks. Cheaper alternative: a link to the DPI page beside the checker's resolution row.
+- **Effort:** S — the calculation exists; needs a result row, copy, an FAQ entry and tests.
+- **Risks:** Overlap with the DPI page (OPP-086), so the two pages need clearly different jobs; visitors may take a print size as proof that a form will accept the photo; low traffic either way.
+- **Dependencies:** None. OPP-015 and OPP-086 are implemented.
+- **Ratings:** user_value=2, strategic_alignment=3, market_opportunity=2, competitive_differentiation=2, business_impact=1, implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-12-23 (round 11, FAIL as first written): user_value lowered 3 to 2 and business_impact 2 to 1, score 55 to 47 (Backlog); positions corrected and the existing DPI-page result stated. Kept as Discovered, not proposed.
+
+### OPP-089 — Clean the paper background of a photographed signature (white JPG or transparent PNG)
+
+- **Category:** feature parity
+- **Source direction:** competitor gap and internal product gap
+- **Problem:** A signature photographed on paper often has a grey or shadowed background, while forms usually want dark ink on white. `/resize-signature/` only advises a clean photo. [E: fact; high; repo:src/components/SignatureTool.tsx; 2026-12-24] A basic form of whitening already exists elsewhere: `/photo-effects/` has a black-and-white cut-off slider and says it suits scans of signatures, but the signature page does not link to it. [E: fact; high; repo:src/pages/photo-effects.astro; 2026-12-24] The real gap is uneven shadows, keeping ink colour, transparent output and finding the feature. No user statement was found. [E: unknown; low; search:Hacker News signature transparent background; Reddit archive down]
+- **Proposed solution:** Step 1 (S): link `/resize-signature/` to the existing black-and-white effect and to `/signature-maker/`. Step 2 (M): an optional "clean up paper" control in the signature resizer that handles uneven shadows, with a strength setting, a before and after view and a transparent PNG export. Off by default, no AI model, no new URL.
+- **Why it matters:** It is a core signature job. The signature page has some search visibility (signature size reducer 20 kb: average position 8.4, 5 impressions in 90 days), but that query is about file size and does not show demand for clean-up. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-24]
+- **Evidence:** Autocomplete returns ten suggestions each for "signature background remover", "signature white background" and "signature transparent background", which shows the wording exists, not its volume. [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&q=signature%20background%20remover; 2026-12-24]
+- **Competitive context:** Catching up. imageonline.io has "Clean up paper". [E: fact; high; https://imageonline.io/resize-signature/; 2026-12-24] ExamMint has a clean-up slider. [E: fact; high; https://resizer.exammint.in/signature-resizer/; 2026-12-24] onlineresult.in has a dedicated page with shadow removal, ink colour, transparent PNG and exam sizes. [E: fact; high; https://onlineresult.in/tools/signature-background-remover; 2026-12-24] Utills cleans signatures to transparent files. [E: fact; high; https://utills-web-tools.pages.dev/image/signature/; 2026-12-24] docset.in promotes a signature cleaner. [E: fact; medium; https://docset.in/blog/clean-signature-online-free-tool; 2026-12-24]
+- **Expected value:** Unknown volume. Better results for existing signature visitors, and wording for background queries on the current page.
+- **Effort:** M — S for the links alone; M covers a local threshold for uneven shadows, controls, tests on real photos and copy.
+- **Risks:** Faint or coloured ink can be erased; ruled paper leaves lines; results on real phone photos are untested; a form may require an unedited scan, so the page must say to check.
+- **Dependencies:** None. OPP-035 (signature maker) already exports drawn signatures as transparent PNG.
+- **Ratings:** user_value=3, strategic_alignment=5, market_opportunity=2, competitive_differentiation=2, business_impact=2, implementation_feasibility=4
+- **Reviewer notes:** Independent review 2026-12-24 (round 13): score lowered from 67 to 61, existing black-and-white effect and two missed rivals added, cheaper first step added.
+
+### OPP-090 — UPSC photo and triple-signature page (prepare and check both files in one visit)
+
+- **Category:** product extension
+- **Source direction:** unresolved user problem
+- **Problem:** UPSC rejects files outside its rules. The signature must be exactly three signatures, one below another with clear gaps, in black ink on one unlined white sheet, scanned as one JPG named "signature", 20 to 100 KB and 350 to 500 pixels (the instruction does not say which side). The photo must be a JPG of 20 to 200 KB with the face covering about 75% on a white background, and a live photo is captured on the portal. [E: fact; high; https://upsconline.nic.in/caf/assets/PDF/instruction-photo-signature-upload-upsc.pdf; 2026-12-24] SizeTune can crop and compress both files but names none of these rules and checks none of them. [E: fact; high; repo:src/components/SignatureTool.tsx; 2026-12-24]
+- **Proposed solution:** One UPSC page that prepares the photo and the signed sheet, cleans the paper, helps with face coverage, checks the measurable rules and saves both files with the right names. It takes one photo of the signed sheet and never copies a signature or joins separate shots. It links the official instruction, shows the date it was read, keeps limits editable, and says that a pass is not a promise of acceptance. This is the only UPSC page; OPP-011 does not add a second one.
+- **Why it matters:** It is a timed, cheap test of exam demand. Civil Services 2027 applications are scheduled for 13 January to 2 February 2027. [E: fact; medium; https://news.careers360.com/upsc-exam-calendar-2027-out-upsc-gov-in-cse-ifs-prelims-on-may-23-recruitment-exam-nda-na-cds-ii; 2026-12-24] Autocomplete for "triple signature upsc" gives maker, resizer, format, size and issue. [E: fact; low; https://suggestqueries.google.com/complete/search?client=firefox&gl=in&q=triple%20signature%20upsc; 2026-12-24]
+- **Evidence:** Official instruction (PDF created 2026-02-04) and autocomplete wording. No volume. [E: unknown; low; search:no volume source available; 2026-12-24]
+- **Competitive context:** Catching up in a crowded field. fincalculator.in already offers a one-sheet triple-signature tool. [E: fact; medium; https://fincalculator.in/signature-generator/upsc-signature-size; 2026-12-24] examresize.com and shrinkkb.com have pages for it. [E: fact; medium; https://examresize.com/upsc-signature-resize/; 2026-12-24] [E: fact; medium; https://shrinkkb.com/upsc-triple-signature/; 2026-12-24] The possible edge is both files on one page with a dated official source and an honest check.
+- **Expected value:** Unknown. The page may not be indexed before 2 February, so the first season is mainly a test; UPSC has other application windows during the year.
+- **Effort:** M — reuses trimming and the KB engine, but counting signatures and paper clean-up are new.
+- **Risks:** The project policy puts UPSC on hold because sources conflict (docs/growth/LANDING_PAGE_STRATEGY.md) and asks for a guide and Search Console demand before exam tools, so the owner must grant an exception. Limits may change on 13 January and must be rechecked that day. An ESE 2027 notice reportedly allows up to 300 KB. Wrong advice can cost an applicant a form.
+- **Dependencies:** An owner exception to the growth policy. Shares paper clean-up with step 2 of OPP-089.
+- **Ratings:** user_value=4, strategic_alignment=5, market_opportunity=3, competitive_differentiation=2, business_impact=2, implementation_feasibility=3
+- **Reviewer notes:** Independent review 2026-12-24 (round 14): differentiation and business impact lowered (73 to 67), merged with the UPSC part of OPP-011, rules completed, timing and policy conflict added.
+
+### OPP-091 — Discovery and trust basics (Bing and IndexNow, links to the PDF guides, icons, www redirect, guide sources and byline)
+
+- **Category:** quality and foundation
+- **Source direction:** internal product gap
+- **Problem:** Small gaps make the site harder to find and trust. No PDF tool links to the PDF guides that gate the larger PDF work. [E: fact; high; repo:src/pages/merge-pdf.astro; 2026-12-24] Only the image checker links to one. [E: fact; high; repo:src/pages/check-image-size.astro; 2026-12-24] There is no IndexNow key. [E: fact; high; repo:public; 2026-12-24] `/favicon.ico` returns 404 [E: fact; high; https://sizetune.com/favicon.ico; 2026-12-24] and `www.sizetune.com` has no DNS record. [E: fact; low; search:DNS lookup of the www host returned nothing; 2026-12-24] The photo and PDF guides cite no outside source and all guides name "SizeTune" as author. [E: fact; high; repo:src/pages/guides; 2026-12-24]
+- **Proposed solution:** Code: contextual links from PDF tools to the PDF guides, from photo tools to the photo guide that Google crawled but did not index, and to weakly linked pages, an IndexNow key and a ping on release, ICO and touch icons, sources and a named byline on guides. Owner: import the site into Bing Webmaster Tools and add the `www` redirect.
+- **Why it matters:** It is cheap and supports every page. IndexNow notifies engines but does not guarantee indexing. [E: fact; high; https://www.indexnow.org/faq; 2026-12-24]
+- **Evidence:** Direct checks above. No evidence that any single item raises traffic. [E: unknown; low; search:no controlled result found; 2026-12-24]
+- **Competitive context:** Table stakes.
+- **Expected value:** Small and indirect.
+- **Effort:** S — several small independent edits.
+- **Risks:** Low. The byline needs the owner's agreement on the name shown.
+- **Dependencies:** Owner access to DNS and Bing. Extends growth backlog item G-08.
+- **Ratings:** user_value=2, strategic_alignment=5, market_opportunity=2, competitive_differentiation=1, business_impact=2, implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-12-24 (round 14): 58 to 55; recommended first because it is cheap.
+
+### OPP-092 — Copy a link that opens the tool with the same settings
+
+- **Category:** product extension
+- **Source direction:** internal product gap
+- **Problem:** The image tool reads a size limit from the address, but nothing on the page creates such a link, so a user cannot send a friend or a customer the right settings. [E: fact; high; repo:src/components/tool/query.ts; 2026-12-24]
+- **Proposed solution:** A "Copy link with these settings" button that carries only the limits, pixel size and format, never the picture or its name.
+- **Why it matters:** It gives form helpers, cyber cafes and coaching groups something to pass on. That they would is an assumption. [E: assumption; low; search:cyber cafe resize website, none found; 2026-12-24]
+- **Evidence:** None on sharing behaviour for comparable tools. [E: unknown; low; search:none found; 2026-12-24]
+- **Competitive context:** onlineresult.in uses an address with an exam preset. [E: fact; medium; https://www.onlineresult.in/tools/exam-photo-resizer?preset=ssc; 2026-12-24]
+- **Expected value:** Unknown and cannot be measured without a visit count.
+- **Effort:** S — the address reader accepts only a maximum and minimum KB today; pixel size and format need new parsing.
+- **Risks:** Addresses with settings must keep the canonical page address so they are not indexed as duplicates.
+- **Dependencies:** None.
+- **Ratings:** user_value=2, strategic_alignment=4, market_opportunity=2, competitive_differentiation=2, business_impact=1, implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-12-24 (round 14): 59 to 51, Backlog. Not proposed.
+
+### OPP-093 — Clean shaded paper and trim correctly on the signature page
+
+- **Category:** product improvement
+- **Source direction:** internal product gap
+- **Problem:** On a photographed signature with strong side shading, auto-trim kept a wide shaded area with the strokes in the top part of the result while saying it cropped to the ink, and the paper stayed grey. Test picture was generated, not a real photo. [E: fact; low; ref:visitor test of the live page; 2026-12-24] The trim uses one paper level for the whole picture. [E: fact; high; repo:src/components/tool/trim.ts; 2026-12-24]
+- **Proposed solution:** Estimate the paper level locally before finding ink, and add a "make paper white" switch with before and after. This is step 2 of OPP-089; FEATURE-075 needs the same module.
+- **Why it matters:** A signature that looks grey or badly cropped is likely to be rejected or abandoned. [E: assumption; low; ref:visitor test; 2026-12-24]
+- **Evidence:** Two general rivals offer a white-paper option. [E: fact; medium; https://imageonline.io/resize-signature/; 2026-12-24]
+- **Competitive context:** General rivals offer a white-paper option. [E: fact; medium; https://imageonline.io/resize-signature/; 2026-12-24] [E: fact; medium; https://cloudinary.com/tools/resize-signature; 2026-12-24]
+- **Expected value:** Visitors who get a usable file; effect on traffic unknown.
+- **Effort:** M — a pure module with tests, then the switch.
+- **Risks:** Clean-up can erase faint ink, so it must be optional and comparable.
+- **Dependencies:** Shares its module with FEATURE-075.
+- **Ratings:** user_value=3, strategic_alignment=5, market_opportunity=2, competitive_differentiation=2, business_impact=2, implementation_feasibility=3
+- **Reviewer notes:** Independent review 2026-12-24 (round 15, PASS WITH CHANGES: 0 Critical, 6 High, 7 Medium, 3 Low), all applied; corrected text not reviewed again. Ratings aligned with OPP-089.
+
+### OPP-094 — Finish the task on a phone without long scrolling
+
+- **Category:** product improvement
+- **Source direction:** internal product gap
+- **Problem:** At 375x667 the Download button after processing sat at about 1090 to 1730 px down the page on five tools, and the choose-file button was below the first screen on several tool pages. [E: fact; low; ref:visitor test of the live site in headless Chrome; 2026-12-24]
+- **Proposed solution:** Put Download directly under the result heading, move details below it, and shorten the phone header and intro so the choose-file button is on the first screen.
+- **Why it matters:** People who do not see the button may think the tool failed. [E: assumption; low; ref:visitor test; 2026-12-24]
+- **Evidence:** No analytics, so how many give up is unknown. [E: unknown; low; search:none found; 2026-12-24]
+- **Competitive context:** Not compared.
+- **Expected value:** Better completion; no direct traffic effect expected.
+- **Effort:** S.
+- **Risks:** Header change affects every page; browser tests select these controls.
+- **Dependencies:** None.
+- **Ratings:** user_value=4, strategic_alignment=5, market_opportunity=2, competitive_differentiation=1, business_impact=3, implementation_feasibility=4
+- **Reviewer notes:** Independent review 2026-12-24 (round 15, PASS WITH CHANGES: 0 Critical, 6 High, 7 Medium, 3 Low), all applied; corrected text not reviewed again.
+
+### OPP-095 — Fill content gaps on pages that already appear in search
+
+- **Category:** product improvement
+- **Source direction:** internal product gap
+- **Problem:** Pages shown in search earn almost no clicks, and some lack what was searched: the icon guide has no size table and the image checker no megapixels or aspect ratio. [E: fact; high; repo:src/content/guides/icon-sizes-and-sources.mdx; 2026-12-24] [E: fact; high; repo:src/components/check; 2026-12-24]
+- **Proposed solution:** A sourced size table on the icon guide, and megapixels, aspect ratio and print size on the image checker. No Story preset (no readable official size) and no YouTube change (1280x720 is already a preset).
+- **Why it matters:** The icon guide and these pages hold most non-brand impressions. [E: fact; high; https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50527849042; 2026-12-24]
+- **Evidence:** Gain cannot be estimated; positions are mostly low. [E: inference; low; ref:audit table; 2026-12-24]
+- **Competitive context:** Rival icon guides lead with a size table. [E: fact; medium; https://favicon.io/tutorials/favicon-sizes/; 2026-12-24]
+- **Expected value:** The best chance among the existing-page fixes of adding clicks.
+- **Effort:** S.
+- **Risks:** Sizes must come from official pages; unofficial ones must be labelled.
+- **Dependencies:** Checker title is changed by FEATURE-043; build after it. Includes OPP-088.
+- **Ratings:** user_value=3, strategic_alignment=5, market_opportunity=3, competitive_differentiation=2, business_impact=3, implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-12-24 (round 15, PASS WITH CHANGES: 0 Critical, 6 High, 7 Medium, 3 Low), all applied; corrected text not reviewed again. Print size (from OPP-088) is kept because the checker already reads the density and has a helper, so it costs a few lines.
+
+### OPP-096 — Next step after download and help for HEIC photos
+
+- **Category:** product improvement
+- **Source direction:** internal product gap
+- **Problem:** After a download there is no suggested next tool and no way to share; a HEIC file gets a refusal with no way forward. [E: fact; low; ref:visitor test; 2026-12-24] [E: fact; high; repo:src/components/tool/errors.ts; 2026-12-24]
+- **Proposed solution:** A small panel after the result with two related tools and a share button (device share sheet or copy link), and a HEIC message that says how to get a JPEG.
+- **Why it matters:** May bring people back or to others. [E: assumption; low; ref:judgement; 2026-12-24]
+- **Evidence:** No sharing data exists. [E: unknown; low; search:none found; 2026-12-24]
+- **Competitive context:** Not compared.
+- **Expected value:** Unknown and unmeasurable without a visit count.
+- **Effort:** S.
+- **Risks:** Share must send only the page address, never a file or its name.
+- **Dependencies:** HEIC decoding itself stays deferred (OPP-002).
+- **Ratings:** user_value=2, strategic_alignment=4, market_opportunity=2, competitive_differentiation=1, business_impact=2, implementation_feasibility=5
+- **Reviewer notes:** Independent review 2026-12-24 (round 15, PASS WITH CHANGES: 0 Critical, 6 High, 7 Medium, 3 Low), all applied; corrected text not reviewed again.

@@ -14,7 +14,7 @@ Set the rules once per project. Create the file with `deliver config --write`, e
   "merge": { "allow_tier3": false },
   "budgets": { "feature": { "tokens": 3000000, "turns": 400 } },
   "checks": { "required": ["unit-tests", "build"], "ignored": ["e2e", "e2e-*"], "allow_without_ci": false },
-  "local_checks": [ { "name": "unit tests", "command": ["npm", "test"], "timeout_s": 900 } ],
+  "local_checks": [ { "name": "unit tests", "command": ["npm", "test"], "timeout_s": 900, "advisory": false } ],
   "hold_paths": ["migrations/", "infra/"],
   "limits": { "max_fix_rounds": 2, "max_failures": 2, "ci_budget_s": 1800 },
   "implementer_notes": "No e2e infrastructure here: unit and integration tests only."
@@ -45,7 +45,7 @@ Every key is optional. An unknown key or a wrong type is an error, so a typo can
 |---|---|---|---|
 | `github.account` | The gh login to use when several accounts are logged in. Its token is used for every gh call (and for git over https), held in memory only; the helper checks the token is that account and can write to the repo. For SSH remotes git uses your SSH key, so the setting applies to gh only. Empty uses the active gh account. | text, up to 39 characters | `null` |
 | `github.host` | The GitHub host name. Change it only for GitHub Enterprise. factory run: must equal the origin remote host. | text, up to 100 characters | `"github.com"` |
-| `base` | The branch every feature starts from and every PR targets. Always its latest tip, fast-forwarded before each feature. Empty uses the repository default branch. If it matches a protected branch, PRs are opened but never merged. | text | `null` |
+| `base` | The branch every feature starts from and every PR targets. Features start from its latest remote tip (origin/<base>, fetched before each feature); the local branch of that name is never checked out or moved. Empty uses the repository default branch. If it matches a protected branch, PRs are opened but never merged. | text | `null` |
 | `branch_prefix` | Prefix for feature branch names, lower-case and ending in a slash. Keeps feature branches easy to find and to filter in CI. An empty string means no prefix. | text | `"feat/"` |
 | `features_dir` | Folder inside the repository where FEATURE-NNN.md specs live. The orchestrator reads feature specs from here. It must be a relative path with no "..". | a relative path inside the repository | `".product/features"` |
 
@@ -66,7 +66,7 @@ Every key is optional. An unknown key or a wrong type is an error, so a typo can
 | `checks.required` (sensitive) | CI check names that must be reported and pass. Empty uses the base branch required checks from branch protection. Names must match exactly. factory run: must not name factory/verified. | a list of strings, up to 100 items | `[]` |
 | `checks.ignored` (sensitive) | CI check globs that never fail or hold a feature. For suites the project does not have or does not trust. GitHub branch protection can still block a merge. | a list of strings, up to 100 items | `[]` |
 | `checks.allow_without_ci` (sensitive) | Allow merging on local evidence when no CI check exists. Without CI there is no independent check on the change. Leave off unless the project truly has no CI. | true or false | `false` |
-| `local_checks` (sensitive) | Commands the orchestrator runs itself before a PR is opened. Each is a name, an argument list and a timeout of 1-3600 seconds (default 900). They run as you, outside the sandbox, so read them like a CI script. factory run: must be empty; run them in CI instead. | a list of { name, command, timeout_s } | `[]` |
+| `local_checks` (sensitive) | Commands the orchestrator runs itself before a PR is opened. Each is a name, an argument list, a timeout of 1-3600 seconds (default 900) and an optional advisory flag: an advisory check that still fails after one re-run is recorded and does not block, because CI is the gate (ignored when the run has no CI). They run as you, outside the sandbox, so read them like a CI script. factory run: must be empty; run them in CI instead. | a list of { name, command, timeout_s, advisory } | `[]` |
 | `limits.max_fix_rounds` | CI fix rounds allowed per feature. After this many failed fix attempts the feature is held for a person. | an integer, 0 to 5 | `2` |
 | `limits.max_failures` | Blocked features in a row before the run stops (a convergence hold, `hold_kind: no_progress`, counts as blocked here). Stops a run that keeps failing from burning more budget. | an integer, 1 to 10 | `2` |
 | `limits.ci_budget_s` | Total seconds to wait for CI per feature. A feature whose CI does not finish in this time is held. | an integer, 1 to 86400 | `1800` |
@@ -127,6 +127,8 @@ Every key is optional. An unknown key or a wrong type is an error, so a typo can
 | Key | Meaning | Allowed | Default |
 |---|---|---|---|
 | `review.required` (sensitive) | Whether a feature needs an independent review verdict before it merges. With it on, `deliver merge` refuses until `deliver reviewed` recorded a pass bound to the exact commit that passed CI; a fail sends the feature back to fix. The verdict is recorded by the lead process, which can also skip the review on purpose, so this guards against skipping it by mistake; it is not access control. Turning it off removes the gate. factory run: must be false (the factory driver has no reviewer yet). | true or false | `false` |
+| `review.hold_mode` (sensitive) | Who clears a change to a hold_paths path (and a tier-3 change when allowed). With "review", `deliver merge` refuses until `deliver reviewed` recorded a pass for the commit that passed CI, instead of stopping for a person. CI and ownership files, this config file and review.human_paths are always for a person. A tier-3 change still needs merge.allow_tier3, and in this mode the review replaces the evaluator verdict for it (the scenario and anti-gaming checks do not run). The verdict is recorded by the lead process: this is tamper-evident, not access control, so an agent that can edit the queue file could record one. Not for verified (factory) runs. Values: `human` (a change to a hold_paths path waits for a person), `review` (a change to a hold_paths path needs a passing independent review of the commit that passed CI, then merges). factory run: must be "human" (the factory driver has no reviewer yet). | human, review | `"human"` |
+| `review.human_paths` (sensitive) | Path globs that always wait for a person, even when review.hold_mode is "review". For what must never be cleared by an automated review: production deploy files, secrets handling, billing. A trailing slash means the whole folder. | a list of strings, up to 50 items | `[]` |
 | `review.max_rounds` | Review fix rounds allowed per feature. After this many failed reviews, or when two reviews report the same findings, the feature is held for a person. | an integer, 0 to 5 | `2` |
 
 **readiness**
@@ -182,3 +184,21 @@ To draft this file for an existing repo instead of answering the wizard, run `pr
 - A feature that changes it is held for a person, and the run keeps using the policy it started with.
 - `local_checks` commands run on your machine as you. They come from the reviewed base branch; read them as you would a CI script.
 - Flags (`--base`, `--merge`, `--checks`, `--no-ci`, `--merge-t3`, `--features-dir`, `--max-fix-rounds`, `--max-failures`, `--ci-budget`) override the config for one run, **except** `protected_branches`, which only the file can change.
+
+## Known failures (`.product/known-failures.json`)
+
+A failure a project has already proven fails on its base branch should be proven once, not once per PR. List it in `.product/known-failures.json` on the base branch:
+
+```json
+{ "version": 1, "failures": [ {
+  "id": "xtenant-redis", "check": "unit tests",
+  "lines": ["FAIL audit.plugin.cross-tenant (12ms)", "ℹ fail 1"],
+  "evidence": "<sha on the base branch where it fails>", "first_seen": "2026-12-10",
+  "owner": "sam", "expires": "2027-01-10", "note": "needs REDIS_URL unset" } ] }
+```
+
+- It applies to a **local check** (`check` is that check's name) when the check fails. The failing lines of the run (lines with fail, error, ✖, `not ok`; only durations, absolute paths, line:column and hex ids are folded, so `(12ms)` and `(99ms)` match but `case 1` and `case 2`, or two different files, do not) must **all** be listed, and each listed line must name the failure (a bare `error` is refused). The runner's failure-count line (`ℹ fail 1`, `1 failing`, `Tests: 1 failed`) must be printed and listed too: a new failure changes the count and blocks, and a run that prints no count is never a known failure. A non-test failure that exits non-zero with the same count (a coverage gate) is not seen, so keep such gates in CI. One new failing line in the same check still blocks, and so does a timeout, a signal or an overflowed output buffer, whatever it printed. The built output shows `known: [ids]` for the check; a listed failure that did not happen shows `known_unseen`, a hint to delete a fixed entry.
+- It never applies to CI. A failing required CI check still blocks the merge on GitHub; fix it, or change what branch protection requires.
+- The file is read from `origin/<base>` (as of the last fetch), never from the feature branch, so a feature cannot list its own failure. Change it in a reviewed PR to the base branch.
+- An expired entry (`expires` before today) blocks and says so; so does an entry whose `evidence` commit is not on the base branch. A file that does not parse is ignored as a whole and the check blocks. Strict keys, at most 50 entries and 20 lines per entry.
+- Not the same as `advisory`: an advisory check is never a gate while CI is; a known failure lets through only the listed lines, with an owner and an end date.

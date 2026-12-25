@@ -1,19 +1,21 @@
 ---
+import { nextTools } from '../data/tools';
 import Base from '../layouts/Base.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import SignatureTool from '../components/SignatureTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
+import SignatureExample from '../components/SignatureExample.astro';
 import { webApplicationLd } from './_seo';
-const title = 'Resize Signature to 20 KB Online for Forms | SizeTune';
+const title = 'Signature Resizer: Resize Signature to 20 KB | SizeTune';
 const description =
-  'Crop and shrink a photo of your signature to 20 KB or any size in KB, in your browser. Capture tips, size guidance and why a tiny signature can miss a minimum.';
+  'Resize a signature photo to 20 KB or any size in KB for an online form. Crop to the ink, set pixels if your form asks, and download. Free, with no upload.';
 const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/resize-signature/" jsonLd={jsonLd}>
-  <Hero title="Resize a signature to 20 KB or any size" lead="Add a photo or scan of your signature, crop it close, and reduce it to the file size your form asks for. The maximum starts at 20 KB, and you can change it or add a minimum." />
+  <Hero title="Signature resizer: 20 KB or any size" lead="Add a photo or scan of your signature, crop it close, and reduce it to the file size your form asks for. The maximum starts at 20 KB, and you can change it or add a minimum." />
 
-  <SignatureTool client:load defaultMaxKb={20} />
+  <SignatureTool client:load next={nextTools('/resize-signature/')} defaultMaxKb={20} paperSwitch />
   <noscript>
     <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
       The signature tool crops and compresses your image inside your browser, so it needs JavaScript. Turn it on and
@@ -21,6 +23,15 @@ const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature
       it.
     </p>
   </noscript>
+
+  <Prose>
+    <p lang="hi-Latn">
+      Signature ka size kam karna hai? Sign ki photo add kijiye, Auto-trim se khaali kagaz hataiye aur apni limit ke hisaab se
+      file bana lijiye.
+    </p>
+  </Prose>
+
+  <SignatureExample kb={20} />
 
   <Prose>
     <h2>Capture a clean signature first</h2>
@@ -36,7 +47,10 @@ const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature
       <li>Keep your own hand and phone from casting a shadow across the paper.</li>
       <li>Sign several times and use the best one rather than trying to repair a poor one afterwards.</li>
     </ul>
-    <p>Use only your own signature, and only on forms where you are the person signing.</p>
+    <p>
+      Use only your own signature, and only on forms where you are the person signing. The UPSC form wants three signatures on
+      one sheet; the{' '}<a href="/upsc-photo-signature-resizer/">UPSC photo and signature page</a> is set up for that.
+    </p>
 
     <h2>Crop and position</h2>
     <p>
@@ -48,6 +62,19 @@ const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature
       If the paper looks grey or yellow in the photo, retaking it in better light usually works better than heavy
       contrast editing. Strong contrast filters can turn thin strokes into jagged steps, and they add detail that has
       to be stored, which pushes the file size up.
+    </p>
+    <p>
+      If you cannot retake it, turn on <strong>Make paper white</strong> below the crop box. It compares each spot with the
+      paper around it, so a page that is darker on one side comes out white, and the ink keeps its colour and gets darker.
+      Look at the before and after view first: ruled or printed lines and the hard edge of a shadow can stay, and very pale
+      pencil can disappear with the paper.
+    </p>
+    <p>
+      For pure black ink instead, when the paper is evenly grey, open the photo in the{' '}
+      <a href="/photo-effects/">photo effects tool</a>, choose "Black and white" and move the cut-off slider until the
+      paper is white and every stroke is still whole. Download that copy, then come back here to crop it and set the KB
+      limit. Three things to know first: the ink turns pure black, one cut-off covers the whole picture so an uneven shadow
+      can stay behind as a dark patch, and some forms ask for blue ink or an unedited scan, so read yours.
     </p>
 
     <h2>Size and dimension guidance</h2>
@@ -67,7 +94,9 @@ const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature
       </li>
       <li>
         <strong>Centimetres</strong> depend on print resolution, which an upload check usually cannot see. When a form
-        gives centimetres and also gives pixels or KB, work from the pixels or KB.
+        gives centimetres and also gives pixels or KB, work from the pixels or KB. If it gives only a paper size, start
+        from{' '}<a href="/resize-signature-to-6x2-cm/">6 x 2 cm</a> or{' '}
+        <a href="/resize-signature-to-50x20-mm/">50 x 20 mm</a>, both at 300 DPI.
       </li>
     </ul>
     <p>
@@ -119,15 +148,21 @@ const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature
     <h2>Frequently asked questions about signature images</h2>
     <h3>Do I need a scanner?</h3>
     <p>No. A phone photo in good light is enough, as long as the paper is flat and evenly lit.</p>
+    <h3 lang="hi-Latn">Sign ki photo kaise lein taaki form mein saaf dikhe?</h3>
+    <p lang="hi-Latn">
+      Safed, bina line wale kagaz par kaale ya gehre neele pen se sign kijiye. Din ki roshni mein bilkul upar se photo lijiye
+      aur dhyan rakhiye ki haath ki parchhai kagaz par na pade.
+    </p>
     <h3>Can I draw my signature on screen?</h3>
     <p>
-      SizeTune works from an image file of a signature. It does not provide a drawing pad, so sign on paper and
-      photograph it.
+      Yes, in the <a href="/signature-maker/">signature maker</a>, where you can draw or type one and then set its size.
+      Check your form before you do, because it may require a signature made on paper with a pen.
     </p>
     <h3>The result looks faint or grey. What went wrong?</h3>
     <p>
       Most often the ink was light or the paper was in shadow. Retake the photo with a darker pen and brighter, even
-      light, then crop again.
+      light, then crop again. For a photo you cannot retake, turn on Make paper white below the crop box and compare the
+      strokes before you download.
     </p>
     <h3>Is my signature uploaded to SizeTune?</h3>
     <p>
