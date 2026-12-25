@@ -15,8 +15,8 @@ async function load(page: Page, url: string, f: string | { name: string; mimeTyp
   }).toPass({ timeout: 40_000 });
 }
 
-async function download(page: Page): Promise<Buffer> {
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download').click()]);
+async function download(page: Page, timeout?: number): Promise<Buffer> {
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout }), page.getByTestId('download').click()]);
   return fs.readFileSync((await dl.path())!);
 }
 
@@ -115,7 +115,8 @@ test('H1: choosing a second picture replaces the result (no stale download)', as
   await expect(page.getByTestId('social-result')).toHaveAttribute('data-fit', 'pad');
   await page.getByTestId('file').setInputFiles(flipped);
   await expect(async () => {
-    const buf = await download(page);
+    // The tool ignores a click that lands just as it starts on the new picture. Give up on that click quickly so this block can retry.
+    const buf = await download(page, 3_000);
     expect((await px(buf, 1076, 540))[0]).toBeLessThan(60); // right edge now has LOW red
     expect((await px(buf, 3, 540))[0]).toBeGreaterThan(200);
   }).toPass({ timeout: 15_000 });
