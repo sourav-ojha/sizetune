@@ -106,6 +106,10 @@ describe('made-up sites', () => {
   it.each([
     ['an address built while the test runs', "const p = make(); test('x', async ({ page }) => { await page.goto(p); });"],
     ['an address from a call', "test('x', async ({ page }) => { await page.goto(['', 'b', ''].join('/')); });"],
+    ['addresses joined in a list', "for (const u of ['b'].map((s) => '/' + s + '/')) test(u, async ({ page }) => { await page.goto(u); });"],
+    ['a table whose address is joined', "for (const p of [{ url: '/' + make() + '/' }]) test('x', async ({ page }) => { await page.goto(p.url); });"],
+    ['the full address of the local server', "test('x', async ({ page }) => { await page.goto('http://127.0.0.1:8788/a/'); });"],
+    ['a click to an address with a query it does not name', "test('x', async ({ page }) => { await page.goto('/b/'); await expect(page).toHaveURL(/\\/\\?max=1$/); });"],
     ['no address at all', "test('x', async ({ page }) => { await page.setContent('x'); });"],
     ['a click to an address it does not name', "test('x', async ({ page }) => { await page.goto('/b/'); await page.waitForURL(target); });"],
   ])('a browser test with %s always runs', (_, code) => {

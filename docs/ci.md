@@ -46,11 +46,13 @@ Known limit: Tailwind builds one stylesheet from all files, so a class added in 
 
 A pull request is compared with its target branch. A push to `dev` is compared with the last push to `dev` whose whole run passed, not with the commit just before it. A push whose tests failed, or whose waiting run GitHub replaced by a newer one, is therefore tested again by the next push, and staging never gets a change whose tests did not pass.
 
-Runs of one branch wait for each other. An older run started again by hand does not deploy to staging over a newer one.
+Runs of one branch wait for each other. An older run started again by hand does not deploy to staging over a newer one. For production there is no such check, as before: do not re-run an old run of `main`.
 
 ## Daily run
 
-It starts only from the workflow on `main`, so changes to `daily.yml` need a release. It calls the suite of `dev`, so that workflow and scripts match. A failure opens the issue "Daily full test run failed on dev"; later failures are added to it as comments while it is open. GitHub switches schedules off after 60 days without activity in the repository.
+It starts only from the workflow on `main`, so changes to `daily.yml` need a release. It calls the suite of `dev`, so that workflow and scripts match. A failure opens the issue "Daily full test run failed on dev"; later failures are added to it as comments while it is open. It uses no cache: a scheduled run would save its caches for `main`, where the production deploy restores them, and this run executes code of `dev`. Pull requests and pushes keep the pnpm and browser caches.
+
+GitHub switches schedules off after 60 days without activity in the repository.
 
 ## Changing the split
 

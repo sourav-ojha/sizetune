@@ -13,6 +13,10 @@ on:
         description: Why every test must run. Empty = choose by the changed files.
         type: string
         default: ''
+      cache:
+        description: Restore and save the pnpm and browser caches. daily.yml turns it off, see there.
+        type: boolean
+        default: true
     outputs:
       verdict:
         description: '"passed" only when every test the change needed has passed'
@@ -41,7 +45,7 @@ jobs:
         with: { ref: '${{ inputs.ref }}', fetch-depth: 0 }
       - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with: { node-version-file: .nvmrc, cache: pnpm }
+        with: { node-version-file: .nvmrc, cache: "${{ inputs.cache && 'pnpm' || '' }}" }
       - run: pnpm install --frozen-lockfile
       - id: plan
         run: node scripts/ci/plan.mjs
@@ -52,9 +56,9 @@ jobs:
         run: pnpm run build
       - if: steps.plan.outputs.mode != 'documents'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with: { name: site, path: dist/, include-hidden-files: true, if-no-files-found: error, retention-days: 1 }
+        with: { name: site, path: dist/, include-hidden-files: true, if-no-files-found: error, retention-days: 7, overwrite: true }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with: { name: ci-plan, path: ci-plan/, if-no-files-found: error }
+        with: { name: ci-plan, path: ci-plan/, if-no-files-found: error, overwrite: true }
 
   static:
     # Type check, page and privacy checks, and the ads tests (they build their own site with test ads).
@@ -67,7 +71,7 @@ jobs:
         with: { ref: '${{ inputs.ref }}' }
       - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with: { node-version-file: .nvmrc, cache: pnpm }
+        with: { node-version-file: .nvmrc, cache: "${{ inputs.cache && 'pnpm' || '' }}" }
       - run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with: { name: site, path: dist }
@@ -78,7 +82,7 @@ jobs:
       - run: CI=1 pnpm run test:e2e:ads
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
-        with: { name: playwright-results-ads, path: '**/test-results/' }
+        with: { name: playwright-results-ads, path: '**/test-results/', overwrite: true }
 
   unit:
     name: unit ${{ matrix.part }}/2
@@ -94,7 +98,7 @@ jobs:
         with: { ref: '${{ inputs.ref }}' }
       - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with: { node-version-file: .nvmrc, cache: pnpm }
+        with: { node-version-file: .nvmrc, cache: "${{ inputs.cache && 'pnpm' || '' }}" }
       - run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with: { name: site, path: dist }   # some unit tests read the built pages
@@ -117,7 +121,7 @@ jobs:
         with: { ref: '${{ inputs.ref }}' }
       - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with: { node-version-file: .nvmrc, cache: pnpm }
+        with: { node-version-file: .nvmrc, cache: "${{ inputs.cache && 'pnpm' || '' }}" }
       - run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with: { name: site, path: dist }
@@ -127,7 +131,7 @@ jobs:
         if: matrix.browser != 'chrome'
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Browser cache
-        if: matrix.browser != 'chrome'
+        if: matrix.browser != 'chrome' && inputs.cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         continue-on-error: true   # without a cache the next steps download the browser
         with:
@@ -156,10 +160,10 @@ jobs:
       - run: node scripts/ci/run-browser.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
-        with: { name: 'ci-count-${{ matrix.browser }}-${{ matrix.shard }}', path: ci-count/, retention-days: 7 }
+        with: { name: 'ci-count-${{ matrix.browser }}-${{ matrix.shard }}', path: ci-count/, retention-days: 7, overwrite: true }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
-        with: { name: 'playwright-results-${{ matrix.browser }}-${{ matrix.shard }}', path: test-results/ }
+        with: { name: 'playwright-results-${{ matrix.browser }}-${{ matrix.shard }}', path: test-results/, overwrite: true }
 
   result:
     needs: [plan, static, unit, browsers]

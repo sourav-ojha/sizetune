@@ -144,34 +144,51 @@ export function buildSpecMap(root, routeMap) {
     return [{ calls: nav }, ...nav.at.map((i) => (n.arguments[i] ? { node: n.arguments[i] } : { missing: nav.fn.parameters[i], file: nav.file }))];
   }
 
-  /** Follows an address that is not plain text to where it is written. Returns 'text' (in this file), 'data' (imported) or undefined. */
-  function origin(node, file, depth = 0) {
-    if (!node || depth > 12) return undefined;
+  /**
+   * Follows an address that is not plain text to where it is written. Returns 'text' (written out in this file, so the scan below finds
+   * it), 'data' (imported) or undefined (put together while the test runs). `prop` is the property that is read, `loose` a value taken
+   * out of a list, whose other values need not be addresses.
+   */
+  function origin(node, file, { prop, loose = false, depth = 0 } = {}) {
+    if (!node || depth > 16) return undefined;
     const n = bare(node);
     const { names } = info(file);
-    const go = (x) => origin(x, file, depth + 1);
-    const both = (list) => { const r = list.map(go); return r.includes(undefined) ? undefined : r.includes('data') ? 'data' : 'text'; };
-    if (ts.isStringLiteralLike(n) || ts.isTemplateExpression(n) || ts.isNumericLiteral(n) || ts.isRegularExpressionLiteral(n) || ts.isObjectLiteralExpression(n)) return 'text';
-    if (ts.isArrayLiteralExpression(n)) return n.elements.length ? both(n.elements.map((e) => (ts.isSpreadElement(e) ? e.expression : e))) : 'text';
-    if (ts.isConditionalExpression(n)) return both([n.whenTrue, n.whenFalse]);
-    if (ts.isBinaryExpression(n)) return both([n.left, n.right]);
-    if (ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n)) return go(n.expression);
-    if (ts.isArrowFunction(n)) return ts.isBlock(n.body) ? undefined : go(n.body);
+    const go = (x, o = {}) => origin(x, file, { prop, loose, ...o, depth: depth + 1 });
+    const all = (list) => { const r = list.map((x) => go(x)); return r.includes(undefined) ? undefined : r.includes('data') ? 'data' : 'text'; };
+    if (ts.isStringLiteralLike(n)) return loose || n.text.startsWith('/') ? 'text' : undefined;
+    if (ts.isTemplateExpression(n)) return n.head.text.startsWith('/') ? 'text' : undefined;
+    if (loose && (ts.isNumericLiteral(n) || ts.isRegularExpressionLiteral(n) || n.kind === ts.SyntaxKind.TrueKeyword || n.kind === ts.SyntaxKind.FalseKeyword)) return 'text';
+    if (ts.isObjectLiteralExpression(n)) {
+      if (n.properties.some((p) => !ts.isPropertyAssignment(p))) return undefined;
+      const read = prop ? n.properties.filter((p) => p.name.getText().replace(/['"]/g, '') === prop) : n.properties;
+      if (!read.length) return undefined;
+      const r = read.map((p) => go(p.initializer, { prop: undefined, loose: !prop || loose }));
+      return r.includes(undefined) ? undefined : r.includes('data') ? 'data' : 'text';
+    }
+    if (ts.isArrayLiteralExpression(n)) return n.elements.length ? all(n.elements.map((e) => (ts.isSpreadElement(e) ? e.expression : e))) : 'text';
+    if (ts.isConditionalExpression(n)) return all([n.whenTrue, n.whenFalse]);
+    if (ts.isBinaryExpression(n)) return [ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(n.operatorToken.kind) ? all([n.left, n.right]) : undefined;
+    if (ts.isPropertyAccessExpression(n)) return go(n.expression, { prop: n.name.text });
+    if (ts.isElementAccessExpression(n)) return go(n.expression, { loose: true });
     if (ts.isIdentifier(n)) {
       const found = (names.get(n.text) ?? []).map((d) => {
+        const part = d.part ? { prop: undefined, loose: true } : {};
         if (d.imported) return d.imported.startsWith('.') ? 'data' : undefined;
-        if (d.each) return go(d.each);
-        if (d.value) return go(d.value);
-        if (d.param) return ts.isFunctionDeclaration(d.fn) || ts.isVariableDeclaration(d.fn.parent) ? 'text' : ts.isCallExpression(d.fn.parent) && ts.isPropertyAccessExpression(d.fn.parent.expression) ? go(d.fn.parent.expression.expression) : undefined;
+        if (d.each) return go(d.each, part);
+        if (d.value) return go(d.value, part);
+        if (d.param) return ts.isFunctionDeclaration(d.fn) || ts.isVariableDeclaration(d.fn.parent) ? 'text' : ts.isCallExpression(d.fn.parent) && ts.isPropertyAccessExpression(d.fn.parent.expression) ? go(d.fn.parent.expression.expression, part) : undefined;
         return undefined;
       });
       return !found.length || found.includes(undefined) ? undefined : found.includes('data') ? 'data' : 'text';
     }
     if (ts.isCallExpression(n)) {
       const f = n.expression;
-      if (ts.isIdentifier(f) && names.get(f.text)?.every((d) => d.imported && resolveImport(file, d.imported) === LIMITER)) return both([...n.arguments]);
+      if (ts.isIdentifier(f) && names.get(f.text)?.every((d) => d.imported && resolveImport(file, d.imported) === LIMITER)) return all([...n.arguments]);
       if (ts.isPropertyAccessExpression(f) && KEEPS_ITEMS.has(f.name.text)) return go(f.expression);
-      if (ts.isPropertyAccessExpression(f) && f.name.text === 'map') return n.arguments[0] && both([f.expression, n.arguments[0]]);
+      if (ts.isPropertyAccessExpression(f) && f.name.text === 'map') { // only a plain "take this property" keeps the address readable
+        const fn = n.arguments[0] && bare(n.arguments[0]);
+        return fn && ts.isArrowFunction(fn) && !ts.isBlock(fn.body) ? go(fn.body) : undefined;
+      }
     }
     return undefined;
   }
@@ -205,7 +222,9 @@ export function buildSpecMap(root, routeMap) {
       if (inside && ts.isIdentifier(e) && inside.fn.parameters.some((p) => ts.isIdentifier(p.name) && p.name.text === e.text)) return; // the caller's argument, read there
       if (ts.isConditionalExpression(e)) { open({ ...a, node: e.whenTrue }, file, inside); return open({ ...a, node: e.whenFalse }, file, inside); }
       const parts = pieces(node, info(file).names);
-      if (typeof parts[0] === 'string' && /^https?:\/\/[^/]+/.test(parts[0])) return; // another site, or a fake one inside the test
+      const host = /^https?:\/\/([^/:]*)/.exec(parts[0] ?? '')?.[1];
+      if (host && !/^(localhost|127\.)/.test(host)) return; // another site, or a fake one inside the test
+      if (host !== undefined) return why.push(`${file}: the address ${e.getText()}`);
       if (parts.length > 1 || parts[0] !== null) {
         const hit = placePattern(parts);
         if (!hit.length && !/^\/(_astro\/|[^/]+\.\w+$)/.test(parts[0] ?? '')) why.push(`${file}: the address ${e.getText()}`);
@@ -219,8 +238,9 @@ export function buildSpecMap(root, routeMap) {
     const definition = (e, file) => (ts.isIdentifier(e) ? (info(file).names.get(e.text) ?? []).map((d) => d.value?.getText() ?? '').join(' ') : e.getText());
 
     const waits = [];
+    const texts = [];
     walk(sf, (n) => {
-      if (ts.isStringLiteralLike(n)) add(place(n.text, false));
+      if (ts.isStringLiteralLike(n)) { texts.push(n.text); add(place(n.text, false)); }
       else if (ts.isTemplateExpression(n) && /^\/[^/]/.test(n.head.text)) add(placePattern(pieces(n, names)));
       addressArgs(n, spec).forEach((a) => open(a, spec));
       if (ts.isIdentifier(n) && !ts.isCallExpression(n.parent) && !ts.isImportSpecifier(n.parent)) {
@@ -236,9 +256,9 @@ export function buildSpecMap(root, routeMap) {
       if (e && ts.isRegularExpressionLiteral(e)) {
         const source = e.text.slice(1, e.text.lastIndexOf('/'));
         const hit = all.filter((r) => new RegExp(source).test(`http://site${r}`));
-        const q = source.search(/\\\?|#/);
-        const covered = q > 0 && [...pages].some((r) => new RegExp(`${source.slice(0, q)}$`).test(`http://site${r}`));
-        if (hit.length) add(hit); else if (!covered) why.push(`${spec}: the address ${e.text}`);
+        // An address with a query matches no plain page: the test has to name it in full somewhere, and is then placed by that.
+        const named = texts.some((t) => t.startsWith('/') && place(t, false).length && new RegExp(source).test(`http://site${t}`));
+        if (hit.length) add(hit); else if (!named) why.push(`${spec}: the address ${e.text}`);
       } else {
         const parts = e ? pieces(e, names) : [null];
         const hit = parts.every((p) => p === null) ? [] : placePattern(parts.flatMap((p) => (p === null ? [null] : p.split(/\*\*?/).flatMap((x, i) => (i ? [null, x] : [x])))));
@@ -247,7 +267,11 @@ export function buildSpecMap(root, routeMap) {
     }
 
     const files = closure(spec);
-    if (usesData) for (const f of files) if (f.startsWith('src/')) for (const m of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/['"`](\/[^'"`\s]*)['"`]/g)) add(place(m[1], false).filter((r) => r !== NOT_FOUND));
+    if (usesData) for (const f of files) if (f.startsWith('src/')) {
+      const text = fs.readFileSync(path.join(root, f), 'utf8');
+      if (/`\/[^`\s]*\$\{|['"]\/['"]\s*\+/.test(text)) why.push(`${f}: addresses put together while the test runs`);
+      for (const m of text.matchAll(/['"`](\/[^'"`\s]*)['"`]/g)) add(place(m[1], false).filter((r) => r !== NOT_FOUND));
+    }
     if (!opens) why.push(`${spec}: it opens no address that can be read`);
     for (const f of files) if (!f.startsWith('src/')) for (const p of depsOf(f).problems) why.push(`${f}: ${p}`);
     return { pages, files, undetermined: why.length ? why[0] : null, limited: files.has(LIMITER) };

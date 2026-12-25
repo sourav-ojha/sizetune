@@ -27,8 +27,10 @@ export function decide({ needs, full, counts }) {
     if (result !== (needed ? 'success' : 'skipped')) problems.push(`${name}: ${result}${needed ? '' : ' (not needed)'}`);
   }
   const table = !browsers ? [] : BROWSERS.map((browser) => {
-    const parts = counts.filter((c) => c.browser === browser);
-    const expected = jobs.filter((j) => j.browser === browser).length;
+    const own = jobs.filter((j) => j.browser === browser);
+    const expected = own.length;
+    // A run started again can have another split; the counts of its earlier attempt are still there and do not belong to this plan.
+    const parts = counts.filter((c) => c.browser === browser && own.some((j) => j.shard === c.shard));
     const ran = parts.reduce((n, c) => n + c.tests, 0);
     if (new Set(parts.map((c) => c.shard)).size !== expected || parts.length !== expected || ran !== planned[browser]) problems.push(`${browser}: ${ran} tests ran in ${parts.length} jobs, planned ${planned[browser]} in ${expected}`);
     return { browser, planned: planned[browser], ran, jobs: parts.length };

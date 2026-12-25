@@ -1,5 +1,7 @@
 // FEATURE-081: the plan, the final `verify` decision, the commit a push is compared with, and the issue of the daily run.
 import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import { parse } from 'yaml';
 import { makePlan, patterns, split, summary, testEnv, testsPerFile } from '../scripts/ci/plan.mjs';
 import { decide } from '../scripts/ci/decide.mjs';
 import { isSuperseded, pickBase } from '../scripts/ci/last-good.mjs';
@@ -90,6 +92,10 @@ describe('verify', () => {
     expect(problems({}, { counts: [...counts, counts[0]] })[0]).toContain('chrome:');
   });
 
+  it('ignores the counts an earlier attempt with another split left behind', () => {
+    expect(problems({}, { counts: [...counts, { browser: 'chrome', shard: 6, tests: 9 }] })).toEqual([]);
+  });
+
   it('counts tests per browser in nested groups', () => {
     const t = (projectName: string) => ({ file: 'ui/a.spec.ts', tests: [{ projectName }] });
     expect(testsPerFile({ suites: [{ specs: [t('chrome'), t('webkit')], suites: [{ specs: [t('chrome')] }] }] })).toEqual({ chrome: { 'e2e/ui/a.spec.ts': 2 }, firefox: {}, webkit: { 'e2e/ui/a.spec.ts': 1 } });
@@ -133,5 +139,34 @@ describe('daily issue', () => {
     expect(issues[1].body).toContain('- suite / webkit 2/5 (failure)');
     expect(issues[1].body).not.toContain('suite / plan');
     expect(issues[1].comments).toEqual([expect.stringMatching(/Commit: bbb[\s\S]*- suite \/ webkit 2\/5 \(timed_out\)/)]);
+  });
+});
+
+describe('workflows', () => {
+  const read = (name: string) => parse(fs.readFileSync(`.github/workflows/${name}.yml`, 'utf8'));
+  const steps = (w: any) => Object.values<any>(w.jobs).flatMap((j) => j.steps ?? []);
+
+  // A scheduled run saves caches in the scope of `main`, which the production deploy restores; the daily run executes code of `dev`.
+  it('the daily run saves no cache, other runs keep both', () => {
+    const [daily, suite] = [read('daily'), read('suite')];
+    expect(daily.jobs.suite.with.cache).toBe(false);
+    expect(steps(daily).filter((s) => s.with?.cache || s.uses?.startsWith('actions/cache'))).toEqual([]);
+    expect(suite.on.workflow_call.inputs.cache.default).toBe(true);
+    const node = steps(suite).filter((s) => s.with?.cache);
+    expect(node.length).toBeGreaterThan(0);
+    for (const s of node) expect(s.with.cache).toBe("${{ inputs.cache && 'pnpm' || '' }}");
+    const browsers = steps(suite).filter((s) => s.uses?.startsWith('actions/cache'));
+    expect(browsers).toHaveLength(1);
+    expect(browsers[0].if).toBe("matrix.browser != 'chrome' && inputs.cache");
+    for (const name of ['ci', 'retarget']) for (const j of Object.values<any>(read(name).jobs)) expect(j.with ?? {}).not.toHaveProperty('cache');
+  });
+
+  it('AC-9, AC-10: verify always reports, and both deploys need it to have passed', () => {
+    const { jobs } = read('ci');
+    expect(jobs.verify.if).toBe('always()');
+    for (const j of ['deploy-staging', 'deploy-production']) {
+      expect(jobs[j].needs).toContain('verify');
+      expect(jobs[j].if).toContain("!cancelled() && needs.verify.result == 'success'");
+    }
   });
 });

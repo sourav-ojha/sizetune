@@ -31,6 +31,8 @@ jobs:
     with:
       ref: ${{ needs.commit.outputs.sha }}
       full_reason: the daily run of dev runs everything
+      # A scheduled run saves caches for `main`, and the production deploy restores those. This run executes code of `dev`, so it saves none.
+      cache: false
   issue:
     needs: [commit, suite]
     if: ${{ !cancelled() && (needs.suite.result != 'success' || needs.suite.outputs.verdict != 'passed') }}
