@@ -1,8 +1,8 @@
 {
   "skills": {
     "delivery-orchestrator": {
-      "commit": "67cc7150fda1e5781396f81d122176edaac8f078",
-      "computedHash": "f9efe6008df490f240546ad501c5139854e4bd6af66a5a7aa5dc7faf5cfe8c40",
+      "commit": "3b1be85311b13a5fa1a0c05624ecb6d1f80c5f92",
+      "computedHash": "0b12ba8ff316047fb61534c328bb53f2cfe0dfb1f2f67e907eb5e9d6fd304979",
       "skillPath": "skills/delivery-orchestrator/SKILL.md",
       "source": "sourav-ojha/agent-skills",
       "sourceType": "github"
@@ -15,8 +15,8 @@
       "sourceType": "github"
     },
     "implementer": {
-      "commit": "67cc7150fda1e5781396f81d122176edaac8f078",
-      "computedHash": "09c1a3f06471496fbc873a7fa1527ab8f7b73ac2d6f72e089ae7fce64e915d74",
+      "commit": "3b1be85311b13a5fa1a0c05624ecb6d1f80c5f92",
+      "computedHash": "c715e106029054cd0af22ac1a59b838910a6581a3a72584849e8cd7959b98a39",
       "skillPath": "skills/implementer/SKILL.md",
       "source": "sourav-ojha/agent-skills",
       "sourceType": "github"
