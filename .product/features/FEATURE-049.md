@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-049
 opportunity: OPP-069
-status: ready
+status: implemented
+delivery: complete
 product_revision: 3
 created: 2026-11-29
 ---
@@ -160,3 +161,8 @@ Data handled: the user's files and archives, processed locally only, never sent,
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-2 to AC-6, AC-10, AC-11 by unit tests on generated fixtures (bomb, forged-size, traversal names, encrypted); AC-1, AC-9 by build and `verify:html(:strict)`; AC-7, AC-12, AC-13, AC-14 by Playwright e2e and axe; AC-8 by network log and `verify:privacy`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-26 | feat/feature-049-zip-maker-and-unzip-in-the-browser (commits 400fca1..db2efe5) | AC-1 to AC-14 | none | owner to confirm the limits and try them on real phones; owner copy review; Search Console data after launch | Page `/zip-and-unzip-files/`. **Decisions:** (1) limits are the FR-9 values, in one place (`ZIP_LIMITS` in `src/lib/archive.ts`), plus a 4 MB cap on the archive's file list and a time budget for crafted data; (2) too many entries, too large a total or overlapping entries refuse the whole archive, while a file over the per-file size or ratio limit is marked in the list and never unpacked; (3) "Download all" makes one new ZIP without folders, beside single downloads; (4) our own reader of the archive's file list with fflate's streaming decompressor, because fflate's `Unzip` checks neither checksums nor overlaps; new ZIPs are written by fflate; (5) ZIP64, split archives and archives with extra data at the end are refused with a message; (6) making a ZIP also has the 100 MB per file and 1,000 file limits; (7) the "PDF tools" group on the tools and home pages is now "PDF and ZIP tools"; (8) treated as T2 with an extra security review: no server, account or stored data. fflate moved to `dependencies`, no new package; `crc32` in `src/lib/zip.ts` can continue from an earlier part, the batch ZIP writer is unchanged. Reviewed by two separate reviewers (general and security): no Critical or High finding; the Medium findings were fixed or, for ZIP64 and extra data at the end, explained in the messages and the guide. The fixes were tested but not reviewed again. Checked in Chrome only; Firefox and WebKit run in CI. In Node, unpacking one 100 MB file held about 175 MB at its peak; memory in a browser or on a phone was not measured. |
