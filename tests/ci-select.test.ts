@@ -1,5 +1,5 @@
 // FEATURE-081: which browser tests run for a change. The first group runs against this repository, the second against small made-up sites.
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -119,6 +119,39 @@ describe('made-up sites', () => {
     expect(r.reasons.join('\n')).toContain('e2e/odd.spec.ts always runs');
   });
 
+  // Each of these opens /a/, and nothing in the test file itself says so; most also open /b/ in plain sight. Read or not, none may be left out.
+  const opening = (from: string, what = 'openA') => `import ${what === 'openA' ? '{ openA }' : what} from '${from}';\n`;
+  const HELPER = "export async function openA(page: any) { await page.goto('/a/'); }";
+  const each = "for (const p of PAGES) test(p, async ({ page }) => { await page.goto(p); });";
+  it.each<[string, Record<string, string>]>([
+    ['a list in a file next to it', { 'e2e/data.ts': "export const PAGES = ['/a/'];", 'e2e/odd.spec.ts': `import { PAGES } from './data';\n${each}` }],
+    ['a list in tests/helpers', { 'tests/helpers/data.ts': "export const PAGES = ['/a/'];", 'e2e/odd.spec.ts': `import { PAGES } from '../tests/helpers/data';\n${each}` }],
+    ['a list in a JSON file', { 'e2e/pages.json': '["/a/"]', 'e2e/odd.spec.ts': `import PAGES from './pages.json';\n${each}` }],
+  ])('reads %s, and only its pages count', (_, files) => {
+    const dir = site(files);
+    expect(pick(dir, 'src/components/A.tsx').specs).toEqual(['e2e/a.spec.ts', 'e2e/odd.spec.ts']);
+    expect(pick(dir, 'src/components/B.tsx').specs).toEqual(['e2e/b.spec.ts']);
+  });
+
+  it.each<[string, Record<string, string>]>([
+    ['a re-exported list', { 'e2e/data.ts': "export const PAGES = ['/a/'];", 'e2e/index.ts': "export { PAGES } from './data';", 'e2e/odd.spec.ts': `import { PAGES } from './index';\n${each}` }],
+    ['a namespace import', { 'e2e/h.ts': HELPER, 'e2e/odd.spec.ts': "import * as h from './h';\ntest('x', async ({ page }) => { await page.goto('/b/'); await h.openA(page); });" }],
+    ['an object of helpers', { 'e2e/h.ts': "export const h = { async openA(page: any) { await page.goto('/a/'); } };", 'e2e/odd.spec.ts': `${opening('./h', '{ h }')}test('x', async ({ page }) => { await page.goto('/b/'); await h.openA(page); });` }],
+    ['a page class', { 'e2e/h.ts': "export class Tool { constructor(private page: any) {} async open() { await this.page.goto('/a/'); } }", 'e2e/odd.spec.ts': `${opening('./h', '{ Tool }')}test('x', async ({ page }) => { await page.goto('/b/'); await new Tool(page).open(); });` }],
+    ['a class in the test file', { 'e2e/odd.spec.ts': "import { URL_A } from './h';\nclass Tool { constructor(private p: any) {} async open() { await this.p.goto(URL_A); } }\ntest('x', async ({ page }) => { await page.goto('/b/'); await new Tool(page).open(); });", 'e2e/h.ts': "export const URL_A = ['', 'a', ''].join('/');" }],
+    ['a re-exported helper', { 'e2e/h.ts': HELPER, 'e2e/index.ts': "export * from './h';", 'e2e/odd.spec.ts': `${opening('./index')}test('x', async ({ page }) => { await page.goto('/b/'); await openA(page); });` }],
+    ['its own fixture', { 'e2e/h.ts': "import { test as base } from '@playwright/test';\nexport const test = base.extend({ tool: async ({ page }: any, use: any) => { await page.goto('/a/'); await use(page); } });", 'e2e/odd.spec.ts': `${opening('./h', '{ test }')}test('x', async ({ tool, page }) => { await page.goto('/b/'); await tool.click('a'); });` }],
+    ['a hook of a file it only imports', { 'e2e/h.ts': "import { test } from '@playwright/test';\ntest.beforeEach(async ({ page }) => { await page.goto('/a/'); });", 'e2e/odd.spec.ts': "import './h';\ntest('x', async ({ page }) => { await page.goto('/b/'); });" }],
+    ['a helper that takes an object', { 'e2e/h.ts': "export async function openTool({ page, url = '/a/' }: any) { await page.goto(url); }", 'e2e/odd.spec.ts': `${opening('./h', '{ openTool }')}test('x', async ({ page }) => { await page.goto('/b/'); await openTool({ page }); });` }],
+    ['a variable that is set again', { 'e2e/odd.spec.ts': "let url = '/b/';\ntest.beforeAll(() => { url = ['', 'a', ''].join('/'); });\ntest('x', async ({ page }) => { await page.goto(url); });" }],
+    ['a list that grows later', { 'e2e/h.ts': "export const EXTRA = ['', 'a', ''].join('/');", 'e2e/odd.spec.ts': `${opening('./h', '{ EXTRA }')}const PAGES = ['/b/'];\nPAGES.push(EXTRA);\n${each}` }],
+    ['a page object in a list of its own', { 'e2e/odd.spec.ts': "import { visit } from 'visitor';\ntest('x', async ({ page }) => { await page.goto('/b/'); await visit([page]); });" }],
+    ['a page method under another name', { 'e2e/odd.spec.ts': "test('x', async ({ page }) => { await page.goto('/b/'); const { goto } = page; await goto.call(page, ['', 'a', ''].join('/')); });" }],
+  ])('a browser test that opens a page through %s is never left out', (_, files) => {
+    const r = pick(site(files), 'src/components/A.tsx');
+    expect(r.specs).toEqual(['e2e/a.spec.ts', 'e2e/odd.spec.ts']);
+  });
+
   it('reads addresses from helper defaults, tables, partly fixed addresses and awaited addresses', () => {
     const dir = site({
       'e2e/helpers.ts': "export async function openTool(page: any, url = '/a/') { await page.goto(url); }",
@@ -136,6 +169,18 @@ describe('made-up sites', () => {
     expect(selectTests({ root: dir, changes: [{ status: 'A', path: 'src/pages/new.astro' }] })).toMatchObject({ mode: 'some', specs: ['e2e/axe.spec.ts'], pages: ['/new/'], newPages: ['/new/'] });
   });
 
+  it('a change git reports in an unusual way, and data of a test that visits every page, run everything', () => {
+    const dir = site({ 'src/data/list.ts': "export const LIST = ['/a/'];", 'src/components/A.tsx': "import '../data/list';", 'e2e/axe.spec.ts': "import { onlyAffected } from './affected';\nimport { LIST } from '../src/data/list';\nfor (const u of onlyAffected(LIST)) test(u, async ({ page }) => { await page.goto(u); });" });
+    expect(selectTests({ root: dir, changes: [{ status: 'T', path: 'src/components/B.tsx' }] })).toMatchObject({ mode: 'all', reasons: ['src/components/B.tsx changed in an unusual way (T)'] });
+    expect(pick(dir, 'src/data/list.ts')).toMatchObject({ mode: 'all', reasons: ['src/data/list.ts is data of a test that visits every page'] });
+  });
+
+  it('a changed source file picks the browser tests that import it, whatever page they open', () => {
+    const dir = site({ 'src/lib/size.ts': 'export {};', 'src/components/A.tsx': "import '../lib/size';", 'e2e/b.spec.ts': "import '../src/lib/size';\ntest('b', async ({ page }) => { await page.goto('/b/'); });", 'src/lib/only.ts': 'export {};', 'e2e/c.spec.ts': "import '../src/lib/only';\ntest('c', async ({ page }) => { await page.goto('/b/'); });" });
+    expect(pick(dir, 'src/lib/size.ts')).toMatchObject({ mode: 'some', specs: ['e2e/a.spec.ts', 'e2e/b.spec.ts'], pages: ['/a/'] });
+    expect(pick(dir, 'src/lib/only.ts')).toMatchObject({ mode: 'some', specs: ['e2e/c.spec.ts'], pages: [] });
+  });
+
   it('ER-2: site files changed but no test covers them: everything runs', () => {
     expect(pick(site({ 'src/pages/new.astro': '<p>new</p>' }), 'src/pages/new.astro').mode).toBe('all');
   });
@@ -143,5 +188,32 @@ describe('made-up sites', () => {
   it('a file used by many pages is shared code', () => {
     const pages = Object.fromEntries(Array.from({ length: SHARED_ABOVE }, (_, i) => [`src/pages/p${i}.astro`, "---\nimport A from '../components/A.tsx';\n---\n"]));
     expect(pick(site(pages), 'src/components/A.tsx').mode).toBe('all');
+  });
+});
+
+describe('the page limit inside a browser test', () => {
+  afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
+  const load = (limit?: string[], added?: string[]) => {
+    vi.resetModules();
+    vi.stubEnv('E2E_PAGES', limit && JSON.stringify(limit));
+    vi.stubEnv('E2E_NEW_PAGES', added && JSON.stringify(added));
+    return import('../e2e/affected');
+  };
+
+  it('without a limit nothing is left out', async () => {
+    const { affects, pagesToVisit } = await load();
+    expect(affects('/a/')).toBe(true);
+    expect(pagesToVisit(['/a/', '/nope/'], '/nope/')).toEqual(['/a/', '/nope/']);
+  });
+
+  it('with a limit only the affected pages stay, and a page the list does not have is added', async () => {
+    const { affects, pagesToVisit } = await load(['/b/', '/new/']);
+    expect([affects('/a/'), affects('/a/', '/b/')]).toEqual([false, true]);
+    expect(pagesToVisit(['/a/', '/b/', '/nope/'], '/nope/')).toEqual(['/b/', '/new/']);
+  });
+
+  it('the not-found page stands for the address that does not exist, and a full run still adds new pages', async () => {
+    expect((await load(['/404/'])).pagesToVisit(['/a/', '/nope/'], '/nope/')).toEqual(['/nope/']);
+    expect((await load(undefined, ['/a/', '/new/'])).pagesToVisit(['/a/'], '/nope/')).toEqual(['/a/', '/new/']);
   });
 });

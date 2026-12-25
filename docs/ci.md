@@ -21,7 +21,11 @@ Type check, unit tests, page checks and ads tests always run in full. Only the b
 `scripts/ci/select.mjs`, tested by `tests/ci-select.test.ts`:
 
 1. **Files to pages** (`site-map.mjs`): follows the imports of every page, including dynamic imports, workers, styles, file patterns and guides.
-2. **Pages to test files** (`spec-map.mjs`): reads the addresses each test file opens, from its text, the helpers it calls and the data it loops over.
+2. **Pages to test files** (`spec-map.mjs`): reads the addresses each test file opens, from its text, the helpers it calls and the data it loops over (also from other files and JSON). The default is the safe one: a test file always runs, with the reason in the summary, when
+   - an address cannot be read to its end (built by a call, reassigned, from a package, a class or a re-export);
+   - a `page`, `context`, `browser` or `request` object goes somewhere the reader cannot follow (a list, an object, a class, a helper with a destructured parameter, a package);
+   - it calls something of another test file that cannot be read, uses `test.extend` or an unknown fixture, or imports a file that registers hooks;
+   - it opens no address at all.
 3. Test files that visit every page (`axe`, `tools-hub`, `katex-only-on-latex-page`) are limited to the affected pages through `e2e/affected.ts`. Without `E2E_PAGES` they run in full, as they do locally.
 
 Every browser test runs when:
@@ -38,8 +42,8 @@ Known limit: Tailwind builds one stylesheet from all files, so a class added in 
 
 ## Writing browser tests
 
-- Name the address in the test: `page.goto('/x/')`, a table of addresses, or a helper's argument. A test whose address cannot be read always runs, and `tests/ci-select.test.ts` fails so that you notice.
-- After a click that opens another page, wait for its address with `toHaveURL`. The selection cannot see where a click leads.
+- Name the address in the test: `page.goto('/x/')`, a table of addresses, or a helper's argument. Export helpers and tables directly from their file and pass `page` as a plain argument. A test that cannot be read always runs, and `tests/ci-select.test.ts` fails and names it, so that you notice.
+- After a click that opens another page, wait for its address with `toHaveURL`. The selection cannot see where a click, a form or markup set by the test leads, and does not report it.
 - In a file that imports `e2e/affected.ts`, a test outside the loop needs `affects(...)` with every page it opens. Without it the test always runs.
 
 ## What a push is compared with
@@ -57,6 +61,8 @@ GitHub switches schedules off after 60 days without activity in the repository.
 ## Changing the split
 
 `PER_JOB` in `scripts/ci/plan.mjs` sets how many tests one job gets. The account runs about 20 jobs at once; a full run uses 11 browser jobs plus 3 others. `playwright` in the job log prints the time of each test.
+
+The unit tests stay at two jobs: they are split by file, and `tests/verify-html.test.ts` alone takes about 220 s on GitHub, so more jobs would not end sooner.
 
 ## Moving a pull request to `main`
 

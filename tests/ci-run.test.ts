@@ -1,6 +1,9 @@
 // FEATURE-081: the plan, the final `verify` decision, the commit a push is compared with, and the issue of the daily run.
 import { describe, expect, it } from 'vitest';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { parse } from 'yaml';
 import { makePlan, patterns, split, summary, testEnv, testsPerFile } from '../scripts/ci/plan.mjs';
 import { decide } from '../scripts/ci/decide.mjs';
@@ -102,6 +105,22 @@ describe('verify', () => {
   });
 });
 
+describe('a browser job', () => {
+  it('ends with the exit code of Playwright, records its count, and refuses a job the plan does not have', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-browser-'));
+    try {
+      fs.mkdirSync(path.join(dir, 'ci-plan'));
+      fs.writeFileSync(path.join(dir, 'ci-plan/plan.json'), JSON.stringify({ mode: 'all', pages: [], newPages: [], jobs: { chrome: [['e2e/a.spec.ts']] } }));
+      const report = JSON.stringify({ suites: [{ specs: [{ file: 'a.spec.ts', tests: [{ projectName: 'chrome' }] }] }] });
+      fs.writeFileSync(path.join(dir, 'pnpm'), `#!/bin/sh\nprintf '%s' '${report}' > "$PLAYWRIGHT_JSON_OUTPUT_NAME"\nexit "$FAKE_EXIT"\n`, { mode: 0o755 });
+      const job = (exit: string, SHARD = '1') => spawnSync(process.execPath, [path.resolve('scripts/ci/run-browser.mjs')], { cwd: dir, env: { ...process.env, PATH: `${dir}${path.delimiter}${process.env.PATH}`, BROWSER: 'chrome', SHARD, FAKE_EXIT: exit, GITHUB_STEP_SUMMARY: '' } }).status;
+      expect([job('0'), job('3')]).toEqual([0, 3]);
+      expect(JSON.parse(fs.readFileSync(path.join(dir, 'ci-count/chrome-1.json'), 'utf8'))).toEqual({ browser: 'chrome', shard: 1, tests: 1 });
+      expect(job('0', '2')).not.toBe(0);
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+});
+
 describe('push to dev', () => {
   const sha = (c: string) => c.repeat(40);
   // History: a - b - c - d
@@ -168,5 +187,63 @@ describe('workflows', () => {
       expect(jobs[j].needs).toContain('verify');
       expect(jobs[j].if).toContain("!cancelled() && needs.verify.result == 'success'");
     }
+  });
+
+  /** The value of a workflow expression made of ==, !=, && and ||: the same in JavaScript, except that a missing value equals ''. */
+  const evaluate = (text: string, context: object) => new Function(...Object.keys(context), `return ${text.replace(/^\$\{\{|\}\}$/g, '')}`)(...Object.values(context));
+
+  it('AC-6: a pull request into main and a push to main run everything, others choose', () => {
+    const { suite } = read('ci').jobs;
+    const reason = (base_ref: string, ref: string) => evaluate(suite.with.full_reason, { github: { base_ref, ref } });
+    expect(reason('main', 'refs/pull/1/merge')).toContain('into main');
+    expect(reason('', 'refs/heads/main')).toContain('push to main');
+    expect([reason('dev', 'refs/pull/1/merge'), reason('', 'refs/heads/dev')]).toEqual(['', '']);
+  });
+
+  it('AC-6: a pull request moved to main starts a full run, another edit does not', () => {
+    const w = read('retarget');
+    expect(w.on.pull_request.types).toEqual(['edited']);
+    const starts = (changes: object, base_ref: string) => evaluate(w.jobs.full.if, { github: { base_ref, event: { changes } } });
+    expect([starts({ base: {} }, 'main'), starts({ title: {} }, 'main'), starts({ base: {} }, 'dev')]).toEqual([true, false, false]);
+    expect(w.jobs.full.uses).toBe('./.github/workflows/suite.yml');
+    expect(w.jobs.full.with.full_reason).toBeTruthy();
+  });
+
+  it('AC-10: verify passes only for a suite that ended well and says "passed"', () => {
+    const [step] = read('ci').jobs.verify.steps;
+    expect(step.env).toEqual({ RESULT: '${{ needs.suite.result }}', VERDICT: '${{ needs.suite.outputs.verdict }}' });
+    const status = (RESULT: string, VERDICT: string) => spawnSync('bash', ['-e', '-c', step.run], { env: { ...process.env, RESULT, VERDICT } }).status;
+    expect(status('success', 'passed')).toBe(0);
+    for (const [r, v] of [['success', ''], ['failure', 'passed'], ['cancelled', ''], ['skipped', ''], ['', '']]) expect(status(r, v), `${r}/${v}`).not.toBe(0);
+  });
+
+  it('AC-10: the result job sees every other job, and the full-run request reaches the decision', () => {
+    const { jobs, on } = read('suite');
+    expect([...jobs.result.needs].sort()).toEqual(Object.keys(jobs).filter((j) => j !== 'result').sort());
+    expect(jobs.result.if).toBe('always()');
+    const decideStep = jobs.result.steps.find((s: any) => s.id === 'decide');
+    expect(decideStep.run).toBe('node scripts/ci/decide.mjs');
+    expect(decideStep.env.NEEDS).toBe('${{ toJSON(needs) }}');
+    expect(['', 'why'].map((full_reason) => evaluate(decideStep.env.FULL, { inputs: { full_reason } }))).toEqual([false, true]);
+    expect(jobs.plan.steps.find((s: any) => s.id === 'plan').env.FULL_REASON).toBe('${{ inputs.full_reason }}');
+    expect(on.workflow_call.outputs.verdict.value).toBe('${{ jobs.result.outputs.verdict }}');
+  });
+
+  it('every part of the unit tests has a job', () => {
+    const { unit } = read('suite').jobs;
+    const parts: number[] = unit.strategy.matrix.part;
+    expect(parts).toEqual(parts.map((_, i) => i + 1));
+    expect(unit.steps.at(-1).run).toBe(`CI=1 pnpm test --shard=\${{ matrix.part }}/${parts.length}`);
+  });
+
+  it('AC-7: the daily run tests the commit of dev in every job, in full', () => {
+    const { jobs } = read('daily');
+    expect(jobs.commit.steps[0].with.ref).toBe('dev');
+    expect(jobs.commit.outputs.sha).toBe('${{ steps.sha.outputs.sha }}');
+    expect(jobs.suite.with.ref).toBe('${{ needs.commit.outputs.sha }}');
+    expect(jobs.suite.with.full_reason).toBeTruthy();
+    const checkouts = steps(read('suite')).filter((s) => s.uses?.startsWith('actions/checkout'));
+    expect(checkouts).toHaveLength(Object.keys(read('suite').jobs).length);
+    for (const s of checkouts) expect(s.with.ref).toBe('${{ inputs.ref }}');
   });
 });
