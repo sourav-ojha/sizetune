@@ -2,7 +2,8 @@
 type: feature-spec
 id: FEATURE-048
 opportunity: OPP-066
-status: ready
+status: implemented
+delivery: complete
 product_revision: 3
 created: 2026-11-29
 ---
@@ -148,3 +149,8 @@ Data handled: the user's image and its metadata, which can include precise GPS l
 - **Definition of done:** all acceptance criteria pass; no out-of-scope work; no new unresolved decisions invented.
 - **Questions go to:** the user, via the implementation agent. Do not guess requirements.
 - **Suggested verification:** AC-2, AC-3, AC-9, AC-10 by unit tests on fixtures (see `scripts/gen-fixtures.mjs`); AC-1, AC-6 by build and `verify:html(:strict)`; AC-4, AC-5, AC-8, AC-11 by Playwright e2e and axe; AC-7 by network log and `verify:privacy`.
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-26 | feat/feature-048-image-inspection-workbench-exif-viewer-a (commits fa60494..6555e01) | AC-1 to AC-11 | none | owner review of name, slug and copy; a check with real iPhone and Android photos; Search Console data after launch | Page `/exif-viewer/`, tabs Metadata and Compare. **Override of this spec:** it calls the metadata remover a future tool, but `/remove-exif-data/` exists, so the two pages link to each other and no second remover was built. **Decisions:** (1) exifr 7.1.3 (MIT) is pinned, and only its EXIF decoder is imported, not its file and URL readers; it runs in a worker that starts when a file is added, with a 15 second limit; (2) the site finds the EXIF block itself (JPEG, PNG, WebP, HEIC, AVIF) and checks every entry before exifr sees it; (3) values are cut at 300 characters and 400 entries; camera maker data is listed by size only; (4) XMP, IPTC, PNG text notes and the preview picture are not read, and the page says so; (5) "0, 0", empty or impossible coordinates are shown as unusable, a location section without coordinates as no location; (6) the shared compare slider got an optional plain backing, used only here, so that a transparent second image does not show the first; (7) listed in `tools.ts` and in three related lists; the home page picks tools by its own rule. **Security:** two findings from an automated review (overlapping EXIF sections; a HEIC location table that kept the reader busy for 17 seconds) were confirmed with failing tests and fixed. An independent reviewer found nothing critical or high; its 4 medium and 7 low findings were fixed, and the fixes were tested but not reviewed again. HEIC is tested with an AVIF renamed to HEIC, not a real iPhone file. That some phones remove the location before a browser gets the photo is general knowledge, not tested here. The response time target in NFR-4 was not measured; a test proves that only the start of a large file is read. Checked in Chrome only. |
