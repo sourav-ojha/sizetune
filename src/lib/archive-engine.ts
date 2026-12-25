@@ -1,0 +1,235 @@
+// Reads and writes ZIP files with fflate. Runs in archive.worker.ts, never on the page.
+//
+// A ZIP is hostile input. The reader trusts only the archive's central directory, checks it as a whole before anything is unpacked,
+// and then holds every file to it: the local header must agree, the data must stay in its own place, and the bytes that come out are
+// counted against the declared size, which itself had to pass the limits. No loop and no buffer grows with a number read from a header
+// before that number has been compared with a limit or with the real size of the file.
+import { Inflate, Zip, ZipDeflate } from 'fflate';
+import { crc32 } from './zip';
+import { ArchiveError, ZIP_LIMITS, archiveNames, formatCount, formatMb, type ListedEntry, type Listing, type RepackResult, type Source, type ZipLimits } from './archive';
+
+export interface Entry extends ListedEntry {
+  method: number;
+  flags: number;
+  crc: number;
+  packed: number;
+  /** Where the local header starts, and where the next entry (or the central directory) does. */
+  start: number;
+  end: number;
+  rawName: Uint8Array;
+}
+export interface Archive extends Listing { entries: Entry[] }
+
+/** Called with the number of bytes handled since the last call. */
+type OnBytes = (n: number) => void;
+
+const READ = 1024 * 1024; // bytes read from the disk at a time
+const PUSH = 16 * 1024; // bytes given to the decompressor at a time: at most about 16 MB can come out of one step
+const IDLE = 128 * 1024; // more than any deflate block needs before it produces output
+const U32 = 0xffffffff;
+
+const refused = (m: string) => new ArchiveError('refused', m);
+const failed = (m: string) => new ArchiveError('failed', m);
+const badFile = (m: string) => new ArchiveError('file', m);
+const DAMAGED_ARCHIVE = 'This ZIP is damaged or incomplete. If you downloaded it, try downloading it again.';
+const DAMAGED_ENTRY = 'This file is damaged inside the ZIP, so it was left out.';
+const ZIP64 = 'This is a ZIP64 archive, a variant for very large files, which is not supported here.';
+const PASSWORD = 'This archive is password protected, which is not supported here. Open it with an app that can ask for the password.';
+
+async function read(file: Blob, from: number, to: number): Promise<Uint8Array> {
+  const b = new Uint8Array(await file.slice(from, to).arrayBuffer());
+  if (b.length !== to - from) throw failed(DAMAGED_ARCHIVE);
+  return b;
+}
+const view = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength);
+
+function decodeName(raw: Uint8Array, utf8: boolean): string {
+  if (utf8) return new TextDecoder().decode(raw);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(raw); } catch { return new TextDecoder('windows-1252').decode(raw); }
+}
+
+/** Collects output. Full pieces become Blobs, which the browser can keep outside the memory of this page. */
+class Output {
+  private blobs: Blob[] = [];
+  private open: Uint8Array[] = [];
+  private held = 0;
+  add(chunk: Uint8Array) {
+    if (!chunk.length) return;
+    this.open.push(chunk);
+    this.held += chunk.length;
+    if (this.held >= 8 * READ) this.flush();
+  }
+  private flush() { this.blobs.push(new Blob(this.open as BlobPart[])); this.open = []; this.held = 0; }
+  finish(type: string): Blob { this.flush(); return new Blob(this.blobs, { type }); }
+}
+
+/** Reads the list of files and checks the archive as a whole. Nothing is unpacked. */
+export async function openArchive(file: Blob, limits: ZipLimits = ZIP_LIMITS): Promise<Archive> {
+  if (file.size > limits.maxInputBytes) throw refused(`This ZIP is larger than ${formatMb(limits.maxInputBytes)}, the most this page can open.`);
+
+  // The end record is the last thing in the file, followed only by a comment whose length it states. It has to fit exactly: anything
+  // looser could pick up the end of a ZIP that is stored inside this one.
+  const tailAt = Math.max(0, file.size - 22 - 0xffff);
+  const tail = await read(file, tailAt, file.size);
+  const t = view(tail);
+  let e = tail.length - 22;
+  while (e >= 0 && !(t.getUint32(e, true) === 0x06054b50 && e + 22 + t.getUint16(e + 20, true) === tail.length)) e--;
+  if (e < 0) {
+    const head = await read(file, 0, Math.min(2, file.size));
+    throw failed(head[0] === 0x50 && head[1] === 0x4b ? DAMAGED_ARCHIVE : 'This is not a valid ZIP file.');
+  }
+  const [disk, dirDisk, onDisk, count] = [4, 6, 8, 10].map((o) => t.getUint16(e + o, true));
+  const [dirSize, dirOffset] = [t.getUint32(e + 12, true), t.getUint32(e + 16, true)];
+  if ((e >= 20 && t.getUint32(e - 20, true) === 0x07064b50) || count === 0xffff || dirSize === U32 || dirOffset === U32) throw refused(ZIP64);
+  if (disk || dirDisk || onDisk !== count) throw refused('This ZIP is split into several parts, which is not supported here.');
+  const tooMany = () => refused(`This ZIP holds more than ${formatCount(limits.maxEntries)} files and folders, the most this page can open.`);
+  if (count > limits.maxEntries) throw tooMany();
+  if (dirSize > limits.maxDirectoryBytes) throw refused(`The list of files in this ZIP is larger than ${formatMb(limits.maxDirectoryBytes)}, the most this page can read.`);
+  const dirAt = tailAt + e - dirSize;
+  const shift = dirAt - dirOffset; // bytes put in front of the archive, as in a self-extracting file
+  if (dirAt < 0 || shift < 0) throw failed(DAMAGED_ARCHIVE);
+
+  const dir = await read(file, dirAt, dirAt + dirSize);
+  const d = view(dir);
+  const all: Entry[] = [];
+  for (let p = 0; p < dir.length;) {
+    if (all.length === limits.maxEntries) throw tooMany();
+    if (p + 46 > dir.length || d.getUint32(p, true) !== 0x02014b50) throw failed(DAMAGED_ARCHIVE);
+    const nameEnd = p + 46 + d.getUint16(p + 28, true);
+    const next = nameEnd + d.getUint16(p + 30, true) + d.getUint16(p + 32, true);
+    if (next > dir.length) throw failed(DAMAGED_ARCHIVE);
+    const [packed, size, start] = [20, 24, 42].map((o) => d.getUint32(p + o, true));
+    if (packed === U32 || size === U32 || start === U32) throw refused(ZIP64);
+    all.push({
+      name: '', problem: null, flags: d.getUint16(p + 8, true), method: d.getUint16(p + 10, true), crc: d.getUint32(p + 16, true),
+      packed, size, start: start + shift, end: dirAt, rawName: dir.subarray(p + 46, nameEnd),
+    });
+    p = next;
+  }
+  if (all.length !== count) throw failed(DAMAGED_ARCHIVE);
+  if (!count) throw failed('This ZIP is empty.');
+
+  // Every entry needs its own stretch of the file. Shared data is how a small archive can unpack to a huge one.
+  const placed = [...all].sort((a, b) => a.start - b.start);
+  placed.forEach((x, i) => {
+    if (i + 1 < placed.length) x.end = placed[i + 1].start;
+    if (x.start + 30 + x.rawName.length + x.packed > x.end) throw refused('Files overlap inside this ZIP. That is a sign of a damaged or harmful archive, so it was not opened.');
+  });
+
+  const total = all.reduce((n, x) => n + x.size, 0);
+  if (total > limits.maxTotalBytes) throw refused(`The files in this ZIP unpack to more than ${formatMb(limits.maxTotalBytes)}, the most this page can open.`);
+
+  const labels = all.map((x) => decodeName(x.rawName, (x.flags & 0x800) !== 0));
+  const isFile = labels.map((n) => !/[\\/]$/.test(n));
+  const entries = all.filter((_, i) => isFile[i]);
+  if (!entries.length) throw failed('This ZIP holds only folders, no files.');
+  const encrypted = (x: Entry) => (x.flags & 0x2041) !== 0 || x.method === 99;
+  if (entries.every(encrypted)) throw refused(PASSWORD);
+  const names = archiveNames(labels.filter((_, i) => isFile[i]));
+  entries.forEach((x, i) => {
+    x.name = names[i];
+    x.problem = encrypted(x) ? 'Password protected, which is not supported here.'
+      : x.method !== 0 && x.method !== 8 ? 'Packed with a compression method that is not supported here.'
+      : x.size > limits.maxEntryBytes ? `Refused: larger than ${formatMb(limits.maxEntryBytes)}, the limit for one file.`
+      : x.size > x.packed * limits.maxRatio ? `Refused: unpacks to more than ${limits.maxRatio} times its packed size, the limit for one file. Harmful ZIPs do this.`
+      : x.method === 0 && x.size !== x.packed ? DAMAGED_ENTRY : null;
+  });
+  return { entries, folders: all.length - entries.length };
+}
+
+/** Unpacks one file, sending its bytes to `emit` piece by piece. Throws an ArchiveError when the file is not what the archive says it is. */
+async function unpack(file: Blob, x: Entry, emit: (chunk: Uint8Array) => void): Promise<void> {
+  if (x.problem) throw badFile(x.problem);
+  const h = await read(file, x.start, x.start + 30 + x.rawName.length);
+  const v = view(h);
+  const from = x.start + h.length + v.getUint16(28, true);
+  const same = v.getUint32(0, true) === 0x04034b50 && v.getUint16(8, true) === x.method && !(v.getUint16(6, true) & 1)
+    && v.getUint16(26, true) === x.rawName.length && x.rawName.every((b, i) => b === h[30 + i]);
+  if (!same || from + x.packed > x.end) throw badFile(DAMAGED_ENTRY);
+
+  let size = 0;
+  let crc = 0;
+  const take = (chunk: Uint8Array) => {
+    if (size + chunk.length > x.size) throw badFile('Refused: unpacks to more than the ZIP says it does. Harmful ZIPs do this, so it was stopped.');
+    size += chunk.length;
+    crc = crc32(chunk, crc);
+    emit(chunk);
+  };
+  const inflate = x.method === 8 && x.packed > 0 ? new Inflate(take) : null;
+  let idle = 0;
+  for (let at = 0; at < x.packed; at += READ) {
+    const block = await read(file, from + at, from + Math.min(at + READ, x.packed));
+    if (!inflate) { take(block); continue; }
+    for (let p = 0; p < block.length; p += PUSH) {
+      const part = block.subarray(p, p + PUSH);
+      const before = size;
+      try { inflate.push(part, at + p + part.length === x.packed); } catch (err) {
+        if (err instanceof ArchiveError || isMemoryError(err)) throw err;
+        throw badFile(DAMAGED_ENTRY); // whatever the decompressor throws on bad data
+      }
+      idle = size > before ? 0 : idle + part.length;
+      if (idle > IDLE) throw badFile(DAMAGED_ENTRY); // data that leads nowhere, or bytes after the end of the stream
+    }
+  }
+  if (size !== x.size || crc !== x.crc) throw badFile(DAMAGED_ENTRY);
+}
+
+export const isMemoryError = (e: unknown): boolean => e instanceof Error && /alloc|out of memory/i.test(e.message);
+
+/** One file. The type is generic on purpose, so a browser saves an .html or .svg from an archive instead of showing it on this site. */
+export async function extractEntry(file: Blob, x: Entry, onBytes?: OnBytes): Promise<Blob> {
+  const out = new Output();
+  await unpack(file, x, (c) => { out.add(c); onBytes?.(c.length); });
+  return out.finish('application/octet-stream');
+}
+
+// Already compressed: deflate would cost time and gain nothing. They are written as plain blocks.
+const COMPRESSED = /\.(jpe?g|png|gif|webp|avif|heic|mp[34]|m4[av]|mov|mkv|webm|zip|7z|rar|gz|docx|xlsx|pptx|epub|apk)$/i;
+
+/** Writes a ZIP file by file. `add` reads its source completely before the next one starts, so one block at a time is in memory. */
+function zipWriter() {
+  const out = new Output();
+  const zip = new Zip((err, chunk) => { if (err) throw err; out.add(chunk); });
+  return {
+    async add(name: string, file: Blob, modified: number | undefined, onBytes?: OnBytes) {
+      const item = new ZipDeflate(name, { level: COMPRESSED.test(name) ? 0 : 6 });
+      const year = modified === undefined ? 0 : new Date(modified).getFullYear();
+      if (year >= 1980 && year < 2100) item.mtime = modified; // the years a ZIP can store
+      zip.add(item);
+      for (let at = 0; at < file.size; at += READ) {
+        const chunk = new Uint8Array(await file.slice(at, at + READ).arrayBuffer());
+        for (let p = 0; p < chunk.length; p += 65_536) item.push(chunk.subarray(p, p + 65_536));
+        onBytes?.(chunk.length);
+      }
+      item.push(new Uint8Array(0), true);
+    },
+    finish() { zip.end(); return out.finish('application/zip'); },
+  };
+}
+
+/** Packs files into a ZIP. Names must be safe and unique already (archiveNames). */
+export async function createArchive(files: Source[], onBytes?: OnBytes): Promise<Blob> {
+  const zip = zipWriter();
+  for (const { name, file } of files) await zip.add(name, file, file instanceof File ? file.lastModified : undefined, onBytes);
+  return zip.finish();
+}
+
+/** Every file that can be read, in a new ZIP without folders. Files that turn out to be bad are left out and reported. Each byte is counted twice: unpacked, then packed. */
+export async function extractAll(file: Blob, archive: Archive, onBytes?: OnBytes): Promise<RepackResult> {
+  const zip = zipWriter();
+  const failures: RepackResult['failed'] = [];
+  let count = 0;
+  for (const [index, x] of archive.entries.entries()) {
+    if (x.problem) continue;
+    let data: Blob;
+    try { data = await extractEntry(file, x, onBytes); } catch (e) {
+      if (!(e instanceof ArchiveError)) throw e;
+      failures.push({ index, message: e.message });
+      continue;
+    }
+    await zip.add(x.name, data, undefined, onBytes);
+    count++;
+  }
+  if (!count) throw failed('None of the files in this ZIP could be unpacked.');
+  return { blob: zip.finish(), count, failed: failures };
+}
