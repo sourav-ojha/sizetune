@@ -45,6 +45,27 @@ export function tiffBlock(first: Entry[], gps?: Entry[]): Buffer {
   const at = 8 + section([...first, pointer(0)], 8).length;
   return Buffer.concat([header, section([...first, pointer(at)], 8), section(gps, at)]);
 }
+/** The same block with the bytes of every number turned round, as iPhones and many cameras store it. */
+export function bigEndian(block: Buffer): Buffer {
+  const out = Buffer.from(block);
+  const turn = (at: number, n: number) => { out.subarray(at, at + n).reverse(); };
+  out.write('MM', 0); turn(2, 2); turn(4, 4);
+  const section = (at: number) => {
+    const count = block.readUInt16LE(at);
+    turn(at, 2);
+    for (let e = at + 2; e < at + 2 + 12 * count; e += 12) {
+      const tag = block.readUInt16LE(e), type = block.readUInt16LE(e + 2), n = block.readUInt32LE(e + 4), value = block.readUInt32LE(e + 8);
+      turn(e, 2); turn(e + 2, 2); turn(e + 4, 4);
+      const unit = type === 3 ? 2 : type === 4 || type === 5 ? 4 : 1;
+      const size = n * (type === 5 ? 8 : unit);
+      if (size > 4) turn(e + 8, 4);
+      for (let k = 0; k < size; k += unit) turn((size > 4 ? value : e + 8) + k, unit);
+      if (tag === 0x8825) section(value);
+    }
+  };
+  section(block.readUInt32LE(4));
+  return out;
+}
 export const jpegWithTiff = (tiff: Buffer) => jpegWith(fixture('photo-200x230.jpg'), [[0xe1, Buffer.concat([Buffer.from('Exif\0\0'), tiff])]]);
 /** Latitude and longitude tags with the given degrees, minutes and seconds. */
 export const gpsTags = (lat: Array<[number, number]>, lon: Array<[number, number]>, refs = true): Entry[] => [...(refs ? [ascii(1, 'S')] : []), rationals(2, ...lat), ...(refs ? [ascii(3, 'E')] : []), rationals(4, ...lon)];

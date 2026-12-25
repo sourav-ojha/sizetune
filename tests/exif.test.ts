@@ -3,7 +3,7 @@ import { detectKind } from '../src/lib/avif';
 import { isReadable, locateExif } from '../src/lib/exif/locate';
 import { MAX_ROWS, readTags } from '../src/lib/exif/read-tags';
 import { MAX_VALUE, locationLine, reportText, type ExifReport } from '../src/lib/exif/report';
-import { EXIF_SEGMENT, ascii, fixture, gpsTags, heicPhoto, heicWithEmptyPieces, jpegWith, jpegWithTiff, photo, rationals, tiffBlock, type Entry, type Format } from './helpers/exif-fixtures';
+import { EXIF_SEGMENT, ascii, bigEndian, fixture, gpsTags, heicPhoto, heicWithEmptyPieces, jpegWith, jpegWithTiff, photo, rationals, tiffBlock, type Entry, type Format } from './helpers/exif-fixtures';
 
 /** What the worker does with a file. */
 async function read(bytes: Buffer) {
@@ -52,11 +52,39 @@ describe('EXIF reading (FEATURE-048)', () => {
     ['out of range', gpsTags([[200, 1], z, z], [[10, 1], z, z])],
     ['a latitude only', [ascii(1, 'N'), rationals(2, [10, 1], z, z)]],
     ['one number instead of three', [rationals(2, [10, 1]), rationals(4, [10, 1])]],
-    ['nothing', []],
   ])('edge: a location section with %s is not shown as a place, and not as absent either', async (_, gps) => {
     const { exif } = await read(jpegWithTiff(tiffBlock([ascii(0x10f, 'Cam')], gps)));
     expect(exif!.location).toEqual({ state: 'unusable' });
     expect(values(exif).Make).toBe('Cam');
+  });
+
+  it('AC-3: a location section without coordinates, as some cameras write, is no location; a damaged one is not taken for that', async () => {
+    const version: Entry = { tag: 0, type: 1, count: 4, data: Buffer.from([2, 3, 0, 0]) };
+    expect((await readTags(tiffBlock([], [version]))).location).toEqual({ state: 'none' });
+    const damaged: Entry = { ...rationals(2, [1, 1], z, z), offset: 60_000 };
+    expect((await readTags(tiffBlock([], [version, damaged]))).location).toEqual({ state: 'unusable' });
+  });
+
+  it('numbers stored big-endian are read the same way, with text marked as Unicode and a height below sea level', async () => {
+    const note = Buffer.concat([Buffer.from('UNICODE\0'), Buffer.from('Dead Sea', 'utf16le').swap16()]);
+    const gps: Entry[] = [...gpsTags([[31, 1], [30, 1], z], [[35, 1], [30, 1], z]), { tag: 5, type: 1, count: 1, data: Buffer.from([1]) }, rationals(6, [430, 1]), { tag: 0x1b, type: 7, count: note.length, data: note }];
+    const report = await readTags(bigEndian(tiffBlock([ascii(0x10f, 'TestCam')], gps)));
+    expect(report.location).toEqual({ state: 'found', lat: '-31.5', lon: '35.5', sidesKnown: true });
+    expect(values(report)).toMatchObject({ Make: 'TestCam', GPSAltitude: '-430', GPSProcessingMethod: 'Dead Sea' });
+  });
+
+  it('text stored as UTF-8 (Exif 3.0) is read, and a blank comment is not listed as data', async () => {
+    const blank = Buffer.from(`ASCII\0\0\0${' '.repeat(40)}`);
+    const report = await readTags(tiffBlock([{ ...ascii(0x10f, 'Caméra'), type: 129 }], [{ tag: 0x1b, type: 7, count: blank.length, data: blank }]));
+    expect(values(report)).toEqual({ Make: 'Caméra' });
+    expect(report.unreadable).toBe(0);
+  });
+
+  it('EXIF is still shown when the size of the picture cannot be read', async () => {
+    const whole = await photo('jpeg', { gps: true });
+    const { width, exif } = await read(whole.subarray(0, 4 + whole.readUInt16BE(whole.indexOf('Exif') - 2) + whole.indexOf('Exif')));
+    expect(width).toBe(0);
+    expect(exif!.location.state).toBe('found');
   });
 
   it('south is negative, and a missing north or south is reported', async () => {

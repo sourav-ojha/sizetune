@@ -24,15 +24,15 @@ const jsonLd = webApplicationLd('SizeTune: EXIF viewer and image compare slider'
   <Prose>
     <h2>What the entries tell you</h2>
     <p>
-      A camera or phone can write dozens of small notes into each photo. The viewer sorts them into groups and keeps the
-      official tag name under each plain one, so you can look it up or search for it.
+      A camera or phone can write dozens of small notes into each photo. The viewer sorts them into groups and keeps
+      the tag name that photo programs use beside each value, so you can look it up.
     </p>
     <ul>
       <li><strong>Camera.</strong> Maker, model, lens and software. A serial number here is the same in every photo from that camera, so it can link pictures posted under different names.</li>
       <li><strong>Capture settings.</strong> Shutter speed, aperture, ISO and focal length. Handy for learning how a shot was made, and harmless to share.</li>
       <li><strong>Date and time.</strong> "Taken" is the camera's own clock. If the clock was wrong, so is the entry. "File changed" is often written by an editing program.</li>
       <li><strong>Location.</strong> The coordinates and sometimes the altitude, the direction the camera faced and the time from the satellites.</li>
-      <li><strong>Other.</strong> Everything else, such as orientation, colour space, author and comments. Private data of the camera maker is listed with its size but not decoded.</li>
+      <li><strong>Other.</strong> Everything else, such as orientation, colour space, author and comments. Private data of the camera maker is listed with its size but not decoded. A small preview picture can be stored as well; it is not shown or listed.</li>
     </ul>
 
     <h2>Reading the location line</h2>
@@ -49,7 +49,9 @@ const jsonLd = webApplicationLd('SizeTune: EXIF viewer and image compare slider'
     <h2>When a photo shows nothing</h2>
     <p>
       No EXIF data is a normal answer. Screenshots rarely have any, and many chat and social apps drop it when they save
-      a smaller copy. To see what the camera recorded, open the original file and not one that was sent to you.
+      a smaller copy. To see what the camera recorded, open the original file and not one that was sent to you. On a phone, even the original may
+      reach this page without its location, because some phones take it out before they hand a photo to a browser. Copy the
+      file to a computer to be sure.
     </p>
     <p>
       "No EXIF data" does not mean the file holds no notes at all. This page reads the EXIF block only. It does not read
@@ -64,7 +66,7 @@ const jsonLd = webApplicationLd('SizeTune: EXIF viewer and image compare slider'
       <li>Zoom to 2× or 4× and look at edges, hair and small text. That is where strong compression shows first.</li>
     </ol>
     <p>
-      The first image sets the size of the frame and the second is fitted inside it, so the slider works best when both
+      The first image sets the size of the frame and the second is fitted inside it on a plain background, so the slider works best when both
       have the same shape. It helps your eye; it does not measure or mark the differences.
     </p>
 

@@ -1,13 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { btnToggleOff, btnToggleOn } from './ui';
 
-interface Props { beforeUrl: string; afterUrl: string; beforeLabel?: string; afterLabel?: string }
+interface Props { beforeUrl: string; afterUrl: string; beforeLabel?: string; afterLabel?: string; /** Puts a plain backing behind the second image, for two unrelated pictures: the first must not show through or around it. */ backed?: boolean }
 
 /**
  * Before/after comparison. The result is clipped with a CSS variable set from JS (no inline styles: CSP).
  * Works by pointer (range input) and keyboard (arrow keys on the range, or the three buttons).
  */
-export default function Compare({ beforeUrl, afterUrl, beforeLabel = 'Original', afterLabel = 'Result' }: Props) {
+export default function Compare({ beforeUrl, afterUrl, beforeLabel = 'Original', afterLabel = 'Result', backed = false }: Props) {
   const id = useId();
   const [pos, setPos] = useState(50); // % of the width showing the ORIGINAL (left part)
   const [zoom, setZoom] = useState(1); // 1 = fit; 2 and 4 enlarge inside a scrollable frame
@@ -36,7 +36,7 @@ export default function Compare({ beforeUrl, afterUrl, beforeLabel = 'Original',
           src={afterUrl}
           alt={`${afterLabel} image`}
           data-testid="compare-after"
-          className="absolute inset-0 size-full select-none object-contain [clip-path:inset(0_0_0_var(--cmp))]"
+          className={`absolute inset-0 size-full select-none object-contain [clip-path:inset(0_0_0_var(--cmp))] ${backed ? 'bg-slate-100' : ''}`}
           draggable={false}
         />
         <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-[var(--cmp)] w-0.5 bg-white shadow-[0_0_0_1px_rgba(15,23,42,0.6)]" />

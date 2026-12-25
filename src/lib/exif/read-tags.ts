@@ -24,7 +24,7 @@ const LABELS: Record<string, string> = {
   Make: 'Camera maker', Model: 'Camera model', LensMake: 'Lens maker', LensModel: 'Lens model', LensInfo: 'Lens range', Software: 'Software', HostComputer: 'Device', SerialNumber: 'Camera serial number', LensSerialNumber: 'Lens serial number', OwnerName: 'Owner name',
   ExposureTime: 'Shutter speed', FNumber: 'Aperture', ISO: 'ISO', FocalLength: 'Focal length', FocalLengthIn35mmFormat: 'Focal length (35 mm equivalent)', Flash: 'Flash', ExposureProgram: 'Exposure program', ExposureCompensation: 'Exposure compensation', MeteringMode: 'Metering', WhiteBalance: 'White balance',
   DateTimeOriginal: 'Taken', CreateDate: 'Digitised', ModifyDate: 'File changed', OffsetTimeOriginal: 'Time zone when taken',
-  GPSLatitude: 'Latitude (degrees, minutes, seconds)', GPSLongitude: 'Longitude (degrees, minutes, seconds)', GPSAltitude: 'Altitude (metres)', GPSDateStamp: 'GPS date', GPSTimeStamp: 'GPS time (UTC)', GPSImgDirection: 'Direction the camera faced (degrees)', GPSHPositioningError: 'Accuracy (metres)',
+  GPSLatitude: 'Latitude (degrees, minutes, seconds)', GPSLongitude: 'Longitude (degrees, minutes, seconds)', GPSAltitude: 'Altitude (metres)', GPSAltitudeRef: 'Altitude is measured from sea level (0 above, 1 below)', GPSDateStamp: 'GPS date', GPSTimeStamp: 'GPS time (UTC)', GPSImgDirection: 'Direction the camera faced (degrees)', GPSHPositioningError: 'Accuracy (metres)',
   Artist: 'Artist', Copyright: 'Copyright', ImageDescription: 'Description', UserComment: 'Comment', Orientation: 'Orientation', MakerNote: 'Private data of the camera maker',
 };
 const CAMERA = new Set(['Make', 'Model', 'UniqueCameraModel', 'LocalizedCameraModel', 'LensMake', 'LensModel', 'LensInfo', 'LensSerialNumber', 'SerialNumber', 'CameraSerialNumber', 'OwnerName', 'HostComputer', 'Software']);
@@ -35,12 +35,12 @@ const groupOf = (tag: string): GroupKey => (CAMERA.has(tag) ? 'camera' : CAPTURE
 const short = (n: number) => String(Number(n.toFixed(4)));
 const bytesAsText = (b: Uint8Array, encoding: string) => new TextDecoder(encoding).decode(b.subarray(0, MAX_VALUE * 8));
 
-/** Text with an 8-byte note of its character set in front (UserComment and two GPS tags). */
-function markedText(b: Uint8Array, le: boolean): string {
+/** Text with an 8-byte note of its character set in front (UserComment and two GPS tags). Null for a character set this page does not decode. */
+function markedText(b: Uint8Array, le: boolean): string | null {
   const set = String.fromCharCode(...b.subarray(0, 8)).replace(/\0+$/, '');
   if (set === 'UNICODE') return bytesAsText(b.subarray(8), le ? 'utf-16le' : 'utf-16be');
   if (set === 'ASCII' || set === '') return bytesAsText(b.subarray(8), 'utf-8');
-  return '';
+  return null;
 }
 
 /** One value as text; empty when the tag holds nothing. */
@@ -56,8 +56,8 @@ function show(tag: string, value: unknown, le: boolean): string {
   if (value instanceof Uint8Array) {
     if (/^XP[A-Z]/.test(tag)) return plain(bytesAsText(value, 'utf-16le'));
     if (/^(Exif|Flashpix|Interop)Version$/.test(tag)) return plain(bytesAsText(value, 'utf-8'));
-    const marked = tag === 'UserComment' || tag === 'GPSProcessingMethod' || tag === 'GPSAreaInformation' ? plain(markedText(value, le)) : '';
-    if (marked) return marked;
+    const marked = tag === 'UserComment' || tag === 'GPSProcessingMethod' || tag === 'GPSAreaInformation' ? markedText(value, le) : null;
+    if (marked !== null) return plain(marked);
     if (value.length > MAX_LIST) return value.some((b) => b !== 0) ? `${value.length.toLocaleString('en-US')} bytes, not decoded` : '';
   }
   if (Array.isArray(value) || ArrayBuffer.isView(value)) {
@@ -70,10 +70,10 @@ function show(tag: string, value: unknown, le: boolean): string {
 }
 
 const degrees = (n: number) => n.toFixed(6).replace(/\.?0+$/, '');
-function locationOf(gps: Record<string, unknown> | undefined, hasGps: boolean): Location {
+function locationOf(gps: Record<string, unknown> | undefined, damaged: boolean): Location {
   const lat = gps?.latitude, lon = gps?.longitude;
   const usable = typeof lat === 'number' && typeof lon === 'number' && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0); // false for NaN too
-  if (!usable) return { state: hasGps ? 'unusable' : 'none' };
+  if (!usable) return { state: damaged || gps?.GPSLatitude !== undefined || gps?.GPSLongitude !== undefined ? 'unusable' : 'none' }; // some cameras write the section without coordinates
   const ref = (v: unknown, a: string, b: string) => v === a || v === b;
   return { state: 'found', lat: degrees(lat), lon: degrees(lon), sidesKnown: ref(gps?.GPSLatitudeRef, 'N', 'S') && ref(gps?.GPSLongitudeRef, 'E', 'W') };
 }
@@ -98,12 +98,14 @@ export async function readTags(tiff: Uint8Array): Promise<ExifReport> {
   for (const block of [found.ifd0, found.exif]) for (const [k, v] of Object.entries(block ?? {})) add(groupOf(k), k, v);
   if (found.userComment !== undefined) add('other', 'UserComment', found.userComment);
   if (found.makerNote !== undefined) add('other', 'MakerNote', found.makerNote);
-  for (const [k, v] of Object.entries(found.gps ?? {})) if (k !== 'latitude' && k !== 'longitude') add('location', k, v);
+  const height = found.gps?.GPSAltitudeRef;
+  const belowSea = height === 1 || (height instanceof Uint8Array && height[0] === 1);
+  for (const [k, v] of Object.entries(found.gps ?? {})) if (k !== 'latitude' && k !== 'longitude') add('location', k, k === 'GPSAltitude' && typeof v === 'number' && belowSea ? -v : v);
   for (const [k, v] of Object.entries(found.interop ?? {})) add('other', k, v);
 
   return {
     groups: GROUPS.filter((g) => rows[g.key].length).map((g) => ({ ...g, rows: rows[g.key] })),
-    location: locationOf(found.gps, clean.hasGps),
+    location: locationOf(found.gps, clean.gpsDamaged),
     unreadable: clean.skipped + parser.errors.length,
     hidden: Math.max(0, total - MAX_ROWS),
   };

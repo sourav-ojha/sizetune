@@ -20,6 +20,7 @@ const READ_ERROR = {
   failed: "Could not read this file's metadata. Choose the file again, or reload the page if it keeps happening.",
 };
 const NOT_A_PICTURE = 'This is not a JPEG, PNG, WebP, HEIC or AVIF picture. Choose one of those.';
+const ONLY_FIRST = 'Only the first file was used.';
 const fileName = (f: File) => plain(f.name, 120) || 'Unnamed file';
 /** Judged by the first bytes, not by the file's name. Throws when the file cannot be read any more. */
 const kindOf = async (f: Blob) => detectKind(new Uint8Array(await f.slice(0, 512).arrayBuffer()));
@@ -71,6 +72,7 @@ function Place({ exif, kind }: { exif: ExifReport | null; kind: ReadableKind }) 
     <div data-testid="location" data-state={l?.state ?? 'none'} className={`rounded-xl border p-4 text-slate-950 ${some ? 'border-amber-500 bg-amber-50' : 'border-slate-300 bg-slate-50'}`}>
       <p className="text-lg font-semibold [overflow-wrap:anywhere]">{locationLine(l)}</p>
       {l?.state === 'found' && !l.sidesKnown && <p className="mt-1">The file does not say north or south, or east or west, so a minus sign may be missing.</p>}
+      {!some && <p className="mt-1">Some phones take the location out of the copy they give to a browser, so on a phone the original may still have one.</p>}
       {some && (
         <p className="mt-1">
           Anyone you send this file to can read this too.{' '}
@@ -88,11 +90,12 @@ function MetadataPanel() {
   const [shown, setShown] = useState<{ file: File; kind: ReadableKind; report: FileReport } | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [onlyFirst, setOnlyFirst] = useState(false);
   const [status, setStatus] = useState('');
 
-  const clear = () => { serial.current++; stop.current(); setShown(null); setError(''); setBusy(false); setStatus(''); };
+  const clear = () => { serial.current++; stop.current(); setShown(null); setError(''); setBusy(false); setOnlyFirst(false); setStatus(''); };
   const pick = async (file: File, extra = 0) => {
-    clear();
+    clear(); setOnlyFirst(extra > 0);
     const mine = serial.current;
     const fail = (message: string) => { if (mine === serial.current) { setError(message); setBusy(false); setStatus(''); } };
     if (file.size === 0) return fail(EMPTY_FILE.message);
@@ -109,7 +112,7 @@ function MetadataPanel() {
       const { exif } = answer.report;
       setShown({ file, kind, report: answer.report });
       setBusy(false);
-      setStatus(`${exif ? `EXIF data found. ${locationLine(exif.location)}` : 'No EXIF data found in this file.'}${extra > 0 ? ' Only the first file was used.' : ''}`);
+      setStatus(`${exif ? `EXIF data found. ${locationLine(exif.location)}` : 'No EXIF data found in this file.'}`);
     } catch { fail(READ_ERROR.failed); }
   };
   useEarlyPick(input, (f) => { void pick(f); });
@@ -120,6 +123,7 @@ function MetadataPanel() {
       <h2 className="sr-only">Read the metadata of a photo</h2>
       <div role="status" aria-live="polite" data-testid="status" className="sr-only">{status}</div>
       <Dropzone inputRef={input} hasFile={!!shown} accept={ACCEPT} supportedText="Supported: JPEG, PNG, WebP, HEIC and AVIF." capText={null} noun="photo" dropText="Drag and drop a photo here" onPick={(f, extra) => { void pick(f, extra); }} />
+      {onlyFirst && <p role="status" className={hintCls}>{ONLY_FIRST}</p>}
       {busy && <p className={hintCls} data-testid="busy">Reading the metadata…</p>}
       {error && <Problem id="exif-error">{error}</Problem>}
       {shown && (
@@ -129,7 +133,7 @@ function MetadataPanel() {
             <dl data-testid="facts" className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-slate-900">
               <div><dt className="inline text-slate-700">Type: </dt><dd className="inline">{TYPE[shown.kind]}</dd></div>
               <div><dt className="inline text-slate-700">File size: </dt><dd className="inline">{formatSize(shown.file.size)}</dd></div>
-              <div><dt className="inline text-slate-700">Stored picture size: </dt><dd className="inline">{shown.report.width > 0 && shown.report.height > 0 ? formatDims(shown.report.width, shown.report.height) : 'not stated in the file'}</dd></div>
+              <div><dt className="inline text-slate-700">Stored picture size: </dt><dd className="inline">{shown.report.width > 0 && shown.report.height > 0 ? formatDims(shown.report.width, shown.report.height) : 'could not be read'}</dd></div>
             </dl>
           </div>
           {!shown.report.exif && (
@@ -185,6 +189,7 @@ function Side({ which, onChange }: { which: 'first' | 'second'; onChange: (p: Pi
   const [picture, setPicture] = useState<Picture | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [onlyFirst, setOnlyFirst] = useState(false);
   const title = which === 'first' ? 'First image' : 'Second image';
 
   const show = (p: Picture | null) => {
@@ -193,9 +198,9 @@ function Side({ which, onChange }: { which: 'first' | 'second'; onChange: (p: Pi
     setPicture(p); onChange(p);
     if (old) URL.revokeObjectURL(old);
   };
-  const pick = async (file: File) => {
+  const pick = async (file: File, extra = 0) => {
     const mine = ++serial.current;
-    setError(''); setBusy(true);
+    setError(''); setOnlyFirst(extra > 0); setBusy(true);
     try {
       const p = await openPicture(file);
       if (mine !== serial.current) { URL.revokeObjectURL(p.url); return; }
@@ -212,8 +217,9 @@ function Side({ which, onChange }: { which: 'first' | 'second'; onChange: (p: Pi
 
   return (
     <section data-testid={`side-${which}`} aria-label={title} className="min-w-0 space-y-3">
-      <Dropzone inputRef={input} hasFile={!!picture} accept={ACCEPT} supportedText="JPEG, PNG or WebP. HEIC and AVIF work if your browser can show them." capText={`Up to ${formatCap(getLimits().maxFileBytes)}.`} noun={`${which} image`} dropText={title} onPick={(f) => { void pick(f); }} />
+      <Dropzone inputRef={input} hasFile={!!picture} accept={ACCEPT} supportedText="JPEG, PNG or WebP. HEIC and AVIF work if your browser can show them." capText={`Up to ${formatCap(getLimits().maxFileBytes)}.`} noun={`${which} image`} dropText={title} onPick={(f, extra) => { void pick(f, extra); }} />
       <div aria-live="polite">
+        {onlyFirst && <p className={hintCls}>{ONLY_FIRST}</p>}
         {busy && <p className={hintCls}>Opening the picture…</p>}
         {picture && !busy && <p className="text-sm text-slate-900 [overflow-wrap:anywhere]" data-testid={`facts-${which}`}><span className="font-semibold">{title}:</span> {picture.name}, {formatDims(picture.width, picture.height)}, {formatSize(picture.bytes)}</p>}
       </div>
@@ -231,8 +237,8 @@ function ComparePanel() {
       <div className="grid gap-4 md:grid-cols-2"><Side which="first" onChange={setA} /><Side which="second" onChange={setB} /></div>
       {a && b ? (
         <>
-          {(a.width !== b.width || a.height !== b.height) && <p className={hintCls} data-testid="size-note">The two pictures have different sizes. The second is scaled to fit inside the first without being stretched, so if their shapes differ, the first shows around its edges.</p>}
-          <Compare beforeUrl={a.url} afterUrl={b.url} beforeLabel="First" afterLabel="Second" />
+          {(a.width !== b.width || a.height !== b.height) && <p className={hintCls} data-testid="size-note">The two pictures have different sizes. The second is scaled to fit inside the first without being stretched, so if their shapes differ, part of the frame stays empty.</p>}
+          <Compare beforeUrl={a.url} afterUrl={b.url} beforeLabel="First" afterLabel="Second" backed />
         </>
       ) : <p className={hintCls} data-testid="compare-hint">Add {a ? 'a second image' : b ? 'a first image' : 'two images'} and a slider appears here. Move it to see more of one or the other.</p>}
     </div>

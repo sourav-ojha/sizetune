@@ -9,7 +9,7 @@ import type { Kind } from '../avif';
 /** Why nothing can be said about a file. `damaged`: its structure ends early or makes no sense. */
 export class ExifError extends Error { constructor(readonly code: 'damaged' | 'too-large') { super(code); } }
 
-export interface Located { width: number; height: number; /** The TIFF block that holds the tags, or null when the file has none. */ tiff: Uint8Array | null }
+export interface Located { /** 0 when the file does not give a size that can be read. */ width: number; height: number; /** The TIFF block that holds the tags, or null when the file has none. */ tiff: Uint8Array | null }
 export type ReadableKind = 'jpeg' | 'png' | 'webp' | 'heic' | 'avif' | 'avif-animated';
 export const isReadable = (k: Kind): k is ReadableKind => k !== 'other';
 
@@ -201,8 +201,9 @@ export async function locateExif(file: Blob, kind: ReadableKind): Promise<Locate
   const read = reader(file);
   try {
     if (kind === 'heic' || kind === 'avif' || kind === 'avif-animated') return await inHeif(read, file.size);
-    const { storedWidth: width, storedHeight: height } = await readHeader(file);
-    return { width, height, tiff: await (kind === 'jpeg' ? inJpeg : kind === 'png' ? inPng : inWebp)(read) };
+    const tiff = await (kind === 'jpeg' ? inJpeg : kind === 'png' ? inPng : inWebp)(read);
+    const size = await readHeader(file).catch((e: unknown) => { if (tiff) return null; throw e; }); // tags that were found are worth showing without it
+    return { width: size?.storedWidth ?? 0, height: size?.storedHeight ?? 0, tiff };
   } catch (e) {
     throw e instanceof ExifError ? e : damaged(); // a read past the end of a part, or a header the site's own reader refuses
   }

@@ -19,7 +19,7 @@ export interface Group { key: GroupKey; title: string; rows: Row[] }
 export type Location =
   | { state: 'found'; lat: string; lon: string; /** False when the file does not say north or south, east or west. */ sidesKnown: boolean }
   | { state: 'none' }
-  /** The file has a location section, but no coordinates that make sense. */
+  /** The file has a location section, but its coordinates are damaged or make no sense. */
   | { state: 'unusable' };
 
 export interface ExifReport { groups: Group[]; location: Location; /** Entries that were damaged and left out. */ unreadable: number; /** Entries past the most that is listed. */ hidden: number }

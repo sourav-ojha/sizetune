@@ -50,7 +50,7 @@ test('AC-2, AC-3, AC-4, AC-7, AC-9: a photo with GPS is read, grouped and copied
 
 test('AC-3, AC-10: a file without GPS and a file without EXIF both say so, with the facts of the file', async ({ page }) => {
   await read(page, 'a.jpg', await photo('jpeg'));
-  await expect(page.getByTestId('location')).toHaveText("No GPS location in this file's EXIF data.");
+  await expect(page.getByTestId('location')).toContainText("No GPS location in this file's EXIF data.");
   await expect(page.getByTestId('no-exif')).toHaveCount(0);
   await read(page, 'screenshot.png', await photo('png', { exif: false }));
   await expect(page.getByTestId('no-exif')).toContainText('No EXIF data found in this file.');
@@ -115,6 +115,9 @@ test('AC-1, AC-5: two labelled images, split by pointer and by keyboard; a file 
   await add(page, 'side-second', 'same.jpg', fixture('photo-1200x800.jpg'));
   await expect(page.getByTestId('compare')).toBeVisible();
   await expect(page.getByTestId('size-note')).toHaveCount(0);
+  await add(page, 'side-second', 'cut-out.png', fixture('transparent.png'));
+  await expect(page.getByTestId('facts-second')).toContainText('cut-out.png');
+  await expect(page.getByTestId('compare-after')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)'); // or the first image would show through it
   const worker = page.waitForRequest(/\/exif\.worker/); // the size of an ISO file is read off the page's own thread
   await add(page, 'side-second', 'b.avif', fixture('two-tone-64x48.avif'));
   await worker;
