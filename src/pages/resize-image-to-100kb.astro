@@ -5,6 +5,7 @@ import RelatedTools from '../components/RelatedTools.astro';
 import ImageTool from '../components/ImageTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
+import KbExample from '../components/KbExample.astro';
 import { webApplicationLd } from './_seo';
 const title = 'Compress Photo to 100 KB: Resize Image Free | SizeTune';
 const description =
@@ -27,7 +28,11 @@ const jsonLd = webApplicationLd('SizeTune: resize image to 100 KB', '/resize-ima
       Photo ka size 100 KB tak kam kijiye, bina koi app install kiye. Photo add kijiye, pehle aur baad ka fark dekhiye, phir nayi
       file save kar lijiye.
     </p>
+  </Prose>
 
+  <KbExample kb={100} path="/resize-image-to-100kb/" />
+
+  <Prose>
     <h2>What a 100 KB limit gives you</h2>
     <p>
       One hundred kilobytes is roomy compared with the tiny limits some forms use, yet it is still far smaller than a
@@ -82,8 +87,8 @@ const jsonLd = webApplicationLd('SizeTune: resize image to 100 KB', '/resize-ima
     <p>
       A portrait photo has soft gradients that JPEG handles well, so 100 KB is usually comfortable. A scan of a
       printed certificate is different: it has fine black text on white paper, and aggressive compression leaves a
-      grey haze around each letter. For documents, keep more pixels and accept a lower quality number, and check that
-      the smallest text is still readable. A screenshot with flat colour is often tiny as a PNG already, so converting
+      grey haze around each letter. For documents, keep more pixels and accept a lower quality number: type a larger width
+      than the tool chose, and check that the smallest text is still readable. A screenshot with flat colour is often tiny as a PNG already, so converting
       it to JPEG only helps if the form requires that format.
     </p>
 
@@ -123,8 +128,8 @@ const jsonLd = webApplicationLd('SizeTune: resize image to 100 KB', '/resize-ima
     </p>
     <h3>What pixel size usually fits in 100 KB?</h3>
     <p>
-      For a cropped portrait, somewhere in the hundreds of pixels on each side is typical, but it depends on the
-      picture. Read the dimensions the tool shows rather than relying on a rule of thumb.
+      For a cropped portrait, anything from several hundred to well over a thousand pixels on each side. A plain
+      background keeps more of them. Read the dimensions the tool shows rather than relying on a rule of thumb.
     </p>
     <h3>Can I use a scan of a certificate at 100 KB?</h3>
     <p>

@@ -4,11 +4,14 @@ import RelatedTools from '../components/RelatedTools.astro';
 import ImageTool from '../components/ImageTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
+import ExampleFigure from '../components/ExampleFigure.astro';
+import KbLinks from '../components/KbLinks.astro';
+import { SIGNATURE, SUBJECTS, at, shownMb } from '../data/examples';
 import { featuredByFamily, nextTools } from '../data/tools';
 import { websiteLd, webApplicationLd } from './_seo';
-const title = 'SizeTune — Free Online Image Resizer (No Upload Limits)';
+const title = 'Resize Image to KB Online, Free Photo Resizer | SizeTune';
 const description =
-  'Resize, crop, and compress images directly in your browser with SizeTune. Fast, secure, client-side processing for passports, online forms, and social media.';
+  'Resize a photo to the KB limit your form sets: 10, 20, 50, 100 KB or any number you type. Free, no sign-up, and the picture stays on your device.';
 const directory = featuredByFamily(4);
 const jsonLd = webApplicationLd('SizeTune', '/', description);
 ---
@@ -44,11 +47,12 @@ const jsonLd = webApplicationLd('SizeTune', '/', description);
   <section aria-label="Start from the job you have" class="mt-12">
     <h2 class="text-2xl font-bold text-slate-950">Start from the job you have</h2>
     <p class="mt-1 text-slate-600">Each page opens the tool with the right settings already chosen.</p>
+    <div class="mt-4"><KbLinks label="Your limit:" /></div>
     <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {[
-        ['/resize-image-to-20kb/', 'Resize to 20 KB', 'The smallest common limit. Tips to keep faces readable.'],
-        ['/resize-image-to-50kb/', 'Resize to 50 KB', 'A little more room for detail.'],
         ['/resize-signature/', 'Resize a signature', 'Crop to the ink, put it on white, then shrink.'],
+        ['/upsc-photo-signature-resizer/', 'UPSC photo and signature', 'Make both files and check each published limit.'],
+        ['/guides/reduce-image-size-in-kb/', 'Keep the quality', 'See what each limit leaves of a photo and a scan.'],
         ['/guides/photo-size-for-online-forms/', 'Photo size guide', 'Pixels, KB and formats, explained from scratch.'],
       ].map(([href, t, d]) => (
         <a href={href} class="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
@@ -56,6 +60,18 @@ const jsonLd = webApplicationLd('SizeTune', '/', description);
           <span class="mt-1 block text-sm leading-relaxed text-slate-600">{d}</span>
         </a>
       ))}
+    </div>
+  </section>
+
+  <section aria-label="Real files made with this tool" class="mt-12" data-testid="home-examples">
+    <h2 class="text-2xl font-bold text-slate-950">Real files made with this tool</h2>
+    <p class="mt-1 max-w-3xl text-slate-600">
+      The photo started at {shownMb(SUBJECTS.portrait.source.bytes)} MB and the scan at {shownMb(SUBJECTS.page.source.bytes)} MB. The person, the document and the signature are made up. Select a picture to open the file itself.
+    </p>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ExampleFigure file="/examples/signature-20kb.jpg" m={SIGNATURE[20]} title="Signature, 20 KB limit" note="Taken from a shaded photo of paper, trimmed and put on white." alt="Blue handwritten signature on white, as a 20 KB file" />
+      <ExampleFigure file={at('page', 100).file!} m={at('page', 100)} title="A4 scan, 100 KB limit" note="Small print stays readable at full size." alt="Sample page with a table and small print, as a 100 KB file" />
+      <ExampleFigure file={at('portrait', 20).file!} m={at('portrait', 20)} title="Test portrait, 20 KB limit" note="Enough for the face on a form. Fine hair starts to soften." alt="Computer-made head and shoulders on a plain backdrop, as a 20 KB file" />
     </div>
   </section>
 

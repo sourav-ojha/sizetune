@@ -5,6 +5,7 @@ import RelatedTools from '../components/RelatedTools.astro';
 import SignatureTool from '../components/SignatureTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
+import SignatureExample from '../components/SignatureExample.astro';
 import { webApplicationLd } from './_seo';
 const title = 'Signature Resizer: Resize Signature to 20 KB | SizeTune';
 const description =
@@ -28,7 +29,11 @@ const jsonLd = webApplicationLd('SizeTune: resize signature', '/resize-signature
       Signature ka size kam karna hai? Sign ki photo add kijiye, Auto-trim se khaali kagaz hataiye aur apni limit ke hisaab se
       file bana lijiye.
     </p>
+  </Prose>
 
+  <SignatureExample kb={20} />
+
+  <Prose>
     <h2>Capture a clean signature first</h2>
     <p>
       The quality of the final file depends mostly on the starting picture. A clean source also compresses into fewer

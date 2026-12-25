@@ -5,6 +5,7 @@ import RelatedTools from '../components/RelatedTools.astro';
 import ImageTool from '../components/ImageTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
+import KbExample from '../components/KbExample.astro';
 import { webApplicationLd } from './_seo';
 const title = 'Resize Image to 20 KB: Reduce Photo Size | SizeTune';
 const description =
@@ -28,7 +29,11 @@ const jsonLd = webApplicationLd('SizeTune: resize image to 20 KB', '/resize-imag
       Photo ka size 20 KB se kam karna hai? Upar photo chuniye, tool use apne aap chhota kar dega. Phir result dekhiye aur
       file download kar lijiye.
     </p>
+  </Prose>
 
+  <KbExample kb={20} path="/resize-image-to-20kb/" />
+
+  <Prose>
     <h2>When a form asks for 20 KB or less</h2>
     <p>
       A limit of 20 KB turns up in application portals, document upload boxes and older web systems that store files

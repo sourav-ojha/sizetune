@@ -5,6 +5,7 @@ import RelatedTools from '../components/RelatedTools.astro';
 import SignatureTool from '../components/SignatureTool.tsx';
 import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
+import SignatureExample from '../components/SignatureExample.astro';
 import { webApplicationLd } from './_seo';
 const title = 'Resize Signature to 10 KB for Online Forms | SizeTune';
 const description =
@@ -27,7 +28,11 @@ const jsonLd = webApplicationLd('SizeTune: resize signature to 10 KB', '/resize-
       Signature 10 KB se kam chahiye? Sign ke aas-paas ki khaali jagah crop kar dijiye, phir Resize signature dabaiye. File ka
       size turant dikh jayega.
     </p>
+  </Prose>
 
+  <SignatureExample kb={10} />
+
+  <Prose>
     <h2>Why 10 KB is a tight target for a signature</h2>
     <p>
       Ten kilobytes is about ten thousand characters of plain text. A signature on white paper is mostly empty space
