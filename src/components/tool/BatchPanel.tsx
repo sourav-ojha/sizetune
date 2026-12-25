@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'preact/hooks';
 import type { BatchSnapshot, Row } from './batch';
 import { BATCH_MAX_FILES } from './batch';
 import { formatDims, formatSize } from './format';
@@ -43,10 +44,22 @@ export default function BatchPanel({ snapshot, note, zipError, stale, hasTarget,
       : `Finished. ${reached} ${hasTarget ? 'reached the target' : 'done'}${count('not-reached') ? `, ${count('not-reached')} did not reach it` : ''}${count('failed') ? `, ${count('failed')} failed` : ''}${count('cancelled') ? `, ${count('cancelled')} cancelled` : ''}.`;
   // Each finished file is announced as it finishes, not only the overall summary.
   const lastDone = [...rows].reverse().find((r) => ['reached', 'not-reached', 'failed', 'cancelled'].includes(r.status));
-  const cancel = () => { onCancel(); setTimeout(() => document.querySelector<HTMLElement>('[data-testid=batch-start-over]')?.focus({ preventScroll: true }), 0); };
+  const statusRef = useRef<HTMLDivElement>(null);
+  const cancelled = useRef(false);
+  // The Cancel button disappears once the batch has stopped. Focus moves to the line beside it, which says how the batch ended.
+  useEffect(() => {
+    if (running || !cancelled.current) return;
+    cancelled.current = false;
+    statusRef.current?.focus({ preventScroll: true });
+  }, [running]);
+  const cancel = () => { cancelled.current = true; onCancel(); };
   return (
     <div data-testid="batch-panel" className="space-y-4">
-      <div data-testid="batch-status" className="text-base font-semibold text-slate-900">{summary}</div>
+      {/* Cancel sits above the list: every finished file makes the list taller, so below it the button would move away from the finger. */}
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <div ref={statusRef} tabIndex={-1} data-testid="batch-status" className="rounded text-base font-semibold text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">{summary}</div>
+        {running && <button type="button" data-testid="batch-cancel" className={`${btnSecondary} shrink-0`} onClick={cancel}>Cancel</button>}
+      </div>
       <div role="status" aria-live="polite" className="sr-only" data-testid="batch-announce">{lastDone ? `${lastDone.name}: ${label(lastDone)}.` : ''}</div>
       {invalid && <p role="alert" data-testid="batch-invalid" className="rounded-lg border border-red-700 bg-red-50 p-3 text-sm font-medium text-red-950">Fix the highlighted settings. Your files are waiting and will be processed as soon as the settings are valid.</p>}
       {note && <p role="note" data-testid="batch-note" className="rounded-lg border border-amber-600 bg-amber-50 p-3 text-sm text-amber-950">{note}</p>}
@@ -71,7 +84,6 @@ export default function BatchPanel({ snapshot, note, zipError, stale, hasTarget,
       </ul>
       {zipError && <p role="alert" className="text-sm font-medium text-red-800" data-testid="batch-zip-error">{zipError}</p>}
       <div className="flex flex-col gap-2 sm:flex-row">
-        {running && <button type="button" data-testid="batch-cancel" className={btnSecondary} onClick={cancel}>Cancel</button>}
         {!running && reached > 0 && <button type="button" data-testid="download-zip" className={btnPrimary} onClick={onZip}>Download all (ZIP)</button>}
         {!running && stale && <button type="button" data-testid="batch-rerun" className={btnSecondary} onClick={onRerun}>Process again with the new settings</button>}
         <button type="button" data-testid="batch-start-over" className={btnSecondary} onClick={onStartOver}>Start over</button>
