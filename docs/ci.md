@@ -61,3 +61,4 @@ GitHub switches schedules off after 60 days without activity in the repository.
 ## Moving a pull request to `main`
 
 GitHub does not start `ci.yml` when only the base changes. `retarget.yml` then runs everything and reports it as "full suite for main / result"; the older `verify` stays as it was until the next commit. Look at both before merging. A push to `main` runs everything again before production deploys.
+<!-- throwaway: proves the documents-only path of FEATURE-081 -->
