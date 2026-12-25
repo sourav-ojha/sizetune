@@ -15,7 +15,7 @@ test('AC-2, AC-7, AC-9, AC-17: discount both ways, live, in rupees, with the for
   await shows(page, { 'sale-final-formula': 'Original price × (1 − discount ÷ 100)' });
   await expect(page.getByTestId('sale-final')).toHaveCount(0);
   await fill(page, { 'sale-price': '2000', 'sale-percent': '15', 'off-price': '2000', 'off-sale': '1700' });
-  await shows(page, { 'sale-final': '₹1,700.00', 'sale-saved': '₹300.00', 'sale-final-formula': '₹2,000 × (1 − 15 ÷ 100)', 'sale-saved-formula': '₹2,000 × 15 ÷ 100', 'off-percent': '15.00%' });
+  await shows(page, { 'sale-final': '₹1,700.00', 'sale-saved': '₹300.00', 'sale-final-formula': '₹2,000 × (1 − 15 ÷ 100)', 'sale-saved-formula': '₹2,000 × 15 ÷ 100', 'off-percent': '15.00%', 'off-percent-formula': '(₹2,000 − ₹1,700) ÷ ₹2,000 × 100' });
   await fill(page, { 'sale-price': '₹3,00,000', 'sale-percent': '50' });
   await shows(page, { 'sale-final': '₹1,50,000.00' });
   await fill(page, { 'off-sale': '2200' });
@@ -25,19 +25,22 @@ test('AC-2, AC-7, AC-9, AC-17: discount both ways, live, in rupees, with the for
 test('AC-3: margin and markup, a loss, and a price from either target', async ({ page }) => {
   await page.getByTestId('tab-margin').click();
   await fill(page, { 'margin-cost': '80', 'margin-price': '100', 'target-cost': '80', 'target-percent': '20' });
-  await shows(page, { 'margin-profit': '₹20.00', 'margin-margin': '20.00%', 'margin-markup': '25.00%', 'target-price': '₹100.00', 'margin-margin-formula': '(₹100 − ₹80) ÷ ₹100 × 100' });
+  await shows(page, { 'margin-profit': '₹20.00', 'margin-margin': '20.00%', 'margin-markup': '25.00%', 'target-price': '₹100.00', 'target-price-formula': '₹80 ÷ (1 − 20 ÷ 100)' });
+  await shows(page, { 'margin-profit-formula': '₹100 − ₹80', 'margin-margin-formula': '(₹100 − ₹80) ÷ ₹100 × 100', 'margin-markup-formula': '(₹100 − ₹80) ÷ ₹80 × 100' });
   await page.getByTestId('target-kind').selectOption('markup');
   await fill(page, { 'target-percent': '25' });
-  await shows(page, { 'target-price': '₹100.00' });
+  await shows(page, { 'target-price': '₹100.00', 'target-price-formula': '₹80 × (1 + 25 ÷ 100)' });
   await fill(page, { 'margin-price': '60' });
   await shows(page, { 'margin-profit': '-₹20.00', 'margin-note': 'The selling price is below the cost, so this is a loss.' });
 });
 
 test('AC-4: tip split, with a note only when the shares do not divide evenly', async ({ page }) => {
   await page.getByTestId('tab-tip').click();
+  await shows(page, { 'tip-tip-formula': 'Bill × tip ÷ 100', 'tip-total-formula': 'Bill + tip', 'tip-share-formula': 'Total ÷ number of people' });
   await fill(page, { 'tip-bill': '1200', 'tip-people': '4' });
   await page.getByTestId('tip-quick-10').click();
   await shows(page, { 'tip-tip': '₹120.00', 'tip-total': '₹1,320.00', 'tip-share': '₹330.00' });
+  await shows(page, { 'tip-tip-formula': '₹1,200 × 10 ÷ 100', 'tip-total-formula': '₹1,200 + ₹1,200 × 10 ÷ 100', 'tip-share-formula': '(₹1,200 + ₹1,200 × 10 ÷ 100) ÷ 4' });
   await expect(page.getByTestId('tip-note')).toHaveCount(0);
   await fill(page, { 'tip-people': '7' });
   await expect(page.getByTestId('tip-note')).toContainText('paisa');
@@ -45,8 +48,10 @@ test('AC-4: tip split, with a note only when the shares do not divide evenly', a
 
 test('AC-5, AC-6: trip cost and mileage are both on the fuel tab', async ({ page }) => {
   await page.getByTestId('tab-fuel').click();
+  await shows(page, { 'trip-litres-formula': 'Distance ÷ mileage', 'trip-cost-formula': 'Fuel needed × price per litre', 'trip-perkm-formula': 'Trip cost ÷ distance', 'mileage-kmpl-formula': 'Distance ÷ fuel used' });
   await fill(page, { 'trip-distance': '450', 'trip-mileage': '15', 'trip-price': '100', 'mileage-distance': '300', 'mileage-fuel': '20' });
   await shows(page, { 'trip-litres': '30.00 L', 'trip-cost': '₹3,000.00', 'trip-perkm': '₹6.67', 'mileage-kmpl': '15.00 km/L' });
+  await shows(page, { 'trip-litres-formula': '450 ÷ 15', 'trip-cost-formula': '450 ÷ 15 × ₹100', 'trip-perkm-formula': '(450 ÷ 15 × ₹100) ÷ 450', 'mileage-kmpl-formula': '300 ÷ 20' });
 });
 
 test('AC-10: a bad or missing value is explained beside its field and removes the old result', async ({ page }) => {

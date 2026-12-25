@@ -18,8 +18,8 @@ const checkedOne = (n: number): number | null => (checked({ n }) ? n : null);
 /** Price after `percent` off, and the amount saved. */
 export function discount(price: number, percent: number) {
   if (!positive(price) || !notNegative(percent) || percent > 100) return null;
-  const saved = (price * percent) / 100;
-  return checked({ final: price - saved, saved });
+  // Not price minus saving: that subtraction can leave an exact half just low, and show a paisa too little.
+  return checked({ final: (price * (100 - percent)) / 100, saved: (price * percent) / 100 });
 }
 
 /** Discount in percent; negative when the sale price is above the original. */
@@ -74,6 +74,11 @@ function signed(n: number, prefix: string): string {
 /** Two decimals with Indian digit grouping: 150000 is "1,50,000.00". */
 export const formatNumber = (n: number): string => signed(n, '');
 export const formatRupees = (n: number): string => signed(n, '₹');
+/** True when the shares, as shown, add up to the total as shown. */
+export function dividesEvenly(total: number, share: number, people: number): boolean {
+  const paise = (n: number) => Number(formatNumber(n).replace(/\D/g, ''));
+  return paise(share) * people === paise(total);
+}
 /** A number as the person typed it, grouped, for the worked formula. */
 export const formatPlain = (n: number): string => asTyped.format(n);
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  discount, discountPercent, formatNumber, formatPlain, formatRupees, marginAndMarkup, mileage, priceFromMargin, priceFromMarkup, readField, splitTip, tripFuel,
+  discount, discountPercent, dividesEvenly, formatNumber, formatPlain, formatRupees, marginAndMarkup, mileage, priceFromMargin, priceFromMarkup, readField, splitTip, tripFuel,
 } from '../src/lib/money';
 
 const shown = (r: Record<string, number> | null) => r && Object.fromEntries(Object.entries(r).map(([k, v]) => [k, formatNumber(v)]));
@@ -45,6 +45,18 @@ describe('rounding happens once, at display (AC-11, section 12)', () => {
   it('an exact half rounds up although binary fractions sit just below it', () => {
     expect(shown(discount(1.7, 15))!.final).toBe('1.45'); // 1.445, held as 1.4449999999999998
     expect(shown(discount(2.3, 5))!.final).toBe('2.19'); // 2.185
+    expect(shown(discount(4551.85, 90))!.final).toBe('455.19'); // 455.185; price minus saving would show 455.18
+    expect(shown(discount(9.5, 93))!.final).toBe('0.67'); // 0.665
+  });
+});
+
+describe('shares that add up to the shown total (section 11)', () => {
+  const even = (bill: number, percent: number, people: number) => { const r = splitTip(bill, percent, people)!; return dividesEvenly(r.total, r.perPerson, people); };
+  it('compares the amounts as they are shown', () => {
+    expect(even(1200, 10, 4)).toBe(true);
+    expect(even(1200, 10, 7)).toBe(false);
+    expect(even(63, 7.5, 2)).toBe(false); // 67.73 shown, but 2 x 33.86 = 67.72
+    expect(even(73, 7.5, 2)).toBe(true); // 78.48 shown, 2 x 39.24
   });
 });
 

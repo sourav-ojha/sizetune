@@ -1,6 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
 import {
-  discount, discountPercent, formatNumber, formatPlain as num, formatRupees, marginAndMarkup, mileage, priceFromMargin, priceFromMarkup, readField, splitTip, tripFuel,
+  discount, discountPercent, dividesEvenly, formatNumber, formatPlain as num, formatRupees, marginAndMarkup, mileage, priceFromMargin, priceFromMarkup, readField, splitTip, tripFuel,
   type FieldRule,
 } from '../lib/money';
 import { btnToggleOff, btnToggleOn, errCls, focusRing, hintCls, inputCls, labelCls, panelCls } from './tool/ui';
@@ -190,7 +190,7 @@ function TipTab() {
         const r = splitTip(bill, percent, people);
         if (!r) return null;
         const tip = `${rs(bill)} × ${num(percent)} ÷ 100`;
-        const even = Math.round(r.perPerson * 100) * people === Math.round(r.total * 100);
+        const even = dividesEvenly(r.total, r.perPerson, people);
         return {
           rows: [[formatRupees(r.tip), tip], [formatRupees(r.total), `${rs(bill)} + ${tip}`], [formatRupees(r.perPerson), `(${rs(bill)} + ${tip}) ÷ ${num(people)}`]],
           note: even ? undefined : 'The total does not divide evenly. Each share is rounded, so some people may need to pay a paisa more or less.',
