@@ -72,6 +72,10 @@
   "file": "/og/developer-converters.png",
   "h1": "Base64, colour, JSON, UUID and hash converters"
  },
+ "/exif-viewer/": {
+  "file": "/og/exif-viewer.png",
+  "h1": "EXIF viewer and image compare"
+ },
  "/fancy-text-generator/": {
   "file": "/og/fancy-text-generator.png",
   "h1": "Fancy text generator"

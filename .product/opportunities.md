@@ -394,7 +394,7 @@ The owner reported traffic close to zero. Three parallel agents covered channels
 | OPP-063 | Fancy text and social bio generators (Unicode fonts, text to emoji letters, username and bio ideas) | Implemented | 54 | Low | Backlog | S | 2026-12-24 | FEATURE-067 |
 | OPP-064 | Data converters and formatters (CSV, JSON, XML, YAML; SQL, HTML formatters; minifiers; URL encode; px to rem) | Implemented | 58 | Low | Needs evidence | M | 2026-12-24 | FEATURE-068 |
 | OPP-065 | Vector and legacy image converters (SVG to PNG, JPG and PDF; PNG to ICO; TIFF and BMP to JPG; image to SVG trace) | Ready for Implementation | 66 | Low | Needs evidence | M | 2026-11-29 | FEATURE-044 |
-| OPP-066 | Image inspection tools (EXIF viewer and before/after compare slider) | Ready for Implementation | 62 | Low | Needs evidence | S | 2026-11-29 | FEATURE-048 |
+| OPP-066 | Image inspection tools (EXIF viewer and before/after compare slider) | Implemented | 62 | Low | Needs evidence | S | 2026-12-26 | FEATURE-048 |
 | OPP-067 | Meme maker (canvas text on an image) | Implemented | 48 | Low | Backlog | M | 2026-12-24 | FEATURE-070 |
 | OPP-068 | PDF extras (PDF to text and PDF crop) | Approved | 64 | Low | Needs evidence | M | 2026-11-29 | FEATURE-045 |
 | OPP-069 | ZIP maker and unzip in the browser | Implemented | 61 | Low | Needs evidence | S | 2026-12-26 | FEATURE-049 |
