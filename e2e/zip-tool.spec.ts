@@ -159,7 +159,7 @@ test('AC-12: a long job shows progress, leaves the page responsive and stops on 
   await expect.poll(() => page.workers().length).toBe(0);
   expect(await page.evaluate(() => (window as unknown as { gap: number }).gap)).toBeLessThan(500);
   await expect(page.getByRole('button', { name: 'Download big.bin' })).toBeEnabled();
-  expect(await page.evaluate(() => !!document.activeElement?.closest('[data-testid=panel-open]'))).toBe(true); // keyboard focus did not fall out of the tool
+  await expect(page.locator('[data-testid=panel-open] :focus')).toHaveCount(1); // keyboard focus did not fall out of the tool (it moves on the next frame)
   expect(cancelled).toEqual([]);
 });
 
