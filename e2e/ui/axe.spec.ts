@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { NOISE, bombPng, unreadablePng, file, flatPng, openTool, pick, resize, signaturePng, transparentPng } from './helpers';
 import { format, runAxe, unexpected } from './axe-helper';
+import { affects, pagesToVisit } from '../affected';
 
 /** Fails on ANY axe violation (all impacts) not in the justified ALLOW list (e2e/ui/axe-helper.ts). */
 async function expectClean(page: Page, label: string, scope?: string) {
@@ -16,7 +17,7 @@ const VIEWPORTS = [{ name: 'desktop', width: 1280, height: 800 }, { name: 'mobil
 for (const vp of VIEWPORTS) {
   test.describe(`axe: launch pages, ${vp.name}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
-    for (const url of PAGES) {
+    for (const url of pagesToVisit(PAGES, '/definitely-missing/')) {
       test(url, async ({ page }) => {
         await page.goto(url);
         await page.waitForLoadState('networkidle');
@@ -26,7 +27,7 @@ for (const vp of VIEWPORTS) {
   });
 }
 
-for (const vp of VIEWPORTS) {
+if (affects('/')) for (const vp of VIEWPORTS) {
   test.describe(`axe: image tool states, ${vp.name}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
     // Audit the tool itself: the surrounding page is covered by the launch-page tests above, and auditing the whole long home page
@@ -148,7 +149,7 @@ for (const vp of VIEWPORTS) {
   });
 }
 
-for (const vp of VIEWPORTS) {
+if (affects('/resize-signature/')) for (const vp of VIEWPORTS) {
   test.describe(`axe: signature tool, ${vp.name}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
     test('crop editor, auto-trim status, result on white', async ({ page }) => {
@@ -164,6 +165,7 @@ for (const vp of VIEWPORTS) {
   });
 }
 
+// Never limited: every accessibility answer depends on it.
 test('axe harness self-test: it really detects missing names, missing alt, low contrast and tiny targets', async ({ page }) => {
   await page.goto('/privacy/');
   await page.evaluate(() => {
@@ -178,7 +180,7 @@ test('axe harness self-test: it really detects missing names, missing alt, low c
   for (const id of ['button-name', 'image-alt', 'color-contrast', 'target-size']) expect(ids, `axe must report ${id}`).toContain(id);
 });
 
-for (const vp of VIEWPORTS) {
+if (affects('/data-converter/', '/code-formatter/')) for (const vp of VIEWPORTS) {
   test(`axe: data converter and code formatter states, ${vp.name}`, async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     const ready = () => page.waitForFunction(() => { const i = document.querySelector('astro-island'); return !!i && !i.hasAttribute('ssr'); });
@@ -208,7 +210,7 @@ for (const vp of VIEWPORTS) {
   });
 }
 
-for (const vp of VIEWPORTS) {
+if (affects('/developer-converters/')) for (const vp of VIEWPORTS) {
   test(`axe: developer converters states, ${vp.name}`, async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto('/developer-converters/');
@@ -243,7 +245,7 @@ for (const vp of VIEWPORTS) {
   });
 }
 
-for (const vp of VIEWPORTS) {
+if (affects('/fancy-text-generator/')) for (const vp of VIEWPORTS) {
   test(`axe: fancy text results in every mode, ${vp.name}`, async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto('/fancy-text-generator/');

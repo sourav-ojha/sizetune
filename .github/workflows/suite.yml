@@ -1,0 +1,184 @@
+# The tests of one commit: called by ci.yml (pull requests and pushes), retarget.yml and daily.yml. It never deploys.
+# plan -> static + unit + browsers (parallel, all on the one site build made by `plan`) -> result.
+# How the tests are chosen: docs/ci.md. The decisions live in scripts/ci/ and are covered by tests/ci-*.test.ts.
+name: suite
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to test. Empty = the commit of the event.
+        type: string
+        default: ''
+      full_reason:
+        description: Why every test must run. Empty = choose by the changed files.
+        type: string
+        default: ''
+    outputs:
+      verdict:
+        description: '"passed" only when every test the change needed has passed'
+        value: ${{ jobs.result.outputs.verdict }}
+      deploy:
+        description: '"false" when only documents changed'
+        value: ${{ jobs.plan.outputs.deploy }}
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read   # finds the last push to this branch that passed
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      browsers: ${{ steps.plan.outputs.browsers }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      counts: ${{ steps.plan.outputs.counts }}
+      deploy: ${{ steps.plan.outputs.deploy }}
+    steps:
+      # Full history: the changed files, the last commit that passed, and the sitemap dates all come from git.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with: { ref: '${{ inputs.ref }}', fetch-depth: 0 }
+      - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - id: plan
+        run: node scripts/ci/plan.mjs
+        env:
+          FULL_REASON: ${{ inputs.full_reason }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - if: steps.plan.outputs.mode != 'documents'
+        run: pnpm run build
+      - if: steps.plan.outputs.mode != 'documents'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: { name: site, path: dist/, include-hidden-files: true, if-no-files-found: error, retention-days: 1 }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: { name: ci-plan, path: ci-plan/, if-no-files-found: error }
+
+  static:
+    # Type check, page and privacy checks, and the ads tests (they build their own site with test ads).
+    needs: plan
+    if: needs.plan.outputs.mode != 'documents'
+    runs-on: ubuntu-24.04   # Chrome preinstalled (Playwright channel: 'chrome'); pinned so image migration is deliberate
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with: { ref: '${{ inputs.ref }}' }
+      - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { name: site, path: dist }
+      - run: pnpm run check
+      - run: pnpm run verify:html
+      - run: pnpm run verify:html:strict
+      - run: pnpm run verify:privacy
+      - run: CI=1 pnpm run test:e2e:ads
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with: { name: playwright-results-ads, path: '**/test-results/' }
+
+  unit:
+    name: unit ${{ matrix.part }}/2
+    needs: plan
+    if: needs.plan.outputs.mode != 'documents'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { part: [1, 2] }   # about 3.5 minutes in one job, which would be the longest wait of a small change
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with: { ref: '${{ inputs.ref }}' }
+      - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { name: site, path: dist }   # some unit tests read the built pages
+      - run: CI=1 pnpm test --shard=${{ matrix.part }}/2
+
+  browsers:
+    name: ${{ matrix.browser }} ${{ matrix.shard }}/${{ matrix.total }}
+    needs: plan
+    if: needs.plan.outputs.browsers == 'true'
+    runs-on: ubuntu-24.04   # Chrome preinstalled
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false   # let every job finish so one failure doesn't hide others
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      BROWSER: ${{ matrix.browser }}
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with: { ref: '${{ inputs.ref }}' }
+      - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { name: site, path: dist }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { name: ci-plan, path: ci-plan }
+      - id: playwright
+        if: matrix.browser != 'chrome'
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Browser cache
+        if: matrix.browser != 'chrome'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        continue-on-error: true   # without a cache the next steps download the browser
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-24.04-${{ steps.playwright.outputs.version }}-${{ matrix.browser }}
+      # `playwright install --with-deps` also installs ~125 MB of apt packages, which the cache does not hold. On 2026-11-18 some runners
+      # were handed a slow mirror (~80 kB/s) and that step took 6 to 27 minutes, so the mirror is pinned to Azure and each attempt is bounded.
+      - name: Use the Azure apt mirror (runner mirror assignment is sometimes ~100x slower)
+        if: matrix.browser != 'chrome'
+        run: |
+          f=/etc/apt/sources.list.d/ubuntu.sources
+          if [ -f "$f" ] && grep -q 'mirror+file:/etc/apt/apt-mirrors.txt' "$f"; then
+            sudo sed -i 's|mirror+file:/etc/apt/apt-mirrors.txt|http://azure.archive.ubuntu.com/ubuntu/|' "$f"
+          else
+            echo "apt sources layout changed; leaving the default mirror"
+          fi
+          grep -h '^URIs:' "$f" /etc/apt/sources.list 2>/dev/null | sort -u || true
+      - name: Install browser and system deps (bounded, 3 attempts; a cached browser is not downloaded again)
+        if: matrix.browser != 'chrome'
+        run: |
+          for i in 1 2 3; do
+            timeout 300 pnpm exec playwright install --with-deps "$BROWSER" && node scripts/ci/check-browser.mjs "$BROWSER" && exit 0
+            echo "install attempt $i failed or exceeded 5 min"; rm -rf ~/.cache/ms-playwright; sleep 5
+          done
+          exit 1
+      - run: node scripts/ci/run-browser.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with: { name: 'ci-count-${{ matrix.browser }}-${{ matrix.shard }}', path: ci-count/, retention-days: 7 }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with: { name: 'playwright-results-${{ matrix.browser }}-${{ matrix.shard }}', path: test-results/ }
+
+  result:
+    needs: [plan, static, unit, browsers]
+    if: always()   # a skipped job must be judged here, not skip this one too
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      verdict: ${{ steps.decide.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with: { ref: '${{ inputs.ref }}' }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version-file: .nvmrc }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: needs.plan.outputs.browsers == 'true'
+        continue-on-error: true   # missing counts fail the next step with a clear reason
+        with: { pattern: ci-count-*, path: ci-count, merge-multiple: true }
+      - id: decide
+        run: node scripts/ci/decide.mjs
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          FULL: ${{ inputs.full_reason != '' }}

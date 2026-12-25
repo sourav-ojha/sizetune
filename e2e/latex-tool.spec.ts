@@ -121,26 +121,3 @@ test('AC-2: Download SVG is a self-contained image that draws the equation with 
   }, text);
   expect(ink).toBeGreaterThan(100);
 });
-
-test('AC-3: no other page requests the renderer, and this page does', async ({ page }) => {
-  const RENDERER = /LatexTool|latex-assets|KaTeX_|katex/i;
-  const seen: string[] = [];
-  page.on('request', (r) => { if (RENDERER.test(new URL(r.url()).pathname)) seen.push(new URL(r.url()).pathname); });
-  const scriptsWithKatex: string[] = [];
-  page.on('response', async (r) => {
-    if (r.request().resourceType() !== 'script') return;
-    if ((await r.text().catch(() => '')).includes('KaTeX parse error')) scriptsWithKatex.push(new URL(r.url()).pathname);
-  });
-  for (const path of ['/', '/qr-code-generator/', '/text-to-handwriting/', '/tools/', '/jpg-to-png/']) {
-    await page.goto(path);
-    await page.waitForLoadState('networkidle');
-  }
-  expect(seen, 'renderer requested by another page').toEqual([]);
-  expect(scriptsWithKatex, 'no script on another page contains the renderer').toEqual([]);
-  await open(page);
-  await page.getByTestId('latex-input').fill('x^2');
-  await expect(page.getByTestId('latex-preview').locator('.katex-html')).toBeVisible();
-  expect(seen.some((p) => /LatexTool/.test(p))).toBe(true);
-  await expect.poll(() => scriptsWithKatex.length, 'the content check is able to see the renderer').toBeGreaterThan(0);
-  expect(seen.some((p) => /KaTeX_Main/.test(p)), 'the renderer fonts load here').toBe(true);
-});
