@@ -14,7 +14,7 @@ v1 (same day) said "domain not yet bought / zone must be on Cloudflare DNS" and 
 | Workers Builds build command | `pnpm install --frozen-lockfile && pnpm run check && pnpm run build && pnpm test && pnpm run verify:html` (e2e runs in GitHub Actions) |
 | Deploy command | `pnpm exec wrangler deploy` (default) |
 | Node | `.nvmrc` = `24`; Cloudflare build image default is 24.22.1 (22.23.4 also preinstalled); local full `verify` passed on 24.12.0; Astro 7 needs ≥22.23.4. Confirm on first CI/build run. |
-| CI | `.github/workflows/ci.yml`: PR + push to main, `ubuntu-24.04` (Google Chrome preinstalled → Playwright `channel:'chrome'`), `permissions: contents: read`, concurrency, 15 min timeout, uploads `test-results/` on failure. Inactive until the repo is pushed. |
+| CI | `.github/workflows/ci.yml`: every PR and every push to `dev` or `main`. Affected browser tests for `dev`, everything for `main`; a daily full run on `dev` (`daily.yml`). Read-only permissions. How it works: `docs/ci.md`. |
 | **Branch protection (required)** | GitHub ruleset on `main`: require PR, required check `verify`, block force-push/deletion, **no bypass**. Required **before** connecting Workers Builds because Workers Builds deploys every push to the production branch regardless of Actions. (Rulesets on private repos may need a paid GitHub plan — unverified.) |
 | Local prod-like run | `pnpm exec wrangler dev --port 8788 --ip 127.0.0.1` (workerd; used by Playwright on port 8788) |
 
@@ -50,10 +50,10 @@ No live edge test, certificate issuance, Workers preview builds or rollback exec
 - Workers Builds (human, in the Cloudflare dashboard): create two Workers projects from this repo. Staging: Worker `sizetune-staging`, production branch `dev`, build `pnpm run build`, deploy `pnpm exec wrangler deploy --env staging`. Production (later): Worker `sizetune`, branch `main`, deploy `pnpm exec wrangler deploy`.
 
 ## Automatic deploys via GitHub Actions (chosen 2026-11-13; replaces Workers Builds for this repo)
-`ci.yml` jobs `deploy-staging` (push to `dev`) and `deploy-production` (push to `main`) run only after `verify` and `cross-browser` pass. Do NOT also connect Workers Builds, or every push deploys twice (and un-gated).
+`ci.yml` jobs `deploy-staging` (push to `dev`) and `deploy-production` (push to `main`) run only after `verify` passes, and not for a push that changes only documents. Do NOT also connect Workers Builds, or every push deploys twice (and un-gated).
 Human setup (GitHub → Settings):
 1. Cloudflare dashboard → My Profile → API Tokens → create a token with **Workers Scripts: Edit** (add **Workers Routes/Custom Domains: Edit** for the zone `sizetune.com` before the first production deploy). Copy the Account ID.
 2. Settings → Environments → create `staging` and `production`. Put `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` as **environment secrets** (not repo secrets), with a separate token per environment: the staging token should only be able to edit the `sizetune-staging` Worker. Restrict deployment branches (`staging` → `dev`, `production` → `main`). Without staging secrets `deploy-staging` skips itself. The token is exposed only to the `wrangler deploy` step, never to install/build.
 3. Staging then deploys on every green push to `dev`. URL: `https://sizetune-staging.<your-subdomain>.workers.dev`.
 4. Production stays OFF until you (a) add a required reviewer on Settings → Environments → `production`, then (b) set the repo **Variable** `PRODUCTION_DEPLOY_ENABLED=true`. First production deploy publishes sizetune.com.
-5. Optional: branch protection on `main` (free, repo is public) requiring PR + `verify` + `cross-browser`.
+5. Optional: branch protection on `main` (free, repo is public) requiring PR + `verify`.

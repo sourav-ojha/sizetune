@@ -41,7 +41,7 @@ Optional Firefox/WebKit (needs a browser download you must approve): `pnpm exec 
 Fixtures: `node scripts/gen-fixtures.mjs --check`; phone test pack: `node scripts/gen-fixtures.mjs --device-pack` (see `QA/REAL_DEVICE_TEST_PLAN.md`).
 
 ## Layout
-`src/lib/engine/` engine · `src/components/` image + signature tools · `src/pages/`, `src/content/` launch pages · `scripts/verify-*.mjs` gates · `tests/` unit · `e2e/` browser tests · `docs/reviews/` independent reviews · `QA/` readiness + test plans.
+`src/lib/engine/` engine · `src/components/` image + signature tools · `src/pages/`, `src/content/` launch pages · `scripts/verify-*.mjs` gates · `tests/` unit · `e2e/` browser tests · `docs/ci.md` what CI runs and why · `docs/reviews/` independent reviews · `QA/` readiness + test plans.
 
 ## Rules for this project
 No push/deploy/DNS/ads/analytics/purchases without the owner. Tool pages load no third-party origins. No metadata padding to reach minimum sizes. Placeholders in copy use `[[HUMAN: …]]`.
