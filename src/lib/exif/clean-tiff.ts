@@ -23,13 +23,16 @@ export function cleanTiff(source: Uint8Array): CleanTiff | null {
   if ((!le && v.getUint16(0) !== 0x4d4d) || v.getUint16(2, le) !== 42) return null;
   const out: CleanTiff = { bytes, skipped: 0, hasGps: false };
   const fits = (ifd: number) => ifd >= 8 && ifd + 2 <= len;
-  const seen = new Set<number>();
+  const entriesAt = (ifd: number) => Math.min(v.getUint16(ifd, le), MAX_ENTRIES, Math.floor((len - ifd - 2) / 12));
+  // Sections must not share bytes: blanking an entry in one would change entries of the other that were already checked.
+  const taken: Array<[from: number, to: number]> = [];
+  const free = (ifd: number) => taken.every(([from, to]) => ifd >= to || ifd + 2 + 12 * entriesAt(ifd) <= from);
   let total = 0;
 
   const section = (ifd: number, pointers: number[]) => {
-    seen.add(ifd);
     const claimed = v.getUint16(ifd, le);
-    const count = Math.min(claimed, MAX_ENTRIES, Math.floor((len - ifd - 2) / 12));
+    const count = entriesAt(ifd);
+    taken.push([ifd, ifd + 2 + 12 * count]);
     if (count < claimed) { v.setUint16(ifd, count, le); out.skipped += claimed - count; }
     for (let i = 0; i < count; i++) {
       const at = ifd + 2 + 12 * i;
@@ -38,7 +41,7 @@ export function cleanTiff(source: Uint8Array): CleanTiff | null {
       let ok = type > 0 && type < SIZES.length && (size <= 4 || value + size <= len) && total + size <= MAX_TOTAL;
       if (pointers.includes(tag)) {
         if (tag === GPS_IFD) out.hasGps = true;
-        ok = ok && n === 1 && (type === LONG || type === IFD) && fits(value) && !seen.has(value);
+        ok = ok && n === 1 && (type === LONG || type === IFD) && fits(value) && free(value);
         if (ok) section(value, tag === EXIF_IFD ? [INTEROP_IFD] : []);
       }
       if (ok) { total += size; continue; }

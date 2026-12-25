@@ -3,7 +3,7 @@ import { detectKind } from '../src/lib/avif';
 import { isReadable, locateExif } from '../src/lib/exif/locate';
 import { MAX_ROWS, readTags } from '../src/lib/exif/read-tags';
 import { MAX_VALUE, locationLine, reportText, type ExifReport } from '../src/lib/exif/report';
-import { EXIF_SEGMENT, ascii, fixture, gpsTags, heicPhoto, jpegWith, jpegWithTiff, photo, rationals, tiffBlock, type Entry, type Format } from './helpers/exif-fixtures';
+import { EXIF_SEGMENT, ascii, fixture, gpsTags, heicPhoto, heicWithEmptyPieces, jpegWith, jpegWithTiff, photo, rationals, tiffBlock, type Entry, type Format } from './helpers/exif-fixtures';
 
 /** What the worker does with a file. */
 async function read(bytes: Buffer) {
@@ -78,7 +78,7 @@ describe('EXIF reading (FEATURE-048)', () => {
     const huge = (tag: number, type: number): Entry => ({ tag, type, count: 0x3fffffff, data: Buffer.alloc(8) });
     const spies = [vi.spyOn(globalThis, 'Uint32Array'), vi.spyOn(globalThis, 'Uint16Array')];
     const { exif } = await read(jpegWithTiff(tiffBlock([huge(0x100, 4), huge(0x101, 3), { tag: 0x102, type: 99, count: 1, data: Buffer.alloc(4) }, { tag: 0x103, type: 2, count: 20, data: Buffer.alloc(20), offset: 60_000 }, ascii(0x10f, 'Cam')])));
-    for (const s of spies) { expect(s.mock.calls.every(([n]) => typeof n !== 'number' || n < 70_000)).toBe(true); s.mockRestore(); }
+    for (const s of spies) { expect((s.mock.calls as unknown[][]).every(([n]) => typeof n !== 'number' || n < 70_000)).toBe(true); s.mockRestore(); }
     expect(values(exif)).toEqual({ Make: 'Cam' });
     expect(exif!.unreadable).toBe(4);
   });
@@ -103,6 +103,20 @@ describe('EXIF reading (FEATURE-048)', () => {
     const png = await photo('png', { exif: false });
     const badBlock = jpegWithTiff(Buffer.alloc(200, 7));
     for (const b of [whole.subarray(0, 200), avif.subarray(0, 300), avif.subarray(0, avif.length - 400), png.subarray(0, png.length - 14), badBlock, fixture('heic-header.heic')]) await expect(read(b)).rejects.toMatchObject({ code: 'damaged' });
+  });
+
+  it('edge: a section that lies over another one is left out, and cannot change the entries already checked', async () => {
+    const at = Buffer.alloc(4); at.writeUInt32LE(12); // inside the first entry of the first section
+    const report = await readTags(tiffBlock([ascii(0x10f, 'TestCam'), { tag: 0x8769, type: 4, count: 1, data: at }]));
+    expect(values(report)).toEqual({ Make: 'TestCam' });
+    expect(report.unreadable).toBe(1);
+  });
+
+  it('edge: a location table with millions of pieces that take no bytes is refused at once', async () => {
+    const file = heicWithEmptyPieces(10_000); // 60 KB, 655 million pieces
+    const start = performance.now();
+    await expect(read(file)).rejects.toMatchObject({ code: 'damaged' });
+    expect(performance.now() - start).toBeLessThan(500);
   });
 
   it('NFR-4: only the start of a large photo is read', async () => {

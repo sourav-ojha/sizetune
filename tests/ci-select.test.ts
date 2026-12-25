@@ -8,7 +8,7 @@ import { SHARED_ABOVE, readMaps, selectTests } from '../scripts/ci/select.mjs';
 
 const root = process.cwd();
 const changed = (...files: string[]) => files.map((f) => ({ status: 'M', path: f }));
-const LOOPS = ['e2e/katex-only-on-latex-page.spec.ts', 'e2e/tools-hub.spec.ts', 'e2e/ui/axe.spec.ts'];
+const LOOPS = ['e2e/exif-only-on-viewer-page.spec.ts', 'e2e/katex-only-on-latex-page.spec.ts', 'e2e/tools-hub.spec.ts', 'e2e/ui/axe.spec.ts'];
 
 describe('this repository', () => {
   const maps = readMaps(root); // read once: it parses every page and test file

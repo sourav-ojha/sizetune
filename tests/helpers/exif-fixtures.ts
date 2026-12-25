@@ -49,3 +49,16 @@ export const jpegWithTiff = (tiff: Buffer) => jpegWith(fixture('photo-200x230.jp
 /** Latitude and longitude tags with the given degrees, minutes and seconds. */
 export const gpsTags = (lat: Array<[number, number]>, lon: Array<[number, number]>, refs = true): Entry[] => [...(refs ? [ascii(1, 'S')] : []), rationals(2, ...lat), ...(refs ? [ascii(3, 'E')] : []), rationals(4, ...lon)];
 export { EXIF_SEGMENT, fixture, jpegWith };
+
+/** A HEIC whose location table lists `items` items of 65,535 pieces each and gives the pieces no bytes at all. */
+export function heicWithEmptyPieces(items: number): Buffer {
+  const box = (type: string, ...data: Buffer[]) => { const d = Buffer.concat(data); const h = Buffer.alloc(8); h.writeUInt32BE(d.length + 8); h.write(type, 4, 'latin1'); return Buffer.concat([h, d]); };
+  const u16 = (...n: number[]) => { const d = Buffer.alloc(2 * n.length); n.forEach((x, i) => d.writeUInt16BE(x, 2 * i)); return d; };
+  const version = (n: number) => Buffer.from([n, 0, 0, 0]);
+  const infe = box('infe', version(2), u16(1, 0), Buffer.from('Exif\0'));
+  const rows = Array.from({ length: items }, () => u16(2, 0, 0xffff)); // id, data reference, number of pieces
+  return Buffer.concat([
+    box('ftyp', Buffer.from('heic\0\0\0\0heic')),
+    box('meta', version(0), box('iinf', version(0), u16(1), infe), box('iloc', version(0), Buffer.from([0, 0]), u16(items), ...rows)),
+  ]);
+}

@@ -26,7 +26,7 @@ const viewOf = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLen
 /** Reads exactly `n` bytes at `at`, or throws. Small reads come out of a 64 KB window, so walking many small parts stays quick. */
 function reader(file: Blob) {
   let from = 0;
-  let win = new Uint8Array(0);
+  let win: Uint8Array = new Uint8Array(0);
   return async (at: number, n: number): Promise<Uint8Array> => {
     if (at + n > file.size) throw damaged();
     if (at < from || at + n > from + win.length) {
@@ -125,18 +125,24 @@ function itemPieces(v: DataView, iloc: Box, wanted: number) {
   const version = take(1); take(1); take(2);
   const sizes = take(1); const more = take(1);
   const idWidth = version === 2 ? 4 : 2;
+  let listed = 0;
   for (let n = take(idWidth); n > 0; n--) {
     const id = take(idWidth);
     const inside = version > 0 && (take(2) & 15) === 1;
     take(2);
     const base = take(more >> 4);
+    const count = take(2);
+    const width = (version > 0 ? more & 15 : 0) + (sizes >> 4) + (sizes & 15);
+    listed += count;
+    if ((width === 0 && count > 1) || listed > MAX_PARTS) throw damaged(); // pieces that take no bytes would cost a small file nothing
+    if (id !== wanted) { take(width * count); continue; }
     const pieces: Array<[number, number]> = [];
-    for (let k = take(2); k > 0; k--) {
+    for (let k = 0; k < count; k++) {
       if (version > 0) take(more & 15);
       const at = base + take(sizes >> 4);
       pieces.push([at, take(sizes & 15)]);
     }
-    if (id === wanted) return { inside, pieces };
+    return { inside, pieces };
   }
   return null;
 }
