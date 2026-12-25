@@ -338,5 +338,9 @@
  "/youtube-thumbnail-resizer/": {
   "file": "/og/youtube-thumbnail-resizer.png",
   "h1": "YouTube thumbnail resizer"
+ },
+ "/zip-and-unzip-files/": {
+  "file": "/og/zip-and-unzip-files.png",
+  "h1": "Make a ZIP or unzip a file"
  }
 }

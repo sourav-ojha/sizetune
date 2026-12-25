@@ -397,7 +397,7 @@ The owner reported traffic close to zero. Three parallel agents covered channels
 | OPP-066 | Image inspection tools (EXIF viewer and before/after compare slider) | Implemented | 62 | Low | Needs evidence | S | 2026-12-26 | FEATURE-048 |
 | OPP-067 | Meme maker (canvas text on an image) | Implemented | 48 | Low | Backlog | M | 2026-12-24 | FEATURE-070 |
 | OPP-068 | PDF extras (PDF to text and PDF crop) | Approved | 64 | Low | Needs evidence | M | 2026-11-29 | FEATURE-045 |
-| OPP-069 | ZIP maker and unzip in the browser | Ready for Implementation | 61 | Low | Needs evidence | S | 2026-11-29 | FEATURE-049 |
+| OPP-069 | ZIP maker and unzip in the browser | Implemented | 61 | Low | Needs evidence | S | 2026-12-26 | FEATURE-049 |
 | OPP-070 | Browser recorders and text to speech (text to speech, screen recorder, voice recorder) | Discovered | 52 | Low | Backlog | S | 2026-11-29 | - |
 | OPP-071 | QR extra modes (vCard, UPI), barcode generator and WhatsApp link generator | Implemented | 59 | Low | Needs evidence | S | 2026-12-24 | FEATURE-066 |
 | OPP-072 | SEO and marketing toolkit (meta tags, robots.txt, OG preview, UTM builder, schema JSON-LD, keyword density) | Deferred | 55 | Low | Needs evidence | M | 2026-11-29 | - |

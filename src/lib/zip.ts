@@ -24,9 +24,9 @@ const TABLE = (() => {
   return t;
 })();
 
-/** Standard CRC-32 (the checksum ZIP stores for every file). */
-export function crc32(data: Uint8Array): number {
-  let c = 0xffffffff;
+/** Standard CRC-32 (the checksum ZIP stores for every file). Pass the result for the bytes before `data` to continue from there. */
+export function crc32(data: Uint8Array, before = 0): number {
+  let c = ~before;
   for (let i = 0; i < data.length; i++) c = TABLE[(c ^ data[i]) & 0xff] ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
 }
