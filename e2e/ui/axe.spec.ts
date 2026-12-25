@@ -11,7 +11,7 @@ async function expectClean(page: Page, label: string, scope?: string) {
 }
 
 const expectCleanIn = expectClean;
-const PAGES = ['/', '/resize-image-to-20kb/', '/resize-image-to-100kb/', '/resize-image-to-25kb/', '/resize-image-to-1mb/', '/resize-image-to-a4-size/', '/resize-signature/', '/resize-signature-to-10kb/', '/upsc-photo-signature-resizer/', '/rotate-image/', '/check-image-size/', '/remove-exif-data/', '/image-dpi-checker-converter/', '/webp-to-jpg/', '/png-to-jpg/', '/jpg-to-png/', '/image-to-jpg/', '/instagram-image-resizer/', '/instagram-grid-splitter/', '/linkedin-image-resizer/', '/youtube-thumbnail-resizer/', '/guides/photo-size-for-online-forms/', '/guides/reduce-pdf-to-100kb/', '/guides/social-image-sizes/', '/favicon-generator/', '/guides/icon-sizes-and-sources/', '/guides/reduce-pdf-to-200kb/', '/tools/', '/date-calculators/', '/text-tools/', '/fancy-text-generator/', '/data-converter/', '/code-formatter/', '/developer-converters/', '/qr-code-generator/', '/barcode-generator/', '/whatsapp-link-generator/', '/latex-to-image/', '/image-to-pdf/', '/merge-pdf/', '/split-pdf/', '/rotate-pdf/', '/add-page-numbers-to-pdf/', '/signature-maker/', '/add-name-date-to-photo/', '/meme-maker/', '/timers-and-notepad/', '/merge-photo-and-signature/', '/crop-shapes/', '/join-images/', '/blur-pixelate-censor/', '/photo-effects/', '/add-watermark-to-photo/', '/adjust-image-contrast/', '/adjust-image-brightness/', '/motion-blur-image/', '/deep-fry-image/', '/colour-picker-from-image/', '/kb-mb-size-converter/', '/avif-jfif-to-jpg/', '/text-to-handwriting/', '/privacy/', '/about/', '/terms/', '/definitely-missing/'];
+const PAGES = ['/', '/resize-image-to-20kb/', '/resize-image-to-100kb/', '/resize-image-to-25kb/', '/resize-image-to-1mb/', '/resize-image-to-a4-size/', '/resize-signature/', '/resize-signature-to-10kb/', '/upsc-photo-signature-resizer/', '/rotate-image/', '/check-image-size/', '/remove-exif-data/', '/image-dpi-checker-converter/', '/webp-to-jpg/', '/png-to-jpg/', '/jpg-to-png/', '/image-to-jpg/', '/instagram-image-resizer/', '/instagram-grid-splitter/', '/linkedin-image-resizer/', '/youtube-thumbnail-resizer/', '/guides/photo-size-for-online-forms/', '/guides/reduce-pdf-to-100kb/', '/guides/social-image-sizes/', '/favicon-generator/', '/guides/icon-sizes-and-sources/', '/guides/reduce-pdf-to-200kb/', '/tools/', '/date-calculators/', '/price-and-cost-calculators/', '/text-tools/', '/fancy-text-generator/', '/data-converter/', '/code-formatter/', '/developer-converters/', '/qr-code-generator/', '/barcode-generator/', '/whatsapp-link-generator/', '/latex-to-image/', '/image-to-pdf/', '/merge-pdf/', '/split-pdf/', '/rotate-pdf/', '/add-page-numbers-to-pdf/', '/signature-maker/', '/add-name-date-to-photo/', '/meme-maker/', '/timers-and-notepad/', '/merge-photo-and-signature/', '/crop-shapes/', '/join-images/', '/blur-pixelate-censor/', '/photo-effects/', '/add-watermark-to-photo/', '/adjust-image-contrast/', '/adjust-image-brightness/', '/motion-blur-image/', '/deep-fry-image/', '/colour-picker-from-image/', '/kb-mb-size-converter/', '/avif-jfif-to-jpg/', '/text-to-handwriting/', '/privacy/', '/about/', '/terms/', '/definitely-missing/'];
 const VIEWPORTS = [{ name: 'desktop', width: 1280, height: 800 }, { name: 'mobile 375', width: 375, height: 800 }];
 
 for (const vp of VIEWPORTS) {
@@ -267,5 +267,31 @@ if (affects('/fancy-text-generator/')) for (const vp of VIEWPORTS) {
     await page.getByTestId('bio-text').fill('a'.repeat(160));
     await expect(page.getByTestId('bio-count')).toContainText('10 over');
     await expectClean(page, 'bio results', scope);
+  });
+}
+
+if (affects('/price-and-cost-calculators/')) for (const vp of VIEWPORTS) {
+  test(`axe: price and cost calculator states, ${vp.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto('/price-and-cost-calculators/');
+    await page.waitForFunction(() => { const i = document.querySelector('astro-island'); return !!i && !i.hasAttribute('ssr'); });
+    const scope = '[data-testid=tool]';
+    await page.getByTestId('sale-price').fill('2000');
+    await page.getByTestId('sale-percent').fill('15');
+    await page.getByTestId('off-price').fill('abc');
+    await expect(page.getByTestId('sale-final')).toHaveText('₹1,700.00');
+    await expect(page.getByTestId('off-price-msg')).toContainText('digits');
+    await expectClean(page, 'discount result and error', scope);
+    await page.getByTestId('tab-margin').click();
+    await page.getByTestId('margin-cost').fill('80');
+    await page.getByTestId('margin-price').fill('100');
+    await expect(page.getByTestId('margin-markup')).toHaveText('25.00%');
+    await expectClean(page, 'margin result', scope);
+    await page.getByTestId('tab-tip').click();
+    await page.getByTestId('tip-bill').fill('1000');
+    await page.getByTestId('tip-quick-10').click();
+    await page.getByTestId('tip-people').fill('3');
+    await expect(page.getByTestId('tip-note')).toBeVisible();
+    await expectClean(page, 'tip result', scope);
   });
 }
