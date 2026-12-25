@@ -42,7 +42,7 @@ const entries = formatCount(ZIP_LIMITS.maxEntries);
     <h2>How to open a ZIP</h2>
     <ol>
       <li>Switch to "Open a ZIP" and choose the archive.</li>
-      <li>The list shows every file with its unpacked size. Nothing has been unpacked yet.</li>
+      <li>The list shows the files with their unpacked size. Nothing has been unpacked yet.</li>
       <li>Press Download beside one file, or "Download all as one ZIP".</li>
     </ol>
     <p>
@@ -55,11 +55,12 @@ const entries = formatCount(ZIP_LIMITS.maxEntries);
     <ul>
       <li>Making a ZIP: up to {entries} files, {each} for each file and {input} in all.</li>
       <li>Opening a ZIP: the ZIP can be up to {input}, with up to {entries} files and folders that unpack to {total} in all. The list of file names itself can be up to {formatMb(ZIP_LIMITS.maxDirectoryBytes)}, far more than a normal ZIP needs.</li>
+      <li>The hidden helper files that a Mac adds to a ZIP (<code>__MACOSX</code> and <code>.DS_Store</code>) are not listed, saved or counted as files, but a ZIP with more than {formatCount(ZIP_LIMITS.maxRawEntries)} entries in all is not opened.</li>
       <li>A single file inside a ZIP can be up to {each} unpacked, and no more than {ZIP_LIMITS.maxRatio} times its packed size.</li>
     </ul>
     <p>
-      A ZIP over the first two kinds of limit is not opened. A file over the last one is marked in the list and cannot be
-      downloaded, while the others still can.
+      A ZIP over a limit for opening is refused with a message. A single file over its own limit is marked in the list and
+      cannot be downloaded, while the others still can.
     </p>
 
     <h2>Archives that cannot be opened here</h2>

@@ -35,19 +35,19 @@ test('AC-2, AC-8, AC-13: make a ZIP; the worker is fetched only then, and no req
   expect(requests.filter((r) => /worker|fflate/i.test(r.url))).toEqual([]);
   requests.length = 0;
 
-  const files = { 'form.txt': text('a form '.repeat(3000)), 'photo.jpg': text('not really a photo'), 'नाम.txt': text('नमस्ते') };
+  const files = { 'form.txt': text('a form '.repeat(3000)), 'zeros.bin': Uint8Array.from('00010010111010100100', Number), 'photo.jpg': text('not really a photo'), 'नाम.txt': text('नमस्ते') };
   await make(page).getByTestId('file').setInputFiles(Object.entries(files).map(([n, d]) => upload(n, d)));
   await make(page).getByTestId('file').setInputFiles([upload('form.txt', text('another')), upload('extra.txt', text('x'))]);
-  await expect(make(page).getByTestId('make-total')).toContainText('5 files');
+  await expect(make(page).getByTestId('make-total')).toContainText('6 files');
   await page.getByRole('button', { name: 'Remove extra.txt' }).press('Enter');
   await expect(make(page).getByTestId('make-list')).toBeFocused();
-  await make(page).getByTestId('zip-name').fill('Asha: form.zip');
+  await make(page).getByTestId('zip-name').fill('Asha:form.zip');
   await make(page).getByTestId('zip-create').click();
-  await expect(make(page).getByTestId('zip-filename')).toHaveText('Asha_ form.zip');
+  await expect(make(page).getByTestId('zip-filename')).toHaveText('Asha_form.zip');
   const [d] = await Promise.all([page.waitForEvent('download'), make(page).getByTestId('zip-download').click()]);
-  expect(d.suggestedFilename()).toBe('Asha_ form.zip');
+  expect(d.suggestedFilename()).toBe('Asha_form.zip');
   const got = unzipSync(await saved(d));
-  expect(Object.keys(got)).toEqual(['form.txt', 'photo.jpg', 'नाम.txt', 'form-2.txt']);
+  expect(Object.keys(got)).toEqual(['form.txt', 'zeros.bin', 'photo.jpg', 'नाम.txt', 'form-2.txt']);
   for (const [n, data] of Object.entries(files)) expect(Buffer.from(got[n]).equals(Buffer.from(data)), n).toBe(true);
   expect(requests.map((r) => [r.method, new URL(r.url).pathname.replace(/-[\w-]+\.js$/, '')])).toEqual([['GET', '/_astro/archive.worker']]);
 });
@@ -58,10 +58,11 @@ test('AC-3, AC-8, AC-10: list an archive, save one file and all files; names are
   const urls: string[] = [];
   page.on('request', (r) => { if (!r.url().startsWith('blob:')) urls.push(`${r.method()} ${new URL(r.url()).pathname}`); });
   const html = text('<script>alert(1)</script>');
-  const entries: RawEntry[] = [{ name: 'docs/' }, { name: 'docs/page.html', data: html }, { name: '../evil.txt', data: text('one') }, { name: 'a\\evil.txt', data: text('two') }, { name: '<img src=x onerror=alert(1)>.txt', data: text('three') }, { name: '__proto__', data: text('four') }, { name: 'empty.txt' }];
+  const entries: RawEntry[] = [{ name: 'docs/' }, { name: 'docs/page.html', data: html }, { name: '../evil.txt', data: text('one') }, { name: 'a\\evil.txt', data: text('two') }, { name: '<img src=x onerror=alert(1)>.txt', data: text('three') }, { name: '__proto__', data: text('four') }, { name: 'empty.txt' }, { name: '__MACOSX/docs/._page.html', data: html }];
   await openZip(page, buildZip(entries), 'my pack.zip');
   const names = ['page.html', 'evil.txt', 'evil-2.txt', '_img src=x onerror=alert(1)_.txt', '__proto__', 'empty.txt'];
   await expect(open(page).getByTestId('open-name')).toHaveText(names);
+  await expect(open(page).getByTestId('open-hidden')).toHaveText('1 hidden helper file added by macOS is left out.');
   await expect(open(page).getByTestId('open-item').first()).toContainText(`${html.length} bytes`);
   expect(await open(page).getByTestId('open-list').locator('img').count()).toBe(0);
 
@@ -71,13 +72,16 @@ test('AC-3, AC-8, AC-10: list an archive, save one file and all files; names are
   await expect(page).toHaveURL(URL_); // saved, not shown on this site
 
   const [all] = await Promise.all([page.waitForEvent('download'), open(page).getByTestId('zip-all').click()]);
-  expect(all.suggestedFilename()).toBe('my pack-files.zip');
+  // The name we give is exact. WebKit on Linux itself then saves a space as "_"; nothing else may differ.
+  await expect(open(page).getByTestId('zip-download')).toHaveAttribute('download', 'my pack-files.zip');
+  const savedName = (d: Download) => d.suggestedFilename().replaceAll('_', ' ');
+  expect(savedName(all)).toBe('my pack-files.zip');
   const got = unzipSync(await saved(all));
   expect(Object.keys(got).sort()).toEqual(names.filter((n) => n !== '__proto__').sort()); // the reader used here cannot return that key; tests/archive.test.ts checks it
   expect(new TextDecoder().decode(got['evil-2.txt'])).toBe('two');
   // A second try is offered in case the browser blocked the automatic one.
   const [again] = await Promise.all([page.waitForEvent('download'), open(page).getByTestId('zip-download').click()]);
-  expect(again.suggestedFilename()).toBe('my pack-files.zip');
+  expect(savedName(again)).toBe('my pack-files.zip');
   for (const u of urls) expect(u).toMatch(/^GET \/_astro\/archive\.worker-[\w-]+\.js$/);
 });
 

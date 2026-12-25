@@ -27,6 +27,15 @@ describe('ZIP page (FEATURE-049)', () => {
 
   it('the stated limits and refusals are the ones the code has', () => {
     const { text } = page(ROUTE);
-    for (const s of ['up to 1,000 files, 100 MB for each file and 300 MB in all', 'unpack to 300 MB in all', 'no more than 100 times its packed size', 'ZIPs with a password', 'ZIP64', 'RAR, 7z']) expect(text).toContain(s);
+    const stated = [
+      'up to 1,000 files, 100 MB for each file and 300 MB in all',
+      'unpack to 300 MB in all',
+      'no more than 100 times its packed size',
+      'RAR, 7z',
+      'ZIP64',
+      'hidden helper files',
+      'ZIPs with a password',
+    ];
+    for (const s of stated) expect(text).toContain(s);
   });
 });

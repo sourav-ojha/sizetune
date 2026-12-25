@@ -22,7 +22,7 @@ function counter(total: number) {
 async function run(job: ArchiveJob) {
   if (job.type === 'create') return createArchive(job.files, counter(job.files.reduce((n, f) => n + f.file.size, 0)));
   const archive = await openArchive(job.file);
-  if (job.type === 'list') return { folders: archive.folders, entries: archive.entries.map(({ name, size, problem }) => ({ name, size, problem })) };
+  if (job.type === 'list') return { folders: archive.folders, hidden: archive.hidden, entries: archive.entries.map(({ name, size, problem }) => ({ name, size, problem })) };
   if (job.type === 'entry') return extractEntry(job.file, archive.entries[job.index], counter(archive.entries[job.index].size));
   return extractAll(job.file, archive, counter(2 * archive.entries.reduce((n, x) => n + (x.problem ? 0 : x.size), 0)));
 }

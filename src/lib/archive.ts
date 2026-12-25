@@ -10,6 +10,8 @@ const MB = 1024 * 1024;
 export const ZIP_LIMITS = {
   /** Files and folders in one archive. */
   maxEntries: 1000,
+  /** The same with the hidden helper files of macOS, which are not listed. All other checks cover those too. */
+  maxRawEntries: 3000,
   maxEntryBytes: 100 * MB,
   /** All files of an archive together, unpacked. */
   maxTotalBytes: 300 * MB,
@@ -34,7 +36,7 @@ export class ArchiveError extends Error {
 }
 
 export interface ListedEntry { name: string; size: number; /** Why this file cannot be downloaded; null when it can. */ problem: string | null }
-export interface Listing { entries: ListedEntry[]; folders: number }
+export interface Listing { entries: ListedEntry[]; folders: number; /** Helper files of macOS that were left out of `entries`. */ hidden: number }
 export interface RepackResult { blob: Blob; count: number; failed: Array<{ index: number; message: string }> }
 export interface Source { name: string; file: Blob }
 
@@ -45,18 +47,23 @@ const INVISIBLE = /[\p{Cc}\u00ad\u061c\u200b\u2060\u200e\u200f\u2028\u2029\u202a
 const MAX_NAME_BYTES = 200; // file systems accept 255; the rest is room for a "-2" suffix
 const enc = new TextEncoder();
 
+/** Without spaces and dots at the end. A loop, because /[\s.]+$/ takes minutes on a hostile name full of spaces. */
+function trimTail(s: string): string {
+  let end = s.length;
+  while (end > 0 && /[\s.]/.test(s[end - 1])) end--;
+  return s.slice(0, end);
+}
+
 /** A name that is safe to show and to save on any system: the last part of the path, without characters that some system refuses. */
 export function safeName(raw: string): string {
   let name = (raw.split(/[\\/]/).pop() ?? '').normalize('NFC').replace(INVISIBLE, '').replace(/[<>:"|?*]/g, '_').replace(/\.{2,}/g, '.').trimStart();
-  let end = name.length; // a loop, because /[\s.]+$/ takes minutes on a hostile name full of spaces
-  while (end > 0 && /[\s.]/.test(name[end - 1])) end--;
-  name = name.slice(0, end);
+  name = trimTail(name);
   if (enc.encode(name).length > MAX_NAME_BYTES) {
     const ext = /\.[^.\s]{1,15}$/.exec(name)?.[0] ?? '';
     const room = MAX_NAME_BYTES - enc.encode(ext).length;
     const stem = [...name.slice(0, name.length - ext.length)].slice(0, room);
     while (enc.encode(stem.join('')).length > room) stem.pop();
-    name = stem.join('').trimEnd() + ext;
+    name = trimTail(stem.join('')) + ext;
   }
   if (RESERVED.test(name)) name = `_${name}`;
   return name || 'file';

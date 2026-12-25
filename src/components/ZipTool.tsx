@@ -263,7 +263,7 @@ function OpenPanel() {
               </li>
             ))}
           </ul>
-          <p className={hintCls}>Files are listed without their folders. A name that appears twice gets a number, such as notes-2.txt.</p>
+          <p className={hintCls}>Files are listed without their folders. A name that appears twice gets a number, such as notes-2.txt.{archive.hidden > 0 && <span data-testid="open-hidden"> {formatInt(archive.hidden)} hidden helper file{archive.hidden === 1 ? '' : 's'} added by macOS {archive.hidden === 1 ? 'is' : 'are'} left out.</span>}</p>
         </div>
       )}
     </div>

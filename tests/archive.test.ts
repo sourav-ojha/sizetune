@@ -3,10 +3,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { deflateRawSync } from 'node:zlib';
+import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import { unzipSync } from 'fflate';
 import { ZIP_LIMITS, archiveNames, fitFiles, safeName } from '../src/lib/archive';
-import { createArchive, extractAll, extractEntry, openArchive } from '../src/lib/archive-engine';
+import { createArchive, extractAll, extractEntry, openArchive, pack } from '../src/lib/archive-engine';
 import { runArchiveJob } from '../src/lib/archive-client';
 import { crc32 } from '../src/lib/zip';
 import { buildZip, type RawEntry } from './helpers/raw-zip';
@@ -18,7 +18,36 @@ const zip = (entries: RawEntry[], o?: Parameters<typeof buildZip>[1]) => new Blo
 const noise = (n: number, seed = 1) => { const a = new Uint8Array(n); let x = seed; for (let i = 0; i < n; i++) { x = (Math.imul(x, 1103515245) + 12345) >>> 0; a[i] = x >>> 16; } return a; };
 const problems = async (b: Blob, limits = ZIP_LIMITS) => (await openArchive(b, limits)).entries.map((e) => e.problem);
 
+/** Every file of a ZIP, unpacked by zlib. It refuses data that lenient readers, `unzip -t` among them, let through. */
+const strictly = async (b: Blob) => {
+  const raw = await bytes(b);
+  return Object.fromEntries((await openArchive(b)).entries.map((e) => { const from = e.start + 30 + e.rawName.length; return [e.name, inflateRawSync(raw.subarray(from, from + e.packed))]; }));
+};
+
 describe('making a ZIP (AC-2)', () => {
+  // Files that begin with zeros, as fonts do. fflate's streaming compressor matched them against data before the start of the file.
+  const starts = Object.fromEntries([[1, 20, 14], [2, 20, 14], [3, 20, 14], [3, 1000, 1]].map(([zeros, size, seed], k) => [`${k}.bin`, Uint8Array.from(noise(size, seed), (v, i) => (i < zeros ? 0 : v & 1))]));
+
+  it('files that begin with zeros can be read by a strict reader, from both "Create ZIP" and "Download all"', async () => {
+    const made = await createArchive(Object.entries(starts).map(([name, d]) => ({ name, file: new Blob([d]) })));
+    const source = zip(Object.entries(starts).map(([name, data]) => ({ name, data })));
+    const repacked = (await extractAll(source, await openArchive(source))).blob;
+    for (const b of [made, repacked]) {
+      const got = await strictly(b);
+      for (const [name, d] of Object.entries(starts)) expect(got[name].equals(Buffer.from(d)), name).toBe(true);
+    }
+  });
+
+  it('never hands out data it cannot read back: it falls back to uncompressed, or fails', () => {
+    const d = starts['0.bin'];
+    const wrong = new Uint8Array(deflateRawSync(d.slice(1)));
+    const asked: unknown[] = [];
+    const packed = pack(d, 6, (data, o) => { asked.push(o!.level); return o!.level ? wrong : new Uint8Array(deflateRawSync(data, { level: 0 })); });
+    expect(asked).toEqual([6, 0]);
+    expect(inflateRawSync(packed).equals(Buffer.from(d))).toBe(true);
+    expect(() => pack(d, 6, () => wrong)).toThrow(/could not be packed/);
+  });
+
   it('opens in the system unzip tool and every entry matches byte for byte', async () => {
     const files = [
       { name: 'form.txt', data: text('Application form. '.repeat(5000)) },
@@ -71,6 +100,22 @@ describe('opening a ZIP (AC-3)', () => {
       const s = new Blob([readFileSync(join(dir, 'o.zip')) as BlobPart]);
       expect((await bytes(await extractEntry(s, (await openArchive(s)).entries[0]))).length).toBe(1200);
     } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  it('leaves out the helper files macOS adds, but nothing else, and still checks them', async () => {
+    const data = text('x');
+    const mac = [{ name: '__MACOSX/' }, { name: '__MACOSX/docs/._a.txt', data }, { name: 'docs/.DS_Store', data }];
+    const b = zip([{ name: 'docs/a.txt', data }, ...mac, { name: '__MACOSX/real.txt', data }, { name: '._b', data }]);
+    const a = await openArchive(b);
+    expect([a.entries.map((e) => e.name), a.hidden, a.folders]).toEqual([['a.txt', 'real.txt', '._b'], 2, 0]);
+    expect((await extractAll(b, a)).count).toBe(3);
+    // 1,000 real files with a companion each open; the raw number of entries is still capped, and so is the total size.
+    const many = (n: number) => Array.from({ length: n }, (_, i) => [{ name: `f${i}` }, { name: `__MACOSX/._f${i}` }]).flat();
+    expect((await openArchive(zip(many(1000)))).entries).toHaveLength(1000);
+    await expect(openArchive(zip(many(1001)))).rejects.toThrow(/1,000 files/);
+    await expect(openArchive(zip(Array.from({ length: 3001 }, (_, i) => ({ name: `__MACOSX/._${i}` })), { count: 7 }))).rejects.toThrow(/3,000 entries/);
+    await expect(openArchive(zip([{ name: 'a' }, { name: '__MACOSX/._a', data: noise(2000) }]), { ...ZIP_LIMITS, maxTotalBytes: 1500 })).rejects.toThrow(/more than/);
+    await expect(openArchive(zip(mac))).rejects.toThrow(/only folders/);
   });
 
   it('download all: packs the good files again and names the ones left out (section 12)', async () => {
@@ -183,9 +228,14 @@ describe('names (AC-10)', () => {
     expect(new Set(archiveNames(Array.from({ length: 1000 }, () => 'x'.repeat(65_000)))).size).toBe(1000);
   });
 
+  it('never brings ".." back when it shortens a name', () => {
+    expect(safeName(`${'a'.repeat(195)}.${'b'.repeat(20)}.pdf`)).toBe(`${'a'.repeat(195)}.pdf`);
+    for (let n = 150; n < 210; n++) for (const mid of ['.', '. ', ' .', '. . ']) expect(safeName(`${'a'.repeat(n)}${mid}${'b'.repeat(60)}.pdf`)).not.toMatch(/\.\.|[\s.]\.pdf$/);
+  });
+
   it('decodes UTF-8 with or without the flag, and does not fail on an older encoding', async () => {
-    const a = await openArchive(zip([{ name: 'é.txt', flags: 0x800 }, { name: 'ü.txt', flags: 0 }, { name: new Uint8Array([0x63, 0xe9, 0x2e, 0x74, 0x78, 0x74]), flags: 0 }]));
-    expect(a.entries.map((e) => e.name)).toEqual(['é.txt', 'ü.txt', 'cé.txt']);
+    const a = await openArchive(zip([{ name: 'é.txt', flags: 0x800 }, { name: 'ü.txt', flags: 0 }, { name: new Uint8Array([0x81, 0x82, 0x94, 0xe1, 0x2e, 0x74, 0x78, 0x74]), flags: 0 }]));
+    expect(a.entries.map((e) => e.name)).toEqual(['é.txt', 'ü.txt', 'üéöß.txt']);
   });
 });
 

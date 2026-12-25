@@ -18,7 +18,7 @@ const startWorker = (): WorkerLike => new Worker(new URL('./archive.worker.ts', 
 interface Hooks {
   signal: AbortSignal;
   onProgress?: (done: number, total: number) => void;
-  /** Give up when the worker says nothing for this long. */
+  /** Give up when the worker says nothing for this long. Packing one large file is a single step without reports, up to half a minute on a computer and more on a phone. */
   stallMs?: number;
   createWorker?: () => WorkerLike;
 }
@@ -27,7 +27,7 @@ interface Hooks {
  * Runs one job in a worker of its own and always ends that worker, so cancelling is immediate and all memory is given back.
  * Rejects with an ArchiveError, or with the signal's reason when cancelled.
  */
-export function runArchiveJob<T extends ArchiveJob>(job: T, { signal, onProgress, stallMs = 60_000, createWorker = startWorker }: Hooks): Promise<ArchiveResults[T['type']]> {
+export function runArchiveJob<T extends ArchiveJob>(job: T, { signal, onProgress, stallMs = job.type === 'create' || job.type === 'all' ? 300_000 : 60_000, createWorker = startWorker }: Hooks): Promise<ArchiveResults[T['type']]> {
   return new Promise((resolve, reject) => {
     if (signal.aborted) { reject(signal.reason); return; }
     const broken = (message: string) => new ArchiveError('failed', message);
