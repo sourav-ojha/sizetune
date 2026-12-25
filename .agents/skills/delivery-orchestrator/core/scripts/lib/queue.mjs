@@ -73,7 +73,7 @@ export function discover(dir) {
     const text = fs.readFileSync(full, 'utf8');
     const fm = frontmatter(text);
     const title = (text.match(/^#\s+(.+)$/m) || [, m[1]])[1].trim().slice(0, 100);
-    out.push({ id: m[1], file: full, title, status: (fm.status || '').toLowerCase(), delivery: (fm.delivery || 'none').toLowerCase(), opportunity: fm.opportunity || '', deps: parseDeps(fm.depends_on) });
+    out.push({ id: m[1], file: full, title, status: (fm.status || '').toLowerCase(), delivery: (fm.delivery || 'none').toLowerCase(), opportunity: fm.opportunity || '', deps: parseDeps(fm.depends_on), ...(/^[1-9]\d{0,8}$/.test(fm.issue || '') ? { issue: Number(fm.issue) } : {}) });
   }
   return out;
 }
@@ -114,7 +114,7 @@ export function buildQueue(specs, { only, limit, plan } = {}) {
   const keep = new Set(pick.map((s) => s.id));
   return pick.map((s) => {
     const pf = plan?.features.get(s.id);
-    return { id: s.id, file: s.file, title: s.title, deps: s.deps.filter((d) => keep.has(d) || !inQueue.has(d)), state: 'queued', fix_rounds: 0, history: [], ...(pf?.hold ? { plan_hold: pf.hold } : {}), ...(pf?.note ? { plan_note: pf.note } : {}), ...(pf?.prs > 1 ? { parts_total: pf.prs, part: 1, ...(pf.parts.length ? { part_scopes: pf.parts } : {}) } : {}) };
+    return { id: s.id, file: s.file, title: s.title, deps: s.deps.filter((d) => keep.has(d) || !inQueue.has(d)), state: 'queued', fix_rounds: 0, history: [], ...(s.issue ? { issue: s.issue } : {}), ...(pf?.hold ? { plan_hold: pf.hold } : {}), ...(pf?.note ? { plan_note: pf.note } : {}), ...(pf?.prs > 1 ? { parts_total: pf.prs, part: 1, ...(pf.parts.length ? { part_scopes: pf.parts } : {}) } : {}) };
   });
 }
 

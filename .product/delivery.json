@@ -12,10 +12,12 @@
     "allow_without_ci": false
   },
   "local_checks": [
+    { "name": "build", "command": ["pnpm", "build"], "timeout_s": 600 },
     { "name": "unit tests", "command": ["pnpm", "test"], "timeout_s": 1800 },
-{ "name": "e2e tests", "command": ["pnpm", "test:e2e"], "timeout_s": 1800 }
+    { "name": "e2e tests", "command": ["env", "PW_PORT=8898", "pnpm", "test:e2e"], "timeout_s": 1800 }
   ],
+  "review": { "required": true },
   "hold_paths": ["migrations/", "infra/"],
-  "limits": { "max_fix_rounds": 2, "max_failures": 2, "ci_budget_s": 1800 },
+  "limits": { "max_fix_rounds": 2, "max_failures": 2, "ci_budget_s": 3600 },
   "implementer_notes": "All test, prefer quaity of test over quantity"
 }

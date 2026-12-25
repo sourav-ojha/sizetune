@@ -22,6 +22,11 @@ try { name = safeName(opt.name); } catch (e) { die(e.message); }
 const base = path.join(path.resolve(opt.dir || '.'), '.implementation', name);
 const file = path.join(base, 'tasks.json');
 const log = path.join(base, 'log.md');
+// A cloned project can ship a link at or above the ledger: refuse rather than write through it.
+for (const p of [path.dirname(base), base, file, log]) {
+  let st; try { st = fs.lstatSync(p); } catch { continue; }
+  if (st.isSymbolicLink()) die(`refusing to use a symbolic link: ${path.relative(path.resolve(opt.dir || '.'), p)}`);
+}
 
 // Run log (metadata only; see lib/runlog.mjs). Read-only `status` is not logged.
 const t0 = Date.now();
@@ -40,7 +45,7 @@ function load() {
 }
 function save(p) {
   const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(p, null, 2) + '\n');
+  fs.writeFileSync(tmp, JSON.stringify(p, null, 2) + '\n', { flag: 'wx' });
   fs.renameSync(tmp, file);
 }
 const flat = (x) => String(x).replace(/\s+/g, ' ').trim(); // one ruling = one line, no forged log lines
