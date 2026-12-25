@@ -91,3 +91,4 @@ export default function Dropzone({ inputRef, hasFile, capText, disabled, onPick,
     </div>
   );
 }
+// throwaway: proves the shared-code path of FEATURE-081
