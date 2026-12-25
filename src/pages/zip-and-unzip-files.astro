@@ -69,7 +69,7 @@ const entries = formatCount(ZIP_LIMITS.maxEntries);
       <li>RAR, 7z, TAR and GZ files. They are different formats, even if someone renames them to .zip.</li>
       <li>ZIPs split into several parts, and ZIP64, a variant meant for very large archives that some programs use for small ones too.</li>
       <li>Files packed with a rare compression method. They are marked in the list. Ordinary ZIPs use the two methods this page reads.</li>
-      <li>ZIPs that were cut off during a download, or that have extra data after their end. Fetch the file again and compare its size with the sender's.</li>
+      <li>ZIPs that were cut off during a download, or that have other data after their end (a short run of zeros is usually fine). Fetch the file again and compare its size with the sender's.</li>
     </ul>
 
     <h2>Is it safe to open a ZIP from a stranger?</h2>

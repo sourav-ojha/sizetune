@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -116,6 +116,16 @@ describe('opening a ZIP (AC-3)', () => {
     await expect(openArchive(zip(Array.from({ length: 3001 }, (_, i) => ({ name: `__MACOSX/._${i}` })), { count: 7 }))).rejects.toThrow(/3,000 entries/);
     await expect(openArchive(zip([{ name: 'a' }, { name: '__MACOSX/._a', data: noise(2000) }]), { ...ZIP_LIMITS, maxTotalBytes: 1500 })).rejects.toThrow(/more than/);
     await expect(openArchive(zip(mac))).rejects.toThrow(/only folders/);
+  });
+
+  it('an entry that ends in a slash but holds data is a file, not a folder that disappears', async () => {
+    const data = text('real data');
+    const sjis = new Uint8Array([0x94, 0x5c]); // one Shift-JIS character whose second byte is a backslash
+    const b = zip([{ name: 'report.pdf/', data }, { name: sjis, data, flags: 0 }, { name: '__MACOSX/x/', data }, { name: 'empty/' }, { name: 'packed-empty/', packed: new Uint8Array([3, 0]), method: 8 }]);
+    const a = await openArchive(b);
+    expect([a.entries.map((e) => e.name), a.folders, a.hidden]).toEqual([['report.pdf', 'ö', 'x'], 2, 0]);
+    expect(await bytes(await extractEntry(b, a.entries[0]))).toEqual(data);
+    expect((await extractAll(b, a)).count).toBe(3);
   });
 
   it('download all: packs the good files again and names the ones left out (section 12)', async () => {
@@ -258,6 +268,18 @@ describe('archives that are refused or flagged (AC-11, sections 11 and 12)', () 
     await expect(openArchive(zip([{ name: 'only/' }]))).rejects.toThrow(/only folders/);
   });
 
+  it('opens a complete ZIP with zeros after it, but takes nothing else there', async () => {
+    const good = buildZip([{ name: 'a.txt', data }]);
+    const padded = (z: Uint8Array, n: number) => { const p = new Uint8Array(z.length + n); p.set(z); return p; };
+    for (const n of [1, 21, 22, 10_000]) expect((await openArchive(new Blob([padded(good, n) as BlobPart]))).entries.map((e) => e.name), String(n)).toEqual(['a.txt']);
+    const junk = padded(good, 50);
+    junk[junk.length - 1] = 1;
+    await expect(openArchive(new Blob([junk as BlobPart]))).rejects.toThrow(/damaged or incomplete/);
+    // A download that broke off right after a stored inner ZIP, its rest filled with zeros, must not open as that inner ZIP.
+    const outer = buildZip([{ name: 'inner.zip', data: good, method: 0 }, { name: 'b', data }]);
+    await expect(openArchive(new Blob([padded(outer.slice(0, 30 + 9 + good.length), 500) as BlobPart]))).rejects.toThrow(/damaged or incomplete/);
+  });
+
   it('does not open a complete ZIP that sits inside a cut-off one', async () => {
     const outer = buildZip([{ name: 'inner.zip', data: buildZip([{ name: 'wrong', data }]), method: 0 }, { name: 'b', data }]);
     const cut = outer.slice(0, outer.length - 100);
@@ -294,6 +316,24 @@ describe('archives that are refused or flagged (AC-11, sections 11 and 12)', () 
     expect(reports).toEqual([]);
   });
 
+  it('a pause of the browser is not taken for a harmful archive, but steps that are all slow are', async () => {
+    const data = noise(600_000);
+    const b = zip([{ name: 'a.bin', data }]);
+    const [entry] = (await openArchive(b)).entries;
+    // The clock is read before and after each step. `slow(k)`: how long step number k seems to take.
+    const during = async <T>(slow: (k: number) => number, act: () => Promise<T>) => {
+      let [now, reads] = [0, 0];
+      const spy = vi.spyOn(performance, 'now').mockImplementation(() => { if (reads++ % 2) now += slow(reads / 2); return now; });
+      try { return { result: await act().catch((e: Error) => e), steps: reads / 2 }; } finally { spy.mockRestore(); }
+    };
+    const paused = await during((k) => (k === 3 || k === 20 ? 3_600_000 : 1), () => extractEntry(b, entry)); // the phone slept for an hour, twice
+    expect((paused.result as Blob).size).toBe(data.length);
+    expect(paused.steps).toBeGreaterThan(30);
+    const crafted = await during(() => 3000, () => extractEntry(b, entry));
+    expect(crafted.result).toHaveProperty('message', expect.stringMatching(/far too long/));
+    expect(crafted.steps).toBeLessThanOrEqual(6);
+  });
+
   it('gives up on compressed data that never produces anything, instead of reading it all', async () => {
     const nothing = new Uint8Array(3_000_000);
     for (let i = 0; i + 5 <= nothing.length; i += 5) nothing.set([0, 0, 0, 255, 255], i); // empty stored blocks
@@ -321,6 +361,15 @@ describe('the client never hangs and always ends its worker (section 12)', () =>
     return { w, ac, done };
   };
   class FakeWorker { ended = 0; onmessage: ((e: unknown) => void) | null = null; onerror: ((e: unknown) => void) | null = null; onmessageerror = null; postMessage() {} terminate() { this.ended++; } }
+
+  it('a pause of the page does not count as silence', async () => {
+    const job = start({ stallMs: 200, act: (w) => {
+      const until = Date.now() + 500;
+      while (Date.now() < until); // the page stands still, as when a phone switches apps; the worker answers just after
+      setTimeout(() => w.onmessage!({ data: { type: 'done', result: { entries: [], folders: 0, hidden: 0 } } }), 15);
+    } });
+    await expect(job.done).resolves.toMatchObject({ folders: 0 });
+  });
 
   it('stops when nothing is heard, when the worker breaks and when cancelled', async () => {
     const silent = start({ stallMs: 20 });

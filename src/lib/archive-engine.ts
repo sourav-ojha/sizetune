@@ -24,14 +24,14 @@ export interface Archive extends Listing { entries: Entry[] }
 type OnBytes = (n: number) => void;
 
 const READ = 1024 * 1024; // bytes read from the disk at a time
-const PUSH = 16 * 1024; // bytes given to the decompressor at a time: at most about 16 MB can come out of one step
+const PUSH = 4 * 1024; // bytes given to the decompressor at a time: at most about 4 MB can come out of one step, and crafted data is caught after few
 const IDLE = 128 * 1024; // more than any deflate block needs before it produces output
 const U32 = 0xffffffff;
 
 const refused = (m: string) => new ArchiveError('refused', m);
 const failed = (m: string) => new ArchiveError('failed', m);
 const badFile = (m: string) => new ArchiveError('file', m);
-const DAMAGED_ARCHIVE = 'This ZIP is damaged or incomplete, or has extra data at its end. If you downloaded it, try downloading it again.';
+const DAMAGED_ARCHIVE = 'This ZIP is damaged or incomplete, or has other data after its end. If you downloaded it, try downloading it again.';
 const DAMAGED_ENTRY = 'This file is damaged inside the ZIP, so it was left out.';
 const ZIP64 = 'This is a ZIP64 archive, which is not supported here. The format is meant for very large archives, but some programs use it for small ones too. The unzip tool of your computer can probably open it.';
 const ENCRYPTED = 'This archive is password protected, which is not supported here. Open it with an app that can ask for the password.';
@@ -67,19 +67,34 @@ class Output {
 }
 
 // What macOS adds beside the real files: "._name" companions in a __MACOSX folder, and .DS_Store. Anything else in that folder is listed.
-const HIDDEN = /^__MACOSX\/(.*\/)?(\._[^/]*)?$|(^|\/)\.DS_Store$/;
+const HELPER = /^__MACOSX\/(.*\/)?\._[^/]+$|(^|\/)\.DS_Store$/;
 
 /** Reads the list of files and checks the archive as a whole. Nothing is unpacked. */
 export async function openArchive(file: Blob, limits: ZipLimits = ZIP_LIMITS): Promise<Archive> {
   if (file.size > limits.maxInputBytes) throw refused(`This ZIP is larger than ${formatMb(limits.maxInputBytes)}, the most this page can open.`);
 
   // The end record is the last thing in the file, followed only by a comment whose length it states. It has to fit exactly: anything
-  // looser could pick up the end of a ZIP that is stored inside this one.
+  // looser could pick up the end of a ZIP that is stored inside this one. Some programs fill the file up with zeros after it. That is
+  // accepted only when the archive starts at the first byte, which a ZIP inside another one never does.
   const tailAt = Math.max(0, file.size - 22 - 0xffff);
   const tail = await read(file, tailAt, file.size);
   const t = view(tail);
-  let e = tail.length - 22;
-  while (e >= 0 && !(t.getUint32(e, true) === 0x06054b50 && e + 22 + t.getUint16(e + 20, true) === tail.length)) e--;
+  const findEnd = (from: number) => {
+    let at = tail.length - 22;
+    while (at >= 0) {
+      const end = at + 22 + t.getUint16(at + 20, true);
+      if (t.getUint32(at, true) === 0x06054b50 && end >= from && end <= tail.length) break;
+      at--;
+    }
+    return at;
+  };
+  let e = findEnd(tail.length);
+  const padded = e < 0;
+  if (padded) {
+    let last = tail.length;
+    while (last > 0 && !tail[last - 1]) last--;
+    e = findEnd(last);
+  }
   if (e < 0) {
     const head = await read(file, 0, Math.min(2, file.size));
     throw failed(head[0] === 0x50 && head[1] === 0x4b ? DAMAGED_ARCHIVE : 'This is not a valid ZIP file.');
@@ -95,7 +110,7 @@ export async function openArchive(file: Blob, limits: ZipLimits = ZIP_LIMITS): P
   if (dirSize > limits.maxDirectoryBytes) throw refused(`The list of files in this ZIP is larger than ${formatMb(limits.maxDirectoryBytes)}, the most this page can read.`);
   const dirAt = tailAt + e - dirSize;
   const shift = dirAt - dirOffset; // bytes put in front of the archive, as in a self-extracting file
-  if (dirAt < 0 || shift < 0) throw failed(DAMAGED_ARCHIVE);
+  if (dirAt < 0 || shift < 0 || (padded && shift)) throw failed(DAMAGED_ARCHIVE);
 
   const dir = await read(file, dirAt, dirAt + dirSize);
   const d = view(dir);
@@ -115,7 +130,9 @@ export async function openArchive(file: Blob, limits: ZipLimits = ZIP_LIMITS): P
     p = next;
   }
   const labels = all.map((x) => decodeName(x.rawName, (x.flags & 0x800) !== 0));
-  const isHidden = labels.map((n) => HIDDEN.test(n));
+  // A name that ends in a slash is a folder only when nothing is stored for it (2 bytes are an empty deflate stream).
+  const isFolder = labels.map((n, i) => /[\\/]$/.test(n) && all[i].size === 0 && all[i].packed <= 2);
+  const isHidden = labels.map((n, i) => (isFolder[i] ? n.startsWith('__MACOSX/') : HELPER.test(n)));
   if (isHidden.filter((h) => !h).length > limits.maxEntries) throw tooMany();
   if (all.length !== count) throw failed(DAMAGED_ARCHIVE);
   if (!count) throw failed('This ZIP is empty.');
@@ -130,7 +147,6 @@ export async function openArchive(file: Blob, limits: ZipLimits = ZIP_LIMITS): P
   const total = all.reduce((n, x) => n + x.size, 0);
   if (total > limits.maxTotalBytes) throw refused(`The files in this ZIP unpack to more than ${formatMb(limits.maxTotalBytes)}, the most this page can open.`);
 
-  const isFolder = labels.map((n) => /[\\/]$/.test(n));
   const isFile = labels.map((_, i) => !isHidden[i] && !isFolder[i]);
   const entries = all.filter((_, i) => isFile[i]);
   if (!entries.length) throw failed('This ZIP holds no files, only folders or hidden system files.');
@@ -186,7 +202,7 @@ async function unpack(file: Blob, x: Entry, emit: (chunk: Uint8Array) => void, w
       let thrown: unknown;
       try { inflate.push(part, at + p + part.length === x.packed); } catch (err) { thrown = err; }
       // Counted before anything else, so a thousand files that each fail slowly still add up.
-      work.ms += performance.now() - began;
+      work.ms += Math.min(performance.now() - began, limits.maxStepMs);
       work.bytes += part.length + size - before;
       if (work.ms > limits.maxUnpackMs + (work.bytes / READ) * limits.maxUnpackMsPerMb) throw refused('Stopped: this ZIP takes far too long to unpack for its size. Harmful ZIPs do this.');
       if (thrown) throw thrown instanceof ArchiveError || isMemoryError(thrown) ? thrown : badFile(DAMAGED_ENTRY); // whatever the decompressor throws on bad data

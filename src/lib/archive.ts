@@ -24,6 +24,8 @@ export const ZIP_LIMITS = {
   /** Time the decompressor may take: this much, plus an allowance for every MB read and written. Ordinary data needs a small part of it; crafted data can need hours. */
   maxUnpackMs: 5000,
   maxUnpackMsPerMb: 500,
+  /** The most one small step of it counts for. A phone that sleeps in the middle of a step costs only this much; crafted data is slow in every step. */
+  maxStepMs: 1000,
 };
 export type ZipLimits = typeof ZIP_LIMITS;
 
@@ -56,7 +58,7 @@ function trimTail(s: string): string {
 
 /** A name that is safe to show and to save on any system: the last part of the path, without characters that some system refuses. */
 export function safeName(raw: string): string {
-  let name = (raw.split(/[\\/]/).pop() ?? '').normalize('NFC').replace(INVISIBLE, '').replace(/[<>:"|?*]/g, '_').replace(/\.{2,}/g, '.').trimStart();
+  let name = (raw.split(/[\\/]/).filter(Boolean).pop() ?? '').normalize('NFC').replace(INVISIBLE, '').replace(/[<>:"|?*]/g, '_').replace(/\.{2,}/g, '.').trimStart();
   name = trimTail(name);
   if (enc.encode(name).length > MAX_NAME_BYTES) {
     const ext = /\.[^.\s]{1,15}$/.exec(name)?.[0] ?? '';

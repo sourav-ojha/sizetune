@@ -15,6 +15,8 @@ type WorkerLike = Pick<Worker, 'postMessage' | 'terminate' | 'onmessage' | 'oner
 /** The bundler recognises this exact pattern. The worker, and fflate with it, is fetched only when the first job starts. */
 const startWorker = (): WorkerLike => new Worker(new URL('./archive.worker.ts', import.meta.url), { type: 'module' });
 
+const TICKS = 20;
+
 interface Hooks {
   signal: AbortSignal;
   onProgress?: (done: number, total: number) => void;
@@ -33,27 +35,27 @@ export function runArchiveJob<T extends ArchiveJob>(job: T, { signal, onProgress
     const broken = (message: string) => new ArchiveError('failed', message);
     let worker: WorkerLike;
     try { worker = createWorker(); } catch { reject(broken('This browser could not start the part that works on ZIP files. Update the browser or try another one.')); return; }
-    let timer: ReturnType<typeof setTimeout>;
+    let quiet = 0;
+    // Counts ticks, not time: while a phone sleeps or the tab is frozen nothing ticks, so a pause is not taken for silence.
+    const timer = setInterval(() => { if (++quiet > TICKS) end(() => reject(broken('This took too long without any progress, so it was stopped. Try a smaller file.'))); }, stallMs / TICKS);
     const end = (settle: () => void) => {
-      clearTimeout(timer);
+      clearInterval(timer);
       signal.removeEventListener('abort', onAbort);
       worker.onmessage = worker.onerror = worker.onmessageerror = null;
       worker.terminate();
       settle();
     };
     const onAbort = () => end(() => reject(signal.reason));
-    const watch = () => { clearTimeout(timer); timer = setTimeout(() => end(() => reject(broken('This took too long without any progress, so it was stopped. Try a smaller file.'))), stallMs); };
     signal.addEventListener('abort', onAbort, { once: true });
     const crashed = () => end(() => reject(broken('The part of this page that works on ZIP files could not be loaded or stopped working. Reload the page, or try a smaller file.')));
     worker.onerror = (e: ErrorEvent) => { e.preventDefault?.(); crashed(); };
     worker.onmessageerror = crashed;
     worker.onmessage = (e: MessageEvent<FromArchiveWorker>) => {
       const m = e.data;
-      if (m.type === 'progress') { watch(); onProgress?.(m.done, m.total); }
+      if (m.type === 'progress') { quiet = 0; onProgress?.(m.done, m.total); }
       else if (m.type === 'done') end(() => resolve(m.result as ArchiveResults[T['type']]));
       else end(() => reject(new ArchiveError(m.kind, m.message)));
     };
-    watch();
     worker.postMessage(job);
   });
 }
