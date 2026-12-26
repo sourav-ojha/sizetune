@@ -151,12 +151,7 @@ jobs:
           grep -h '^URIs:' "$f" /etc/apt/sources.list 2>/dev/null | sort -u || true
       - name: Install browser and system deps (bounded, 3 attempts; a cached browser is not downloaded again)
         if: matrix.browser != 'chrome'
-        run: |
-          for i in 1 2 3; do
-            timeout 300 pnpm exec playwright install --with-deps "$BROWSER" && node scripts/ci/check-browser.mjs "$BROWSER" && exit 0
-            echo "install attempt $i failed or exceeded 5 min"; rm -rf ~/.cache/ms-playwright; sleep 5
-          done
-          exit 1
+        run: bash scripts/ci/install-browser.sh "$BROWSER"
       - run: node scripts/ci/run-browser.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
