@@ -124,3 +124,20 @@ test('AC-1, AC-5: two labelled images, split by pointer and by keyboard; a file 
   await expect(page.getByTestId('facts-second')).toContainText('64 × 48 px');
   await expect(page.getByTestId('compare')).toBeVisible();
 });
+
+test('AC-1: the split is set together with the images, not a moment later', async ({ page }) => {
+  // The page's frames and timers are slowed down, so anything the page puts off until after the paint is late every time.
+  await page.addInitScript(() => {
+    const later = window.setTimeout.bind(window);
+    window.requestAnimationFrame = (f) => later(() => f(performance.now()), 1000);
+    window.setTimeout = ((f: () => void, ms = 0) => later(f, ms + 1000)) as typeof window.setTimeout;
+  });
+  await page.reload();
+  await page.waitForFunction(() => { const i = document.querySelector('astro-island'); return !!i && !i.hasAttribute('ssr'); }, undefined, { polling: 100 });
+  await page.getByTestId('tab-compare').click();
+  await add(page, 'side-first', 'a.jpg', fixture('photo-1200x800.jpg'));
+  await add(page, 'side-second', 'b.jpg', fixture('photo-200x230.jpg'));
+  const frame = page.getByTestId('compare-frame');
+  await frame.waitFor({ state: 'attached' });
+  expect(await frame.evaluate((el) => el.style.getPropertyValue('--cmp'))).toBe('50%');
+});
