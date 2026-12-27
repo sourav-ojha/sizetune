@@ -19,10 +19,12 @@ interface Props {
   /** No preview could be made, so before and after cannot be shown. */
   disabled: boolean;
   testId?: string;
+  /** What to look for in the before and after view. */
+  advice?: string;
 }
 
 /** The "Make paper white" switch with its before and after view (FEATURE-077, FEATURE-075). */
-export default function CleanPreview({ on, onChange, imgRef, natural, crop, transparent, disabled, testId = 'clean-paper' }: Props) {
+export default function CleanPreview({ on, onChange, imgRef, natural, crop, transparent, disabled, testId = 'clean-paper', advice = 'Check that every stroke is still whole. If thin or pale strokes are missing, switch this off.' }: Props) {
   const [urls, setUrls] = useState<{ before: string; after: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const live = useRef<string[]>([]);
@@ -72,7 +74,7 @@ export default function CleanPreview({ on, onChange, imgRef, natural, crop, tran
       {failed && <p role="alert" data-testid={`${testId}-failed`} className="text-sm font-medium text-red-800">The paper could not be cleaned on this device, so your original picture is used.</p>}
       {on && !off && urls && (
         <div data-testid={`${testId}-preview`} className="space-y-2">
-          <p className="text-sm text-slate-800">Check that every stroke is still whole. If thin or pale strokes are missing, switch this off.</p>
+          <p className="text-sm text-slate-800">{advice}</p>
           <Compare beforeUrl={urls.before} afterUrl={urls.after} afterLabel="Cleaned" />
         </div>
       )}
