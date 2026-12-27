@@ -2,11 +2,11 @@
 type: feature-spec
 id: FEATURE-083
 title: Thumb impression resizer
-status: ready
+status: implemented
 origin: intake
 risk: low
 depends_on:
-delivery: none
+delivery: complete
 source_sha: none
 ---
 
@@ -125,3 +125,8 @@ A thumb impression is biometric data. It is read, drawn and encoded in the brows
 | Date | Action | By | Note | Content hash |
 |------|--------|----|------|--------------|
 | 2026-12-27 | approve | sourav | Approve FEATURE-083 | sha256:ffc85677e578ad852ca2e0ab2a1180ed64521d929fc28a9a44ba9ac41f518930 |
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-27 | feat/feature-083-thumb-impression-resizer | AC-1 to AC-14 | none | owner to try a photo of a real thumb print on a phone and read the page wording; Search Console data after launch | Page `/resize-thumb-impression/`. **Decisions:** (1) when a square around the print does not fit in the picture, the box starts as the ink area and white is added in the file; the first resize brings it back to the file's shape; (2) typing another width and height reshapes the box from the same area, so it does not grow; (3) a smallest size counts 1,024 bytes per KB and a largest size 1,000, as elsewhere on the site, and the result shows the bytes; (4) no exam is named on the page. Reviewed once by a separate reviewer: no Critical or High finding, 3 Medium and 7 Low, all fixed and tested; the fixes were not reviewed again. Built in a cloud session where only Chrome was available, so Firefox and WebKit are covered by CI. Only drawn prints were tested. |
