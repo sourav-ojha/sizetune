@@ -199,6 +199,9 @@ test('no print, a turned photo, see-through areas, a tiny picture and a wrong fi
   await page.getByTestId('height').fill('240');
   await page.getByTestId('file').setInputFiles(file('clear.png', makePng(400, 400, (x, y) => (Math.hypot(x - 200, y - 200) < 120 && (x >> 3) % 2 ? [20, 20, 60, 255] : [0, 0, 0, 0]))));
   await expect(page.getByTestId('trim-status')).toContainText('set around the ink');
+  const second = await box(page); // placed on this picture, not on the one before it
+  expect(second.x).toBeLessThanOrEqual(90);
+  expect(second.x + second.w).toBeGreaterThanOrEqual(310);
   await page.getByTestId('minKb').fill('1');
   await make(page);
   for (const c of (await save(page)).corners) expect(c).toBeGreaterThanOrEqual(250);

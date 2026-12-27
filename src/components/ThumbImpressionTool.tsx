@@ -5,7 +5,7 @@ import CleanPreview from './tool/CleanPreview';
 import CropEditor from './tool/CropEditor';
 import Dropzone from './tool/Dropzone';
 import ProgressBar from './tool/Progress';
-import { fullRect, padRect, type Rect } from './tool/crop';
+import { fullRect, padRect, type Rect, type Size } from './tool/crop';
 import { getLimits } from './tool/engine';
 import { formatCap, formatDims, formatSize } from './tool/format';
 import { revealResult } from './tool/hooks';
@@ -48,7 +48,9 @@ export default function ThumbImpressionTool() {
   const parsed = parseThumb(raw);
   const errors = parsed.ok ? {} : parsed.errors;
   const shape = useRef<number>(THUMB.width / THUMB.height); // read by the automatic placing too, which can finish after a number was typed
-  const [placing, setPlacing] = useState(false); // the box is about to be put around the print
+  /** The picture the box belongs to. Until that is the chosen one, the box is still being placed and Prepare has to wait. */
+  const [placedOn, setPlacedOn] = useState<Size | null>(null);
+  const placeId = useRef(0);
   const cap = getLimits().maxFileBytes;
   const natural = state.natural;
   /** Focus is nowhere, which is where it goes when the pressed Prepare or Cancel button disappears. */
@@ -57,32 +59,34 @@ export default function ThumbImpressionTool() {
   const changed = () => { session.clearResult(); session.dismissError(); };
   const frame = (r: Area) => { if (!natural) return; setArea(r); setCrop(thumbCrop(r, shape.current, natural)); };
 
-  const boxAroundPrint = () => {
-    const img = cropImg.current;
-    if (!img || !natural) return;
+  /** Reads the file, not the preview on the page: right after a pick, WebKit can draw that one blank and Firefox can still draw the picture before it. */
+  const boxAroundPrint = async (current: () => boolean) => {
+    const file = state.file;
+    if (!file || !natural) return;
     try {
-      const c = document.createElement('canvas');
-      c.width = img.naturalWidth; c.height = img.naturalHeight;
-      c.getContext('2d')!.drawImage(img, 0, 0);
-      const small = cropCanvas(c, natural, fullRect(natural), 800);
+      const small = await cropFile(file, natural, null, 800);
+      if (!current()) return;
       const ink = findInkBounds(small.getContext('2d')!.getImageData(0, 0, small.width, small.height).data, small.width, small.height);
       if (!ink) { frame(null); setTrimMsg('No print was found. Move the box onto your thumb impression by hand.'); return; }
       frame(padRect(scaleRect(ink, natural.width / small.width, natural.height / small.height, natural), 0.05, natural));
       setTrimMsg('The box was set around the ink. If it also holds writing or a line, pull it in so that only the print is inside.');
-    } catch { frame(null); setTrimMsg(NOT_FOUND); }
+    } catch { if (current()) { frame(null); setTrimMsg(NOT_FOUND); } }
+  };
+  /** Puts the box around the print. Prepare waits for it, and a newer picture makes it void. */
+  const place = () => {
+    const mine = ++placeId.current;
+    const current = () => mine === placeId.current;
+    setPlacedOn(null);
+    void boxAroundPrint(current).finally(() => { if (current()) setPlacedOn(natural); });
   };
 
   useEffect(() => {
-    setClean(false); setTrimMsg(''); setPlacing(false);
+    setClean(false); setTrimMsg('');
     if (!natural) { setArea(null); setCrop(null); return; }
-    if (!state.previewUrl) { setArea(null); setCrop(fullRect(natural)); return; } // it cannot be cropped without seeing it
+    if (!state.previewUrl) { setArea(null); setCrop(fullRect(natural)); setPlacedOn(natural); return; } // it cannot be cropped without seeing it
     frame(null);
-    let live = true;
-    setPlacing(true);
-    void (cropImg.current?.decode() ?? Promise.reject(new Error('no picture')))
-      .then(() => { if (live) boxAroundPrint(); }, () => { if (live) setTrimMsg(NOT_FOUND); })
-      .finally(() => { if (live) setPlacing(false); });
-    return () => { live = false; };
+    place();
+    return () => { placeId.current++; };
   }, [natural]);
 
   useEffect(() => {
@@ -166,11 +170,11 @@ export default function ThumbImpressionTool() {
           <p className="text-sm text-slate-800"><span className="font-medium break-all">{state.file.name}</span>{natural ? `, ${formatDims(natural.width, natural.height)}` : ''}, {formatSize(state.file.size)}</p>
           {state.previewUrl ? (
             <>
-              <CropEditor src={state.previewUrl} natural={natural} rect={crop} lockAspect aspect={shape.current} imgRef={cropImg} onChange={(r) => { setArea(r); setCrop(r); setTrimMsg(''); changed(); }} alt="Your thumb impression, with the crop box on top" />
+              <CropEditor src={state.previewUrl} natural={natural} rect={crop} lockAspect aspect={shape.current} imgRef={cropImg} onChange={(r) => { placeId.current++; setPlacedOn(natural); setArea(r); setCrop(r); setTrimMsg(''); changed(); }} alt="Your thumb impression, with the crop box on top" />
               <p className={hintCls}>The box should hold the whole print and a little paper around it. Drag it or its handles. With the keyboard, use the arrow keys to move the box and Alt plus arrow keys to resize it.</p>
               <div className="flex flex-col gap-2 sm:flex-row">
-                <button type="button" data-testid="auto-trim" className={btnSecondary} disabled={!crop} onClick={() => { changed(); boxAroundPrint(); }}>Set the box around the print</button>
-                <button type="button" data-testid="crop-reset" className={btnSecondary} disabled={!crop} onClick={() => { if (!natural) return; frame(null); setTrimMsg(''); changed(); }}>Use the largest box</button>
+                <button type="button" data-testid="auto-trim" className={btnSecondary} disabled={!crop} onClick={() => { changed(); place(); }}>Set the box around the print</button>
+                <button type="button" data-testid="crop-reset" className={btnSecondary} disabled={!crop} onClick={() => { if (!natural) return; placeId.current++; setPlacedOn(natural); frame(null); setTrimMsg(''); changed(); }}>Use the largest box</button>
               </div>
               <p role="status" className={hintCls} data-testid="trim-status">{trimMsg}</p>
               {box && addsWhite(box) && <p className={hintCls} data-testid="adds-white">The box does not have the shape of the file, so white is added beside it. The print is not stretched.</p>}
@@ -204,7 +208,7 @@ export default function ThumbImpressionTool() {
       {state.error && ran && <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{state.error.message}</div>}
       {state.phase === 'processing'
         ? <ProgressBar progress={state.progress} onCancel={() => session.cancel()} />
-        : <button ref={prepare} type="button" data-testid="prepare" className={btnPrimary} disabled={!state.file || !crop || placing || state.inspecting || !parsed.ok} onClick={run}>Prepare thumb impression</button>}
+        : <button ref={prepare} type="button" data-testid="prepare" className={btnPrimary} disabled={!state.file || !crop || placedOn !== natural || state.inspecting || !parsed.ok} onClick={run}>Prepare thumb impression</button>}
 
       {result && (
         <section data-testid="result" data-status={failed.length ? 'fail' : 'ok'} aria-label={verdict} className={`space-y-4 rounded-xl border-2 p-4 sm:p-5 ${failed.length ? 'border-amber-700 bg-amber-50 text-amber-950' : 'border-emerald-700 bg-emerald-50 text-emerald-950'}`}>

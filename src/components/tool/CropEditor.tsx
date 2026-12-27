@@ -92,7 +92,9 @@ export default function CropEditor({ src, natural, rect, lockAspect, aspect, img
     // Outer padding keeps the corner/edge handles (centred on the picture's border) fully inside the clipping box, so they stay grabbable.
     <div data-testid="crop-editor" className={`mx-auto max-w-full rounded-lg border border-slate-300 bg-white p-6 ${zoomed ? 'max-h-[70vh] w-full overflow-auto' : 'w-fit overflow-hidden'}`}>
       <div ref={wrap} className={zoomed ? 'relative w-[var(--zw)]' : 'relative'}>
+      {/* A new element for a new picture: when only src changes, Firefox can resolve decode() and draw while it still holds the old one. */}
       <img
+        key={src}
         ref={imgRef}
         src={src}
         alt={alt}
