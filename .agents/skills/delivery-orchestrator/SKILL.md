@@ -104,6 +104,7 @@ No CI evidence (see `unconfirmed`) · the run's circuit breaker trips · `gh` is
 - Minor review findings left unfixed.
 - Non-code items from the specs' delivery logs that still wait on someone.
 - Which agents ran, and anything unverified.
+- Mistakes that keep coming back: when `next` or `status --json` prints `lessons`, follow [references/lessons.md](references/lessons.md) and ask the user about each proposed fix. Never make one without their approval.
 
 With `status_issue: true` in the config the queue also keeps one pinned GitHub issue, "Delivery status", current by itself; a `warning: status issue:` line never needs a fix before the next step. `deliver page` updates it outside a run, `deliver page --dry-run` only prints it. Never edit that issue by hand.
 

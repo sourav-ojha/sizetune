@@ -30,6 +30,7 @@ import { driftCheck, driftWarning } from './lib/adoptcheck.mjs';
 import { parseWorktrees, denyHits, finding, loadFinding, tokenScopes } from './lib/preflight.mjs';
 import { parsePlan, planIds, MAX_PLAN_BYTES } from './lib/buildplan.mjs';
 import { parseRegistry, failLines, judge, KNOWN_FAILURES_PATH } from './lib/knownfail.mjs';
+import * as lessons from './lib/lessons.mjs';
 
 const BOOL = new Set(['merge', 'no-ci', 'merge-t3', 'dry-run', 'yes', 'json', 'write', 'list', 'docs', 'local', 'append']);
 const argv = process.argv.slice(2);
@@ -51,6 +52,9 @@ const HELP = `commands: init [--features-dir D] [--plan FILE] [--only IDS] [--li
   adopt-pr ID --pr N --tier T   (a PR opened by hand for a queued feature goes straight to pr_open)
   preflight [--permissions-file A,B]   read-only report of what usually stops a run on this machine (gh account, worktrees, hooks, deny rules, load); changes nothing
   retry ID [--no-ci] [--checks A,B] | block ID --reason R | skip ID --reason R | status [--json] | page [--dry-run] | reset --yes
+  lessons [--json]   mistakes that keep coming back, from every kept review finding; read-only
+  lessons label FINDING[,FINDING] --pattern P | lessons add --pattern P --title T --source ci|run|person --feature ID
+  lessons propose P --fix "..." --where project|skill [--note "<user's words>"] | lessons decide P --verdict approved|declined --by NAME --note "<user's words>" | lessons fixed P --ref URL | lessons shared P --ref URL
   hold ID --reason R [--kind K [--sha S --ids G1,G4]]   (factory driver only: a queue under FACTORY_HOME; from building/fixing only --kind budget; --kind budget also from ci_passed)
   unhold ID --to building|fixing|ci_passed   (factory driver only: resumes a budget hold)
   readiness --config <draft> [--json]   static checks (C1 C2 C4 C5) on a draft config; runs no repo command and writes no readiness file
@@ -72,7 +76,7 @@ if (queueOverride && !path.isAbsolute(queueOverride)) die('DELIVER_QUEUE must be
 const file = queueOverride ? path.normalize(queueOverride) : path.join(dirState, 'queue.json');
 const t0 = Date.now();
 const extra = {};
-process.on('exit', (code) => { if (cmd !== 'status' && cmd !== 'preflight' && cmd !== 'page') logEvent(root, 'delivery-orchestrator', runId('deliver', 'run'), { event: cmd, ok: code === 0, ms: Date.now() - t0, ...extra }); });
+process.on('exit', (code) => { if (cmd !== 'status' && cmd !== 'preflight' && cmd !== 'page' && !(cmd === 'lessons' && !arg)) logEvent(root, 'delivery-orchestrator', runId('deliver', 'run'), { event: cmd, ok: code === 0, ms: Date.now() - t0, ...extra }); });
 
 // ---- process helpers (no shell, fixed argv) --------------------------------------------------------------------------
 let REPO = null; // owner/name: every gh pr call is pinned to it so git (origin) and gh cannot point at different repositories
@@ -742,7 +746,7 @@ C.next = () => {
   if (stop || !f) {
     const w = waiting(q);
     const reason = stop || (w.length ? `waiting for a person: ${w.length} feature(s) wait on a held feature; merge or release it (or skip it, which skips them), then run next again` : 'queue finished');
-    return emit({ done: true, reason, ...(w.length ? { waiting: w } : {}), summary: counts(q) });
+    return emit({ done: true, reason, ...(w.length ? { waiting: w } : {}), summary: counts(q), ...lessonsPart(q.repo) });
   }
   if (!clean()) die(`${notClean()}; resolve it before starting the next feature`);
   must(gitNet('fetch', 'origin'), 'git fetch');
@@ -1482,16 +1486,18 @@ function readFindings(file, flag = '--findings') {
     line: Number.isInteger(x.line) && x.line > 0 ? x.line : null,
     title: flat(noSecrets(x.title), 160), // redacted before the cut: a shortened token would no longer be recognised
     evidence: flat(noSecrets(x.evidence), 300),
+    ...(lessons.isPattern(word(x.pattern)) ? { pattern: word(x.pattern) } : {}),
   }));
 }
 const findingsSig = (list) => crypto.createHash('sha256').update(list.map((x) => `${x.file}|${x.title.toLowerCase()}`).sort().join('\n')).digest('hex').slice(0, 16);
 
+const storeFile = (kind, key) => path.join(factoryHome(), kind, `${key}.jsonl`);
 // Every finding is kept in FACTORY_HOME/findings/<repo-key>.jsonl: outside the project, so it survives a removed worktree and is never
 // committed. It is what shows that the same mistake keeps coming back. Best effort: a failed write never changes the verdict.
 function keepFindings(q, f, verdict, round, sets) {
   let key; try { key = repoKey(q.repo); } catch { return false; }
   if (!/^[A-Za-z0-9._-]+$/.test(key) || key.startsWith('.')) return false;
-  const at = path.join(factoryHome(), 'findings', `${key}.jsonl`);
+  const at = storeFile('findings', key);
   const base = { kind: 'review-finding', ts: new Date().toISOString(), repo: q.repo, feature: f.id, pr: f.pr.number, head: opt.head, verdict, round };
   return sets.flatMap(([list, minor]) => list.map((x) => appendRecordTo(at, { ...base, minor, ...x }))).every(Boolean);
 }
@@ -1514,7 +1520,10 @@ C.reviewed = () => {
   if (!early && f.ci_sha !== opt.head) die(`CI passed on ${String(f.ci_sha).slice(0, 8)}, not ${opt.head.slice(0, 8)}: run CI on the head first`);
   const ts = new Date().toISOString();
   const minor = Object.hasOwn(opt, 'minor') ? readFindings(opt.minor, '--minor') : []; // a flag without a value is an error, not "no findings"
-  const kept = (ok) => (ok ? {} : { warnings: ['the findings could not be saved under FACTORY_HOME/findings'] });
+  const kept = (ok, list = []) => {
+    const n = [...list, ...minor].filter((x) => !x.pattern).length;
+    return { ...(ok ? {} : { warnings: ['the findings could not be saved under FACTORY_HOME/findings'] }), ...(n ? { unlabelled_findings: n } : {}) };
+  };
   const open = f.review?.verdict === 'fail' && !f.review.fixed; // a failed review nobody has pushed a fix for
   if (opt.verdict === 'pass') {
     if (f.review?.verdict === 'fail' && f.review.head === opt.head) die(`a review of ${opt.head.slice(0, 8)} failed already: fix the findings and review the new commit. If that review was wrong, stop here (deliver block) and let a person merge the PR`);
@@ -1537,7 +1546,7 @@ C.reviewed = () => {
   f.review_rounds = rounds;
   if (!known) f.review_sigs = [...(f.review_sigs || []), sig].slice(-4);
   f.review = { verdict: 'fail', head: opt.head, round: rounds, findings: list.length, sig, ts, ...(early ? { early: true } : {}) };
-  const keep = () => kept(keepFindings(q, f, 'fail', rounds, [[known ? [] : list, false], [minor, true]])); // after save(): an aborted command records nothing
+  const keep = () => kept(keepFindings(q, f, 'fail', rounds, [[known ? [] : list, false], [minor, true]]), list); // after save(): an aborted command records nothing
   const holdFor = (why) => { f.hold_kind = 'review'; transition(f, 'awaiting_human', flat(why, 200)); save(q); return outcome({ id: f.id, state: f.state, reason: f.reason, hold_kind: 'review', round: rounds, of: max, findings: list, ...keep() }); };
   if (same) return holdFor(`review reported the same findings again after a fix: a person looks at them`);
   if (early) { save(q); return emit({ id: f.id, state: f.state, review: 'fail', head: opt.head, recorded: true, findings: list, next: f.state === 'ci_failed' ? 'fix' : 'ci', ...keep() }); }
@@ -1789,7 +1798,7 @@ C.status = () => {
   const q = load(); const before = JSON.stringify(q);
   refresh(q); if (JSON.stringify(q) !== before) save(q);
   const stop = runStop(q);
-  const out = { repo: q.repo, base: q.base, protected_base: q.protected_base, merge: q.merge, no_ci: q.no_ci, checks: q.checks, stop: stop || null, summary: counts(q), waiting: waiting(q), features: q.features.map(pub) };
+  const out = { repo: q.repo, base: q.base, protected_base: q.protected_base, merge: q.merge, no_ci: q.no_ci, checks: q.checks, stop: stop || null, summary: counts(q), waiting: waiting(q), features: q.features.map(pub), ...lessonsPart(q.repo) };
   if (opt.json) return emit(out);
   for (const f of q.features) console.log(`${f.id}  ${f.state.padEnd(15)} ${f.pr ? f.pr.url : ''}${f.reason ? `  (${f.reason})` : ''}`);
   if (stop) console.log(`STOPPED: ${stop}`);
@@ -1902,6 +1911,112 @@ C.page = () => {
   const r = updatePage(q, { base, config });
   if (r.problem) die(`the status issue was not updated: ${r.problem}`);
   emit(r);
+};
+
+// ---- lessons: mistakes that keep coming back (lib/lessons.mjs). Local files under FACTORY_HOME only; nothing here reaches GitHub ----
+const STORE_MAX = 5 * 1024 * 1024;
+function readStore(kind, key) {
+  const f = storeFile(kind, key);
+  let st; try { st = fs.lstatSync(f); } catch { return []; }
+  if (!st.isFile() || st.size > STORE_MAX) throw new Error(`${kind}/${key}.jsonl under FACTORY_HOME is not a regular file of at most 5 MB`);
+  return lessons.parseLines(fs.readFileSync(f, 'utf8'));
+}
+const lessonsOf = (key) => { const events = readStore('lessons', key); return { key, events, ...lessons.fold(readStore('findings', key), events) }; };
+function allLessons() {
+  const keys = new Set();
+  for (const kind of ['findings', 'lessons']) { try { for (const n of fs.readdirSync(path.join(factoryHome(), kind))) if (/^[A-Za-z0-9_-][A-Za-z0-9._-]*\.jsonl$/.test(n)) keys.add(n.slice(0, -6)); } catch { /* none yet */ } }
+  const repos = []; const unreadable = []; // another product's unreadable file never stops this one, but it is named
+  for (const k of keys) { try { repos.push(lessonsOf(k)); } catch { unreadable.push(k); } }
+  return { repos, unreadable };
+}
+const sharedOf = (repos, key) => lessons.shared(repos).filter((s) => s.seen_in.includes(key) || s.fixed_in.includes(key));
+// Best effort: a problem with these files never stops a run.
+function lessonsNote(repo) {
+  try {
+    const key = repoKey(repo); const { repos, unreadable } = allLessons();
+    const own = repos.find((r) => r.key === key);
+    const n = own ? lessons.attention(own, sharedOf(repos, key)) : null;
+    return unreadable.length ? { ...n, unreadable } : n;
+  } catch { return null; }
+}
+const lessonsPart = (repo) => { const n = lessonsNote(repo); return n ? { lessons: { ...n, next: 'deliver lessons' } } : {}; };
+// The repository of this folder without asking GitHub: the run's, else the one origin points at.
+function lessonsRepo() {
+  const q = fs.existsSync(file) ? readJson(file) : null;
+  const name = typeof q?.repo === 'string' ? q.repo : /[/:]([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/.exec(git('config', '--get', 'remote.origin.url').out)?.[1];
+  if (!name || !/^[\w-][\w.-]*\/[\w.-]+$/.test(name)) die('cannot tell which repository this is: run it inside the project, with a GitHub remote named origin');
+  return name;
+}
+C.lessons = () => {
+  const repo = lessonsRepo(); const key = repoKey(repo);
+  const now = lessonsOf(key);
+  const known = (p) => now.patterns.find((x) => x.pattern === p);
+  const text = (name, max = 300) => { const v = opt[name] === true ? '' : flat(noSecrets(opt[name]), Infinity); if (!v) die(`--${name} is required`); if (v.length > max) die(`--${name} is longer than ${max} characters: shorten it`); return v; };
+  const link = () => { let u; try { u = new URL(String(opt.ref)); } catch { /* below */ } if (!u || !/^https?:$/.test(u.protocol) || u.username || u.password || u.search || u.hash || u.href.length > 300 || noSecrets(u.href.replace(/\b[0-9a-f]{40}\b/g, '')) !== u.href.replace(/\b[0-9a-f]{40}\b/g, '')) die('--ref must be a plain web link (at most 300 characters, without a login, a secret, "?" or "#")'); return u.href; };
+  const name = (v) => { if (!lessons.isPattern(v)) die('a pattern is 2 to 8 lower-case words joined by "-", at most 60 characters, for example money-rounding-off-by-one'); return v; };
+  const write = (event, o) => { const e = { kind: 'lesson', event, ts: new Date().toISOString(), ...o }; if (!appendRecordTo(storeFile('lessons', key), e)) die('could not write under FACTORY_HOME/lessons'); };
+  const show = (p) => { const x = lessonsOf(key).patterns.find((y) => y.pattern === p); emit({ pattern: p, state: x.state, features: x.count }); };
+  const target = () => { const p = name(pos[2]); const x = known(p); if (!x) die(`no mistake named "${p}" is recorded for ${repo}`); return x; };
+  if (arg === 'label') {
+    const p = name(opt.pattern); const all = String(pos[2] || '').split(',').filter(Boolean);
+    const ids = new Set(readStore('findings', key).map(lessons.findingId));
+    if (!all.length || all.some((i) => !ids.has(i))) die('name one or more finding ids as "deliver lessons" prints them');
+    for (const finding of all) write('label', { finding, pattern: p });
+    return show(p);
+  }
+  if (arg === 'add') {
+    const p = name(opt.pattern);
+    if (!lessons.SOURCES.includes(opt.source)) die(`--source must be one of: ${lessons.SOURCES.join(', ')} (review findings are recorded by "deliver reviewed")`);
+    if (!FEATURE_ID.test(String(opt.feature))) die('--feature ID is required: repeats are counted per feature');
+    write('seen', { pattern: p, source: opt.source, feature: opt.feature, title: text('title', 160) });
+    return show(p);
+  }
+  if (arg === 'propose') {
+    const x = target();
+    if (!['due', 'came_back'].includes(x.state) && !(['watching', 'declined'].includes(x.state) && opt.note && opt.note !== true)) die(`"${x.pattern}" is ${x.state} (${x.count} feature(s)): a fix is proposed after ${lessons.REPEATS}, or when it came back after a fix, or earlier when the user asked for it (--note "<their words>")`);
+    if (!['project', 'skill'].includes(opt.where)) die('--where must be project or skill');
+    write('propose', { pattern: x.pattern, fix: text('fix', 600), where: opt.where, ...(opt.note ? { note: text('note') } : {}) });
+    return show(x.pattern);
+  }
+  if (arg === 'decide') {
+    const x = target();
+    if (x.state !== 'proposed' && !(x.state === 'approved' && opt.verdict === 'declined')) die(`"${x.pattern}" is ${x.state}: propose a fix first`);
+    if (!['approved', 'declined'].includes(opt.verdict)) die('--verdict must be approved or declined');
+    write('decide', { pattern: x.pattern, verdict: opt.verdict, by: text('by', 60), note: text('note') });
+    return show(x.pattern);
+  }
+  if (arg === 'fixed') {
+    const x = target();
+    if (x.state !== 'approved') die(`"${x.pattern}" is ${x.state}: only an approved fix can be recorded as delivered`);
+    write('fixed', { pattern: x.pattern, ref: link() });
+    return show(x.pattern);
+  }
+  if (arg === 'shared') {
+    const x = target();
+    const s = lessons.shared(allLessons().repos).find((y) => y.pattern === x.pattern);
+    if (s?.state !== 'due') die(`"${x.pattern}" ${s ? `is ${s.state}` : 'has no delivered fix in any product yet'}: a shared fix is recorded once a second product shows a mistake fixed in one`);
+    write('shared', { pattern: x.pattern, ref: link() });
+    return emit({ pattern: x.pattern, shared: 'done' });
+  }
+  if (arg) die('lessons takes: label, add, propose, decide, fixed or shared');
+  const { repos, unreadable } = allLessons();
+  const sh = sharedOf(repos, key);
+  const elsewhere = [...new Set(repos.filter((r) => r.key !== key).flatMap((r) => r.patterns.map((p) => p.pattern)))].filter((p) => !known(p)).sort();
+  const clean1 = (x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, typeof v === 'string' ? flat(v, 300) : v]));
+  const patterns = now.patterns.map((p) => ({ ...p, seen: p.seen.map(clean1) }));
+  const unlabelled = now.unlabelled.map(({ id, feature, pr, severity, file: at, title }) => clean1({ id, feature, pr, severity, file: at, title }));
+  if (opt.json) return emit({ repo, repeats: lessons.REPEATS, patterns, unlabelled, shared: sh, other_products: elsewhere, unreadable });
+  for (const k of unreadable) console.error(`warning: the records of ${k} under FACTORY_HOME cannot be read and are left out`);
+  if (!patterns.length && !unlabelled.length && !elsewhere.length) return console.log('No mistakes recorded yet.');
+  for (const p of patterns) {
+    console.log(`${p.state.padEnd(9)}  ${p.pattern}  (${p.count} feature(s)${p.total !== p.count ? `, ${p.total} in all` : ''})`);
+    for (const s of p.seen.slice(-5)) console.log(`             ${s.feature} ${s.source}: ${s.title}`);
+    if (p.proposal && ['proposed', 'approved'].includes(p.state)) console.log(`             proposal (${flat(p.proposal.where, 10)}): ${flat(p.proposal.fix, 600)}`);
+  }
+  for (const s of sh.filter((x) => x.state !== 'done')) console.log(`shared: ${s.pattern} is fixed in ${s.fixed_in.length} product(s) and seen in ${s.seen_in.length}: ${s.state === 'due' ? 'propose it for the shared skills' : 'kept for the shared skills until a second product shows it'}`);
+  if (elsewhere.length) console.log(`\nNames used in other products (reuse one for the same mistake): ${elsewhere.join(', ')}`);
+  if (unlabelled.length) console.log('\nWithout a pattern:');
+  for (const u of unlabelled) console.log(`  ${u.id}  ${u.feature} ${u.severity} ${u.file}: ${u.title}`);
 };
 
 C.reset = () => {
