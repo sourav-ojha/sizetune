@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import ThumbImpressionTool from '../components/ThumbImpressionTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { THUMB } from '../data/thumb-impression';
+import { webApplicationLd } from './_seo';
+const path = '/resize-thumb-impression/';
+const title = 'Thumb Impression Resizer: 240 x 240 px, 20-50 KB | SizeTune';
+const description =
+  'Resize a thumb impression photo for an online form. Starts at 240 x 240 px and 20 to 50 KB, and you can change both. Crop, check and save a JPG, no upload.';
+const jsonLd = webApplicationLd('SizeTune: thumb impression resizer', path, description);
+const { width, height, minKb, maxKb, dpi, file } = THUMB;
+---
+<Base pageType="tool" width="wide" title={title} description={description} path={path} jsonLd={jsonLd}>
+  <Hero title="Thumb impression resizer" lead={`Turn a photo or scan of your thumb impression into a JPG for an online form. It starts at ${width} × ${height} pixels and ${minKb} to ${maxKb} KB, and you can change every number.`} badge="Free · Your print stays on this device · No sign-up" />
+
+  <ThumbImpressionTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      The thumb impression tool works inside your browser, so it needs JavaScript. Turn it on and reload. The advice below
+      on taking a clear print helps with any other editor.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>Check your form first</h2>
+    <p>
+      The starting numbers suit forms that ask for a {width} × {height} pixel print of {minKb} to {maxKb} KB. Other forms ask
+      for something else, and rules change from one year to the next. Read the notice of your own form for three things: the
+      pixel size, the file size and which thumb it wants. A pass on this page means that the file has the numbers you
+      typed. It does not promise that a form accepts it.
+    </p>
+
+    <h2>How to take a clear thumb impression</h2>
+    <ol>
+      <li>Use plain white paper and a blue or black ink pad, unless your notice names a colour.</li>
+      <li>Wipe your thumb dry, then touch the pad lightly. Too much ink fills the gaps between the ridges.</li>
+      <li>Press the thumb on the paper once, without rolling or sliding it, and lift it straight up.</li>
+      <li>Make a few prints and choose the one with the clearest lines.</li>
+      <li>Let it dry. Then scan it, or hold the phone straight above it in daylight and take a sharp, close picture.</li>
+    </ol>
+    <p>Keep names, dates and ruled lines away from the print, so that the box can be set around the print alone.</p>
+
+    <h2>Why the box is square</h2>
+    <p>
+      The file has the shape of the width and height you type, and the crop box follows it. A print is taller than it is wide,
+      so some paper on both sides is normal. If your picture ends too close to the print, white is added at the edge. The
+      print is never stretched to fill the space.
+    </p>
+
+    <h2>When to make the paper white</h2>
+    <p>
+      A photo taken indoors often has grey or yellow paper. Make paper white clears it and darkens the ink. It can also
+      thin out pale ridges, which is why it starts switched off and shows you the picture before and after. If lines
+      disappear, leave it off or take a new photo in better light.
+    </p>
+
+    <h2>When the file is too small</h2>
+    <p>
+      A small picture of a pale print may hold too little detail to reach the smallest size, even at the best quality. The
+      page then shows a fail. It does not hide filler data in the file to make up the number. Take a sharper print, or type a
+      larger width and height if your form allows it.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Left thumb or right thumb?</h3>
+    <p>Your form’s notice decides that. This page cannot tell one from the other.</p>
+    <h3>Is my thumb impression uploaded to SizeTune?</h3>
+    <p>
+      No. A thumb impression identifies you, so it is only read inside this browser tab, and it is gone when you close or
+      reload it. The{' '}<a href="/privacy/">privacy page</a> has the details.
+    </p>
+    <h3>What does {dpi} DPI mean here?</h3>
+    <p>
+      It is a label inside the file that tells a printer how large to print it. The tool writes {dpi} DPI into {file}. The label does not
+      change the picture. The{' '}<a href="/image-dpi-checker-converter/">DPI checker</a> can set another one.
+    </p>
+    <h3>My form also wants a signature or a photo</h3>
+    <p>
+      Use the{' '}<a href="/resize-signature/">signature resizer</a> for a signature and the{' '}<a href="/">image resizer</a> for
+      a photo. You can test any finished file with the{' '}<a href="/check-image-size/">image checker</a>.
+    </p>
+  </Prose>
+  <RelatedTools path={path} />
+</Base>

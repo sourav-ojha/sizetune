@@ -7,6 +7,8 @@ interface Props {
   natural: Size | null;
   rect: Rect | null;
   lockAspect: boolean;
+  /** With lockAspect: the width to height ratio to keep. Default: the ratio the box has. */
+  aspect?: number;
   imgRef: RefObject<HTMLImageElement | null>;
   onChange: (r: Rect) => void;
   /** 1 = fit the available width; larger values enlarge the picture inside a scrollable frame (drag outside the box to pan). */
@@ -35,7 +37,7 @@ const HANDLES: Array<[Handle, string]> = [
 interface Drag { kind: 'move' | Handle; px: number; py: number; start: Rect; w: number; h: number }
 
 /** Crop box over the picture. Geometry lives in CSS variables set from JS; all maths is in ./crop (source pixels). */
-export default function CropEditor({ src, natural, rect, lockAspect, imgRef, onChange, zoom = 1, pan = false, alt = 'Your signature image, with the crop box on top', faceGuide = false }: Props) {
+export default function CropEditor({ src, natural, rect, lockAspect, aspect, imgRef, onChange, zoom = 1, pan = false, alt = 'Your signature image, with the crop box on top', faceGuide = false }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const zoomed = zoom > 1;
@@ -74,7 +76,7 @@ export default function CropEditor({ src, natural, rect, lockAspect, imgRef, onC
     if (!d || !natural) return;
     const dx = displayToSource(e.clientX - d.px, natural.width, d.w);
     const dy = displayToSource(e.clientY - d.py, natural.height, d.h);
-    onChange(d.kind === 'move' ? moveRect(d.start, dx, dy, natural) : resizeRect(d.start, d.kind, dx, dy, natural, { aspect: lockAspect ? aspectOf(d.start) : null, minSize: MIN_SIZE }));
+    onChange(d.kind === 'move' ? moveRect(d.start, dx, dy, natural) : resizeRect(d.start, d.kind, dx, dy, natural, { aspect: lockAspect ? aspect ?? aspectOf(d.start) : null, minSize: MIN_SIZE }));
   };
   const end = (e: TargetedPointerEvent<HTMLElement>) => {
     drag.current = null;
@@ -83,7 +85,7 @@ export default function CropEditor({ src, natural, rect, lockAspect, imgRef, onC
   const onKey = (e: TargetedKeyboardEvent<HTMLDivElement>) => {
     if (!rect || !natural || !e.key.startsWith('Arrow')) return;
     e.preventDefault();
-    onChange(nudgeRect(rect, e.key as NudgeKey, e.shiftKey ? 10 : 1, natural, e.altKey ? 'resize' : 'move', lockAspect ? aspectOf(rect) : null));
+    onChange(nudgeRect(rect, e.key as NudgeKey, e.shiftKey ? 10 : 1, natural, e.altKey ? 'resize' : 'move', lockAspect ? aspect ?? aspectOf(rect) : null));
   };
 
   return (

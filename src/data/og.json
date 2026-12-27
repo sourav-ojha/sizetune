@@ -287,6 +287,10 @@
   "h1": "Signature resizer: 20 KB or any size",
   "caption": "Under 20 KB"
  },
+ "/resize-thumb-impression/": {
+  "file": "/og/resize-thumb-impression.png",
+  "h1": "Thumb impression resizer"
+ },
  "/rotate-image/": {
   "file": "/og/rotate-image.png",
   "h1": "Rotate or flip an image"

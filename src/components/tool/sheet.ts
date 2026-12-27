@@ -27,9 +27,12 @@ export function cropCanvas(img: CanvasImageSource & Size, natural: Size, crop: R
   return c;
 }
 
+/** How much smaller than the source cropFile decodes a picture (1 = every pixel). */
+export const decodeScale = (natural: Size): number => Math.min(1, Math.sqrt(DECODE_PIXELS / (natural.width * natural.height)));
+
 /** Same as cropCanvas, from the file itself instead of the reduced preview. */
 export async function cropFile(file: Blob, natural: Size, crop: Rect | null): Promise<HTMLCanvasElement> {
-  const k = Math.min(1, Math.sqrt(DECODE_PIXELS / (natural.width * natural.height)));
+  const k = decodeScale(natural);
   const bmp = await createImageBitmap(file, {
     imageOrientation: 'from-image',
     ...(k < 1 ? { resizeWidth: Math.round(natural.width * k), resizeHeight: Math.round(natural.height * k), resizeQuality: 'high' as const } : {}),

@@ -5,7 +5,7 @@ export type FamilyKey = 'size' | 'dimensions' | 'signature' | 'convert' | 'pdf' 
 export const FAMILIES: Record<FamilyKey, { label: string; blurb: string }> = {
   size: { label: 'Resize a photo to a size in KB', blurb: 'For forms that name a maximum file size.' },
   dimensions: { label: 'Resize a photo to exact dimensions', blurb: 'For forms and prints that name a width and height.' },
-  signature: { label: 'Signatures', blurb: 'Crop to the ink and fit a small limit.' },
+  signature: { label: 'Signatures and thumb prints', blurb: 'Crop to the ink and fit a small limit.' },
   convert: { label: 'Convert, rotate and check', blurb: 'Change a format, fix the direction or test a file before you upload.' },
   pdf: { label: 'PDF and ZIP tools', blurb: 'Make, join, split, turn and number PDFs, and pack or open a ZIP, without uploading anything.' },
   social: { label: 'Social images and icons', blurb: 'Sizes for feeds, thumbnails and websites.' },
@@ -44,6 +44,7 @@ export const TOOLS: Tool[] = [
   { href: '/resize-signature-to-50x20-mm/', title: 'Signature to 50 x 20 mm', family: 'dimensions', blurb: 'Opens the resizer with 50 x 20 mm at 300 DPI typed in, for a compact signature box.', related: ['/resize-signature-to-6x2-cm/', '/resize-signature/', '/'] },
   { href: '/resize-signature/', title: 'Resize a signature (20 KB)', family: 'signature', blurb: 'Crop a signature to the ink, put it on white and shrink it to your limit.' },
   { href: '/upsc-photo-signature-resizer/', title: 'UPSC photo and triple signature', family: 'signature', blurb: 'Crop your photo, fit a sheet of three signatures and check both files against the UPSC limits that can be measured.', related: ['/resize-signature/', '/check-image-size/', '/resize-image-to-100kb/', '/'] },
+  { href: '/resize-thumb-impression/', title: 'Thumb impression resizer', family: 'signature', blurb: 'Crop a thumb print to a square, 240 x 240 px and 20 to 50 KB to start with, and check the file before you save it.', related: ['/resize-signature/', '/check-image-size/', '/image-dpi-checker-converter/', '/'] },
   { href: '/resize-signature-to-10kb/', title: 'Signature to 10 KB', family: 'signature', blurb: 'The signature tool with a 10 KB maximum already set.' },
   { href: '/webp-to-jpg/', title: 'WebP to JPG', family: 'convert', blurb: 'Turn a WebP picture into a JPG, with an optional size limit.', related: ['/png-to-jpg/', '/check-image-size/', '/image-to-jpg/', '/avif-jfif-to-jpg/', '/jpeg-to-jpg/', '/png-to-jpeg/'] },
   { href: '/avif-jfif-to-jpg/', title: 'AVIF and JFIF to JPG', family: 'convert', blurb: 'Turn an AVIF or JFIF picture into a JPG or PNG in your browser, when a form will not take it.', related: ['/webp-to-jpg/', '/png-to-jpg/', '/image-to-jpg/', '/'] },
