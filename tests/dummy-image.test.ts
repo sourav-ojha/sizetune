@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import zlib from 'node:zlib';
 import sharp from 'sharp';
-import { COMMON_SIZES, DUMMY_LIMITS, MIN_TEXT_PX, addSize, dummyName, exactProblem, hexColour, imageSet, joinParts, layoutText, parseExact, parseSize, toExactSize, zipTotalError, type Format, type Size } from '../src/lib/dummy-image';
+import { COMMON_SIZES, DUMMY_LIMITS, MIN_TEXT_PX, addSize, dummyName, exactProblem, hexColour, imageSet, layoutText, parseExact, parseSize, toExactSize, zipTotalError, type Format, type Size } from '../src/lib/dummy-image';
+import { joinParts, zipParts } from '../src/lib/zip';
+import { unzipSync } from 'fflate';
 import { jpgSegments, pngChunks } from './helpers/image-structure';
 
 const MB = 1024 * 1024;
@@ -64,6 +67,14 @@ describe('sizes and limits (FEATURE-082)', () => {
     expect(addSize(main, [{ w: 1, h: 2 }], { w: 1, h: 2 })).toEqual({ error: expect.stringContaining('already in the set') });
     expect(addSize(main, [], { ...main })).toEqual({ error: expect.stringContaining('already in the set') });
     expect(addSize(main, [], { w: 250, h: 300 })).toHaveProperty('extras'); // turned round is another size
+  });
+
+  it('a size that repeats the main one does not take a place in a full set', () => {
+    const extras = Array.from({ length: 19 }, (_, i) => ({ w: 100, h: i + 1 }));
+    const r = addSize({ w: 100, h: 1 }, extras, { w: 7, h: 7 }); // 19 images, so one more fits
+    if ('error' in r) throw new Error(r.error);
+    expect(r.extras).toHaveLength(19); // and no later main size can make it 21
+    expect(imageSet({ w: 100, h: 1 }, r.extras)).toHaveLength(20);
   });
 
   it('a main size changed to one that was added before is saved once', () => {
@@ -136,6 +147,23 @@ describe('exact file size (FEATURE-082)', () => {
       if (!r.ok) throw new Error(r.reason);
       expect(r.parts.reduce((s, p) => s + p.length, 0)).toBe(50 * MB);
       expect([...new Set(r.parts.map((p) => p.buffer))].reduce((s, b) => s + b.byteLength, 0)).toBeLessThan(3 * MB);
+    }
+  });
+
+  it('a ZIP of two 50 MB images needs little memory of its own too, and unpacks to the same files', () => {
+    const files = [['a.png', png, 'png'], ['b.jpg', jpg, 'jpg']] as const;
+    const list = files.map(([name, file, format]) => { const r = toExactSize(file, format, 50 * MB); if (!r.ok) throw new Error(r.reason); return { name, parts: r.parts }; });
+    const parts = zipParts(list);
+    expect([...new Set(parts.map((p) => p.buffer))].reduce((s, b) => s + b.byteLength, 0)).toBeLessThan(5 * MB);
+    const zip = Buffer.from(joinParts(parts).buffer);
+    const out = unzipSync(zip);
+    expect(Object.keys(out)).toEqual(['a.png', 'b.jpg']);
+    let at = 0;
+    for (const { name, parts: p } of list) {
+      const want = Buffer.from(joinParts(p).buffer);
+      expect(want.equals(out[name]), name).toBe(true);
+      expect(zip.readUInt32LE(at + 14), name).toBe(zlib.crc32(want)); // unzipSync does not compare checksums
+      at += 30 + name.length + want.length;
     }
   });
 

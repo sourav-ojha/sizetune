@@ -462,6 +462,55 @@ test('ER-2: one image of a set that fails or cannot reach the size stops the ZIP
   expect(await refused(page, 'download-zip')).toMatch(/1600 × 1600 image cannot be that small/);
 });
 
+test('EC-1: an image of a set that is too small for its text is named after the download', async ({ page }) => {
+  await ready(page);
+  await add(page, [20, 10], [728, 90]);
+  const { files } = await downloadSet(page);
+  expect(new Set((await raw(files['dummy-20x10.png'])).data).size).toBe(3); // the background only
+  await expect(page.getByTestId('saved')).toContainText('The text did not fit on 20 × 10 and was left out there.');
+  await expect(page.getByTestId('status')).toContainText('did not fit on 20 × 10');
+});
+
+test('messages stay true when the settings change: the set count, a refused size, the preview label and a late failure', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { held: (() => void) | null; hold: boolean };
+    const { toBlob } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.toBlob = function (...a) { if (w.hold) w.held = () => toBlob.apply(this, a); else toBlob.apply(this, a); };
+  });
+  await ready(page);
+  await add(page, [300, 250]);
+  await expect(page.getByTestId('add-error')).toContainText('already in the set');
+  await setSize(page, 640, 480);
+  await expect(page.getByTestId('add-error')).toHaveCount(0);
+  await add(page, [728, 90]);
+  await setSize(page, 728, 90); // repeats the one just added
+  await add(page, [50, 50]);
+  await expect(page.getByTestId('status')).toContainText('50 × 50 added. 2 images in the set.');
+
+  await page.getByTestId('fg-hex').fill('blue');
+  await expect(page.getByTestId('preview')).toHaveAttribute('aria-label', /without text/);
+  await page.getByTestId('fg-hex').fill('#111');
+
+  await exact(page, 10, 'bytes');
+  await page.evaluate(() => { (window as unknown as { hold: boolean }).hold = true; });
+  await page.getByTestId('download').click();
+  await page.waitForFunction(() => !!(window as unknown as { held: unknown }).held);
+  await page.getByTestId('exact-amount').fill('500000');
+  await expect(page.getByTestId('exact-bytes')).toContainText('500,000');
+  await page.evaluate(() => (window as unknown as { held: () => void }).held());
+  await expect(page.getByTestId('failure')).toContainText('With the settings from before your last change');
+});
+
+test('a download announced right after a size change is not replaced by the waiting preview message', async ({ page }) => {
+  await page.clock.install();
+  await ready(page);
+  await setSize(page, 640, 480);
+  await download(page);
+  await expect(page.getByTestId('status')).toContainText('Saved dummy-640x480.png');
+  await page.clock.runFor(5_000);
+  await expect(page.getByTestId('status')).toContainText('Saved dummy-640x480.png');
+});
+
 test('ER-3: a set uses the settings from when the button was pressed, and both buttons wait until it is done', async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as { held: Array<() => void>; open: boolean };

@@ -79,8 +79,10 @@ export function zipTotalError(count: number, totalBytes: number): string | null 
 /** Tries to add a size to the ones after the main image. */
 export function addSize(main: Size | null, extras: Size[], size: Size): { extras: Size[] } | { error: string } {
   if ((main && sameSize(main, size)) || extras.some((e) => sameSize(e, size))) return { error: `${sizeLabel(size)} is already in the set, so it was not added again.` };
-  if (extras.length + 1 >= DUMMY_LIMITS.maxImages) return { error: `The set is full: ${DUMMY_LIMITS.maxImages} images is the most. Remove one to add another.` };
-  return { extras: [...extras, size] };
+  // One of them may repeat the main size (see imageSet). It is not an image of its own, so it gives way before the set counts as full.
+  const others = extras.length + 1 < DUMMY_LIMITS.maxImages || !main ? extras : extras.filter((e) => !sameSize(e, main));
+  if (others.length + 1 >= DUMMY_LIMITS.maxImages) return { error: `The set is full: ${DUMMY_LIMITS.maxImages} images is the most. Remove one to add another.` };
+  return { extras: [...others, size] };
 }
 
 /** Every image of the set once: the main size may since have been changed to one that was added before. */
@@ -214,11 +216,4 @@ export function exactProblem(size: Size, e: Exclude<Exact, { ok: true }>): strin
   return e.reason === 'too-small'
     ? `The ${sizeLabel(size)} image cannot be that small. The smallest size that works for it is ${n(e.smallest)} bytes.`
     : `The ${sizeLabel(size)} image cannot have exactly that size, because the filler needs a few bytes more. The nearest sizes that work are ${n(e.nearest[0])} and ${n(e.nearest[1])} bytes.`;
-}
-
-export function joinParts(parts: Uint8Array[]): Uint8Array {
-  const out = new Uint8Array(parts.reduce((sum, p) => sum + p.length, 0));
-  let at = 0;
-  for (const p of parts) { out.set(p, at); at += p.length; }
-  return out;
 }

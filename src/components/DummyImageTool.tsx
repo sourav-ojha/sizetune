@@ -1,12 +1,12 @@
 import type { RefObject } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { formatDims, formatInt, formatSize } from './tool/format';
 import { btnPrimary, btnSecondary, btnToggleOff, btnToggleOn, errCls, fieldsetCls, focusRing, hintCls, inputCls, labelCls, legendCls, panelCls } from './tool/ui';
 import {
-  COMMON_SIZES, DUMMY_LIMITS, ZIP_NAME, addSize, dummyName, exactProblem, hexColour, imageSet, joinParts, layoutText, parseExact, parseSize, sameSize, sizeLabel,
+  COMMON_SIZES, DUMMY_LIMITS, ZIP_NAME, addSize, dummyName, exactProblem, hexColour, imageSet, layoutText, parseExact, parseSize, sameSize, sizeLabel,
   toExactSize, zipTotalError, type Format, type Ink, type Size, type Unit,
 } from '../lib/dummy-image';
-import { makeZip } from '../lib/zip';
+import { zipParts } from '../lib/zip';
 
 /** Everything but the size, which is all that differs between the images of a set. */
 interface Look { bg: string; fg: string; textOn: boolean; /** Empty for the size itself. */ text: string }
@@ -31,16 +31,17 @@ function layoutFor(ctx: CanvasRenderingContext2D, size: Size, look: Look) {
   return layoutText(look.text || sizeLabel(size), size, inkAt, !look.text);
 }
 
-/** Draws the picture over the whole canvas, which may be a smaller copy (the preview). */
-function paint(ctx: CanvasRenderingContext2D, size: Size, look: Look) {
+/** Draws the picture over the whole canvas, which may be a smaller copy (the preview). False when the text did not fit and was left out. */
+function paint(ctx: CanvasRenderingContext2D, size: Size, look: Look): boolean {
   const { width, height } = ctx.canvas;
   const layout = layoutFor(ctx, size, look);
   ctx.fillStyle = look.bg;
   ctx.fillRect(0, 0, width, height);
-  if (!layout) return;
+  if (!layout) return !look.textOn;
   ctx.scale(width / size.w, height / size.h);
   ctx.font = fontOf(layout.px); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = look.fg;
   for (const l of layout.lines) ctx.fillText(l.text, size.w / 2, l.y);
+  return true;
 }
 
 /** Some browsers return an empty or scrambled canvas instead of an error when it is too large or its content is protected. */
@@ -49,27 +50,27 @@ function wasPainted(ctx: CanvasRenderingContext2D, size: Size, bg: string): bool
   return px[3] === 255 && [1, 3, 5].every((at, i) => Math.abs(px[i] - parseInt(bg.slice(at, at + 2), 16)) <= 8);
 }
 
-async function encode(size: Size, job: Job): Promise<Uint8Array | null> {
+async function encode(size: Size, job: Job): Promise<{ file: Uint8Array; textFits: boolean } | null> {
   const c = document.createElement('canvas');
   try {
     c.width = size.w; c.height = size.h;
     const ctx = c.getContext('2d', { willReadFrequently: true });
     if (!ctx) return null;
-    paint(ctx, size, job);
+    const textFits = paint(ctx, size, job);
     if (!wasPainted(ctx, size, job.bg)) return null;
     const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, job.format === 'png' ? 'image/png' : 'image/jpeg', job.format === 'jpg' ? JPG_QUALITY : undefined));
-    return blob && blob.size > 0 ? new Uint8Array(await blob.arrayBuffer()) : null;
+    return blob && blob.size > 0 ? { file: new Uint8Array(await blob.arrayBuffer()), textFits } : null;
   } catch { return null; } finally { c.width = 0; c.height = 0; }
 }
 
 /** One finished file, in parts. */
-async function makeImage(size: Size, job: Job): Promise<Uint8Array[]> {
-  const file = await encode(size, job);
-  if (!file) throw new MakeError(`This browser could not make the ${sizeLabel(size)} image. Try a smaller width and height.`);
-  if (job.bytes === null) return [file];
-  const exact = toExactSize(file, job.format, job.bytes);
+async function makeImage(size: Size, job: Job): Promise<{ parts: Uint8Array[]; textFits: boolean }> {
+  const made = await encode(size, job);
+  if (!made) throw new MakeError(`This browser could not make the ${sizeLabel(size)} image. Try a smaller width and height.`);
+  if (job.bytes === null) return { parts: [made.file], textFits: made.textFits };
+  const exact = toExactSize(made.file, job.format, job.bytes);
   if (!exact.ok) throw new MakeError(exactProblem(size, exact));
-  return exact.parts;
+  return { parts: exact.parts, textFits: made.textFits };
 }
 
 function save(blob: Blob, name: string) {
@@ -104,8 +105,12 @@ export default function DummyImageTool() {
   const focusAfterRemove = useRef<number | null>(null);
   const firstPreview = useRef(true);
 
-  /** The same words twice in a row are read again, because the text differs by an invisible space. */
-  const say = (t: string) => setSaid((s) => ({ text: t, turn: !s.turn }));
+  const previewTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** Goes up with every change of a setting, so a running job can tell that its message is about earlier ones. */
+  const settings = useRef(0);
+
+  /** The same words twice in a row are read again, because the text differs by an invisible space. A waiting preview message must not replace newer news. */
+  const say = (t: string) => { clearTimeout(previewTimer.current); setSaid((s) => ({ text: t, turn: !s.turn })); };
 
   const parsed = parseSize(main.w, main.h);
   const size = 'size' in parsed ? parsed.size : null;
@@ -121,8 +126,11 @@ export default function DummyImageTool() {
   const look = useMemo<Look | null>(() => (bg ? { bg, fg: fg ?? bg, textOn: textOn && !!fg, text: ownText } : null), [bg, fg, textOn, ownText]);
   const w = size?.w, h = size?.h;
 
-  // A message about the last download says nothing about the new settings.
-  useEffect(() => { setOutcome(null); }, [w, h, look, format, bytes, extras]);
+  // A message about the last download says nothing about the new settings. A layout effect, because one that runs after the paint could
+  // clear the message of a job that ended in between.
+  useLayoutEffect(() => { settings.current++; setOutcome(null); }, [w, h, look, format, bytes, extras]);
+  // Whether a size is already in the set, or the set is full, depends on the main size too. An error about the typed numbers stays.
+  useLayoutEffect(() => { setAddError((e) => (e && (e.bad.w || e.bad.h) ? e : null)); }, [w, h]);
 
   const [textFits, setTextFits] = useState(true);
   useEffect(() => {
@@ -132,16 +140,15 @@ export default function DummyImageTool() {
     c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
     const ctx = c.getContext('2d');
     if (!ctx) { setOutcome({ from: 'one', failed: true, text: 'This browser cannot draw images on a canvas.' }); return; }
-    setTextFits(!look.textOn || !!layoutFor(ctx, { w, h }, look));
-    paint(ctx, { w, h }, look);
+    setTextFits(paint(ctx, { w, h }, look));
   }, [w, h, look]);
 
-  const noFit = textOn && !textFits && !!size;
+  const noFit = !!look?.textOn && !textFits && !!size;
   useEffect(() => {
     if (!w || !h) return;
     if (firstPreview.current) { firstPreview.current = false; return; }
-    const t = setTimeout(() => say(`Preview changed to ${w} by ${h} pixels.${noFit ? ' The text did not fit and was left out.' : ''}`), 600); // after a pause, not on every key
-    return () => clearTimeout(t);
+    previewTimer.current = setTimeout(() => say(`Preview changed to ${w} by ${h} pixels.${noFit ? ' The text did not fit and was left out.' : ''}`), 600); // after a pause, not on every key
+    return () => clearTimeout(previewTimer.current);
   }, [w, h, noFit]);
 
   useEffect(() => {
@@ -152,7 +159,7 @@ export default function DummyImageTool() {
     (buttons[Math.min(at, buttons.length - 1)] ?? nextWidth.current)?.focus();
   }, [extras]);
 
-  const inSet = (count: number) => `${count} ${count === 1 ? 'image' : 'images'} in the set.`;
+  const inSet = (others: Size[]) => { const count = size ? imageSet(size, others).length : others.length + 1; return `${count} ${count === 1 ? 'image' : 'images'} in the set.`; };
   const add = () => {
     const p = parseSize(next.w, next.h);
     const refuse = (text: string, bad = { w: false, h: false }) => { setAddError({ text, bad }); say(text); };
@@ -162,25 +169,28 @@ export default function DummyImageTool() {
     setExtras(r.extras);
     setNext({ w: '', h: '' });
     setAddError(null);
-    say(`${sizeLabel(p.size)} added. ${inSet(r.extras.length + 1)}`);
+    say(`${sizeLabel(p.size)} added. ${inSet(r.extras)}`);
   };
   const remove = (i: number) => {
     focusAfterRemove.current = i;
-    setExtras(extras.filter((_, j) => j !== i));
+    const others = extras.filter((_, j) => j !== i);
+    setExtras(others);
     setAddError(null);
-    say(`${sizeLabel(extras[i])} removed. ${inSet(extras.length)}`);
+    say(`${sizeLabel(extras[i])} removed. ${inSet(others)}`);
   };
 
   /** Runs one download with the settings of this moment; later changes on the page do not reach it. */
   const run = async (from: 'one' | 'set', button: HTMLButtonElement, make: (job: Job) => Promise<string>) => {
     if (busy || !ready || !look) return;
+    const started = settings.current;
     const hadFocus = document.activeElement === button;
     setBusy(true); setOutcome(null);
     try {
       const done = await make({ ...look, format, bytes });
       setOutcome({ from, failed: false, text: done }); say(done);
     } catch (e) {
-      setOutcome({ from, failed: true, text: e instanceof MakeError ? e.message : 'This browser ran out of room for the file. Try a smaller width and height, or a smaller file size.' });
+      const text = e instanceof MakeError ? e.message : 'This browser ran out of room for the file. Try a smaller width and height, or a smaller file size.';
+      setOutcome({ from, failed: true, text: started === settings.current ? text : `With the settings from before your last change: ${text}` });
     } finally {
       setBusy(false);
       // Disabling a button drops the keyboard focus, so put it back unless the visitor has moved on.
@@ -189,22 +199,24 @@ export default function DummyImageTool() {
   };
   const downloadOne = (button: HTMLButtonElement) => run('one', button, async (job) => {
     const one = size!, name = dummyName(one, job.format);
-    const blob = new Blob(await makeImage(one, job) as BlobPart[], { type: job.format === 'png' ? 'image/png' : 'image/jpeg' });
+    const blob = new Blob((await makeImage(one, job)).parts as BlobPart[], { type: job.format === 'png' ? 'image/png' : 'image/jpeg' });
     save(blob, name);
     return `Saved ${name}, ${formatSize(blob.size)}.`;
   });
   const downloadSet = (button: HTMLButtonElement) => run('set', button, async (job) => {
-    const files: Array<{ name: string; data: Uint8Array }> = [];
+    const files: Array<{ name: string; parts: Uint8Array[] }> = [];
+    const bare: string[] = [];
     let total = 0;
     for (const s of set) { // one at a time, so only one canvas is in memory
-      const data = joinParts(await makeImage(s, job));
-      total += data.length;
+      const { parts, textFits: fits } = await makeImage(s, job);
+      if (!fits) bare.push(sizeLabel(s));
+      total += parts.reduce((sum, p) => sum + p.length, 0);
       const over = zipTotalError(set.length, total);
       if (over) throw new MakeError(over);
-      files.push({ name: dummyName(s, job.format), data });
+      files.push({ name: dummyName(s, job.format), parts });
     }
-    save(new Blob([makeZip(files) as BlobPart], { type: 'application/zip' }), ZIP_NAME);
-    return `Saved ${ZIP_NAME} with ${files.length} ${files.length === 1 ? 'image' : 'images'}${job.bytes === null ? '' : ` of ${formatSize(job.bytes)} each`}.`;
+    save(new Blob(zipParts(files) as BlobPart[], { type: 'application/zip' }), ZIP_NAME);
+    return `Saved ${ZIP_NAME} with ${files.length} ${files.length === 1 ? 'image' : 'images'}${job.bytes === null ? '' : ` of ${formatSize(job.bytes)} each`}.${bare.length ? ` The text did not fit on ${bare.join(', ')} and was left out there.` : ''}`;
   });
 
   const message = outcome && (outcome.failed
@@ -286,7 +298,7 @@ export default function DummyImageTool() {
               ? (
                 <figure className="space-y-2">
                   <div className="flex justify-center rounded-xl border border-slate-200 bg-slate-50 p-3">
-                    <canvas ref={canvasRef} data-testid="preview" role="img" aria-label={`Preview, ${size.w} by ${size.h} pixels, ${!textOn || noFit ? 'without text' : `with the text ${ownText || sizeLabel(size)}`}`} className="block h-auto max-h-[60vh] w-auto max-w-full" />
+                    <canvas ref={canvasRef} data-testid="preview" role="img" aria-label={`Preview, ${size.w} by ${size.h} pixels, ${!look.textOn || noFit ? 'without text' : `with the text ${ownText || sizeLabel(size)}`}`} className="block h-auto max-h-[60vh] w-auto max-w-full" />
                   </div>
                   <figcaption data-testid="caption" className="text-center text-sm text-slate-600">{formatDims(size.w, size.h)}, {format === 'png' ? 'PNG' : 'JPG'}</figcaption>
                 </figure>
