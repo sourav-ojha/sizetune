@@ -72,6 +72,10 @@
   "file": "/og/developer-converters.png",
   "h1": "Base64, colour, JSON, UUID and hash converters"
  },
+ "/dummy-image-generator/": {
+  "file": "/og/dummy-image-generator.png",
+  "h1": "Dummy image generator"
+ },
  "/exif-viewer/": {
   "file": "/og/exif-viewer.png",
   "h1": "EXIF viewer and image compare"

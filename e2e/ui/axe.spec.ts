@@ -14,7 +14,7 @@ async function expectClean(page: Page, label: string, scope?: string) {
 }
 
 const expectCleanIn = expectClean;
-const PAGES = ['/', '/resize-image-to-20kb/', '/resize-image-to-100kb/', '/resize-image-to-25kb/', '/resize-image-to-1mb/', '/resize-image-to-a4-size/', '/resize-signature/', '/resize-signature-to-10kb/', '/upsc-photo-signature-resizer/', '/rotate-image/', '/check-image-size/', '/remove-exif-data/', '/exif-viewer/', '/image-dpi-checker-converter/', '/webp-to-jpg/', '/png-to-jpg/', '/jpg-to-png/', '/image-to-jpg/', '/instagram-image-resizer/', '/instagram-grid-splitter/', '/linkedin-image-resizer/', '/youtube-thumbnail-resizer/', '/guides/photo-size-for-online-forms/', '/guides/reduce-pdf-to-100kb/', '/guides/social-image-sizes/', '/favicon-generator/', '/guides/icon-sizes-and-sources/', '/guides/reduce-pdf-to-200kb/', '/tools/', '/date-calculators/', '/price-and-cost-calculators/', '/text-tools/', '/fancy-text-generator/', '/data-converter/', '/code-formatter/', '/developer-converters/', '/qr-code-generator/', '/barcode-generator/', '/whatsapp-link-generator/', '/latex-to-image/', '/image-to-pdf/', '/merge-pdf/', '/split-pdf/', '/rotate-pdf/', '/add-page-numbers-to-pdf/', '/zip-and-unzip-files/', '/signature-maker/', '/add-name-date-to-photo/', '/meme-maker/', '/timers-and-notepad/', '/merge-photo-and-signature/', '/crop-shapes/', '/join-images/', '/blur-pixelate-censor/', '/photo-effects/', '/add-watermark-to-photo/', '/adjust-image-contrast/', '/adjust-image-brightness/', '/motion-blur-image/', '/deep-fry-image/', '/colour-picker-from-image/', '/kb-mb-size-converter/', '/avif-jfif-to-jpg/', '/text-to-handwriting/', '/privacy/', '/about/', '/terms/', '/definitely-missing/'];
+const PAGES = ['/', '/resize-image-to-20kb/', '/resize-image-to-100kb/', '/resize-image-to-25kb/', '/resize-image-to-1mb/', '/resize-image-to-a4-size/', '/resize-signature/', '/resize-signature-to-10kb/', '/upsc-photo-signature-resizer/', '/rotate-image/', '/check-image-size/', '/remove-exif-data/', '/exif-viewer/', '/image-dpi-checker-converter/', '/webp-to-jpg/', '/png-to-jpg/', '/jpg-to-png/', '/image-to-jpg/', '/instagram-image-resizer/', '/instagram-grid-splitter/', '/linkedin-image-resizer/', '/youtube-thumbnail-resizer/', '/guides/photo-size-for-online-forms/', '/guides/reduce-pdf-to-100kb/', '/guides/social-image-sizes/', '/favicon-generator/', '/guides/icon-sizes-and-sources/', '/guides/reduce-pdf-to-200kb/', '/tools/', '/date-calculators/', '/price-and-cost-calculators/', '/text-tools/', '/fancy-text-generator/', '/data-converter/', '/code-formatter/', '/developer-converters/', '/qr-code-generator/', '/barcode-generator/', '/whatsapp-link-generator/', '/latex-to-image/', '/dummy-image-generator/', '/image-to-pdf/', '/merge-pdf/', '/split-pdf/', '/rotate-pdf/', '/add-page-numbers-to-pdf/', '/zip-and-unzip-files/', '/signature-maker/', '/add-name-date-to-photo/', '/meme-maker/', '/timers-and-notepad/', '/merge-photo-and-signature/', '/crop-shapes/', '/join-images/', '/blur-pixelate-censor/', '/photo-effects/', '/add-watermark-to-photo/', '/adjust-image-contrast/', '/adjust-image-brightness/', '/motion-blur-image/', '/deep-fry-image/', '/colour-picker-from-image/', '/kb-mb-size-converter/', '/avif-jfif-to-jpg/', '/text-to-handwriting/', '/privacy/', '/about/', '/terms/', '/definitely-missing/'];
 const VIEWPORTS = [{ name: 'desktop', width: 1280, height: 800 }, { name: 'mobile 375', width: 375, height: 800 }];
 
 for (const vp of VIEWPORTS) {
@@ -347,5 +347,36 @@ if (affects('/zip-and-unzip-files/')) for (const vp of VIEWPORTS) {
     await pick(open, 'b.zip', buildZip([{ name: 'a', data: new Uint8Array(10), flags: 1 }]));
     await expect(open.getByTestId('zip-refused')).toBeVisible();
     await expectClean(page, 'archive refused', scope);
+  });
+}
+
+if (affects('/dummy-image-generator/')) for (const vp of [...VIEWPORTS, { name: 'mobile 320', width: 320, height: 640 }]) {
+  test(`axe: dummy image generator states, ${vp.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto('/dummy-image-generator/');
+    await page.waitForFunction(() => { const i = document.querySelector('astro-island'); return !!i && !i.hasAttribute('ssr'); });
+    const scope = '[data-testid=tool]';
+    const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const add = async (w: string, h: string) => { await page.getByTestId('next-w').fill(w); await page.getByTestId('next-h').fill(h); await page.getByTestId('add').click(); };
+    await add('16384', '900');
+    await add('16384', '900');
+    await expect(page.getByTestId('add-error')).toBeVisible();
+    await page.getByTestId('main-w').fill('16384');
+    await page.getByTestId('main-h').fill('900');
+    await page.getByTestId('fg-hex').fill('#cbd5e1');
+    await expect(page.getByTestId('same-colour')).toBeVisible();
+    await page.getByTestId('exact-on').check();
+    await page.getByTestId('exact-unit').selectOption('bytes');
+    await page.getByTestId('exact-amount').fill('10');
+    await page.getByTestId('download').click();
+    await expect(page.getByTestId('failure')).toBeVisible();
+    await expectClean(page, 'set, notes, refused size', scope);
+    await fits();
+    await page.getByTestId('exact-amount').fill('99999999999');
+    await page.getByTestId('main-w').fill('0');
+    await page.getByTestId('bg-hex').fill('blue');
+    await expect(page.getByTestId('exact-error')).toBeVisible();
+    await expectClean(page, 'errors beside the fields', scope);
+    await fits();
   });
 }

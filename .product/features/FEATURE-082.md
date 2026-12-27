@@ -2,11 +2,11 @@
 type: feature-spec
 id: FEATURE-082
 title: Dummy (placeholder) image generator
-status: ready
+status: implemented
 origin: intake
 risk: low
 depends_on:
-delivery: none
+delivery: complete
 source_sha: none
 ---
 
@@ -135,3 +135,8 @@ Nothing the visitor types leaves the browser. Text is drawn on a canvas and show
 | Date | Action | By | Note | Content hash |
 |------|--------|----|------|--------------|
 | 2026-12-27 | approve | sourav | Approve FEATURE-082 | sha256:13b229fc480a9b44113ffc83c82aa7f0084696f40384e64dee4fe7a067c87b21 |
+
+## Delivery log
+| Date | Branch / PR | Delivered | Pending (code) | Pending (non-code) | Notes |
+|---|---|---|---|---|---|
+| 2026-12-27 | feat/feature-082-dummy-placeholder-image-generator (4 code commits after af70090) | AC-1 to AC-19 | none | owner to read the page wording and try a large set on a real phone; Search Console data after launch | Page `/dummy-image-generator/`. **Decisions:** (1) the size fields are always the first image of the set, and more sizes are added below; if the main size is changed to one already added, it is saved once; (2) limits, names, text fitting and filler live in `src/lib/dummy-image.ts` (`DUMMY_LIMITS`); (3) PNG filler is a private `fiLl` chunk of up to 1 MB just before the end chunk, JPG filler is comment segments after the opening header segments; (4) text below 8 px is left out, and the page and the download message say so; (5) colours can be picked or typed as hex; (6) the ZIP writer in `src/lib/zip.ts` can now return parts, so a set with repeated filler is not copied in memory; ZIPs of other tools are byte for byte the same; (7) after drawing, one pixel is read back, so a blank canvas is reported and not saved. Reviewed twice by a separate reviewer: no Critical or High finding, all findings fixed; the last two small fixes were tested but not reviewed again. The new browser tests passed five times each in Chrome, Firefox and WebKit on a Mac, and a ZIP of two 50 MB images was made and unpacked in all three. Memory on a phone was not measured. |
