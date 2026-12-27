@@ -54,9 +54,13 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
   const [lockCrop, setLockCrop] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [margin, setMargin] = useState(0.03);
+  const marginRef = useRef(margin); // read when Auto-trim answers, so a margin chosen while it was reading counts
   const [pan, setPan] = useState(true);
   const [draft, setDraft] = useState<Partial<Record<RectField, string>>>({});
   const [trimMsg, setTrimMsg] = useState('');
+  /** Auto-trim is still reading the file. Resize waits for it, so that it never uses the box from before the trim. */
+  const [trimming, setTrimming] = useState(false);
+  const trimId = useRef(0);
   const [clean, setClean] = useState(false);
   const webp = useWebpSupport();
   const anchor = useScrollAnchor();
@@ -66,8 +70,10 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
   const runRef = useRef<HTMLButtonElement>(null);
   const cap = getLimits().maxFileBytes;
 
+  /** Makes an Auto-trim that has not answered yet void. */
+  const voidTrim = () => { trimId.current++; setTrimming(false); };
   // New picture (natural is reset to null on every selection): the crop starts as the whole picture.
-  useEffect(() => { setCrop(state.natural ? fullRect(state.natural) : null); setDraft({}); setTrimMsg(''); setZoom(1); setPan(true); setClean(false); }, [state.natural]);
+  useEffect(() => { setCrop(state.natural ? fullRect(state.natural) : null); setDraft({}); setTrimMsg(''); setZoom(1); setPan(true); setClean(false); return voidTrim; }, [state.natural]);
 
   const hasAlpha = state.result?.data.source.hasAlpha ?? state.alpha;
   const format: OutputFormat = userFormat ?? (hasAlpha === true ? 'png' : 'jpeg'); // JPEG unless the picture has transparency
@@ -161,7 +167,7 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
   };
 
   // any hand edit ends the 'auto-trimmed' state, so changing the margin later never overwrites it
-  const manualCrop = (r: Rect) => { setTrimMsg(''); changeCrop(r); };
+  const manualCrop = (r: Rect) => { voidTrim(); setTrimMsg(''); changeCrop(r); };
   const SHAPES: Array<[string, string, number | null]> = [['free', 'Free', null], ['2', '2 : 1 (wide)', 2], ['3', '3 : 1 (wider)', 3], ['4', '4 : 1 (widest)', 4], ['1', '1 : 1 (square)', 1]];
   const MARGINS: Array<[string, string]> = [['0', 'None'], ['0.03', 'Small'], ['0.06', 'Medium'], ['0.1', 'Large']];
   // shown shape is derived from the real crop, so it can never disagree with the box
@@ -181,27 +187,32 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
     setLockCrop(true);
   };
 
-  const autoTrim = (frac: number = margin) => {
-    const img = cropImg.current;
+  /**
+   * Reads the file, not the preview on the page: right after a pick, WebKit can draw that one blank.
+   * An answer that arrives after a newer picture, a newer trim or a crop set by hand is ignored.
+   */
+  const autoTrim = async () => {
+    const file = state.file;
     const nat = state.natural;
-    if (!img || !nat) return;
+    if (!file || !nat) return;
+    const mine = ++trimId.current;
+    setTrimming(true);
     try {
-      const k = Math.min(1, 800 / Math.max(nat.width, nat.height));
-      const cw = Math.max(1, Math.round(nat.width * k)), ch = Math.max(1, Math.round(nat.height * k));
-      const c = document.createElement('canvas');
-      c.width = cw; c.height = ch;
-      const ctx = c.getContext('2d', { willReadFrequently: true });
-      if (!ctx) throw new Error('no canvas');
-      ctx.drawImage(img, 0, 0, cw, ch);
-      const ink = findInkBounds(ctx.getImageData(0, 0, cw, ch).data, cw, ch);
+      const small = await cropFile(file, nat, null, 800);
+      if (mine !== trimId.current) return;
+      const { width: cw, height: ch } = small;
+      const ink = findInkBounds(small.getContext('2d')!.getImageData(0, 0, cw, ch).data, cw, ch);
       if (!ink) { setTrimMsg('No signature was found to trim. Drag the crop box by hand instead.'); return; }
+      const frac = marginRef.current;
       const trimmed = padRect(scaleRect(ink, nat.width / cw, nat.height / ch, nat), frac, nat, frac === 0 ? 0 : 2);
       changeCrop(trimmed);
       setDraft({});
       if (coversMostOf(trimmed, nat)) { setTrimMsg('Nothing could be trimmed automatically, so the whole picture is still selected. Drag the crop box around your signature by hand.'); return; }
       setTrimMsg(frac === 0 ? 'Cropped tight to the ink. Adjust it if needed.' : 'Cropped to the ink with a margin. Adjust it if needed.');
     } catch {
-      setTrimMsg('Automatic trimming is not available here. Drag the crop box by hand instead.');
+      if (mine === trimId.current) setTrimMsg('Automatic trimming is not available here. Drag the crop box by hand instead.');
+    } finally {
+      if (mine === trimId.current) setTrimming(false);
     }
   };
 
@@ -257,7 +268,7 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
               </div>
               <div>
                 <label htmlFor="crop-margin" className={labelCls}>Margin for Auto-trim</label>
-                <SelectBox><select id="crop-margin" data-testid="crop-margin" className={`${inputCls} ${selectCls}`} value={String(margin)} onChange={(e) => { const m = Number(e.currentTarget.value); setMargin(m); if (trimMsg.startsWith('Cropped')) autoTrim(m); }}>
+                <SelectBox><select id="crop-margin" data-testid="crop-margin" className={`${inputCls} ${selectCls}`} value={String(margin)} onChange={(e) => { const m = Number(e.currentTarget.value); setMargin(m); marginRef.current = m; if (trimMsg.startsWith('Cropped')) void autoTrim(); }}>
                   {MARGINS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                 </select></SelectBox>
               </div>
@@ -300,8 +311,8 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
             <span>Keep the crop box’s shape when resizing it</span>
           </label>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <button type="button" data-testid="auto-trim" className={btnSecondary} onClick={() => autoTrim()} disabled={!crop || !state.previewUrl}>Auto-trim whitespace</button>
-            <button type="button" data-testid="crop-reset" className={btnSecondary} onClick={() => { if (state.natural) { changeCrop(fullRect(state.natural)); setDraft({}); setTrimMsg(''); } }} disabled={!crop}>Use the whole picture</button>
+            <button type="button" data-testid="auto-trim" className={btnSecondary} onClick={() => void autoTrim()} disabled={!crop || !state.previewUrl}>Auto-trim whitespace</button>
+            <button type="button" data-testid="crop-reset" className={btnSecondary} onClick={() => { if (state.natural) { manualCrop(fullRect(state.natural)); setDraft({}); } }} disabled={!crop}>Use the whole picture</button>
           </div>
           <p role="status" className={hintCls} data-testid="trim-status">{trimMsg}</p>
           {paperSwitch && (
@@ -339,7 +350,7 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
         <ProgressBar progress={state.progress} onCancel={() => { anchor.hold(); session.cancel(); }} />
       ) : (
         <div className="flex flex-col gap-2 sm:flex-row">
-          <button ref={runRef} type="button" data-testid="run" className={btnPrimary} disabled={!state.file || busy || state.inspecting || !built.ok} onClick={() => run()}>
+          <button ref={runRef} type="button" data-testid="run" className={btnPrimary} disabled={!state.file || busy || state.inspecting || trimming || !built.ok} onClick={() => run()}>
             Resize signature
           </button>
           {state.file && <button type="button" data-testid="start-over" className={btnSecondary} onClick={reset}>Start over</button>}
@@ -350,8 +361,8 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
       {state.error && state.file && (
         <div role="alert" data-testid="error" className="space-y-2 rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">
           <p>{state.error.message}</p>
-          {state.error.action === 'retry' && <button type="button" data-testid="retry" className={btnSecondary} onClick={() => run()}>Try again</button>}
-          {state.error.action === 'use-jpeg' && <button type="button" data-testid="use-jpeg" className={btnSecondary} onClick={useJpeg}>Use JPEG instead</button>}
+          {state.error.action === 'retry' && <button type="button" data-testid="retry" className={btnSecondary} disabled={trimming} onClick={() => run()}>Try again</button>}
+          {state.error.action === 'use-jpeg' && <button type="button" data-testid="use-jpeg" className={btnSecondary} disabled={trimming} onClick={useJpeg}>Use JPEG instead</button>}
         </div>
       )}
 

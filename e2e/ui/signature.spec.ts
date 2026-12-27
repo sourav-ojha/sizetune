@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { downloaded, exifRotatedJpeg, file, flatPng, isJpeg, isPng, isRed, openTool, pick, pixelsAt, redBlockPng, resize, signaturePng } from './helpers';
+import { downloaded, exifRotatedJpeg, file, flatPng, isJpeg, isPng, isRed, makePng, openTool, pick, pixelsAt, redBlockPng, resize, signaturePng } from './helpers';
 
 const URL = '/resize-signature/';
 const sig = () => file('sig.png', signaturePng());
@@ -296,5 +296,113 @@ test.describe('signature tool', () => {
     expect((await crop(page)).x).toBe(100);
     await page.getByTestId('crop-height').fill('9,999');
     await expect(page.getByTestId('crop-height')).toHaveValue('200');
+  });
+});
+
+test.describe('auto-trim reads the chosen file', () => {
+  const W = 1000, H = 400, WHOLE = { x: 0, y: 0, w: W, h: H };
+  const HIGH = { x: 100, y: 60, w: 300, h: 80 }, LOW = { x: 560, y: 250, w: 340, h: 90 };
+  /** Sheets of one pixel size: only the place of the ink tells them apart. */
+  const sheet = (name: string, ink: typeof HIGH) => file(name, makePng(W, H, (x, y) => (x >= ink.x && x < ink.x + ink.w && y >= ink.y && y < ink.y + ink.h && ((x >> 3) + (y >> 3)) % 3 === 0 ? [10, 10, 40, 255] : [255, 255, 255, 255])));
+  const choose = async (page: Page, name: string, ink: typeof HIGH) => {
+    await page.getByTestId('file').setInputFiles(sheet(name, ink));
+    await expect(page.getByTestId('file-info')).toContainText(name);
+    await expect(page.getByTestId('auto-trim')).toBeEnabled();
+    await expect.poll(() => crop(page)).toEqual(WHOLE);
+  };
+  /** The box holds the ink, with at most `room` pixels around it. */
+  const expectAround = async (page: Page, ink: typeof HIGH, room: number) => {
+    const c = await crop(page);
+    for (const gap of [ink.x - c.x, ink.y - c.y, c.x + c.w - ink.x - ink.w, c.y + c.h - ink.y - ink.h]) {
+      expect(gap, JSON.stringify(c)).toBeGreaterThanOrEqual(-2);
+      expect(gap, JSON.stringify(c)).toBeLessThanOrEqual(room);
+    }
+    return c;
+  };
+
+  test('finds the ink of each of two files when page pictures draw blank', async ({ page }) => {
+    // WebKit now and then draws a picture of the page as nothing just after a pick. Here that happens in every browser, on every run.
+    await page.addInitScript(() => {
+      const draw = CanvasRenderingContext2D.prototype.drawImage as (...a: unknown[]) => void;
+      CanvasRenderingContext2D.prototype.drawImage = function (this: CanvasRenderingContext2D, ...a: unknown[]) { if (!(a[0] instanceof HTMLImageElement)) draw.apply(this, a); } as typeof CanvasRenderingContext2D.prototype.drawImage;
+    });
+    await openTool(page, URL);
+    for (const [name, ink] of [['first.png', HIGH], ['second.png', LOW]] as const) {
+      await choose(page, name, ink);
+      await page.getByTestId('auto-trim').click();
+      await expect(page.getByTestId('trim-status')).toContainText('Cropped to the ink');
+      await expectAround(page, ink, 30);
+    }
+  });
+
+  test('a photo turned by its EXIF data is trimmed the way it is shown', async ({ page }) => {
+    await openTool(page, URL);
+    await pick(page, file('turned.jpg', await exifRotatedJpeg(page), 'image/jpeg')); // shown as 1200 x 400
+    await page.getByTestId('auto-trim').click();
+    await expect(page.getByTestId('trim-status')).toContainText('Cropped to the ink');
+    await expectAround(page, { x: 290, y: 90, w: 220, h: 70 }, 30);
+  });
+
+  test('a late answer is ignored after a newer file or a hand edit; a margin chosen while waiting counts', async ({ page }) => {
+    // Holds back the reduced read of the file (longest side 800) that looks for the ink, until the test lets it go.
+    await page.addInitScript(() => {
+      const real = window.createImageBitmap.bind(window) as (...a: unknown[]) => Promise<ImageBitmap>;
+      const held: Array<() => void> = [];
+      Object.assign(window, {
+        held,
+        createImageBitmap: async (...a: unknown[]) => {
+          const bmp = await real(...a);
+          if ((a[1] as ImageBitmapOptions | undefined)?.resizeWidth === 800) await new Promise<void>((go) => held.push(go));
+          return bmp;
+        },
+      });
+    });
+    await openTool(page, URL);
+    const status = page.getByTestId('trim-status'), run = page.getByTestId('run');
+    let asked = 0;
+    const trim = async () => {
+      await page.getByTestId('auto-trim').click();
+      asked++;
+      await page.waitForFunction((n) => (window as unknown as { held: unknown[] }).held.length === n, asked);
+      await expect(run).toBeDisabled(); // Resize would use the box from before the trim
+    };
+    const answer = (i = asked - 1) => page.evaluate(async (k) => {
+      (window as unknown as { held: Array<() => void> }).held[k]();
+      await new Promise((r) => setTimeout(r, 200)); // time for the page to use the answer, if it wrongly did
+    }, i);
+
+    await choose(page, 'first.png', HIGH);
+    await trim();
+    await choose(page, 'second.png', LOW);
+    await expect(run).toBeEnabled();
+    await trim();
+    await answer(0); // about the first file
+    expect(await crop(page)).toEqual(WHOLE);
+    await expect(status).toBeEmpty();
+    await expect(run).toBeDisabled();
+    await answer();
+    await expect(status).toContainText('Cropped to the ink');
+    await expect(run).toBeEnabled();
+    await expectAround(page, LOW, 30);
+
+    await trim();
+    await page.getByTestId('crop-width').fill('210');
+    await expect(run).toBeEnabled();
+    const edited = await crop(page);
+    await answer();
+    expect(await crop(page)).toEqual(edited);
+    await expect(status).toBeEmpty();
+
+    await trim();
+    await page.getByTestId('crop-reset').click();
+    await answer();
+    expect(await crop(page)).toEqual(WHOLE);
+    await expect(status).toBeEmpty();
+
+    await trim();
+    await page.getByTestId('crop-margin').selectOption('0');
+    await answer();
+    await expect(status).toContainText('tight');
+    await expectAround(page, LOW, 4);
   });
 });
