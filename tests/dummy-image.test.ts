@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
-import { COMMON_SIZES, DUMMY_LIMITS, MIN_TEXT_PX, addSize, dummyName, exactProblem, imageSet, joinParts, layoutText, parseExact, parseSize, toExactSize, zipTotalError, type Format, type Size } from '../src/lib/dummy-image';
+import { COMMON_SIZES, DUMMY_LIMITS, MIN_TEXT_PX, addSize, dummyName, exactProblem, hexColour, imageSet, joinParts, layoutText, parseExact, parseSize, toExactSize, zipTotalError, type Format, type Size } from '../src/lib/dummy-image';
 import { jpgSegments, pngChunks } from './helpers/image-structure';
 
 const MB = 1024 * 1024;
@@ -68,6 +68,11 @@ describe('sizes and limits (FEATURE-082)', () => {
 
   it('a main size changed to one that was added before is saved once', () => {
     expect(imageSet({ w: 1, h: 2 }, [{ w: 3, h: 4 }, { w: 1, h: 2 }])).toEqual([{ w: 1, h: 2 }, { w: 3, h: 4 }]);
+  });
+
+  it('a colour may be typed as three or six hex digits, and nothing else', () => {
+    expect([hexColour('#336699'), hexColour(' ABC '), hexColour('#0f172A')]).toEqual(['#336699', '#aabbcc', '#0f172a']);
+    for (const bad of ['', '#', 'red', '#12345', '#1234567', '#33669g', 'rgba(0,0,0,0)']) expect(hexColour(bad), bad).toBeNull();
   });
 
   it('names come from the size, and every common size is one the page accepts', () => {

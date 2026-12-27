@@ -86,6 +86,12 @@ export function addSize(main: Size | null, extras: Size[], size: Size): { extras
 /** Every image of the set once: the main size may since have been changed to one that was added before. */
 export const imageSet = (main: Size, extras: Size[]): Size[] => [main, ...extras.filter((e) => !sameSize(e, main))];
 
+/** "#369", "336699" or "#336699" as #336699; null for anything else. */
+export function hexColour(text: string): string | null {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text.trim());
+  return m ? `#${(m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]).toLowerCase()}` : null;
+}
+
 // ---- Text ----
 
 /** Below this the letters cannot be read, so the picture is made without them. */

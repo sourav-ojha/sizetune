@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import DummyImageTool from '../components/DummyImageTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'Dummy Image Generator: Placeholder JPG and PNG | SizeTune';
+const description =
+  'Make a dummy (placeholder) image in any width, height and colour, add text, set an exact file size to test an upload, and save one image or a set as a ZIP.';
+const jsonLd = webApplicationLd('SizeTune: dummy image generator', '/dummy-image-generator/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/dummy-image-generator/" jsonLd={jsonLd}>
+  <Hero
+    title="Dummy image generator"
+    lead="Pick a size and a colour and download a placeholder image. Add more sizes for a whole set, or ask for an exact file size to test an upload form."
+    badge="Free · Made on this device · No sign-up"
+  />
+
+  <DummyImageTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      This tool draws the images inside your browser, so it needs JavaScript. Turn JavaScript on and reload the page to
+      make one. The notes below explain the sizes, the limits and the filler data.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>How to make a placeholder image</h2>
+    <ol>
+      <li>Type a width and a height in pixels, or choose one of the common sizes.</li>
+      <li>Choose the background colour. The image shows its own size as text; type other words, or turn the text off.</li>
+      <li>Choose PNG or JPG and press the download button. The file is named after its size, such as <code>dummy-300x250.png</code>.</li>
+    </ol>
+    <p>
+      The text is always centred, and its size is chosen for you. Long text wraps onto more lines and shrinks until it
+      fits. If an image is too small for letters anyone could read, it is made without them and the page says so.
+    </p>
+
+    <h2>Several sizes in one ZIP</h2>
+    <p>
+      A layout often needs a banner, a square and a tall picture at the same time. Add each size to the set and download
+      them together as <code>dummy-images.zip</code>. A set holds up to 20 images. They share the same colours, text,
+      format and file size, and when the text is left empty each one shows its own size.
+    </p>
+
+    <h2>An exact file size for testing uploads</h2>
+    <p>
+      To check that a form accepts a 5 MB picture and refuses one that is a single byte larger, you need files of
+      exactly those sizes. Turn on the exact file size and type it in bytes, KB or MB. Here 1 KB is 1,024 bytes and 1 MB
+      is 1,048,576 bytes. If your form counts in thousands, type the number of bytes instead; the
+      {' '}<a href="/kb-mb-size-converter/">KB and MB converter</a> shows both.
+    </p>
+    <p>
+      The size is reached with filler data: comment blocks in a JPG, or an extra block that image programs skip in a
+      PNG. The picture looks the same with or without it. An image cannot be made smaller than it already is, so when
+      the size you ask for is too low, the page names the smallest one that works.
+    </p>
+    <p>
+      This is for test files only. Do not use filler to push a real photo over a form's minimum size: it adds no detail,
+      and it is lost as soon as the site saves the picture again. For a real photo, use the
+      {' '}<a href="/">image resizer</a>.
+    </p>
+
+    <h2>Limits</h2>
+    <ul>
+      <li><strong>Width and height:</strong> 1 to 16,384 px for each side, and at most 16,000,000 pixels in all, for example 4000 × 4000.</li>
+      <li><strong>Exact file size:</strong> at most 50 MB for each image.</li>
+      <li><strong>One ZIP:</strong> at most 20 images and 100 MB of images.</li>
+    </ul>
+    <p>These limits keep the page working on phones as well as on computers.</p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Should I choose PNG or JPG?</h3>
+    <p>
+      PNG keeps the colour exactly as you typed it and gives sharp letters. Choose JPG when the place you are testing
+      expects photos, or accepts only that format.
+    </p>
+    <h3>Can the background be transparent?</h3>
+    <p>No. Every image is filled with one solid colour, so it looks the same in both formats.</p>
+    <h3>Can I link to an image instead of downloading it?</h3>
+    <p>
+      No. The images are made on your device and are not stored on a server, so there is no address to link to. That also
+      means nothing you type leaves your browser. The {' '}<a href="/privacy/">privacy page</a> has the details.
+    </p>
+  </Prose>
+  <RelatedTools path="/dummy-image-generator/" />
+</Base>
