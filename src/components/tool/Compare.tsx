@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { btnToggleOff, btnToggleOn } from './ui';
 
 interface Props { beforeUrl: string; afterUrl: string; beforeLabel?: string; afterLabel?: string; /** Puts a plain backing behind the second image, for two unrelated pictures: the first must not show through or around it. */ backed?: boolean }
@@ -13,7 +13,8 @@ export default function Compare({ beforeUrl, afterUrl, beforeLabel = 'Original',
   const [zoom, setZoom] = useState(1); // 1 = fit; 2 and 4 enlarge inside a scrollable frame
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
-  useEffect(() => { box.current?.style.setProperty('--cmp', `${pos}%`); }, [pos]);
+  // Before the first paint: without the variable the clip is invalid and the second image covers the first for a moment.
+  useLayoutEffect(() => { box.current?.style.setProperty('--cmp', `${pos}%`); }, [pos]);
   const fitW = useRef(0);
   const before = useRef<HTMLImageElement>(null);
   useEffect(() => {
