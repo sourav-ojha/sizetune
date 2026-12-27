@@ -26,12 +26,13 @@ Report only findings you can point to: file, line, and the evidence (the code pa
 | `file`, `line` | where |
 | `title` | one line, what is wrong |
 | `evidence` | what shows it |
+| `pattern` | optional: the name of the mistake, so repeats are counted ([lessons.md](lessons.md)) |
 
 - `pass`: no `critical` or `high` finding with `high` or `medium` confidence, and every acceptance criterion has code and a test that would fail without it.
 - `fail`: otherwise. Put the actionable findings (the ones to fix) in `.delivery/findings-<id>.json` as a JSON array of the objects above, at most 50. `low` severity or `low` confidence findings go in the PR as a comment, not in the fail list.
 - With either verdict, put the findings that are not to be fixed now in `.delivery/minor-<id>.json` (same shape) and pass it with `--minor`. A pass is refused when that file holds a `critical` or `high` finding that is not `low` confidence.
 
-`deliver reviewed` keeps every finding, fixed or not, as one line each in `$FACTORY_HOME/findings/<owner>__<repo>.jsonl` (default `~/.factory/`): feature, PR, commit, verdict, round, severity, confidence, file, line, title, evidence. It is outside the project, so it survives a removed worktree and is never committed. It is the record of which mistakes keep coming back. Write titles that name the kind of mistake, and put no secrets in them.
+`deliver reviewed` keeps every finding, fixed or not, as one line each in `$FACTORY_HOME/findings/<owner>__<repo>.jsonl` (default `~/.factory/`): feature, PR, commit, verdict, round, severity, confidence, file, line, title, evidence. It is outside the project, so it survives a removed worktree and is never committed. `deliver lessons` reads it to find mistakes that keep coming back. The lead adds `pattern` when writing the file; `unlabelled_findings` in the output counts the ones of this report without it. Put no secrets in a finding.
 
 ## While CI is still running or red
 
