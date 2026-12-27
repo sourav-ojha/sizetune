@@ -6,7 +6,7 @@ import CleanPreview from './tool/CleanPreview';
 import CropEditor from './tool/CropEditor';
 import Dropzone from './tool/Dropzone';
 import ProgressBar from './tool/Progress';
-import { fitAspect, fullRect, isFullRect, padRect, type Rect } from './tool/crop';
+import { fitAspect, fullRect, isFullRect, padRect, type Rect, type Size } from './tool/crop';
 import { getLimits } from './tool/engine';
 import { formatCap, formatDims, formatSize } from './tool/format';
 import { revealResult } from './tool/hooks';
@@ -52,33 +52,42 @@ function Step({ kind, step }: { kind: Kind; step: number }) {
   const [raw, setRaw] = useState<RawLimits>(() => startLimits(spec));
   const parsed = parseLimits(raw);
   const errors = parsed.ok ? {} : parsed.errors;
+  /** The picture the box belongs to. Until that is the chosen one, the box is still being placed and Prepare has to wait. */
+  const [placedOn, setPlacedOn] = useState<Size | null>(null);
+  const placeId = useRef(0);
   const cap = getLimits().maxFileBytes;
   const natural = state.natural;
 
-  /** The crop box around everything written on the sheet, with a small margin. */
-  const trimToInk = () => {
-    const img = cropImg.current;
-    if (!img || !natural) return;
+  /**
+   * The crop box around everything written on the sheet, with a small margin. Reads the file, not the preview on the page:
+   * right after a pick, WebKit can draw that one blank and Firefox can still draw the picture before it.
+   */
+  const boxAroundInk = async (current: () => boolean) => {
+    const file = state.file;
+    if (!file || !natural) return;
     try {
-      const c = document.createElement('canvas');
-      c.width = img.naturalWidth; c.height = img.naturalHeight;
-      c.getContext('2d')!.drawImage(img, 0, 0);
-      const small = cropCanvas(c, natural, fullRect(natural), 800);
+      const small = await cropFile(file, natural, null, 800);
+      if (!current()) return;
       const ink = findInkBounds(small.getContext('2d')!.getImageData(0, 0, small.width, small.height).data, small.width, small.height);
       if (!ink) { setTrimMsg('No ink was found. Draw the box around your signatures by hand.'); return; }
       setCrop(padRect(scaleRect(ink, natural.width / small.width, natural.height / small.height, natural), 0.05, natural));
       setTrimMsg('The box was set around the ink. Make sure all three signatures are inside it.');
-    } catch { setTrimMsg('The ink could not be found on this device. Draw the box around your signatures by hand.'); }
+    } catch { if (current()) setTrimMsg('The ink could not be found on this device. Draw the box around your signatures by hand.'); }
+  };
+  /** Puts the box around the ink. Prepare waits for it, and a newer picture or a box set by hand makes it void. */
+  const trimToInk = () => {
+    const mine = ++placeId.current;
+    const current = () => mine === placeId.current;
+    setPlacedOn(null);
+    void boxAroundInk(current).finally(() => { if (current()) setPlacedOn(natural); });
   };
 
   useEffect(() => {
     setClean(false); setTrimMsg('');
     setCrop(!natural ? null : kind === 'photo' && state.previewUrl ? fitAspect(fullRect(natural), PORTRAIT, natural) : fullRect(natural));
-    if (kind !== 'signature' || !natural || !state.previewUrl) return;
-    const img = cropImg.current;
-    let live = true;
-    void img?.decode().then(() => { if (live) trimToInk(); }).catch(() => undefined);
-    return () => { live = false; };
+    if (kind !== 'signature' || !natural || !state.previewUrl) { setPlacedOn(natural); return; } // nothing to look for
+    trimToInk();
+    return () => { placeId.current++; };
   }, [natural]);
 
   useEffect(() => {
@@ -97,7 +106,7 @@ function Step({ kind, step }: { kind: Kind; step: number }) {
   }, [state.phase]);
 
   const changed = () => { session.clearResult(); session.dismissError(); };
-  const moveCrop = (r: Rect) => { setCrop(r); setTrimMsg(''); changed(); };
+  const moveCrop = (r: Rect) => { placeId.current++; setPlacedOn(natural); setCrop(r); setTrimMsg(''); changed(); };
 
   const run = () => {
     if (!parsed.ok || !natural || !state.file) return;
@@ -196,7 +205,7 @@ function Step({ kind, step }: { kind: Kind; step: number }) {
       {state.error && ran && <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{state.error.message}</div>}
       {state.phase === 'processing'
         ? <ProgressBar progress={state.progress} onCancel={() => session.cancel()} />
-        : <button ref={prepare} type="button" data-testid="prepare" className={btnPrimary} disabled={!state.file || state.inspecting || !parsed.ok} onClick={run}>Prepare {kind === 'photo' ? 'photo' : 'signatures'}</button>}
+        : <button ref={prepare} type="button" data-testid="prepare" className={btnPrimary} disabled={!state.file || placedOn !== natural || state.inspecting || !parsed.ok} onClick={run}>Prepare {kind === 'photo' ? 'photo' : 'signatures'}</button>}
 
       {result && (
         <section data-testid="result" data-status={failed.length ? 'fail' : 'ok'} aria-label={verdict} className={`space-y-4 rounded-xl border-2 p-4 sm:p-5 ${failed.length ? 'border-amber-700 bg-amber-50 text-amber-950' : 'border-emerald-700 bg-emerald-50 text-emerald-950'}`}>
