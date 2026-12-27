@@ -44,4 +44,4 @@ Fixtures: `node scripts/gen-fixtures.mjs --check`; phone test pack: `node script
 `src/lib/engine/` engine · `src/components/` image + signature tools · `src/pages/`, `src/content/` launch pages · `scripts/verify-*.mjs` gates · `tests/` unit · `e2e/` browser tests · `docs/ci.md` what CI runs and why · `docs/reviews/` independent reviews · `QA/` readiness + test plans.
 
 ## Rules for this project
-No push/deploy/DNS/ads/analytics/purchases without the owner. Tool pages load no third-party origins. No metadata padding to reach minimum sizes. Placeholders in copy use `[[HUMAN: …]]`.
+No push/deploy/DNS/ads/analytics/purchases without the owner. Tool pages load no third-party origins. No metadata padding to reach minimum sizes. The only exception is generated dummy images (`/dummy-image-generator/`), which may carry filler to reach an exact test size; the compression engine still refuses padding. Placeholders in copy use `[[HUMAN: …]]`.
