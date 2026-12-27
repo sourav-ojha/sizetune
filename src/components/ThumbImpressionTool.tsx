@@ -179,7 +179,7 @@ export default function ThumbImpressionTool() {
               <p role="status" className={hintCls} data-testid="trim-status">{trimMsg}</p>
               {box && addsWhite(box) && <p className={hintCls} data-testid="adds-white">The box does not have the shape of the file, so white is added beside it. The print is not stretched.</p>}
               {enlarged && <p className="text-sm font-medium text-amber-900" data-testid="enlarged">The box has fewer pixels than the file you asked for, so the print may look blurred. A closer photo helps.</p>}
-              <CleanPreview on={clean} onChange={(on) => { setClean(on); changed(); }} imgRef={cropImg} natural={natural} crop={crop} transparent={state.alpha === true} disabled={!state.previewUrl} advice="Check that the ridges are still there. If thin or pale lines are missing, switch this off." />
+              <CleanPreview on={clean} onChange={(on) => { setClean(on); changed(); }} file={state.file} natural={natural} crop={crop} transparent={state.alpha === true} disabled={!state.previewUrl} advice="Check that the ridges are still there. If thin or pale lines are missing, switch this off." />
             </>
           ) : (
             <p className="rounded-lg border border-slate-300 bg-slate-50 p-3 text-sm text-slate-800">This picture cannot be shown here, so it cannot be cropped. The whole picture will be used.</p>

@@ -170,7 +170,7 @@ function Step({ kind, step }: { kind: Kind; step: number }) {
                 <button type="button" data-testid="crop-reset" className={btnSecondary} disabled={!crop} onClick={() => { if (natural) moveCrop(fullRect(natural)); }}>Use the whole picture</button>
               </div>
               <p role="status" className={hintCls} data-testid="trim-status">{trimMsg}</p>
-              <CleanPreview on={clean} onChange={(on) => { setClean(on); changed(); }} imgRef={cropImg} natural={natural} crop={crop} transparent={state.alpha === true} disabled={!state.previewUrl} />
+              <CleanPreview on={clean} onChange={(on) => { setClean(on); changed(); }} file={state.file} natural={natural} crop={crop} transparent={state.alpha === true} disabled={!state.previewUrl} />
             </>
           )}
         </div>
