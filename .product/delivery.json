@@ -4,6 +4,7 @@
   "base": "dev",
   "branch_prefix": "feat/",
   "features_dir": ".product/features",
+  "status_issue": true,
   "protected_branches": ["main", "master", "prod", "production", "release/*"],
   "merge": { "mode": "squash", "allow_tier3": false },
   "checks": {

@@ -17,6 +17,8 @@ Nothing testable (docs, config, wiring)? Record `noTest: <reason>` on the criter
 - Test name states the criterion it protects. Every test maps to a criterion or a named risk.
 - Delete tests that add no value: duplicates, tautologies, constant assertions, implementation-coupled or over-mocked tests, flaky tests
   without a fix. QA reports each deletion and why.
+- Run each new or changed browser (end-to-end) test at least 5 times in every browser CI uses and this machine has (Playwright: `--repeat-each=5`). One pass can be
+  luck: any failure is a fault to find, not to retry away. Say which browsers you could not run.
 - Bug fixes get one regression test, in the project's existing test style, that fails before the fix.
 
 ## Evidence gate (before any "done" or "pass")
