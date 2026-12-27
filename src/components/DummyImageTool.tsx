@@ -151,7 +151,8 @@ export default function DummyImageTool() {
     return () => clearTimeout(previewTimer.current);
   }, [w, h, noFit]);
 
-  useEffect(() => {
+  // In the same step as the list changes: a later effect could still be waiting from the size added before and see the old list.
+  useLayoutEffect(() => {
     const at = focusAfterRemove.current;
     if (at === null) return;
     focusAfterRemove.current = null;
@@ -169,7 +170,8 @@ export default function DummyImageTool() {
     setExtras(r.extras);
     setNext({ w: '', h: '' });
     setAddError(null);
-    say(`${sizeLabel(p.size)} added. ${inSet(r.extras)}`);
+    const dropped = r.extras.length > extras.length ? '' : ` The second ${sizeLabel(size!)} was taken off the list to make room.`;
+    say(`${sizeLabel(p.size)} added. ${inSet(r.extras)}${dropped}`);
   };
   const remove = (i: number) => {
     focusAfterRemove.current = i;
@@ -199,9 +201,10 @@ export default function DummyImageTool() {
   };
   const downloadOne = (button: HTMLButtonElement) => run('one', button, async (job) => {
     const one = size!, name = dummyName(one, job.format);
-    const blob = new Blob((await makeImage(one, job)).parts as BlobPart[], { type: job.format === 'png' ? 'image/png' : 'image/jpeg' });
+    const { parts, textFits: fits } = await makeImage(one, job);
+    const blob = new Blob(parts as BlobPart[], { type: job.format === 'png' ? 'image/png' : 'image/jpeg' });
     save(blob, name);
-    return `Saved ${name}, ${formatSize(blob.size)}.`;
+    return `Saved ${name}, ${formatSize(blob.size)}.${fits ? '' : ' The text did not fit and was left out.'}`;
   });
   const downloadSet = (button: HTMLButtonElement) => run('set', button, async (job) => {
     const files: Array<{ name: string; parts: Uint8Array[] }> = [];

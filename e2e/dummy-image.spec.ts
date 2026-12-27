@@ -173,6 +173,8 @@ test('EC-1, EC-5: an image too small for text is made without it and says so; te
     await expect(page.getByTestId('no-fit')).toContainText('did not fit');
     const p = await raw((await download(page)).bytes);
     expect([p.w, p.h]).toEqual([w, h]);
+    await expect(page.getByTestId('status')).toContainText(`Saved dummy-${w}x${h}.png`);
+    await expect(page.getByTestId('status')).toContainText('The text did not fit and was left out.');
     expect(p.data.every((v, i) => v === [0x33, 0x66, 0x99][i % 3])).toBe(true);
   }
   await setSize(page, 300, 250);
@@ -246,6 +248,10 @@ test('AC-8, EC-4: a 21st size and a size already in the set are not added, and t
   await expect(page.getByTestId('add-error')).toContainText('20 images is the most');
   await expect(items).toHaveCount(20);
   expect(Object.keys((await downloadSet(page)).files)).toHaveLength(20);
+  await setSize(page, 728, 90); // repeats one of the set, so 19 different images are left and one more fits
+  await add(page, [60, 60]);
+  await expect(page.getByTestId('status')).toContainText('60 × 60 added. 20 images in the set. The second 728 × 90 was taken off the list to make room.');
+  await expect(items).toHaveCount(20);
 });
 
 test('AC-9: a JPG of exactly 5 MB opens in this browser with the same pixels as the one without filler', async ({ page }) => {
