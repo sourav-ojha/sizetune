@@ -47,6 +47,17 @@ const extra = {}; // metadata for the run log (lib/runlog.mjs): ids and counts o
 const out = (o) => console.log(typeof o === 'string' ? o : JSON.stringify(o, null, 2));
 
 function read(p) { return fs.readFileSync(p, 'utf8'); }
+// A cloned project can ship a link at or above any path written here: refuse rather than write through it.
+function noLink(p) {
+  if (path.relative(dir, p).split(path.sep)[0] === '..') die(`refusing to write outside the project: ${path.basename(p)}`);
+  let cur = dir;
+  for (const seg of path.relative(dir, p).split(path.sep)) {
+    cur = path.join(cur, seg);
+    let st; try { st = fs.lstatSync(cur); } catch { return p; }
+    if (st.isSymbolicLink()) die(`refusing to write through a symbolic link: ${path.relative(dir, cur)}`);
+  }
+  return p;
+}
 function need(p, what) { if (!fs.existsSync(p)) die(`${what} not found at ${path.relative(dir, p) || p}`); return read(p); }
 // C0/C1 controls and bidi/format characters can move the cursor or reorder text in a terminal.
 const UNSAFE_CHARS = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/;
@@ -96,14 +107,15 @@ function requireApprovedProduct() {
 }
 
 function cmdInit() {
-  fs.mkdirSync(path.join(pdir, 'features'), { recursive: true });
+  fs.mkdirSync(noLink(path.join(pdir, 'features')), { recursive: true });
   const tpl = path.join(CORE_DIR, '..', 'templates');
   const prod = path.join(pdir, 'PRODUCT.md');
   const opps = path.join(pdir, 'opportunities.md');
   const made = [];
-  if (!fs.existsSync(prod)) { fs.copyFileSync(path.join(tpl, 'product-understanding.md'), prod); made.push('.product/PRODUCT.md'); }
-  if (flags.registry && !fs.existsSync(opps)) { fs.copyFileSync(path.join(tpl, 'opportunity.md'), opps); made.push('.product/opportunities.md'); }
+  if (!fs.existsSync(prod)) { fs.copyFileSync(path.join(tpl, 'product-understanding.md'), noLink(prod)); made.push('.product/PRODUCT.md'); }
+  if (flags.registry && !fs.existsSync(opps)) { fs.copyFileSync(path.join(tpl, 'opportunity.md'), noLink(opps)); made.push('.product/opportunities.md'); }
   const keep = path.join(pdir, 'features', '.gitkeep');
+  noLink(keep);
   if (!fs.existsSync(keep)) fs.writeFileSync(keep, '');
   out({ created: made, note: 'Templates contain {{placeholders}}; fill every one before approval. Created PRODUCT.md is status: draft.' });
 }
@@ -176,7 +188,7 @@ function cmdApproveProduct() {
   const revision = Number(data.revision || 0) + 1;
   t = appendHistory(t, { revision, date: today, by, action: data.approved_at ? 're-approved' : 'approved', note });
   t = setFrontmatter(t, { status: 'approved', revision, approved_by: by, approved_at: today, last_reviewed: today, content_hash: productHash(t) });
-  fs.writeFileSync(p, t);
+  fs.writeFileSync(noLink(p), t);
   const v = validateProject(dir, { today });
   out({ approved: true, delegated: !!flags.delegated, revision, validation_errors: v.errors });
   if (v.errors.length) process.exitCode = 1;
@@ -192,7 +204,7 @@ function cmdReopenProduct() {
   confirmHuman(`Reopen the approved PRODUCT.md for editing, recorded for ${JSON.stringify(by)}?`);
   t = appendHistory(t, { revision: data.revision, date: today, by, action: 'reopened', note });
   t = setFrontmatter(t, { status: 'draft' });
-  fs.writeFileSync(p, t);
+  fs.writeFileSync(noLink(p), t);
   out({ reopened: true, note: 'Edit PRODUCT.md, show the diff to the user, then run approve-product after they confirm.' });
 }
 
@@ -207,7 +219,7 @@ function cmdConfirmProduct() {
   confirmHuman(`Confirm PRODUCT.md revision ${data.revision} is still accurate, recorded for ${JSON.stringify(by)}?`);
   t = appendHistory(t, { revision: data.revision, date: today, by, action: 'reviewed', note });
   t = setFrontmatter(t, { last_reviewed: today });
-  fs.writeFileSync(p, t);
+  fs.writeFileSync(noLink(p), t);
   out({ confirmed: true, revision: Number(data.revision), last_reviewed: today });
 }
 
@@ -230,6 +242,12 @@ function cmdDecide() {
   if (!allowed.includes(target)) die(`${id} is "${row.status}"; a user decision cannot move it to "${target}". Allowed: ${allowed.join(', ') || 'none'}.`);
   const note = optNote(true);
   requireApprovedProduct();
+  // Checked before anything is written, so a bad cell or link cannot leave the decision recorded and the spec stale.
+  const sp = row.feature && row.feature !== '-' ? path.join(pdir, 'features', `${row.feature}.md`) : null;
+  if (sp) {
+    if (!/^FEATURE-\d{3,}$/.test(row.feature)) die(`${id}: the registry's feature cell is not a FEATURE id; fix opportunities.md`); // it becomes a path
+    noLink(sp);
+  }
   const broken = logIntegrityErrors(t);
   if (broken.length) die(`the Decision Log fails its integrity check; refusing to append to it (a later decision would make the damage look legitimate). Show the user, restore it from git, then retry:\n  ${broken.join('\n  ')}`);
   confirmHuman(`Record decision ${JSON.stringify(decision)} for ${JSON.stringify(id)} (title ${JSON.stringify(row.title)}), by ${JSON.stringify(by)}. Note: ${JSON.stringify(note)}`);
@@ -237,15 +255,14 @@ function cmdDecide() {
   next = appendLog(next, { date: today, id, decision, by, note, content: contentDigest(t, id) });
   const log = parseLog(next);
   next = setFrontmatter(next, { decision_count: log.length, decision_head: log[log.length - 1].seal });
-  fs.writeFileSync(p, next);
+  fs.writeFileSync(noLink(p), next);
   // Reversing an approval retires the linked spec; re-approving revives it as a draft to re-check.
-  if (row.feature && row.feature !== '-') {
-    const sp = path.join(pdir, 'features', `${row.feature}.md`);
+  if (sp) {
     if (fs.existsSync(sp)) {
       const st = splitFrontmatter(read(sp)).data.status;
       const live = lifecycle.feature_allowed_statuses;
-      if (!live.includes(target) && st !== 'superseded') fs.writeFileSync(sp, setFrontmatter(read(sp), { status: 'superseded' }));
-      else if (live.includes(target) && st === 'superseded') fs.writeFileSync(sp, setFrontmatter(read(sp), { status: 'draft' }));
+      if (!live.includes(target) && st !== 'superseded') fs.writeFileSync(noLink(sp), setFrontmatter(read(sp), { status: 'superseded' }));
+      else if (live.includes(target) && st === 'superseded') fs.writeFileSync(noLink(sp), setFrontmatter(read(sp), { status: 'draft' }));
     }
   }
   out({ id, from: row.status, to: target, by });
@@ -278,7 +295,7 @@ function cmdTransition() {
     if (!d) die(`${id} needs a detail block before it can be proposed`);
   }
   const next = updateRow(t, id, { status: to, updated: today });
-  fs.writeFileSync(p, next);
+  fs.writeFileSync(noLink(p), next);
   out({ id, from: row.status, to });
 }
 
@@ -292,14 +309,14 @@ function cmdNewFeature() {
   if (row.feature && row.feature !== '-') die(`${id} already has ${row.feature}`);
   requireApprovedProduct();
   const pd = splitFrontmatter(need(path.join(pdir, 'PRODUCT.md'), 'PRODUCT.md')).data;
-  fs.mkdirSync(path.join(pdir, 'features'), { recursive: true });
+  fs.mkdirSync(noLink(path.join(pdir, 'features')), { recursive: true });
   const existing = fs.readdirSync(path.join(pdir, 'features')).map((f) => f.replace(/\.md$/, ''));
   const fid = nextId('FEATURE', [...existing, ...reg.rows.map((r) => r.feature)]);
   let tpl = read(path.join(CORE_DIR, '..', 'templates', 'feature-specification.md'));
   tpl = setFrontmatter(tpl, { id: fid, opportunity: id, status: 'draft', product_revision: pd.revision, created: today });
   tpl = tpl.replace(/\{\{feature_title\}\}/g, () => row.title.replace(/[\r\n]+/g, ' '));
-  fs.writeFileSync(path.join(pdir, 'features', `${fid}.md`), tpl);
-  fs.writeFileSync(p, updateRow(t, id, { feature: fid, updated: today }));
+  fs.writeFileSync(noLink(path.join(pdir, 'features', `${fid}.md`)), tpl);
+  fs.writeFileSync(noLink(p), updateRow(t, id, { feature: fid, updated: today }));
   out({ feature: fid, path: `.product/features/${fid}.md`, note: 'Fill every section; remove all {{placeholders}}. Do not invent requirements the user has not approved — list them under Unresolved decisions.' });
 }
 

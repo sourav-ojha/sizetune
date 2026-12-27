@@ -48,6 +48,7 @@ Every key is optional. An unknown key or a wrong type is an error, so a typo can
 | `base` | The branch every feature starts from and every PR targets. Features start from its latest remote tip (origin/<base>, fetched before each feature); the local branch of that name is never checked out or moved. Empty uses the repository default branch. If it matches a protected branch, PRs are opened but never merged. | text | `null` |
 | `branch_prefix` | Prefix for feature branch names, lower-case and ending in a slash. Keeps feature branches easy to find and to filter in CI. An empty string means no prefix. | text | `"feat/"` |
 | `features_dir` | Folder inside the repository where FEATURE-NNN.md specs live. The orchestrator reads feature specs from here. It must be a relative path with no "..". | a relative path inside the repository | `".product/features"` |
+| `status_issue` | Keep one pinned GitHub issue that shows what waits for you, is being built, is next and is delivered. The issue is titled "Delivery status". It is rewritten after every step of a run, and is as public as the repository: it shows spec ids, titles and pull requests, never logs or review text. Closing the issue stops the updates. | true or false | `false` |
 
 **merge**
 
@@ -69,7 +70,7 @@ Every key is optional. An unknown key or a wrong type is an error, so a typo can
 | `local_checks` (sensitive) | Commands the orchestrator runs itself before a PR is opened. Each is a name, an argument list, a timeout of 1-3600 seconds (default 900) and an optional advisory flag: an advisory check that still fails after one re-run is recorded and does not block, because CI is the gate (ignored when the run has no CI). They run as you, outside the sandbox, so read them like a CI script. factory run: must be empty; run them in CI instead. | a list of { name, command, timeout_s, advisory } | `[]` |
 | `limits.max_fix_rounds` | CI fix rounds allowed per feature. After this many failed fix attempts the feature is held for a person. | an integer, 0 to 5 | `2` |
 | `limits.max_failures` | Blocked features in a row before the run stops (a convergence hold, `hold_kind: no_progress`, counts as blocked here). Stops a run that keeps failing from burning more budget. | an integer, 1 to 10 | `2` |
-| `limits.ci_budget_s` | Total seconds to wait for CI per feature. A feature whose CI does not finish in this time is held. | an integer, 1 to 86400 | `1800` |
+| `limits.ci_budget_s` | Total seconds to wait for CI per feature, counted anew after each push or recheck. A feature whose CI does not finish in this time is held. | an integer, 1 to 86400 | `1800` |
 
 **app**
 

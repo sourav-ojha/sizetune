@@ -1,9 +1,16 @@
 {
   "skills": {
     "delivery-orchestrator": {
-      "commit": "3b1be85311b13a5fa1a0c05624ecb6d1f80c5f92",
-      "computedHash": "0b12ba8ff316047fb61534c328bb53f2cfe0dfb1f2f67e907eb5e9d6fd304979",
+      "commit": "a9bc61cc256e5b64f485b3700840ba2edb868569",
+      "computedHash": "eb87cecd274131d0740e0f3f18e41c175c5598524705877c6e8ac20a439baf4b",
       "skillPath": "skills/delivery-orchestrator/SKILL.md",
+      "source": "sourav-ojha/agent-skills",
+      "sourceType": "github"
+    },
+    "feature-intake": {
+      "commit": "a9bc61cc256e5b64f485b3700840ba2edb868569",
+      "computedHash": "29a344dcd70673e48bddd2a800be6a6f047a695a746b823324d6e801ac5f9424",
+      "skillPath": "skills/feature-intake/SKILL.md",
       "source": "sourav-ojha/agent-skills",
       "sourceType": "github"
     },
@@ -15,15 +22,15 @@
       "sourceType": "github"
     },
     "implementer": {
-      "commit": "3b1be85311b13a5fa1a0c05624ecb6d1f80c5f92",
-      "computedHash": "c715e106029054cd0af22ac1a59b838910a6581a3a72584849e8cd7959b98a39",
+      "commit": "a9bc61cc256e5b64f485b3700840ba2edb868569",
+      "computedHash": "c325ec627d9ec0fef7a0d30a9724f21e70a4248c0a87e15c66b9cf42f904f5a5",
       "skillPath": "skills/implementer/SKILL.md",
       "source": "sourav-ojha/agent-skills",
       "sourceType": "github"
     },
     "product-intelligence": {
-      "commit": "67cc7150fda1e5781396f81d122176edaac8f078",
-      "computedHash": "4e13ab5540c0799285c41b24802632f33289bcfe0f4b0c2dce76ed6502d2096f",
+      "commit": "a9bc61cc256e5b64f485b3700840ba2edb868569",
+      "computedHash": "8b76d5f716f22e4bfe1239a277a3ecefedec06037ae19a969fe02c7e65771d30",
       "skillPath": "skills/product-intelligence/SKILL.md",
       "source": "sourav-ojha/agent-skills",
       "sourceType": "github"

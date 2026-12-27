@@ -13,7 +13,7 @@ It receives only:
 
 It does not receive the implementer's summary, ledger, or any claim that tests pass. It checks the code and runs the project's own test command itself where it can. A "tests pass" statement from anyone else is not evidence.
 
-If a code-review skill is installed (for example `pr-review-orchestrator`), use it for the reviewer session. Otherwise give the reviewer this brief: find bugs that make the code fail its acceptance criteria, regressions, security problems on a trust boundary, missing error handling on a real failure path, and tests that cannot fail (assert nothing, copy the implementation, mock the thing under test). Skip style.
+If a code-review skill is installed (for example `pr-review-orchestrator`), use it for the reviewer session. Otherwise give the reviewer this brief: find bugs that make the code fail its acceptance criteria, regressions, security problems on a trust boundary, missing error handling on a real failure path, and tests that cannot fail (assert nothing, copy the implementation, mock the thing under test) or that pass only by luck (a new browser test that depends on timing: run it several times). Skip style.
 
 ## Verdict and findings
 
@@ -32,6 +32,10 @@ Report only findings you can point to: file, line, and the evidence (the code pa
 - With either verdict, put the findings that are not to be fixed now in `.delivery/minor-<id>.json` (same shape) and pass it with `--minor`. A pass is refused when that file holds a `critical` or `high` finding that is not `low` confidence.
 
 `deliver reviewed` keeps every finding, fixed or not, as one line each in `$FACTORY_HOME/findings/<owner>__<repo>.jsonl` (default `~/.factory/`): feature, PR, commit, verdict, round, severity, confidence, file, line, title, evidence. It is outside the project, so it survives a removed worktree and is never committed. It is the record of which mistakes keep coming back. Write titles that name the kind of mistake, and put no secrets in them.
+
+## While CI is still running or red
+
+The reviewer may start as soon as the PR is open. A `fail` is recorded at once in `pr_open` or `ci_failed`: the findings are kept, the state does not change and no review round is used. If CI is red, fix its failures and the findings together (`deliver fix`). If CI then passes on the same commit, `deliver merge` refuses, and the same `reviewed --verdict fail` command sends the feature to `fixing`. A `pass` is accepted only for a commit that passed CI, and never for a commit whose review failed. Merging the base (`deliver sync`) fixes no finding, and a pushed fix alone does not clear a failed review: `deliver merge` refuses until a review of the new commit passes.
 
 ## Loop limits
 

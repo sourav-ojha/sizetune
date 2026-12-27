@@ -38,6 +38,7 @@ export function defaults() {
     base: null,
     branch_prefix: 'feat/',
     features_dir: '.product/features',
+    status_issue: false,
     protected_branches: [...DEFAULT_PROTECTED],
     merge: { mode: 'pr-only', allow_tier3: false },
     autonomy: { level: 'L0', explicit: false },
@@ -205,7 +206,7 @@ export function parseConfig(raw) {
   const errs = [];
   if (raw === undefined) return { config: cfg, errors: errs };
   if (!isObj(raw)) return { config: cfg, errors: ['config must be a JSON object'] };
-  keys(raw, ['version', 'github', 'base', 'branch_prefix', 'features_dir', 'protected_branches', 'merge', 'autonomy', 'budgets', 'checks', 'local_checks', 'hold_paths', 'limits', 'implementer_notes', 'app', 'tests', 'readiness', 'verification', 'review'], 'config', errs);
+  keys(raw, ['version', 'github', 'base', 'branch_prefix', 'features_dir', 'status_issue', 'protected_branches', 'merge', 'autonomy', 'budgets', 'checks', 'local_checks', 'hold_paths', 'limits', 'implementer_notes', 'app', 'tests', 'readiness', 'verification', 'review'], 'config', errs);
   if (raw.version !== undefined && raw.version !== 1) errs.push('version: only 1 is supported');
   if (raw.github !== undefined) {
     if (!isObj(raw.github)) errs.push('github: expected an object');
@@ -218,6 +219,7 @@ export function parseConfig(raw) {
   if (raw.base !== undefined && raw.base !== null) { if (typeof raw.base === 'string' && REF.test(raw.base) && !raw.base.includes('..')) cfg.base = raw.base; else errs.push('base: a branch name'); }
   if (raw.branch_prefix !== undefined) { if (typeof raw.branch_prefix === 'string' && (raw.branch_prefix === '' || /^[a-z0-9][a-z0-9._-]*\/$/.test(raw.branch_prefix))) cfg.branch_prefix = raw.branch_prefix; else errs.push('branch_prefix: like "feat/" (lower-case, ends with a slash) or ""'); }
   if (raw.features_dir !== undefined) { if (typeof raw.features_dir === 'string' && raw.features_dir && !raw.features_dir.startsWith('/') && !raw.features_dir.split('/').includes('..')) cfg.features_dir = raw.features_dir; else errs.push('features_dir: a relative path inside the repository'); }
+  if (raw.status_issue !== undefined) { if (typeof raw.status_issue === 'boolean') cfg.status_issue = raw.status_issue; else errs.push('status_issue: true or false'); }
   if (raw.protected_branches !== undefined) cfg.protected_branches = strList(raw.protected_branches, 'protected_branches', errs, 50);
   if (raw.merge !== undefined) {
     if (!isObj(raw.merge)) errs.push('merge: expected an object');
