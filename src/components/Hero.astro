@@ -9,11 +9,10 @@ interface Props {
   badge?: string;
 }
 const { title, lead, mark, badge = 'Free · No sign-up · No waiting screen · Your photo stays on this device' } = Astro.props;
-// With extra content (the home page) the heading stands beside the tool on wide screens.
 const at = mark ? title.indexOf(mark) : -1;
 ---
 {/* On phones the lead and the facts are shown under the tool, so the chooser is on the first screen (global.css). */}
-<section class:list={['hero mb-6', Astro.slots.has('default') && 'hero-split']}>
+<section class="hero mb-6">
   <h1 class="max-w-3xl text-[2rem] font-extrabold leading-[1.08] text-slate-950 sm:text-[2.75rem]">{at < 0 ? title : <>{title.slice(0, at)}<mark>{mark}</mark>{title.slice(at + mark!.length)}</>}</h1>
   <p class="hero-more mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-slate-700">{lead}</p>
   {badge && <ul class="hero-more mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[0.9375rem] font-medium text-slate-900">
@@ -24,5 +23,4 @@ const at = mark ? title.indexOf(mark) : -1;
       </li>
     ))}
   </ul>}
-  <slot />
 </section>

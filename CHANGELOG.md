@@ -6,7 +6,7 @@
 - **Result:** new size first, one green Download, then the picture. On wide panels the picture stands beside the numbers.
 - **Header:** seven tool families and a link to the tool search, which opens with the field focused. **Footer:** grouped links plus every KB page.
 - **Look:** new logo and icons, warm paper background, one green action colour, yellow only for the number that matters, Bricolage Grotesque headings (self-hosted, one 22 KB weight). Share pictures redrawn.
-- **Home:** the tool stands beside the heading on wide screens, with a real before and after drawn to scale.
+- **Home:** the tool takes the full width like on every other tool page, so a result shows the picture and the numbers side by side. A real before and after, drawn to scale, follows it.
 ### Fixed
 - Two exact-size pages said that changing the unit converts the numbers. It empties them; the text now says so.
 

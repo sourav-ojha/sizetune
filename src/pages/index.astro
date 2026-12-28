@@ -18,8 +18,18 @@ const sample = at('portrait', 20);
 const jsonLd = webApplicationLd('SizeTune', '/', description);
 ---
 <Base pageType="home" width="wide" title={title} description={description} path="/" jsonLd={[jsonLd, websiteLd]}>
-  <Hero title="Resize an image to a size in KB" mark="size in KB" lead="Add a photo and it is resized straight away. Change the number if your form asks for another size.">
-    <div class="hero-more mt-6 border-t-[1.5px] border-slate-950 pt-4" data-testid="home-proof">
+  <Hero title="Resize an image to a size in KB" mark="size in KB" lead="Add a photo and it is resized straight away. Change the number if your form asks for another size." />
+
+  <ImageTool client:load next={nextTools('/')} defaultMaxKb={50} />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      SizeTune needs JavaScript, because the resizing happens inside your browser and not on a server. Turn JavaScript on
+      and reload this page to use the tool. The explanation below is still readable without it.
+    </p>
+  </noscript>
+
+  <div class="mt-10 grid gap-x-12 gap-y-8 lg:grid-cols-[7fr_5fr]">
+    <div class="border-t-[1.5px] border-slate-950 pt-4" data-testid="home-proof">
       <p class="font-semibold text-slate-950">A real file from this tool</p>
       <dl class="mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 text-[0.9375rem]">
         <dt class="text-slate-700">Before</dt>
@@ -31,17 +41,11 @@ const jsonLd = webApplicationLd('SizeTune', '/', description);
       </dl>
       <p class="mt-3 text-sm leading-relaxed text-slate-600">A test portrait at a 20 KB limit, {sample.width} × {sample.height} pixels. The bars are drawn to scale.</p>
     </div>
-  </Hero>
-
-  <ImageTool client:load next={nextTools('/')} defaultMaxKb={50} />
-  <noscript>
-    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
-      SizeTune needs JavaScript, because the resizing happens inside your browser and not on a server. Turn JavaScript on
-      and reload this page to use the tool. The explanation below is still readable without it.
-    </p>
-  </noscript>
-
-  <p class="mt-8 text-slate-800"><strong class="text-slate-950">Test it yourself:</strong> once this page has loaded, switch off your internet. It still works, because nothing is uploaded.</p>
+    <div class="border-t-[1.5px] border-slate-950 pt-4">
+      <p class="font-semibold text-slate-950">Test it yourself</p>
+      <p class="mt-3 leading-relaxed text-slate-700">Once this page has loaded, switch off your internet. It still works, because nothing is uploaded.</p>
+    </div>
+  </div>
 
   <section aria-label="Start from the job you have" class="mt-12">
     <h2 class="text-2xl font-bold text-slate-950">Start from the job you have</h2>
