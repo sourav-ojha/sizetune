@@ -21,11 +21,58 @@
   line-gap-override: 0%;
 }
 
-/* Design tokens. One accent (teal), one neutral family (slate). Fonts are self-hosted (no third-party origin). */
+/* Heading face: one weight, headings and the wordmark only. The fallback is Arial Bold set to its width and line box. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff2") format("woff2");
+  font-weight: 600 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Liberation Sans Bold"), local("Helvetica Bold");
+  font-weight: 600 900;
+  size-adjust: 101.8%;
+  ascent-override: 91.4%;
+  descent-override: 26.5%;
+  line-gap-override: 0%;
+}
+
+/* Design tokens. Ink on paper, green for the one action on a screen, yellow to mark the words and numbers that matter.
+   The whole site is styled with Tailwind's teal (action) and slate (neutral) names; their values are set here, so one edit restyles every tool.
+   Corners are small and there are no soft shadows. Fonts are self-hosted (no third-party origin). */
 @theme {
+  --color-mark: #ffe14a;
+  --color-teal-50: #eef4ef;
+  --color-teal-100: #d5e8de;
+  --color-teal-200: #a8cfbf;
+  --color-teal-300: #76b39d;
+  --color-teal-600: #0f7f66;
+  --color-teal-700: #0a6b55;
+  --color-teal-800: #085745;
+  --color-teal-900: #064335;
+  --color-teal-950: #032a21;
+  --color-slate-50: #f4f5f1;
+  --color-slate-100: #e9ebe6;
+  --color-slate-200: #d3d8d4;
+  --color-slate-300: #b9c2bd;
+  --color-slate-400: #8a948f;
+  --color-slate-500: #66716c;
+  --color-slate-600: #55605c;
+  --color-slate-700: #3a4541;
+  --color-slate-800: #2b3531;
+  --color-slate-900: #1a221f;
+  --color-slate-950: #101614;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.625rem;
+  --font-display: "Bricolage Grotesque", "Bricolage Fallback", "Geist Variable", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --font-sans: "Geist Variable", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05), 0 12px 32px -12px rgb(15 79 74 / 0.22);
-  --shadow-pop: 0 1px 2px rgb(15 23 42 / 0.06), 0 6px 16px -6px rgb(15 79 74 / 0.35);
+  --shadow-sm: none;
+  --shadow-card: none;
+  --shadow-pop: none;
   --animate-rise: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   @keyframes rise {
     from { opacity: 0; transform: translateY(10px); }
@@ -39,36 +86,40 @@
   body {
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss01";
-    background-color: #f6f9f9;
-    background-image:
-      radial-gradient(60rem 28rem at 12% -8%, rgb(45 212 191 / 0.16), transparent 70%),
-      radial-gradient(48rem 24rem at 100% 0%, rgb(56 189 248 / 0.12), transparent 70%);
-    background-repeat: no-repeat;
+    background-color: var(--color-slate-50);
     min-height: 100dvh;
-    color: #0f172a;
+    color: var(--color-slate-950);
     text-rendering: optimizeLegibility;
   }
-  ::selection { background: #99f6e4; color: #042f2e; }
+  ::selection { background: var(--color-mark); color: var(--color-slate-950); }
   h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; }
+  h1, h2 { font-family: var(--font-display); letter-spacing: -0.03em; }
+  mark { margin-inline: -0.06em; padding-inline: 0.12em; background: var(--color-mark); color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   p, li { text-wrap: pretty; }
   /* Press feedback only. No background/colour transitions: state changes must be at final contrast immediately. */
   button, label[class*="cursor-pointer"] { transition: transform .1s; }
   button:not(:disabled):active, label[class*="cursor-pointer"]:active { transform: translateY(1px) scale(0.985); }
 }
 
+/* The ruler under the header: a short tick every 8 px and a long one every 80 px. */
+.ruler { height: 0.625rem; background-image: repeating-linear-gradient(90deg, rgb(16 22 20 / 0.45) 0 1px, transparent 1px 80px), repeating-linear-gradient(90deg, rgb(16 22 20 / 0.3) 0 1px, transparent 1px 8px); background-size: auto 100%, auto 50%; background-repeat: repeat-x; background-position: 1.5rem 0; }
+
+/* Pages of text keep a readable line length inside the shared page width. */
+main.narrow > * { max-width: 46rem; }
+
 /* Main navigation. It is a popover element, so the browser's popover box styles are undone for the plain row used on wide screens
    and in browsers without popover support. */
 .site-nav { position: static; inset: auto; display: flex; flex-wrap: wrap; gap: 0.25rem; width: auto; height: auto; margin: 0 -0.25rem; padding: 0; border: 0; overflow: visible; background: transparent; color: inherit; }
 .site-nav-button { display: none; }
 @supports selector(:popover-open) {
-  @media (max-width: 39.99rem) {
+  @media (max-width: 63.99rem) {
     .site-nav-button { display: inline-flex; }
     .site-nav:not(:popover-open) { display: none; }
-    .site-nav:popover-open { position: absolute; inset: 4rem 1rem auto; flex-direction: column; margin: 0; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 1rem; background: #fff; box-shadow: var(--shadow-pop); font-size: 1rem; }
+    .site-nav:popover-open { position: absolute; inset: 4rem 1rem auto auto; min-width: min(18rem, calc(100vw - 2rem)); flex-direction: column; margin: 0; padding: 0.5rem; border: 1.5px solid var(--color-slate-950); border-radius: 0.5rem; background: #fff; font-size: 1rem; }
   }
 }
 
-/* Phones: the tool comes straight after the heading, and the badge and lead follow it. A tool is an <astro-island> (display: contents),
+/* Phones: the tool comes straight after the heading, and the lead and the short facts follow it. A tool is an <astro-island> (display: contents),
    so its box keeps order 0; everything after it moves behind the lead. Elements marked hero-keep stay above the tool. */
 @media (max-width: 39.99rem) {
   main:has(> .hero) { display: flex; flex-direction: column; }
@@ -76,12 +127,19 @@
   .hero { display: contents; }
   .hero > h1 { margin-bottom: 1rem; }
   .hero > .hero-more { order: 1; }
-  .hero > p.hero-more:first-of-type { align-self: center; margin-top: 1.5rem; }
-  .hero > p.hero-more:last-child { margin-bottom: 1.5rem; }
+  .hero > p.hero-more { margin-top: 1.5rem; }
   .hero ~ :not(.hero-keep) { order: 2; }
   /* The lead is drawn below the tool but arrives before it. On a slow connection it would show at the top and then be pushed away,
      so it waits until the tool has arrived in full, which is when something follows the tool. */
   .hero:not(:has(~ :not(.hero-keep, style, script) ~ *)) > .hero-more { display: none; }
+}
+
+/* Home, wide screens: the heading and the proof on the left, the tool on the right. Everything after them takes the full width. */
+@media (min-width: 64rem) {
+  main:has(> .hero-split) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 3rem; align-items: start; }
+  main:has(> .hero-split) > * { grid-column: 1 / -1; }
+  main:has(> .hero-split) > .hero-split { grid-column: 1; }
+  main:has(> .hero-split) > astro-island > * { grid-column: 2; grid-row: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

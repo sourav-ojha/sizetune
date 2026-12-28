@@ -63,7 +63,7 @@ export function MinimumField({ form, errors, update }: UpdateProps) {
 
 export function StrategyField({ form, update }: Pick<UpdateProps, 'form' | 'update'>) {
   const id = useId();
-  const opt = 'flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border border-slate-500 bg-white p-3 text-sm text-slate-900 has-[:checked]:border-teal-700 has-[:checked]:bg-teal-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-700';
+  const opt = 'flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border-[1.5px] border-slate-400 bg-white p-3 text-sm text-slate-950 has-[:checked]:border-teal-700 has-[:checked]:bg-teal-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-700';
   return (
     <fieldset className={fieldsetCls} data-testid="strategy">
       <legend className={legendCls}>How to reach the size</legend>
@@ -86,15 +86,17 @@ interface DimProps extends UpdateProps {
   legend?: string;
   /** Show the unit selector and the DPI field (FEATURE-013). Only the image tool turns this on. */
   print?: boolean;
+  /** Splits the fields for a page about exact dimensions: 'size' (width, height, how it fits) is on show, 'more' (unit, DPI, aspect ratio) is behind More options. */
+  part?: 'size' | 'more';
 }
 
 /** Width/height (+ aspect lock, fit) and optional maximum width/height. Nothing is prefilled: blanks mean "keep the original proportions". */
-export function DimensionFields({ form, errors, update, basis, showMax, legend, print = false }: DimProps) {
+export function DimensionFields({ form, errors, update, basis, showMax, legend, print = false, part }: DimProps) {
   const id = useId();
   const unit = print ? form.unit : 'px';
   const isPx = unit === 'px';
   const ul = unitLabel(unit);
-  const legendText = legend ?? (print ? `Output size in ${isPx ? 'pixels' : ul} (optional)` : 'Output size in pixels (optional)');
+  const legendText = part === 'more' ? 'Unit and print size' : legend ?? (print ? `Output size in ${isPx ? 'pixels' : ul} (optional)` : 'Output size in pixels (optional)');
   const setUnit = (u: Unit) => {
     const fill = u !== 'px' && form.dpi.trim() === '';
     if (fill) autoDpi.current = true;
@@ -117,7 +119,7 @@ export function DimensionFields({ form, errors, update, basis, showMax, legend, 
   return (
     <fieldset className={fieldsetCls} data-testid="dimensions">
       <legend className={legendCls}>{legendText}</legend>
-      {print && (
+      {print && part !== 'size' && (
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label htmlFor={`${id}-unit`} className={labelCls}>Unit</label>
@@ -131,18 +133,18 @@ export function DimensionFields({ form, errors, update, basis, showMax, legend, 
             hint={isPx ? 'Writes this DPI into the JPEG or PNG file. Some portals check pixels, not DPI.' : 'Converts the size to pixels and is written into the JPEG or PNG file. Some portals check pixels, not DPI.'} />
         </div>
       )}
-      <div className="grid grid-cols-2 gap-3">
+      {part !== 'more' && <div className="grid grid-cols-2 gap-3">
         <NumberField id={`${id}-w`} testId="width" label={`Width (${ul})`} value={form.width} error={errors.width} placeholder={isPx && phW ? String(phW) : 'auto'} onChange={(v) => update({ width: v })} decimal={!isPx} describedBy={previewShown ? `${id}-pxp` : undefined} />
         <NumberField id={`${id}-h`} testId="height" label={`Height (${ul})`} value={form.height} error={errors.height} placeholder={isPx && phH ? String(phH) : 'auto'} onChange={(v) => update({ height: v })} decimal={!isPx} describedBy={previewShown ? `${id}-pxp` : undefined} />
-      </div>
-      {previewShown && (
+      </div>}
+      {previewShown && part !== 'more' && (
         <p id={`${id}-pxp`} className={hintCls} data-testid="px-preview">That is {wPx != null ? wPx.toLocaleString('en-US') : 'auto'} × {hPx != null ? hPx.toLocaleString('en-US') : 'auto'} pixels at {dpiNum} DPI.</p>
       )}
-      <label className="flex min-h-11 items-center gap-2 text-sm text-slate-900">
+      {part !== 'size' && <label className="flex min-h-11 items-center gap-2 text-sm text-slate-900">
         <input type="checkbox" data-testid="lock-aspect" className="size-5 accent-teal-700" checked={form.lockAspect} onChange={(e) => update({ lockAspect: e.currentTarget.checked })} />
         <span>Keep the aspect ratio</span>
-      </label>
-      {(both || !form.lockAspect) && (
+      </label>}
+      {(both || !form.lockAspect) && part !== 'more' && (
         <div>
           <label htmlFor={`${id}-fit`} className={labelCls}>When the shape differs from the original</label>
           <SelectBox>
@@ -178,16 +180,30 @@ export function DimensionFields({ form, errors, update, basis, showMax, legend, 
   );
 }
 
- /** `forceOpen`: a field inside has an error, so the section must not hide it. */
-export function AdvancedBlock({ children, forceOpen, defaultOpen }: { children: ComponentChildren; forceOpen?: boolean; defaultOpen?: boolean }) {
+interface SettingsProps {
+  /** The one setting on show. */
+  lead: ComponentChildren;
+  /** Everything else, behind "More options". */
+  children: ComponentChildren;
+  /** A field inside has an error, so the section must not hide it. */
+  forceOpen?: boolean;
+  /** The lead fills the row, so "More options" goes under it instead of at the end of the row. */
+  below?: boolean;
+}
+
+/** One setting on show, the rest behind "More options" on the same row. The link leaves the row on screens too narrow for both. */
+export function Settings({ lead, children, forceOpen, below = false }: SettingsProps) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => { if (forceOpen && ref.current) ref.current.open = true; }, [forceOpen]);
   return (
-    <details ref={ref} open={defaultOpen} data-testid="advanced" className="rounded-2xl border border-slate-300 bg-white open:pb-4">
-      <summary className="flex min-h-11 cursor-pointer items-center px-4 py-2 text-base font-semibold text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
-        Advanced options
-      </summary>
-      <div className="space-y-5 px-4">{children}</div>
-    </details>
+    <div className="relative">
+      {lead}
+      <details ref={ref} data-testid="advanced">
+        <summary className={`inline-flex min-h-11 cursor-pointer list-none items-center text-[0.9375rem] font-semibold text-slate-950 underline decoration-slate-400 underline-offset-4 hover:decoration-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 [&::-webkit-details-marker]:hidden ${below ? '' : 'min-[24.25rem]:absolute min-[24.25rem]:right-0 min-[24.25rem]:top-0'}`}>
+          More options
+        </summary>
+        <div className="mt-3 space-y-6 border-t border-slate-200 pt-4">{children}</div>
+      </details>
+    </div>
   );
 }

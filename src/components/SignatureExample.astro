@@ -6,7 +6,7 @@ interface Props { kb: 10 | 20 }
 const { kb } = Astro.props;
 const photo = SIGNATURE.photo, out = SIGNATURE[kb];
 ---
-<section aria-label={`Example of a ${kb} KB signature`} class="mx-auto mt-10 max-w-3xl" data-testid="signature-example">
+<section aria-label={`Example of a ${kb} KB signature`} class="mt-10 max-w-3xl" data-testid="signature-example">
   <h2 class="text-2xl font-bold text-slate-950">{kb === 20 ? 'From a shaded photo to a clean 20 KB signature' : 'The same signature at 10 KB'}</h2>
   <p class="mt-2 leading-relaxed text-slate-700">
     {kb === 20

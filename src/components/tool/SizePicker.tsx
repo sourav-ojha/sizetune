@@ -1,82 +1,58 @@
 import { useId } from 'preact/hooks';
-import { activePreset, outputIsLossless, PRESETS_KB, type FieldErrors, type FormState } from './options';
-import { btnToggleOff, btnToggleOn, errCls, fieldsetCls, hintCls, inputCls, labelCls, legendCls } from './ui';
+import { outputIsLossless, type FieldErrors, type FormState } from './options';
+import { errCls, fieldsetCls, hintCls, inputCls, labelCls } from './ui';
 
 interface Props {
   form: FormState;
   errors: FieldErrors;
   update: (patch: Partial<FormState>) => void;
-  /** Hide the quality slider (it only appears when there is no size target at all). */
-  showQuality?: boolean;
-  /** Real format of the selected file (from its header); Auto keeps a PNG source as PNG, where quality does not apply. */
-  sourceKind?: 'jpeg' | 'png' | 'webp' | null;
-  /** One quiet row (label, chips, own number) instead of a stacked block. */
-  compact?: boolean;
 }
 
-export default function SizePicker({ form, errors, update, showQuality = true, sourceKind = null, compact = false }: Props) {
+/** The size limit as one sentence: "Resize to under [50] KB". The page fills the number in; typing another one is all it takes. */
+export default function SizePicker({ form, errors, update }: Props) {
   const id = useId();
-  const active = form.noLimit ? null : activePreset(form.maxKb);
-  const errId = `${id}-err`;
-  const qualityVisible = showQuality && form.noLimit && form.minKb.trim() === '' && !outputIsLossless(form.format, sourceKind);
-  const maxHint = errors.maxKb ? <p id={errId} className={errCls}>{errors.maxKb}</p> : (
-    <p id={`${id}-hint`} className={hintCls}>
-      The file is aimed to be under the number × 1,000 bytes, so it also passes a form that counts 1 KB as 1,024 bytes.
-    </p>
-  );
   return (
-    <fieldset className={fieldsetCls} data-testid="size-picker">
-      <legend className={compact ? 'sr-only' : legendCls}>Maximum file size</legend>
-      <div className={compact ? 'flex flex-wrap items-center gap-x-2.5 gap-y-2' : 'space-y-3'}>
-      {compact && <span aria-hidden="true" className="flex-none text-[0.9375rem] font-semibold text-slate-900">Limit</span>}
-      <div className={compact ? 'flex flex-wrap gap-1.5' : 'grid grid-cols-3 gap-2 sm:grid-cols-4'}>
-        {PRESETS_KB.map((kb) => (
-          <button
-            key={kb}
-            type="button"
-            data-testid={`preset-${kb}`}
-            aria-pressed={active === kb}
-            className={`${active === kb ? btnToggleOn : btnToggleOff}${compact ? ' !px-3.5' : ''}`}
-            onClick={() => update({ maxKb: String(kb), noLimit: false })}
-          >
-            {kb} KB
-          </button>
-        ))}
-        <button
-          type="button"
-          data-testid="preset-none"
-          aria-pressed={form.noLimit}
-          className={`${form.noLimit ? btnToggleOn : btnToggleOff}${compact ? ' !px-3.5' : ''}`}
-          onClick={() => update({ noLimit: true })}
-        >
-          No limit
-        </button>
-      </div>
-      <div className={compact ? 'flex items-center gap-2.5' : undefined}>
-        <label htmlFor={`${id}-max`} className={compact ? 'sr-only' : labelCls}>Or type your own maximum, in KB</label>
-        {compact && <span aria-hidden="true" className="flex-none text-[0.9375rem] text-slate-700">or</span>}
+    <fieldset className="min-w-0" data-testid="size-picker">
+      <legend className="sr-only">Maximum file size</legend>
+      <div className="flex min-h-11 items-center gap-1.5 text-[0.9375rem] sm:gap-2 sm:text-base">
+        <label htmlFor={`${id}-max`} className="flex-none font-semibold text-slate-950">Resize to under</label>
         <input
           id={`${id}-max`}
           data-testid="target"
           type="text"
           inputMode="decimal"
           autoComplete="off"
-          className={compact ? `${inputCls} w-24` : `${inputCls} mt-1 sm:max-w-48`}
-          placeholder={form.noLimit ? 'No limit' : 'e.g. 35'}
+          className={`${inputCls} !px-2 font-semibold tabular-nums ${form.noLimit ? '!w-24' : '!w-16 sm:!w-20'}`}
+          placeholder={form.noLimit ? 'no limit' : '50'}
           value={form.noLimit ? '' : form.maxKb}
           aria-invalid={errors.maxKb ? true : undefined}
-          aria-describedby={errors.maxKb ? errId : `${id}-hint`}
+          aria-describedby={errors.maxKb ? `${id}-err ${id}-unit` : `${id}-unit`}
           onChange={(e) => update({ maxKb: e.currentTarget.value, noLimit: false })}
         />
-        {compact && <span aria-hidden="true" className="flex-none text-[0.9375rem] font-semibold text-slate-700">KB</span>}
-        {!compact && maxHint}
+        <span id={`${id}-unit`} className="flex-none font-semibold text-slate-950">KB</span>
       </div>
-      </div>
-      {compact && maxHint}
-      {form.noLimit && (
+      {errors.maxKb && <p id={`${id}-err`} className={errCls}>{errors.maxKb}</p>}
+    </fieldset>
+  );
+}
+
+/** Switches the size limit off, and offers the quality that then decides the size. `sourceKind`: Auto keeps a PNG as PNG, where quality does not apply. */
+export function NoLimitField({ form, update, sourceKind = null }: Pick<Props, 'form' | 'update'> & { sourceKind?: 'jpeg' | 'png' | 'webp' | null }) {
+  const id = useId();
+  const qualityVisible = form.noLimit && form.minKb.trim() === '' && !outputIsLossless(form.format, sourceKind);
+  return (
+    <fieldset className={fieldsetCls} data-testid="limit-options">
+      <legend className="sr-only">Size limit</legend>
+      <label className="flex min-h-11 items-center gap-2 text-base text-slate-950">
+        <input type="checkbox" data-testid="no-limit" className="size-5 accent-teal-700" checked={form.noLimit} onChange={(e) => update({ noLimit: e.currentTarget.checked })} />
+        <span>No size limit</span>
+      </label>
+      {form.noLimit ? (
         <p className={hintCls} data-testid="nolimit-note">
           No limit keeps the original pixel size, except for very large photos (above about 12 megapixels, for example 4000 × 3000): those are still reduced to fit your browser's memory.
         </p>
+      ) : (
+        <p className={hintCls}>The file is aimed to be under the number × 1,000 bytes, so it also passes a form that counts 1 KB as 1,024 bytes.</p>
       )}
       {qualityVisible && (
         <div>

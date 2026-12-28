@@ -144,7 +144,7 @@ function Step({ kind, step }: { kind: Kind; step: number }) {
   const verdict = failed.length ? `${spec.file} does not meet every limit` : `${spec.file} meets the measured limits`;
   // aria-label, not aria-labelledby, on both sections: the latter crashes Firefox's page process here when the accessibility of the page is read (see RelatedTools.astro).
   return (
-    <section data-testid={`step-${kind}`} aria-label={heading} className={`${panelCls} mx-auto max-w-4xl space-y-5`}>
+    <section data-testid={`step-${kind}`} aria-label={heading} className={`${panelCls} space-y-5`}>
       <div>
         <h2 className="text-2xl font-bold text-slate-950">{heading}</h2>
         <p className="mt-1 text-slate-700">

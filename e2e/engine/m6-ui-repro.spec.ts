@@ -4,6 +4,7 @@
  * Skipped under the engine-only config (no baseURL there).
  */
 import { test, expect } from '@playwright/test';
+import { moreOptions, setLimit } from '../ui/helpers';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
@@ -34,11 +35,11 @@ test('M6 (real UI): 140×60 JPEG, min 10 KB, 25 runs incl. immediate re-runs', a
   const tally: Record<string, number> = {};
   await page.goto('/resize-signature/');
   await expect(page.getByTestId('tool')).toBeVisible();
-  await page.getByTestId('preset-100').click();
+  await setLimit(page, 100);
   for (let i = 0; i < 25; i++) {
     await page.getByTestId('file').setInputFiles({ name: `s${i}.jpg`, mimeType: 'image/jpeg', buffer: jpeg });
     await expect(page.getByTestId('run')).toBeEnabled({ timeout: 15_000 });
-    if (!(await page.getByTestId('min-size').isVisible())) await page.getByTestId('advanced').locator('summary').click();
+    if (!(await page.getByTestId('min-size').isVisible())) await moreOptions(page);
     await page.getByTestId('min-size').fill('10', { timeout: 10_000 });
     await page.getByTestId('run').click();
     if (i % 3 === 0) await page.getByTestId('run').click({ timeout: 500 }).catch(() => {}); // immediate re-run

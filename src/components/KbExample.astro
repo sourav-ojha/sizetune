@@ -12,7 +12,7 @@ const portrait = at('portrait', kb), sheet = at('page', kb);
 const src = SUBJECTS;
 if (!note && (portrait.width !== src.portrait.source.width || sheet.width !== src.page.source.width)) throw new Error(`${label}: a test picture lost pixels, so this page needs published example files and a note in NOTES`);
 ---
-<section aria-label={`What ${label} looks like`} class="mx-auto mt-10 max-w-3xl" data-testid="kb-example">
+<section aria-label={`What ${label} looks like`} class="mt-10 max-w-3xl" data-testid="kb-example">
   <h2 class="text-2xl font-bold text-slate-950">{note ? `What ${label} looks like` : `What we got at ${label}`}</h2>
   {note ? (
     <>

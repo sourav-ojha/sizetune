@@ -43,11 +43,43 @@ export const file = (name: string, buffer: Buffer, mimeType = 'image/png') => ({
 export async function openTool(page: Page, url = '/') {
   await page.goto(url);
   await expect(page.getByTestId('tool')).toBeVisible();
-  // hydrated once the preset buttons react; a click before hydration is lost, so retry until it takes effect
+  // hydrated once the panel reacts to typing; a value typed before hydration is lost, so retry until it takes effect
   await expect(async () => {
-    await page.getByTestId('preset-100').click();
-    await expect(page.getByTestId('preset-100')).toHaveAttribute('aria-pressed', 'true', { timeout: 1500 });
+    if (!(await page.getByTestId('target').isVisible())) await moreOptions(page); // pages whose setting on show is not the limit
+    await page.getByTestId('target').fill('0');
+    await expect(page.getByTestId('size-picker')).toContainText(/Enter a/, { timeout: 1500 });
   }).toPass({ timeout: 20_000 });
+  await setLimit(page, 100);
+}
+
+/** "More options": everything except the one setting on show. Safe to call when it is already open. */
+export async function moreOptions(page: Page) {
+  const box = page.getByTestId('advanced');
+  if (!(await box.evaluate((e: HTMLDetailsElement) => e.open))) await box.locator('summary').click();
+  await expect(box).toHaveAttribute('open', '');
+}
+
+/** Types a size limit, as a visitor does. */
+export async function setLimit(page: Page, kb: number) {
+  await page.getByTestId('target').fill(String(kb));
+  await expect(page.getByTestId('target')).toHaveValue(String(kb));
+}
+
+/** Types a limit from inside the page, for tests that must act in the same moment as something else. */
+export const typeLimitNow = (page: Page, kb: number) => page.evaluate((v) => {
+  const el = document.querySelector<HTMLInputElement>('[data-testid=target]')!;
+  el.value = v;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}, String(kb));
+
+export async function noLimit(page: Page) {
+  await moreOptions(page);
+  await page.getByTestId('no-limit').check();
+}
+
+export async function chooseFormat(page: Page, format: 'auto' | 'jpeg' | 'png' | 'webp') {
+  await moreOptions(page);
+  await page.getByTestId(`format-${format}`).check();
 }
 
 export async function pick(page: Page, f: string | { name: string; mimeType: string; buffer: Buffer }) {

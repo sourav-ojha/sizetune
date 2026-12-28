@@ -117,7 +117,7 @@ export default function RedactTool() {
     if (tool === 'rect') {
       const x = Math.min(d.start.x, d.cur.x) * scale, y = Math.min(d.start.y, d.cur.y) * scale, w = Math.abs(d.cur.x - d.start.x) * scale, h = Math.abs(d.cur.y - d.start.y) * scale;
       ctx.fillStyle = 'rgba(15,118,110,0.25)'; ctx.fillRect(x, y, w, h);
-      ctx.lineWidth = 2; ctx.strokeStyle = '#0f766e'; ctx.setLineDash([8, 6]); ctx.strokeRect(x, y, w, h);
+      ctx.lineWidth = 2; ctx.strokeStyle = '#0a6b55'; ctx.setLineDash([8, 6]); ctx.strokeRect(x, y, w, h);
     } else if (d.pts.length) {
       ctx.beginPath(); d.pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x * scale, p.y * scale) : ctx.lineTo(p.x * scale, p.y * scale)));
       if (d.pts.length === 1) ctx.lineTo(d.pts[0].x * scale + 0.01, d.pts[0].y * scale);

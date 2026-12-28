@@ -1,6 +1,6 @@
-import type { RefObject, TargetedEvent, TargetedDragEvent } from 'preact';
+import type { ComponentChildren, RefObject, TargetedEvent, TargetedDragEvent } from 'preact';
 import { useId, useState } from 'preact/hooks';
-import { btnPrimary, focusRing } from './ui';
+import { btnPrimary, btnSecondary, focusRing } from './ui';
 
 interface Props {
   inputRef: RefObject<HTMLInputElement | null>;
@@ -23,10 +23,14 @@ interface Props {
   dropText?: string;
   /** Button label once something is chosen (default "Choose a different …"). */
   againText?: string;
+  /** What was chosen (thumbnail, name, size). With it the box shrinks to one row: the file, and the button to change it. */
+  children?: ComponentChildren;
+  /** Leaves out the sentence about the file staying in the browser, for a tool that says it once at the end of its panel. */
+  quiet?: boolean;
 }
 
 /** Native file input inside a label-button (keyboard + touch friendly) plus a drag-and-drop target. The input is SSR'd so a pre-hydration pick is not lost. */
-export default function Dropzone({ inputRef, hasFile, capText, disabled, onPick, accept = 'image/jpeg,image/png,image/webp', supportedText = 'Supported: JPEG, PNG and WebP.', onPickMany, tall = false, noun = 'image', dropText = 'Drag and drop an image here', againText }: Props) {
+export default function Dropzone({ inputRef, hasFile, capText, disabled, onPick, accept = 'image/jpeg,image/png,image/webp', supportedText = 'Supported: JPEG, PNG and WebP.', onPickMany, tall = false, noun = 'image', dropText = 'Drag and drop an image here', againText, children, quiet = false }: Props) {
   const hintId = useId();
   const [over, setOver] = useState(false);
 
@@ -55,6 +59,7 @@ export default function Dropzone({ inputRef, hasFile, capText, disabled, onPick,
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
   };
 
+  const row = hasFile && !!children;
   return (
     <div
       data-testid="dropzone"
@@ -62,17 +67,13 @@ export default function Dropzone({ inputRef, hasFile, capText, disabled, onPick,
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
-      className={`rounded-2xl border-2 border-dashed text-center transition-colors ${hasFile ? 'p-4 sm:p-5' : tall ? 'px-4 py-12 sm:min-h-72 sm:py-16' : 'px-4 py-10 sm:py-14'} ${over ? 'border-teal-700 bg-teal-50' : 'border-slate-300 bg-slate-50/70 hover:border-teal-600 hover:bg-teal-50/60'}`}
+      className={`rounded-2xl ${row ? `flex items-center justify-between gap-3 ${over ? 'outline-2 outline-offset-4 outline-teal-700' : ''}` : `border-[1.5px] border-dashed text-center ${hasFile ? 'p-4' : tall ? 'px-4 py-7 sm:py-10' : 'px-4 py-7 sm:py-9'} ${over ? 'border-teal-700 bg-teal-50' : 'border-slate-950 bg-slate-50'}`}`}
     >
-      {!hasFile && (
-        <span aria-hidden="true" className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-teal-100 text-teal-800">
-          <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V5m0 0-4 4m4-4 4 4" /><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg>
-        </span>
-      )}
-      {!hasFile && <p className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">{dropText}</p>}
-      {!hasFile && <p className="my-1.5 text-sm text-slate-600">or</p>}
-      <label className={`${btnPrimary} cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-700 ${disabled ? 'opacity-50' : ''}`}>
-        <span>{hasFile ? againText ?? `Choose a different ${noun}` : `Choose ${noun}`}</span>
+      {!hasFile && <p className="mb-3 hidden font-display text-2xl tracking-[-0.02em] text-slate-950 sm:block">{dropText}</p>}
+      {row && children}
+      <label className={`${hasFile ? btnSecondary : `${btnPrimary} min-h-12 text-[1.0625rem]`} ${row ? 'flex-none !px-3.5 text-center' : ''} cursor-pointer gap-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-700 ${disabled ? 'opacity-50' : ''}`}>
+        {!hasFile && <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" /></svg>}
+        <span>{row ? <>Change<span className="sr-only"> {noun}</span></> : hasFile ? againText ?? `Choose a different ${noun}` : `Choose ${noun}`}</span>
         <input
           ref={inputRef}
           data-testid="file"
@@ -85,8 +86,8 @@ export default function Dropzone({ inputRef, hasFile, capText, disabled, onPick,
           onChange={onChange}
         />
       </label>
-      <p id={hintId} className="mt-4 text-sm text-slate-600">
-        {supportedText}{capText ? ` ${capText}` : ''} Your {noun} stays in this browser; the site's code does not upload it.
+      <p id={hintId} className={row ? 'sr-only' : 'mt-3 text-sm text-slate-600'}>
+        {supportedText}{capText ? ` ${capText}` : ''}{quiet ? '' : ` Your ${noun} stays in this browser; the site's code does not upload it.`}
       </p>
     </div>
   );

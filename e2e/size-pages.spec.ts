@@ -40,12 +40,12 @@ test('example pictures hold their space before they load, so the page does not j
 
 test('on a phone the lead waits for the tool above it, so a slow connection does not push it down the page', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
-  const lead = page.locator('.hero-more').last();
+  const lead = page.locator('p.hero-more');
   await page.goto('/resize-image-to-20kb/');
   await expect(lead).toBeVisible();
   // the same page as it stands when only part of the tool has arrived
   const html = await (await page.request.get('/resize-image-to-20kb/')).text();
-  const cut = html.slice(0, html.indexOf('data-testid="preset-20"'));
+  const cut = html.slice(0, html.indexOf('data-testid="target"'));
   expect(cut).toContain('hero-more');
   await page.route('**/resize-image-to-20kb/', (r) => r.fulfill({ contentType: 'text/html', body: cut }));
   await page.reload();

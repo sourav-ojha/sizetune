@@ -1,5 +1,5 @@
 import { test, expect, devices } from '@playwright/test';
-import { NOISE, openTool, pick, resize, signaturePng, file, flatPng } from './ui/helpers';
+import { NOISE, openTool, pick, resize, signaturePng, file, flatPng, moreOptions } from './ui/helpers';
 
 test.use({ ...devices['Pixel 7'], channel: 'chrome' });
 
@@ -13,7 +13,7 @@ for (const url of ['/', '/resize-image-to-20kb/', '/resize-image-to-50kb/', '/re
     await expect(page.getByTestId('file')).toBeVisible();
     await openTool(page, url);
     await pick(page, url.includes('signature') ? file('s.png', signaturePng()) : NOISE);
-    await page.getByTestId('advanced').locator('summary').click();
+    await moreOptions(page);
     expect(await overflow(page), 'with file + advanced open').toBeLessThanOrEqual(0);
     await resize(page);
     expect(await overflow(page), 'with result').toBeLessThanOrEqual(0);
@@ -26,10 +26,12 @@ for (const url of ['/', '/resize-image-to-20kb/', '/resize-image-to-50kb/', '/re
 test('mobile: primary controls are at least 44px tall', async ({ page }) => {
   await openTool(page);
   await pick(page, NOISE);
-  for (const id of ['preset-10', 'preset-200', 'target', 'start-over']) {
+  await resize(page);
+  for (const id of ['target', 'download', 'compare-show-split', 'compare-zoom-2', 'reset']) {
     const b = (await page.getByTestId(id).boundingBox())!;
     expect(b.height, id).toBeGreaterThanOrEqual(43.5);
   }
+  expect((await page.getByTestId('advanced').locator('summary').boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
 });
 
 test('mobile: on a tiny source the corner handles are still >= 44px and win over the edge handles (D7)', async ({ page }) => {

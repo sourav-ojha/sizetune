@@ -14,64 +14,75 @@ const HELP: Record<OutputFormat, string> = {
 
 interface Props {
   form: FormState;
-  errors: FieldErrors;
   update: (patch: Partial<FormState>) => void;
   formats: OutputFormat[];
   webp: boolean | null;
+  /** Text shown above the choices explaining the default for this tool. */
+  intro?: string;
+  /** The one setting on show (converter pages): "Save as" and the choices, without the explanation. */
+  lead?: boolean;
+}
+
+const optCls = 'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-[1.5px] border-slate-400 bg-white px-3 py-2 text-base text-slate-950 has-[:checked]:border-teal-700 has-[:checked]:bg-teal-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-700 has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-slate-100 has-[:disabled]:text-slate-600';
+
+export default function FormatPicker({ form, update, formats, webp, intro, lead = false }: Props) {
+  const id = useId();
+  return (
+    <fieldset className={fieldsetCls} data-testid="format-picker">
+      <legend className={legendCls}>{lead ? 'Save as' : 'Output format'}</legend>
+      {intro && <p className={hintCls}>{intro}</p>}
+      <div className="flex flex-wrap gap-1.5">
+        {formats.map((f) => {
+          const disabled = f === 'webp' && webp === false;
+          return (
+            <label key={f} className={optCls}>
+              <input
+                type="radio"
+                name={`${id}-format`}
+                value={f}
+                data-testid={`format-${f}`}
+                checked={form.format === f}
+                disabled={disabled}
+                className="size-4 accent-teal-700"
+                onChange={() => update({ format: f })}
+              />
+              <span>{LABEL[f]}{disabled ? ' (not available)' : ''}</span>
+            </label>
+          );
+        })}
+      </div>
+      {!lead && <p className={hintCls} data-testid="format-help">{HELP[form.format]}</p>}
+      {formats.includes('webp') && webp === false && (
+        <p className={hintCls} data-testid="webp-unsupported">This browser cannot save WebP images, so WebP is switched off. JPEG and PNG work here.</p>
+      )}
+    </fieldset>
+  );
+}
+
+interface NoteProps extends Pick<Props, 'form' | 'update'> {
+  errors: FieldErrors;
   /** From the file header: true when the picture has transparent pixels. */
   hasAlpha: boolean | null;
   /** A file is selected (used with `hasAlpha === null`: transparency could not be checked). */
   hasFile?: boolean;
-  /** Text shown above the choices explaining the default for this tool. */
-  intro?: string;
   /** Shown when the selected format is a default chosen for the user (never a silent switch). */
   defaultNote?: string;
-  /** One quiet row: small label and small choices on a single line. */
-  compact?: boolean;
 }
 
-const optCls = 'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-500 bg-white px-3 py-2 text-base text-slate-900 has-[:checked]:border-teal-700 has-[:checked]:bg-teal-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-700 has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-slate-100 has-[:disabled]:text-slate-600';
-
-export default function FormatPicker({ form, errors, update, formats, webp, hasAlpha, hasFile = false, intro, defaultNote, compact = false }: Props) {
+/** What the chosen format does to THIS picture. Always in view, never inside More options, because it can ask for a decision. Empty for most pictures. */
+export function FormatNotes({ form, errors, update, hasAlpha, hasFile = false, defaultNote }: NoteProps) {
   const id = useId();
   const unchecked = form.format === 'jpeg' && alphaUnchecked(hasFile, hasAlpha);
   const flatten = needsFlattenChoice(form.format, hasAlpha) || unchecked;
   const bgValue = normalizeHex(form.bgCustom) ?? '#ffffff';
   const bgOptions: Array<[BgChoice, string]> = [['white', 'White'], ['black', 'Black'], ['custom', 'Custom colour']];
+  if (!defaultNote && hasAlpha !== true && !flatten) return null;
   return (
     <div className="space-y-3">
-      <fieldset className={fieldsetCls} data-testid="format-picker">
-        <legend className={compact ? 'mb-1.5 text-[0.9375rem] font-semibold text-slate-900' : legendCls}>Output format</legend>
-        {intro && <p className={hintCls}>{intro}</p>}
-        <div className={compact ? 'flex flex-wrap gap-1.5' : 'grid grid-cols-2 gap-2 sm:grid-cols-4'}>
-          {formats.map((f) => {
-            const disabled = f === 'webp' && webp === false;
-            return (
-              <label key={f} className={compact ? `${optCls} !px-3` : optCls}>
-                <input
-                  type="radio"
-                  name={`${id}-format`}
-                  value={f}
-                  data-testid={`format-${f}`}
-                  checked={form.format === f}
-                  disabled={disabled}
-                  className="size-4 accent-teal-700"
-                  onChange={() => update({ format: f })}
-                />
-                <span>{LABEL[f]}{disabled ? ' (not available)' : ''}</span>
-              </label>
-            );
-          })}
-        </div>
-        {defaultNote && <p className="rounded-lg border border-sky-700 bg-sky-50 p-3 text-sm text-sky-950" data-testid="default-format-note">{defaultNote}</p>}
-        <p className={hintCls} data-testid="format-help">{HELP[form.format]}</p>
-        {formats.includes('webp') && webp === false && (
-          <p className={hintCls} data-testid="webp-unsupported">This browser cannot save WebP images, so WebP is switched off. JPEG and PNG work here.</p>
-        )}
-      </fieldset>
+      {defaultNote && <p className="rounded-lg bg-slate-100 p-3 text-sm text-slate-900" data-testid="default-format-note">{defaultNote}</p>}
 
       {hasAlpha === true && (
-        <p className="rounded-lg border border-sky-700 bg-sky-50 p-3 text-sm text-sky-950" data-testid="alpha-note">
+        <p className="rounded-lg bg-slate-100 p-3 text-sm text-slate-900" data-testid="alpha-note">
           This image appears to have transparent areas.{' '}
           {form.format === 'jpeg'
             ? 'JPEG cannot store transparency, so those areas will be filled with the colour you choose below.'
@@ -98,7 +109,7 @@ export default function FormatPicker({ form, errors, update, formats, webp, hasA
                 data-testid="bg-color"
                 type="color"
                 value={bgValue}
-                className={`h-11 w-16 cursor-pointer rounded-lg border border-slate-500 bg-white p-1`}
+                className={`h-11 w-16 cursor-pointer rounded-lg border-[1.5px] border-slate-950 bg-white p-1`}
                 onChange={(e) => update({ bgCustom: e.currentTarget.value })}
               />
               <label htmlFor={`${id}-hex`} className="sr-only">Colour as hex code</label>

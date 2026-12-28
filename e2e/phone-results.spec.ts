@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
-import { NOISE, file, tab, transparentPng } from './ui/helpers';
+import { NOISE, file, tab, transparentPng, moreOptions } from './ui/helpers';
 import { format, runAxe, unexpected } from './ui/axe-helper';
 
 // FEATURE-078 (phone layout) and FEATURE-080 (next steps, share, HEIC help).
@@ -57,7 +57,7 @@ for (const url of [...AUTO, SIGNATURE, ...SOCIAL]) {
 
 test('a result that misses the limit gives its warning before Download anyway (078 AC-3)', async ({ page }) => {
   await ready(page, '/');
-  await page.getByTestId('advanced').locator('summary').click();
+  await moreOptions(page);
   await page.getByTestId('min-size').fill('40');
   await page.getByTestId('file').setInputFiles(file('tiny.png', transparentPng()));
   const link = page.getByTestId('download-anyway');
@@ -68,7 +68,7 @@ test('a result that misses the limit gives its warning before Download anyway (0
   }
 });
 
-test('phone header: one row, and all six links are reached and opened by keyboard (078 AC-5)', async ({ page }) => {
+test('phone header: one row, and all seven links are reached and opened by keyboard (078 AC-5)', async ({ page }) => {
   await page.goto('/privacy/');
   expect((await page.locator('header').boundingBox())!.height).toBeLessThanOrEqual(72);
   const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
@@ -76,8 +76,8 @@ test('phone header: one row, and all six links are reached and opened by keyboar
   const menu = page.getByRole('button', { name: 'Menu' });
   await menu.focus();
   await page.keyboard.press('Enter');
-  await expect(links).toHaveCount(6);
-  for (let i = 0; i < 6; i++) {
+  await expect(links).toHaveCount(7);
+  for (let i = 0; i < 7; i++) {
     await tab(page);
     await expect(links.nth(i)).toBeFocused();
     expect((await links.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -92,12 +92,14 @@ test('phone header: one row, and all six links are reached and opened by keyboar
   await expect(page).toHaveURL(/\/guides\/$/);
 });
 
-test('wide screens show the six links and no menu button', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/');
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(6);
-  await expect(page.getByRole('button', { name: 'Menu' })).toHaveCount(0);
-  expect((await page.locator('header').boundingBox())!.height).toBeLessThanOrEqual(72);
+test('wide screens show the seven links and no menu button', async ({ page }) => {
+  for (const width of [1280, 1024]) { // 1024: the narrowest screen with the full row, which must not wrap
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(7);
+    await expect(page.getByRole('button', { name: 'Menu' })).toHaveCount(0);
+    expect((await page.locator('header').boundingBox())!.height, `${width}px`).toBeLessThanOrEqual(72);
+  }
 });
 
 test('image to PDF: the button says Add more images once one is added (078 AC-6)', async ({ page }) => {

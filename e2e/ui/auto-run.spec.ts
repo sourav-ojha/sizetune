@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { NOISE, openTool } from './helpers';
+import { NOISE, openTool, setLimit } from './helpers';
 
 // The automatic run waits on a timer. If a setting changes just before that timer fires, the timer can go off after the new setting is on
 // screen but before the effect that would cancel it: the tool then ran twice and the first result vanished while people reached for it.
@@ -27,7 +27,7 @@ test('a setting changed at the moment the automatic run starts gives one run, wi
   await expect(page.getByTestId('file-info')).toContainText('noise.png');
   const limits = () => page.evaluate(() => (window as unknown as { limits: number[] }).limits);
   expect(await limits()).toEqual([]); // still waiting
-  await page.getByTestId('preset-20').click();
+  await setLimit(page, 20);
   await expect(page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
   await page.waitForTimeout(800); // longer than the 350 ms pause that would start a second run
   expect(await limits()).toEqual([20]);

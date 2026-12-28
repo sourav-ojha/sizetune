@@ -146,7 +146,7 @@ export default function SocialTool({ platform, next }: Props) {
   const name = (fileRef.current?.name ?? 'image').replace(/\.[^.]+$/, '') || 'image';
   const radio = 'size-4 accent-teal-700';
   return (
-    <section data-testid="tool" aria-label={`${platform === 'youtube' ? 'YouTube' : platform === 'linkedin' ? 'LinkedIn' : 'Instagram'} image resizer`} className={`${panelCls} mx-auto max-w-4xl lg:p-6`}>
+    <section data-testid="tool" aria-label={`${platform === 'youtube' ? 'YouTube' : platform === 'linkedin' ? 'LinkedIn' : 'Instagram'} image resizer`} className={`${panelCls} lg:p-6`}>
       <h2 className="sr-only">Fit your image to a size</h2>
       <div role="status" aria-live="polite" data-testid="status" className="sr-only">{out ? `Ready, ${formatDims(out.width, out.height)}.` : busy ? 'Working.' : ''}</div>
       <div className="space-y-5">

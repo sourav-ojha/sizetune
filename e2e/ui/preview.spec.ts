@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
-import { cancelRunInSameTask, NOISE, bombPng, browserRssMb, exifTiff, flatPng, isChromium, bytesOf, file, openTool, pick, pngWithExif, resize, writeBigPng } from './helpers';
+import { cancelRunInSameTask, NOISE, bombPng, browserRssMb, exifTiff, flatPng, isChromium, bytesOf, file, openTool, pick, pngWithExif, resize, writeBigPng, chooseFormat, setLimit, typeLimitNow } from './helpers';
 
 test.describe('previews never undo the engine’s memory-safe decode (F1)', () => {
   test('a 9000x9000 RGBA PNG (81 MP) is accepted from its header: no decode on the main thread, bounded memory', async ({ page }) => {
@@ -23,7 +23,7 @@ test.describe('previews never undo the engine’s memory-safe decode (F1)', () =
       // the only object URL is the (never decoded) original
       expect(await page.evaluate(() => (window as any).__urls)).toBe(1);
       // and it can still be resized by the engine
-      await page.getByTestId('preset-100').click();
+      await setLimit(page, 100);
       await resize(page);
       expect(await bytesOf(page)).toBeLessThanOrEqual(100_000);
     } finally { fs.rmSync(big, { force: true }); }
@@ -126,8 +126,8 @@ test.describe('F3: keeping the original', () => {
     // A tiny PNG carrying an EXIF GPS block: any browser's JPEG re-encode is larger than it (JPEG headers alone outweigh a flat 60x30 PNG)
     const orig = pngWithExif(flatPng(), exifTiff({ gps: true }));
     await pick(page, file('gps.png', orig));
-    await page.getByTestId('preset-200').click();
-    await page.getByTestId('format-jpeg').check();
+    await setLimit(page, 200);
+    await chooseFormat(page, 'jpeg');
     await resize(page);
     await expect(page.getByTestId('result-heading')).toContainText('larger than your original');
     const keep = page.getByTestId('keep-original');
@@ -144,8 +144,8 @@ test.describe('F3: keeping the original', () => {
   test('without GPS the generic caution is shown, not the location claim', async ({ page }) => {
     await openTool(page);
     await pick(page, file('plain.png', flatPng()));
-    await page.getByTestId('preset-200').click();
-    await page.getByTestId('format-jpeg').check();
+    await setLimit(page, 200);
+    await chooseFormat(page, 'jpeg');
     await resize(page);
     await expect(page.getByTestId('result-heading')).toContainText('larger than your original');
     await expect(page.getByTestId('larger-note')).not.toContainText('Your original contains location data');
@@ -172,14 +172,13 @@ test.describe('layout, scroll and cold-start robustness (D1, D5-D8)', () => {
     await pick(page, NOISE);
     await page.getByTestId('tool').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + 300));
     const top = () => page.getByTestId('tool').evaluate((el) => Math.round(el.getBoundingClientRect().top));
-    // (clicks are dispatched from the page: Playwright's own scroll-into-view before a click would move the page and hide what we measure)
-    const click = (id: string) => page.evaluate((t) => (document.querySelector(`[data-testid=${t}]`) as HTMLElement).click(), id);
-    await click('preset-10'); // resizes by itself
+    // (typed from inside the page: Playwright's own scroll-into-view would move the page and hide what we measure)
+    await typeLimitNow(page, 10); // resizes by itself
     await expect(page.getByTestId('result')).toBeVisible({ timeout: 30_000 });
     // when the result appears off-screen the page may (by design) scroll it into view; measure from the settled position
     await page.waitForTimeout(300);
     const t0 = await top();
-    await click('preset-20'); // clears the result: the tool must stay where it is on screen
+    await typeLimitNow(page, 20); // clears the result: the tool must stay where it is on screen
     await expect(page.getByTestId('result')).toHaveCount(0);
     expect(Math.abs((await top()) - t0)).toBeLessThanOrEqual(2);
   });
@@ -187,13 +186,13 @@ test.describe('layout, scroll and cold-start robustness (D1, D5-D8)', () => {
   test('D6: Cancel keeps the picked file and the settings, and Resize works again', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE);
-    await page.getByTestId('preset-30').click();
+    await setLimit(page, 30);
     // cancel in the same task in which the Cancel button appears (the run starts by itself)
     await cancelRunInSameTask(page);
     await page.waitForTimeout(1500);
     await expect(page.getByTestId('file-info')).toContainText('noise.png');
     await expect(page.getByTestId('preview')).toBeVisible();
-    await expect(page.getByTestId('preset-30')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('target')).toHaveValue('30');
     await expect(page.getByTestId('run')).toBeEnabled();
     await resize(page);
     expect(await bytesOf(page)).toBeLessThanOrEqual(30_000);

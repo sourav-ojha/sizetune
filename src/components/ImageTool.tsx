@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useSyncExternalStore } from 'preact/compat';
 import type { OutputFormat, ProcessOptions } from '../lib/engine/types';
-import { AdvancedBlock, DimensionFields, MinimumField, StrategyField } from './tool/Advanced';
+import { DimensionFields, MinimumField, Settings, StrategyField } from './tool/Advanced';
 import BatchPanel from './tool/BatchPanel';
 import { BatchRunner, buildBatchZip } from './tool/batch';
 import Compare from './tool/Compare';
 import Dropzone from './tool/Dropzone';
-import FormatPicker from './tool/FormatPicker';
+import FormatPicker, { FormatNotes } from './tool/FormatPicker';
 import ProgressBar from './tool/Progress';
 import ResultPanel from './tool/ResultPanel';
 import type { NextTool } from './tool/NextSteps';
-import SizePicker from './tool/SizePicker';
+import SizePicker, { NoLimitField } from './tool/SizePicker';
 import { getLimits } from './tool/engine';
 import { processWithDpi } from './tool/dpi';
-import { formatCap, formatDims, formatSize } from './tool/format';
+import { formatCap, formatDims, formatKb } from './tool/format';
 import { ensureVisible, useForm, useScrollAnchor, useWebpSupport } from './tool/hooks';
 import { buildOptions, type FormState } from './tool/options';
 import type { Unit } from './tool/units';
@@ -33,12 +33,13 @@ export interface ImageToolProps {
   label?: string;
   /** A picture to load as if the visitor had chosen it (used by tools that make an image on the same page). */
   initialFile?: File | null;
-  /** Output size typed in when the tool opens (FEATURE-054 dimension pages); the Advanced block then opens too. */
+  /** Output size typed in when the tool opens (FEATURE-054 dimension pages); width and height are then the setting on show. */
   defaultSize?: { width: number; height: number; unit: Unit; dpi?: string };
   /** Related tools offered after a result. */
   next?: NextTool[];
 }
 
+const linkCls = 'inline-flex min-h-11 items-center font-medium text-slate-900 underline underline-offset-4 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700';
 const ADVANCED_FIELDS = ['minKb', 'width', 'height', 'maxWidth', 'maxHeight', 'dpi'] as const;
 
 export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoLimit = false, label, initialFile = null, defaultSize, next }: ImageToolProps) {
@@ -73,7 +74,6 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
   const errors = built.ok ? {} : built.errors;
   const hasAlpha = state.result?.data.source.hasAlpha ?? state.alpha;
   const busy = state.phase === 'processing';
-  const advancedError = ADVANCED_FIELDS.some((k) => errors[k]);
   // A size target handed over by another page (the file checker links to "/?max=50&min=20"). Applied after mount so the server HTML stays identical.
   const [linkedMin, setLinkedMin] = useState(false);
   useEffect(() => {
@@ -131,7 +131,7 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
     if (f) setUserFormat(f);
     setForm(rest);
     anchor.hold();
-    // The settings sit below the result: keep its height until the new one is there, or they jump away under the pointer.
+    // Keep the height of the result until the new one is there, or the page below jumps up and down.
     if (areaRef.current && session.getSnapshot().file) areaRef.current.style.minHeight = `${areaRef.current.offsetHeight}px`;
     session.clearResult(null); // the changed settings re-run by themselves, so no "run was cancelled" notice
     session.dismissError();
@@ -194,14 +194,58 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
     else run({ format: 'jpeg' });
   };
 
+  // One setting on show: the number of KB, or the format on a converter page, or the width and height on a page about exact dimensions.
+  const leadIs = defaultSize ? 'dimensions' : defaultNoLimit ? 'format' : 'size';
+  const hiddenError = ADVANCED_FIELDS.some((k) => errors[k] && !(leadIs === 'dimensions' && (k === 'width' || k === 'height'))) || (leadIs !== 'size' && !!errors.maxKb);
+  const formats: OutputFormat[] = ['auto', 'jpeg', 'png', 'webp'];
+  const sizeField = <SizePicker form={effective} errors={errors} update={update} />;
+  const formatField = <FormatPicker lead={leadIs === 'format'} form={effective} update={update} formats={formats} webp={webp} />;
+  const dimensionFields = (part?: 'size' | 'more') => (
+    <DimensionFields form={effective} errors={errors} update={update} basis={state.natural} showMax={part !== 'size'} print part={part} legend={part === 'size' ? 'Resize to' : undefined} />
+  );
+
   return (
-    <section ref={anchor.ref} data-testid="tool" aria-label={label ?? 'Image resizer'} className={`${panelCls} mx-auto max-w-4xl lg:p-6`}>
+    <section ref={anchor.ref} data-testid="tool" aria-label={label ?? 'Image resizer'} className={panelCls}>
       <h2 className="sr-only">{label ?? 'Resize your image'}</h2>
       <div role="status" aria-live="polite" data-testid="status" className="sr-only">{statusText(state, true)}</div>
 
-      {/* One centred column: picture and result first, settings as one quiet block below. DOM order is the reading and tab order. */}
-      <div className="space-y-5">
-        <div ref={areaRef} data-testid="result-area" className="space-y-5">
+      {/* One column, always in this order: the picture, one setting, the result. DOM order is the reading and tab order. */}
+      <div className="space-y-4">
+        {!inBatch && (
+          <Dropzone tall quiet inputRef={inputRef} hasFile={!!state.file} capText={cap ? `Up to ${formatCap(cap)}.` : null} supportedText="JPEG, PNG or WebP. Choose several files to process them together." onPick={onPick} onPickMany={onPickMany}>
+            {state.file && (
+              <div className="flex min-w-0 items-center gap-3" data-testid="file-card">
+                {state.previewUrl && (
+                  <img data-testid="preview" src={state.previewUrl} alt="Preview of the selected image" className="size-12 flex-none rounded border border-slate-300 bg-slate-100 object-contain" />
+                )}
+                <p className="min-w-0 text-sm text-slate-700" data-testid="file-info">
+                  <span className="block truncate text-base font-semibold text-slate-950">{state.file.name}</span>
+                  {state.natural ? `${formatDims(state.natural.width, state.natural.height)}, ` : ''}{formatKb(state.file.size)}
+                </p>
+              </div>
+            )}
+          </Dropzone>
+        )}
+        {state.file && !state.previewUrl && (
+          <p data-testid="no-preview" className="text-sm text-slate-700">{state.previewNote === 'failed' ? 'The preview could not be created; the file may be incomplete or damaged. SizeTune will still try to resize it.' : 'No preview for a very large image; it is still processed normally.'}</p>
+        )}
+        {state.notice && <p className="text-sm text-slate-800" data-testid="notice">{state.notice}</p>}
+        {state.error && !state.file && (
+          <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{state.error.message}</div>
+        )}
+
+        <Settings lead={{ size: sizeField, format: formatField, dimensions: leadIs === 'dimensions' ? dimensionFields('size') : null }[leadIs]} below={leadIs !== 'size'} forceOpen={hiddenError || linkedMin}>
+          {leadIs !== 'size' && sizeField}
+          {leadIs !== 'format' && formatField}
+          {dimensionFields(leadIs === 'dimensions' ? 'more' : undefined)}
+          <MinimumField form={effective} errors={errors} update={update} />
+          <StrategyField form={effective} update={update} />
+          <NoLimitField form={effective} update={update} sourceKind={state.sniff?.kind ?? null} />
+        </Settings>
+        <FormatNotes form={effective} errors={errors} update={update} hasAlpha={hasAlpha} hasFile={!!state.file} defaultNote={autoJpeg ? 'Your PNG will be saved as a JPEG: smaller files keep more detail. To keep the format, choose PNG under More options.' : undefined} />
+        {state.file && !built.ok && <p className="text-sm font-medium text-red-800" data-testid="form-invalid">Fix the highlighted settings to continue.</p>}
+
+        <div ref={areaRef} data-testid="result-area" className="space-y-4 empty:hidden">
           {inBatch && (
             <BatchPanel
               snapshot={batchState}
@@ -216,33 +260,6 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
               onStartOver={() => { batch.reset(); setBatchNote(null); setZipError(null); setRanKey(null); requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true })); }}
             />
           )}
-          {!inBatch && <Dropzone tall inputRef={inputRef} hasFile={!!state.file} capText={cap ? `Up to ${formatCap(cap)}.` : null} supportedText="Supported: JPEG, PNG and WebP. Choose several files to process them together." onPick={onPick} onPickMany={onPickMany} />}
-
-          {state.notice && <p className="text-sm text-slate-800" data-testid="notice">{state.notice}</p>}
-          {state.error && !state.file && (
-            <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{state.error.message}</div>
-          )}
-
-          {state.file && (
-            <div className="flex items-center gap-4" data-testid="file-card">
-              {state.previewUrl ? (
-                <img
-                  data-testid="preview"
-                  src={state.previewUrl}
-                  alt="Preview of the selected image"
-                  className="max-h-32 max-w-[40%] rounded-lg border border-slate-300 object-contain"
-                />
-              ) : (
-                <p data-testid="no-preview" className="max-w-[40%] rounded-lg border border-slate-300 bg-slate-50 p-2 text-xs text-slate-700">{state.previewNote === 'failed' ? 'The preview could not be created; the file may be incomplete or damaged. SizeTune will still try to resize it.' : 'No preview for a very large image; it is still processed normally.'}</p>
-              )}
-              <p className="min-w-0 text-sm text-slate-800" data-testid="file-info">
-                <span className="block truncate font-medium">{state.file.name}</span>
-                {state.natural ? `${formatDims(state.natural.width, state.natural.height)}, ` : ''}{formatSize(state.file.size)}
-                {!state.result && state.phase !== 'processing' && <span className="mt-1 block text-slate-700" data-testid="next-step">Resizing starts by itself. Change a setting and it resizes again.</span>}
-              </p>
-            </div>
-          )}
-
           {state.phase === 'processing' && (
             <ProgressBar progress={state.progress} onCancel={() => { anchor.hold(); session.cancel(); }} />
           )}
@@ -267,41 +284,24 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
               original={state.originalUrl ? { url: state.originalUrl, name: state.file?.name ?? 'original' } : null}
               gps={state.gps}
               next={next}
-              compact
             />
           )}
-        </div>
 
-        <div className="space-y-4 border-t border-slate-200 pt-5">
-          <SizePicker form={effective} errors={errors} update={update} sourceKind={state.sniff?.kind ?? null} compact />
-          <FormatPicker compact form={effective} errors={errors} update={update} formats={['auto', 'jpeg', 'png', 'webp']} webp={webp} hasAlpha={hasAlpha} hasFile={!!state.file} defaultNote={autoJpeg ? 'Your PNG will be saved as a JPEG: smaller files keep more detail. Choose PNG to keep the format.' : undefined} />
-
-          <AdvancedBlock forceOpen={advancedError || linkedMin} defaultOpen={!!defaultSize}>
-            <MinimumField form={effective} errors={errors} update={update} />
-            <DimensionFields form={effective} errors={errors} update={update} basis={state.natural} showMax print />
-            <StrategyField form={effective} update={update} />
-          </AdvancedBlock>
-
-          {/* Resizing is automatic. These only appear when a run ended without a result (cancelled, failed) or there is a file to start over from. */}
-          {state.file && state.phase !== 'processing' && (
+          {/* Resizing is automatic. These only appear when a run ended without a result (cancelled, failed). */}
+          {state.file && !state.result && state.phase !== 'processing' && attempted && (
             <div className="flex flex-col gap-2 sm:flex-row">
-              {attempted && !state.result && built.ok && <button ref={runRef} type="button" data-testid="run" className={btnPrimary} disabled={busy || state.inspecting} onClick={() => run()}>Resize image</button>}
+              {built.ok && <button ref={runRef} type="button" data-testid="run" className={btnPrimary} disabled={busy || state.inspecting} onClick={() => run()}>Resize image</button>}
               <button type="button" data-testid="start-over" className={btnSecondary} onClick={reset}>Start over</button>
             </div>
           )}
-          {state.file && !built.ok && <p className="text-sm font-medium text-red-800" data-testid="form-invalid">Fix the highlighted settings to continue.</p>}
         </div>
       </div>
 
-      <div className="mt-5 text-sm text-slate-700">
-        <p>
-          SizeTune processes your image in your browser. The site's code does not upload it, and SizeTune keeps no copy of it; your browser releases it when you close the tab. By using the tool you agree to the terms of use.
-        </p>
-        <p className="mt-1 flex flex-wrap gap-x-5">
-          {[['/terms/', 'Terms of use'], ['/privacy/', 'Privacy policy']].map(([href, label]) => (
-            <a key={href} href={href} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-medium text-teal-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
-              {label}<span className="sr-only"> (opens in a new tab)</span>
-            </a>
+      <div className="mt-4 border-t border-slate-200 pt-3 text-sm leading-relaxed text-slate-600">
+        <p>SizeTune processes your image in your browser. The site's code does not upload it and keeps no copy. By using the tool you agree to the terms of use.</p>
+        <p className="-mb-2 flex flex-wrap gap-x-5">
+          {[['/terms/', 'Terms of use'], ['/privacy/', 'Privacy policy']].map(([href, text]) => (
+            <a key={href} href={href} target="_blank" rel="noopener" className={linkCls}>{text}<span className="sr-only"> (opens in a new tab)</span></a>
           ))}
         </p>
       </div>

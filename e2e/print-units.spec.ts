@@ -1,12 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
-import { downloaded, makePng, openTool, pick, resize, watchNetwork } from './ui/helpers';
+import { downloaded, makePng, openTool, pick, resize, watchNetwork, chooseFormat, moreOptions } from './ui/helpers';
 
 // FEATURE-013. A 35:45 source so that a 35 x 45 mm size at 300 DPI can be matched exactly.
 const portrait = () => ({ name: 'p.png', mimeType: 'image/png', buffer: makePng(700, 900, (x, y) => [(x * 7) % 256, (y * 5) % 256, (x * y) % 256, 255]) });
 
 async function openAdvanced(page: Page) {
-  await page.getByTestId('advanced').locator('summary').click();
+  await moreOptions(page);
   await expect(page.getByTestId('unit')).toBeVisible();
 }
 
@@ -39,7 +39,7 @@ test('AC-2: a DPI of 200 is written into the downloaded JPEG', async ({ page }) 
 
 test('a DPI is written into a PNG too', async ({ page }) => {
   await openTool(page);
-  await page.getByTestId('format-png').check();
+  await chooseFormat(page, 'png');
   await openAdvanced(page);
   await page.getByTestId('dpi').fill('150');
   await pick(page, portrait());

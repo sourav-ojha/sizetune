@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { cancelRunInSameTask, NOISE, downloaded, file, openTool, pick, resize, signaturePng } from './helpers';
+import { cancelRunInSameTask, NOISE, downloaded, file, openTool, pick, resize, signaturePng, moreOptions, setLimit } from './helpers';
 
 // Regression tests for the places where Preact (compat) and React differ and the existing suite was silent:
 // per-keystroke input events, controlled radio/select/checkbox state, SSR -> hydration id stability, unmount cleanup.
@@ -23,7 +23,7 @@ test.describe('Preact semantics', () => {
   test('controlled radios, select and checkboxes stay in step with state', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE);
-    await page.getByTestId('advanced').locator('summary').click();
+    await moreOptions(page);
     // radios
     await expect(page.getByTestId('strategy-quality')).toBeChecked();
     await page.getByTestId('strategy-dimensions').check();
@@ -47,7 +47,7 @@ test.describe('Preact semantics', () => {
     await expect(fit).toBeEnabled();
     await expect(fit).toHaveValue('cover'); // the user's choice was kept
     // and the chosen fit reaches the engine: cover keeps the requested size
-    await page.getByTestId('preset-200').click();
+    await setLimit(page, 200);
     await resize(page);
     const d = await downloaded(page, (await page.getByTestId('download').count()) ? 'download' : 'download-anyway');
     expect([d.w, d.h]).toEqual([300, 100]); // cover fills the typed size; contain would give 133 x 100
@@ -80,7 +80,7 @@ test.describe('Preact semantics', () => {
       const page = await ctx.newPage();
       await openTool(page, path);
       await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'));
-      await page.getByTestId('preset-100').click(); // forces a re-render after hydration
+      await setLimit(page, 100); // forces a re-render after hydration
       const after = await page.evaluate(() => {
         const ids = [...document.querySelectorAll('[data-testid="tool"] [id]')].map((e) => e.id);
         const dangling: string[] = [];
@@ -109,7 +109,7 @@ test.describe('Preact semantics', () => {
     await pick(page, NOISE);
     await resize(page);
     await expect.poll(liveCount).toBe(2); // preview + result
-    await page.getByTestId('preset-30').click(); // changing a setting clears the result
+    await setLimit(page, 30); // changing a setting clears the result
     await expect(page.getByTestId('result')).toHaveCount(0);
     await expect.poll(liveCount).toBe(1); // only the preview is left
     await resize(page);
@@ -117,7 +117,7 @@ test.describe('Preact semantics', () => {
     // Picking a file starts a run by itself, and for a tiny PNG the new result can land before this check polls, so "no result" is
     // not a stable state to wait for. What must always hold: the live URLs are the new preview plus the new result if it exists yet.
     await expect.poll(async () => (await liveCount()) - (await page.getByTestId('result').count())).toBe(1);
-    await page.getByTestId('start-over').click();
+    await page.getByTestId('reset').click(); // offered with the result
     await expect.poll(liveCount).toBe(0);
     await pick(page, NOISE);
     await resize(page);
@@ -143,7 +143,9 @@ test.describe('Preact semantics', () => {
     await page.evaluate(async () => {
       (document.querySelector('[data-testid=run]') as HTMLButtonElement).click();
       await Promise.resolve();
-      (document.querySelector('[data-testid=preset-30]') as HTMLButtonElement).click();
+      const limit = document.querySelector<HTMLInputElement>('[data-testid=target]')!;
+      limit.value = '30';
+      limit.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await expect(page.getByTestId('result')).toBeVisible({ timeout: 30_000 });
     await page.waitForTimeout(1000);

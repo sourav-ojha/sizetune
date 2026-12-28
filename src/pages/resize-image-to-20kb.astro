@@ -13,7 +13,7 @@ const description =
 const jsonLd = webApplicationLd('SizeTune: resize image to 20 KB', '/resize-image-to-20kb/', description);
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/resize-image-to-20kb/" jsonLd={jsonLd}>
-  <Hero title="Resize an image or photo to 20 KB" lead="The tool starts with a 20 KB maximum already selected. Add your picture, check the result and download it. You can change the limit, or add a minimum, if your form says something different." />
+  <Hero mark="20 KB" title="Resize an image or photo to 20 KB" lead="The tool starts with a 20 KB maximum already selected. Add your picture, check the result and download it. You can change the limit, or add a minimum, if your form says something different." />
 
   <ImageTool client:load next={nextTools('/resize-image-to-20kb/')} defaultMaxKb={20} />
   <noscript>
@@ -166,7 +166,7 @@ const jsonLd = webApplicationLd('SizeTune: resize image to 20 KB', '/resize-imag
     </p>
     <p>
       If your form allows more room, the <a href="/resize-image-to-100kb/">100 KB page</a> starts at that limit. For how this tool treats your files, see the <a href="/privacy/">privacy page</a>. For the general version of this
-      tool with other presets, go back to the <a href="/">SizeTune home page</a>.
+      tool with another limit, go back to the <a href="/">SizeTune home page</a>.
     </p>
   </Prose>
   <RelatedTools path="/resize-image-to-20kb/" />

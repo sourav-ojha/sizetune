@@ -17,7 +17,7 @@ const jsonLd = webApplicationLd(`SizeTune: ${page.h1[0].toLowerCase()}${page.h1.
 const near = neighbours(page.slug).map((href) => ({ href, label: TOOLS.find((t) => t.href === href)?.title ?? href }));
 ---
 <Base pageType="tool" width="wide" title={page.title} description={page.description} path={path} jsonLd={jsonLd}>
-  <Hero title={page.h1} lead={page.lead} />
+  <Hero title={page.h1} mark={page.label} lead={page.lead} />
 
   <ImageTool client:load next={nextTools(path)} defaultMaxKb={page.maxKb} />
   <noscript>

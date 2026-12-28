@@ -56,7 +56,7 @@ export const DIMENSION_PAGES: DimensionPage[] = [
       ] },
       { h2: 'A measured example', paras: [
         `Take a phone photo that is ${n(P600.srcW)} x ${n(P600.srcH)} pixels. With the default setting, which keeps the whole picture, the tool gives ${n(P600.fitW)} x ${n(P600.fitH)} pixels: the long side lands on 600 and the other side follows the original shape. These numbers come from the same calculation the tool runs on your file.`,
-        'If you need exactly 600 x 600 with no empty space, open Advanced options and pick the choice that fills the size. The edges of the longer side are then cropped, so a centred subject survives while a subject near an edge may be cut.',
+        'If you need exactly 600 x 600 with no empty space, open the menu under the width and height and pick the choice that fills the size. The edges of the longer side are then cropped, so a centred subject survives while a subject near an edge may be cut.',
       ] },
       { h2: 'Getting a face to sit well in a square', paras: [
         'A square crop trims either the sides of a landscape picture or the top and bottom of a portrait one. Before you resize, think about where the face is. If the head sits in the middle of the frame the filled crop works well; if it is off to one side, crop the picture yourself first so the face stays inside the square.',
@@ -115,7 +115,7 @@ export const DIMENSION_PAGES: DimensionPage[] = [
       ] },
       { h2: 'A measured example', paras: [
         `Say you photographed a signature and cropped it to ${n(S62.srcW)} x ${n(S62.srcH)} pixels. Keeping the whole picture inside the strip, the tool gives ${n(S62.fitW)} x ${n(S62.fitH)} pixels. The height reaches the full ${n(S62.h)} pixels and the width follows the shape of your crop, so a signature that is not exactly three times as wide as it is tall leaves a little room at the sides.`,
-        'To fill the whole strip, choose the fill option in Advanced options. Be careful: it cuts the edges of the longer side, and a signature that runs to the edge of the crop can lose its first or last stroke.',
+        'To fill the whole strip, choose the fill option in the menu under the width and height. Be careful: it cuts the edges of the longer side, and a signature that runs to the edge of the crop can lose its first or last stroke.',
       ] },
       { h2: 'Keeping the ink dark', paras: [
         'Sign on plain white paper with a dark pen, in daylight, and hold the camera straight above the page. Shadows and creases turn into grey patches that survive shrinking. Crop close to the ink before resizing so the strip is spent on the signature and not on the margin.',
@@ -127,7 +127,7 @@ export const DIMENSION_PAGES: DimensionPage[] = [
     ],
     faq: [
       { q: 'How many pixels is 6 x 2 cm?', a: `At 300 DPI it is ${n(S62.w)} x ${n(S62.h)} pixels. At another DPI the count changes in proportion.` },
-      { q: 'Can I add a file size limit as well?', a: 'Yes. No limit is set on this page, but the size section of the tool lets you type a maximum in KB.' },
+      { q: 'Can I add a file size limit as well?', a: 'Yes. No limit is set on this page, but you can type a maximum in KB under More options.' },
       { q: 'Is my signature uploaded?', a: 'No. The work happens in your browser, and the picture never leaves your device.' },
     ],
     near: ['/resize-signature-to-50x20-mm/', '/resize-signature/'],
@@ -147,7 +147,7 @@ export const DIMENSION_PAGES: DimensionPage[] = [
         `Start from a signature crop of ${n(S5020.srcW)} x ${n(S5020.srcH)} pixels. Keeping the whole picture inside the box, the tool gives ${n(S5020.fitW)} x ${n(S5020.fitH)} pixels. The result is limited by the height, so there is spare width left over. Fill instead of fit, and the width is used in full while the top and bottom are cropped, so check that no stroke is lost.`,
       ] },
       { h2: 'Choosing between millimetres and centimetres', paras: [
-        'Both units describe the same physical length: 50 mm equals 5 cm and 20 mm equals 2 cm. Use whichever matches the wording on your own instructions, and switch the unit menu in Advanced options if you prefer another. The tool changes the numbers for you and keeps the DPI you set.',
+        'Both units describe the same physical length: 50 mm equals 5 cm and 20 mm equals 2 cm. Use whichever matches the wording on your own instructions, and switch the unit under More options if you prefer another. Changing the unit empties the width and height, so type the size again in the new unit. The DPI you set is kept.',
         'If your picture looks soft after resizing, the usual cause is a small source. A signature photographed from far away has few pixels on the ink, and shrinking cannot sharpen it. Take a closer photograph and try again.',
       ] },
       { h2: 'What this page does not claim', paras: [
@@ -184,7 +184,7 @@ export const DIMENSION_PAGES: DimensionPage[] = [
       ] },
     ],
     faq: [
-      { q: 'How many centimetres is 2 inches?', a: 'Two inches is 5.08 cm, or 50.8 mm. Switch the unit menu in Advanced options and the boxes show the same size in the unit you choose.' },
+      { q: 'How many centimetres is 2 inches?', a: 'Two inches is 5.08 cm, or 50.8 mm. To work in another unit, change it under More options and type the size again.' },
       { q: 'Why is the pixel size the same as the 600 x 600 pixel page?', a: 'At 300 DPI two inches contain 600 pixels. The pixel counts match, and this page also stores the DPI in the file.' },
       { q: 'Is my picture uploaded?', a: 'No. Your photograph is processed on this page by your own browser and is not sent to a server.' },
     ],

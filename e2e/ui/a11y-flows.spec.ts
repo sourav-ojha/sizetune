@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
-import { NOISE, bombPng, unreadablePng, tab, file, flatPng, isJpeg, openTool, pick, resize, signaturePng } from './helpers';
+import { NOISE, bombPng, unreadablePng, tab, file, flatPng, isJpeg, openTool, pick, resize, signaturePng, chooseFormat, moreOptions, setLimit } from './helpers';
 
 /** Presses Tab until the element with this data-testid has focus (fails if it takes more than `max` presses = unreachable by keyboard). */
 async function tabTo(page: Page, testId: string, max = 120, back = false) {
@@ -27,9 +27,9 @@ const focusVisible = (page: Page) => page.evaluate(() => {
 });
 
 test.describe('keyboard only', () => {
-  test('pick (file chooser opened from the keyboard) -> preset (resizes by itself) -> download, without a mouse', async ({ page }) => {
+  test('pick (file chooser opened from the keyboard) -> size limit (resizes by itself) -> download, without a mouse', async ({ page }) => {
     await page.goto('/');
-    await page.getByTestId('preset-100').click(); // hydration barrier only (the mouse is not used afterwards)
+    await setLimit(page, 100); // hydration barrier only (the mouse is not used afterwards)
     await page.reload();
     await expect(page.getByTestId('tool')).toBeVisible();
     await page.waitForLoadState('networkidle');
@@ -45,15 +45,16 @@ test.describe('keyboard only', () => {
     const chooser = await chooserEvent;
     await chooser.setFiles(NOISE);
     await expect(page.getByTestId('file-info')).toContainText('noise.png');
-    await tabTo(page, 'preset-20');
+    await tabTo(page, 'target');
     expect(await focusVisible(page)).toBe(true);
-    await page.keyboard.press('Space');
-    await expect(page.getByTestId('preset-20')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('20');
+    await expect(page.getByTestId('target')).toHaveValue('20');
     // the change resizes by itself; focus stays on the setting the keyboard user just changed (it is not pulled to the result)
     await expect(page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByTestId('preset-20')).toBeFocused();
+    await expect(page.getByTestId('target')).toBeFocused();
     await expect(page.getByTestId('status')).toContainText(/Finished/);
-    await tabTo(page, 'download', 120, true);
+    await tabTo(page, 'download'); // the result follows the setting, so Tab goes forward to it
     expect(await focusVisible(page)).toBe(true);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
     expect(isJpeg(fsRead(await dl.path()))).toBe(true);
@@ -75,10 +76,10 @@ test.describe('keyboard only', () => {
         const gate = new Promise<void>((r) => (release = r));
         await page.route('**/_astro/*worker*.js', async (route) => { await gate; await route.continue(); });
         await openTool(page, tool.url);
-        if (tool.auto) { await page.getByTestId('preset-30').click(); await pick(page, tool.pickFile()); }
+        if (tool.auto) { await setLimit(page, 30); await pick(page, tool.pickFile()); }
         else {
           await pick(page, tool.pickFile());
-          await page.getByTestId('preset-30').click();
+          await setLimit(page, 30);
           if (how === 'mouse click on Resize') await page.getByTestId('run').click();
           else { await page.getByTestId('run').focus(); await page.keyboard.press(how === 'Enter on Resize' ? 'Enter' : 'Space'); }
         }
@@ -91,7 +92,7 @@ test.describe('keyboard only', () => {
         await expect(page.getByTestId('progress')).toHaveCount(0);
         await expect(page.getByTestId('run')).toBeFocused();
         await expect(page.getByTestId('file-info')).toContainText(/noise\.png|sig\.png/);
-        await expect(page.getByTestId('preset-30')).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.getByTestId('target')).toHaveValue('30');
         await expect(page.getByRole('alert')).toHaveCount(0);
         release();
         await page.waitForTimeout(800);
@@ -174,7 +175,7 @@ test.describe('keyboard only', () => {
   test('every control in every state shows a focus indicator, and Tab never gets stuck', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE);
-    await page.getByTestId('advanced').locator('summary').click();
+    await moreOptions(page);
     await page.getByTestId('width').fill('300');
     await page.getByTestId('height').fill('100');
     await resize(page);
@@ -193,7 +194,7 @@ test.describe('keyboard only', () => {
       if (!(await focusVisible(page))) missing.push(info.id);
     }
     expect(missing, 'controls without a visible focus indicator').toEqual([]);
-    expect(seen.size, [...seen].join(', ')).toBeGreaterThan(25);
+    expect(seen.size, [...seen].join(', ')).toBeGreaterThan(20);
     expect(await page.evaluate(() => !document.querySelector('[data-testid=tool]')!.contains(document.activeElement)), 'Tab left the tool (no trap)').toBe(true);
     // and Shift+Tab goes back in
     await tab(page, true);
@@ -236,7 +237,7 @@ for (const vp of [{ name: '320 px wide (400% zoom reflow)', width: 320, height: 
         await check('empty');
         await pick(page, url === '/' ? NOISE : file('s.png', signaturePng()));
         await check('file loaded');
-        await page.getByTestId('advanced').locator('summary').click();
+        await moreOptions(page);
         await check('advanced open');
         await resize(page);
         await check('result');
@@ -246,9 +247,9 @@ for (const vp of [{ name: '320 px wide (400% zoom reflow)', width: 320, height: 
     test('long file names and long messages wrap instead of overflowing', async ({ page }) => {
       await openTool(page);
       await pick(page, file(`${'a-very-long-photo-name-'.repeat(8)}.png`, flatPng(200, 100)));
-      await page.getByTestId('advanced').locator('summary').click();
+      await moreOptions(page);
       await page.getByTestId('min-size').fill('90');
-      await page.getByTestId('preset-100').click();
+      await setLimit(page, 100);
       await resize(page);
       const l = await layout(page);
       expect(l.overflow).toBeLessThanOrEqual(0);
@@ -276,10 +277,10 @@ test.describe('screen-reader semantics (accessibility tree)', () => {
   test('warnings (below_min, larger than original) are announced once, via the status region, never as alerts', async ({ page }) => {
     await openTool(page);
     await pick(page, file('tiny.png', flatPng()));
-    await page.getByTestId('format-jpeg').check();
-    await page.getByTestId('advanced').locator('summary').click();
+    await chooseFormat(page, 'jpeg');
+    await moreOptions(page);
     await page.getByTestId('min-size').fill('50');
-    await page.getByTestId('preset-100').click();
+    await setLimit(page, 100);
     await resize(page);
     const snap = await page.getByTestId('result').ariaSnapshot();
     expect(snap).toContain('Minimum size not reached');
@@ -303,18 +304,18 @@ test.describe('screen-reader semantics (accessibility tree)', () => {
     expect((await page.getByRole('status').textContent())!.trim()).toBe('');
   });
 
-  test('form semantics: groups have legends, toggle buttons expose pressed state, errors are tied to their fields', async ({ page }) => {
+  test('form semantics: groups have legends, errors are tied to their fields', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE);
+    await moreOptions(page);
     await page.getByTestId('target').fill('abc');
     const snap = await page.getByTestId('tool').ariaSnapshot();
     expect(snap).toContain('group "Maximum file size"');
     expect(snap).toContain('group "Output format"');
-    expect(snap).toMatch(/button "10 KB"/);
+    expect(snap).toContain('checkbox "No size limit"');
     expect(await page.getByTestId('target').getAttribute('aria-invalid')).toBe('true');
     const described = await page.getByTestId('target').getAttribute('aria-describedby');
-    expect(await page.locator(`[id="${described}"]`).textContent()).toContain('Enter a size');
-    for (const kb of [10, 20, 30, 50, 100, 200]) expect(await page.getByTestId(`preset-${kb}`).getAttribute('aria-pressed')).toMatch(/true|false/);
+    expect(await page.locator(`[id="${described!.split(' ')[0]}"]`).textContent()).toContain('Enter a size');
   });
 
   test('compare control: slider has a name, a value text, and the quick buttons expose pressed state', async ({ page }) => {

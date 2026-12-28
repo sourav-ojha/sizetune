@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
-import { NOISE, bombPng, unreadablePng, file, flatPng, openTool, pick, resize, signaturePng, transparentPng } from './helpers';
+import { NOISE, bombPng, unreadablePng, file, flatPng, openTool, pick, resize, signaturePng, transparentPng, chooseFormat, moreOptions, setLimit } from './helpers';
 import { format, runAxe, unexpected } from './axe-helper';
 import { affects, pagesToVisit } from '../affected';
 import { buildZip } from '../../tests/helpers/raw-zip';
@@ -44,7 +44,7 @@ if (affects('/')) for (const vp of VIEWPORTS) {
       await openTool(page);
       await pick(page, NOISE);
       await expectClean(page, 'file loaded');
-      await page.getByTestId('advanced').locator('summary').click();
+      await moreOptions(page);
       await page.getByTestId('width').fill('300');
       await page.getByTestId('height').fill('100'); // shows the Fit select
       await page.getByTestId('min-size').fill('5');
@@ -66,7 +66,7 @@ if (affects('/')) for (const vp of VIEWPORTS) {
       await openTool(page);
       await pick(page, NOISE);
       await page.getByTestId('target').fill('abc');
-      await page.getByTestId('advanced').locator('summary').click();
+      await moreOptions(page);
       await page.getByTestId('width').fill('x');
       await expectClean(page, 'field errors');
     });
@@ -97,10 +97,10 @@ if (affects('/')) for (const vp of VIEWPORTS) {
     test('below_min warning', async ({ page }) => {
       await openTool(page);
       await pick(page, file('tiny.png', flatPng()));
-      await page.getByTestId('format-jpeg').check();
-      await page.getByTestId('advanced').locator('summary').click();
+      await chooseFormat(page, 'jpeg');
+      await moreOptions(page);
       await page.getByTestId('min-size').fill('50');
-      await page.getByTestId('preset-100').click();
+      await setLimit(page, 100);
       await resize(page);
       await expect(page.getByTestId('result')).toHaveAttribute('data-status', 'below_min');
       await expectClean(page, 'below_min');
@@ -109,7 +109,7 @@ if (affects('/')) for (const vp of VIEWPORTS) {
     test('larger-than-original warning', async ({ page }) => {
       await openTool(page);
       await pick(page, file('tiny.png', flatPng()));
-      await page.getByTestId('preset-200').click();
+      await setLimit(page, 200);
       await resize(page);
       await expect(page.getByTestId('larger-note')).toBeVisible();
       await expectClean(page, 'larger than original');
@@ -134,7 +134,7 @@ if (affects('/')) for (const vp of VIEWPORTS) {
       await pick(page, file('logo.png', transparentPng()));
       await expect(page.getByTestId('alpha-note')).toBeVisible();
       await expectClean(page, 'transparency note');
-      await page.getByTestId('format-jpeg').check();
+      await chooseFormat(page, 'jpeg');
       await expect(page.getByTestId('flatten-choice')).toBeVisible();
       await expectClean(page, 'JPEG fill choice');
       await page.getByTestId('bg-custom').check();
