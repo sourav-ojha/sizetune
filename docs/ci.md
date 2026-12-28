@@ -64,6 +64,10 @@ GitHub switches schedules off after 60 days without activity in the repository.
 
 The unit tests stay at two jobs: they are split by file, and `tests/verify-html.test.ts` alone takes about 220 s on GitHub, so more jobs would not end sooner.
 
+## Release branches
+
+A pull request into `main` must come from `release/<date>-<time>`, the name `pnpm release:prod` gives. The job `release-branch` fails any other name, and `verify` with it. When a pull request is moved to `main` later, this is checked only at its next commit.
+
 ## Moving a pull request to `main`
 
 GitHub does not start `ci.yml` when only the base changes. `retarget.yml` then runs everything and reports it as "full suite for main / result"; the older `verify` stays as it was until the next commit. Look at both before merging. A push to `main` runs everything again before production deploys.
