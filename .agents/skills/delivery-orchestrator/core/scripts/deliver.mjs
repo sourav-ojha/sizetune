@@ -8,8 +8,9 @@ import readline from 'node:readline/promises';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { logEvent, runId } from './lib/runlog.mjs';
-import { FEATURE_ID, TRANSITIONS, transition as transitionState, frontmatter, discover, buildQueue, pickNext, revive, waiting, runStop, slugify, touchesCi, summarize, overrideValid, ACTIVE } from './lib/queue.mjs';
-import { parseConfig, CONFIG_PATH, isProtectedBranch, matchesAny, remoteHost, isHttps } from './lib/config.mjs';
+import { FEATURE_ID, TRANSITIONS, transition as transitionState, frontmatter, discover, buildQueue, pickNext, revive, waiting, runStop, slugify, touchesCi, summarize, overrideValid, specInfo, ACTIVE } from './lib/queue.mjs';
+import { TITLE as PAGE_TITLE, parseDelivered, sort as sortPage, render as renderPage, same as samePage, findIssue } from './lib/statuspage.mjs';
+import { parseConfig, CONFIG_PATH, isProtectedBranch, matchesAny, remoteHost, isHttps, DEFAULT_PROTECTED } from './lib/config.mjs';
 import { prepareImages, dockerCli, InfraFault } from './lib/services.mjs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
@@ -26,9 +27,10 @@ import { runChecks, makeCtx, computeLevel, fixItem, needsFix, ALL_CHECKS, static
 import { inspect, acquire } from './lib/lock.mjs';
 import { runConfigCommand, SUBCOMMANDS } from './lib/configcmd.mjs';
 import { driftCheck, driftWarning } from './lib/adoptcheck.mjs';
-import { parseWorktrees, denyHits, finding, loadFinding } from './lib/preflight.mjs';
+import { parseWorktrees, denyHits, finding, loadFinding, tokenScopes } from './lib/preflight.mjs';
 import { parsePlan, planIds, MAX_PLAN_BYTES } from './lib/buildplan.mjs';
-import { parseRegistry, failLines, judge } from './lib/knownfail.mjs';
+import { parseRegistry, failLines, judge, KNOWN_FAILURES_PATH } from './lib/knownfail.mjs';
+import * as lessons from './lib/lessons.mjs';
 
 const BOOL = new Set(['merge', 'no-ci', 'merge-t3', 'dry-run', 'yes', 'json', 'write', 'list', 'docs', 'local', 'append']);
 const argv = process.argv.slice(2);
@@ -38,16 +40,21 @@ for (let i = 0; i < argv.length; i++) {
   if (argv[i].startsWith('--')) { const k = argv[i].slice(2); opt[k] = BOOL.has(k) ? true : argv[++i]; } else pos.push(argv[i]);
 }
 const [cmd, arg] = pos;
-const die = (m) => { console.error(`error: ${m}`); process.exit(1); };
+let saved = false; // this command changed the run: the status issue may need an update
+const die = (m) => { console.error(`error: ${m}`); if (saved) flushPage(); process.exit(1); };
 const emit = (o) => { if (o && typeof o.result === 'string') extra.result = o.result; console.log(JSON.stringify(o, null, 2)); }; // the run log records the outcome word, so a CI wait is not mistaken for a failure
 const outcome = (o) => { emit(o); process.exitCode = 2; };
 
 const HELP = `commands: init [--features-dir D] [--plan FILE] [--only IDS] [--limit N] [--base B] [--merge --note "<user's words>"] [--checks A,B] [--no-ci] [--merge-t3] [--max-fix-rounds N] [--max-failures N] [--ci-budget S] [--dry-run] [--append]
     --dry-run also prints an advisory token estimate (median and p90 per queued feature from this machine's verified runs, by spec size; a warning for a feature whose builder p90 exceeds budgets.feature.tokens)
-  next | built ID [--tier T] | pr ID --title T --body-file .delivery/F | ci ID [--timeout S] [--interval S] [--grace S] | fix ID | push ID | reviewed ID --verdict pass|fail --head SHA [--findings .delivery/F] | merge ID [--settle S]
+  next | built ID [--tier T] | pr ID --title T --body-file .delivery/F | ci ID [--timeout S] [--interval S] [--grace S] | fix ID | recheck ID --reason R | sync ID | push ID | reviewed ID --verdict pass|fail --head SHA [--findings .delivery/F] [--minor .delivery/F] | merge ID [--settle S]
+    recheck: run the failed GitHub Actions jobs again on the same commit, once per commit; sync: merge the base branch into the feature branch. Neither uses a fix round
   adopt-pr ID --pr N --tier T   (a PR opened by hand for a queued feature goes straight to pr_open)
   preflight [--permissions-file A,B]   read-only report of what usually stops a run on this machine (gh account, worktrees, hooks, deny rules, load); changes nothing
-  retry ID [--no-ci] [--checks A,B] | block ID --reason R | skip ID --reason R | status [--json] | reset --yes
+  retry ID [--no-ci] [--checks A,B] | block ID --reason R | skip ID --reason R | status [--json] | page [--dry-run] | reset --yes
+  lessons [--json]   mistakes that keep coming back, from every kept review finding; read-only
+  lessons label FINDING[,FINDING] --pattern P | lessons add --pattern P --title T --source ci|run|person --feature ID
+  lessons propose P --fix "..." --where project|skill [--note "<user's words>"] | lessons decide P --verdict approved|declined --by NAME --note "<user's words>" | lessons fixed P --ref URL | lessons shared P --ref URL
   hold ID --reason R [--kind K [--sha S --ids G1,G4]]   (factory driver only: a queue under FACTORY_HOME; from building/fixing only --kind budget; --kind budget also from ci_passed)
   unhold ID --to building|fixing|ci_passed   (factory driver only: resumes a budget hold)
   readiness --config <draft> [--json]   static checks (C1 C2 C4 C5) on a draft config; runs no repo command and writes no readiness file
@@ -69,14 +76,14 @@ if (queueOverride && !path.isAbsolute(queueOverride)) die('DELIVER_QUEUE must be
 const file = queueOverride ? path.normalize(queueOverride) : path.join(dirState, 'queue.json');
 const t0 = Date.now();
 const extra = {};
-process.on('exit', (code) => { if (cmd !== 'status' && cmd !== 'preflight') logEvent(root, 'delivery-orchestrator', runId('deliver', 'run'), { event: cmd, ok: code === 0, ms: Date.now() - t0, ...extra }); });
+process.on('exit', (code) => { if (cmd !== 'status' && cmd !== 'preflight' && cmd !== 'page' && !(cmd === 'lessons' && !arg)) logEvent(root, 'delivery-orchestrator', runId('deliver', 'run'), { event: cmd, ok: code === 0, ms: Date.now() - t0, ...extra }); });
 
 // ---- process helpers (no shell, fixed argv) --------------------------------------------------------------------------
 let REPO = null; // owner/name: every gh pr call is pinned to it so git (origin) and gh cannot point at different repositories
 let GH_ENV = {}; // the configured account's token, held in memory only (never written to the state file or printed)
 const run = (bin, args, env, timeout) => { const r = spawnSync(bin, args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, env: env ? { ...process.env, ...env } : process.env, ...(timeout ? { timeout } : {}) }); return { code: r.status ?? 1, out: (r.stdout || '').trim(), err: (r.stderr || '').trim() }; };
 const git = (...a) => run('git', a);
-const gh = (...a) => run('gh', REPO && a[0] === 'pr' ? [...a, '--repo', REPO] : a, GH_ENV);
+const gh = (...a) => run('gh', REPO && ['pr', 'issue'].includes(a[0]) ? [...a, '--repo', REPO] : a, GH_ENV);
 // Network git (fetch, push, ls-remote): with a configured account and an https remote, credentials come from that account's token. SSH remotes use your SSH key.
 let GH_HOSTNAME = null;
 // The token is only ever offered to the configured host: both the fetch and the push URL (after any insteadOf rewriting) must be https on exactly that host.
@@ -120,6 +127,13 @@ function accountHint(host) {
   } catch { return ''; }
 }
 const must = (r, what) => { if (r.code !== 0) die(`${what} failed: ${(r.err || r.out).split('\n')[0].slice(0, 200)}`); return r.out; };
+// A failed push: git's first line is only "To <url>". GitHub's reason is in the "remote:" and "!" lines after it.
+const shownUrl = (u) => flat(String(u).replace(/^([a-z][a-z0-9+.-]*:\/\/)[^/]*@/i, '$1').replace(/[?#].*$/, ''), 100); // a remote URL without any login or token in it
+const mustPush = (r) => {
+  if (r.code === 0) return;
+  const lines = `${r.err}\n${r.out}`.split('\n').map((l) => l.replace(/^remote:\s*/, '').trim()).filter((l) => l && !/^(To |hint:|error: failed to push some refs)/.test(l));
+  die(`git push failed: ${flat(lines.join(' | ').replace(/:\/\/[^/@\s]+@/g, '://'), 900) || 'git gave no reason'}`);
+};
 const sleep = (ms) => { if (ms > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); };
 const UNSAFE = new RegExp('[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]+', 'g');
 const flat = (s, max = 200) => String(s ?? '').replace(UNSAFE, ' ').trim().slice(0, max);
@@ -135,7 +149,7 @@ const OR = (b) => `refs/remotes/origin/${b}`;
 // that change anything are refused: a person racing the driver would corrupt its queue or branches. The driver's own calls carry
 // FACTORY_DRIVER_PID = the lock holder's pid. A convenience guard, not a security control (anyone can set the variable). Read-only
 // commands (status, config, readiness --json, help) always run.
-const READ_ONLY = cmd === 'status' || cmd === 'config' || cmd === 'preflight' || (cmd === 'readiness' && (opt.json === true || opt.config !== undefined));
+const READ_ONLY = cmd === 'status' || cmd === 'config' || cmd === 'preflight' || cmd === 'page' || (cmd === 'readiness' && (opt.json === true || opt.config !== undefined));
 function factoryGuard(nameWithOwner) {
   if (READ_ONLY) return;
   let key;
@@ -194,6 +208,12 @@ const tallyCi = (f) => { f.ci_runs = (f.ci_runs || 0) + 1; f.ci_wait_ms = (f.ci_
 function load() {
   if (queueOverride) for (const p of [file, path.dirname(file)]) { try { if (fs.lstatSync(p).isSymbolicLink()) die(`refusing to use a symlinked queue path (${p})`); } catch { /* absent */ } }
   if (!fs.existsSync(file)) die('no run in progress here; use init first');
+  // The run state is local and ignored. Anything tracked under .delivery (any letter case, or a tracked link) came from a commit.
+  if (!queueOverride) {
+    for (const p of [path.dirname(file), file]) if (fs.lstatSync(p).isSymbolicLink()) die(`refusing to use a symlinked queue path (${p})`);
+    const t = git('ls-files', '--', `:(icase)${path.relative(root, path.dirname(file))}`);
+    if (t.code !== 0 || t.out) die(`refusing to use ${path.relative(root, file)}: ${path.relative(root, path.dirname(file))} is committed in this repository; remove it from git`);
+  }
   let q;
   try { q = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { die(`queue file is invalid JSON (${e.message}); reset and re-init (merged PRs are on GitHub)`); }
   if (!q || !Array.isArray(q.features)) die('queue file is invalid: expected a features array');
@@ -202,7 +222,7 @@ function load() {
   const pol = parseConfig(q.policy);
   if (!q.policy || pol.errors.length) die(`queue file has no valid policy (${pol.errors[0] || 'missing'}); reset and re-init`);
   for (const f of q.features) {
-    if (!FEATURE_ID.test(f.id) || !(f.state in TRANSITIONS) || (f.branch && !validRef(f.branch)) || (f.ci_sha && !SHA.test(f.ci_sha)) || (f.built_sha && !SHA.test(f.built_sha)) || (f.pr && !Number.isInteger(f.pr.number)) || (f.parts_total !== undefined && !(Number.isInteger(f.parts_total) && f.parts_total >= 2 && f.parts_total <= 4 && Number.isInteger(f.part) && f.part >= 1 && f.part <= f.parts_total))) die(`queue file has an invalid entry for ${f.id}; reset and re-init`);
+    if (!FEATURE_ID.test(f.id) || !(f.state in TRANSITIONS) || (f.branch && !validRef(f.branch)) || (f.ci_sha && !SHA.test(f.ci_sha)) || (f.built_sha && !SHA.test(f.built_sha)) || (f.pr && !Number.isInteger(f.pr.number)) || (f.issue !== undefined && !(Number.isInteger(f.issue) && f.issue > 0 && f.issue < 1e9)) || (f.parts_total !== undefined && !(Number.isInteger(f.parts_total) && f.parts_total >= 2 && f.parts_total <= 4 && Number.isInteger(f.part) && f.part >= 1 && f.part <= f.parts_total))) die(`queue file has an invalid entry for ${f.id}; reset and re-init`);
   }
   REPO = q.repo;
   factoryGuard(q.repo);
@@ -235,6 +255,7 @@ function save(q) {
     fs.renameSync(tmp, file);
   }
   curQ = q;
+  saved = true;
   flushRecords();
 }
 function item(q, id = arg) {
@@ -246,14 +267,17 @@ function item(q, id = arg) {
 }
 const need = (f, ...states) => { if (!states.includes(f.state)) die(`${f.id} is "${f.state}"; this command needs ${states.join(' or ')}`); };
 // The skill's own scratch folders never count as a dirty tree. init requires --dir to be the repository root.
-const clean = () => git('status', '--porcelain', '--', '.', ':(exclude).implementation', ':(exclude).delivery').out === '';
+const dirt = () => git('status', '--porcelain', '--', '.', ':(exclude).implementation', ':(exclude).delivery').out;
+const clean = () => dirt() === '';
+// Names what is dirty: often it is not the user's work but a session hook or a tool that rewrote its own files.
+const notClean = () => { const l = dirt().split('\n').map((x) => flat(x.trim().replace(/^\S+\s+/, ''), 100)); return `the working tree is not clean (${l.slice(0, 5).join(', ')}${l.length > 5 ? `, and ${l.length - 5} more` : ''})`; };
 const branchNow = () => git('rev-parse', '--abbrev-ref', 'HEAD').out;
 const parseList = (v) => (v ? String(v).split(',').map((s) => flat(s, 80)).filter(Boolean) : []);
 
 // A feature that ships in several PRs (a build plan's `prs`): when a PR merges and more remain, the feature goes back to queued for the next
 // one (pickNext takes it first, from the new base tip) instead of merged, so its dependents keep waiting until the last PR is in.
 const hasMoreParts = (f) => (f.parts_total || 1) > (f.part || 1);
-const PR_FIELDS = ['known_note', 'pr', 'ci_sha', 'ci_files', 'ci', 'ci_checks', 'ci_runs', 'ci_waited_s', 'ci_wait_ms', 'built_sha', 'tier', 'criteria_count', 'review', 'review_rounds', 'review_sigs', 'hold_kind', 'hold_sha', 'hold_ids', 'override_note', 'override_sha', 'override_ids', 'local', 'local_attempts', 'fail_sigs', 'update_rounds', 'timeouts', 'resumes', 'interrupted', 'interrupted_resumes', 'infra_holds', 'evaluator_holds', 'budget_hold', 'merged_sha', 'branch', 'base_sha', 'note', 'ts_wait', 'ts_block', 'ts_start', 'revivals', 'revive_note'];
+const PR_FIELDS = ['known_note', 'pr', 'ci_sha', 'ci_files', 'ci', 'ci_checks', 'ci_runs', 'ci_waited_s', 'ci_wait_ms', 'built_sha', 'tier', 'criteria_count', 'review', 'review_rounds', 'review_sigs', 'hold_kind', 'hold_sha', 'hold_ids', 'override_note', 'override_sha', 'override_ids', 'local', 'local_attempts', 'fail_sigs', 'update_rounds', 'timeouts', 'resumes', 'interrupted', 'interrupted_resumes', 'rechecks', 'syncs', 'syncing', 'infra_holds', 'evaluator_holds', 'budget_hold', 'merged_sha', 'branch', 'base_sha', 'note', 'ts_wait', 'ts_block', 'ts_start', 'revivals', 'revive_note', 'adopted'];
 function advancePart(f, sha, why) {
   const n = f.part || 1;
   f.parts_done = [...(f.parts_done || []), { part: n, pr: f.pr?.number ?? null, url: f.pr?.url ?? null, merged_sha: sha || null }];
@@ -277,8 +301,10 @@ function refresh(q) {
 function block(q, f, reason) {
   extra.blocked = true; // the run log must not file a command that blocked the feature (e.g. an exhausted CI budget, result 'timeout') as a wait
   transition(f, 'blocked', flat(reason));
+  if (git('rev-parse', '--verify', '--quiet', 'MERGE_HEAD').code === 0) git('add', '-A'); // git cannot stash unmerged files; staged, a half-done merge is kept in the stash like other work
+  delete f.syncing;
   if (!clean()) git('stash', 'push', '-u', '-m', `delivery-orchestrator: partial work on ${f.id}`);
-  git('checkout', '--detach', OR(q.base)); // park on origin/<base>: the local base branch may be checked out in another worktree, and is never touched
+  git('checkout', '--detach', '--no-overwrite-ignore', OR(q.base)); // park on origin/<base>: the local base branch may be checked out in another worktree, and is never touched
   save(q);
 }
 
@@ -399,7 +425,7 @@ C.init = async () => {
   if (top.code !== 0) die('not a git repository');
   if (fs.realpathSync(top.out) !== fs.realpathSync(root)) die(`run from the repository root (${top.out}); --dir points at a subfolder`);
   const raw = readConfigFile();
-  if (!clean()) die('the working tree is not clean; commit or stash your changes first');
+  if (!clean()) die(`${notClean()}; commit or stash your changes first`);
   const { config, errors } = parseConfig(raw);
   if (errors.length) die(`${CONFIG_PATH}: ${errors.join('; ')}`);
   useAccount(config.github.account, config.github.host);
@@ -410,9 +436,9 @@ C.init = async () => {
   if (!['WRITE', 'MAINTAIN', 'ADMIN'].includes(repo.viewerPermission)) die(`the GitHub account in use has "${repo.viewerPermission}" permission on ${repo.nameWithOwner}; it needs WRITE or higher${config.github.account ? '' : accountHint(config.github.host) || ' (set github.account in the config if gh has several accounts)'}`);
   const url = git('config', '--get', 'remote.origin.url').out;
   const originHost = remoteHost(url);
-  if (originHost !== config.github.host.toLowerCase()) die(`git's origin points at host "${flat(originHost || url, 60)}" but github.host is "${config.github.host}": set github.host in the config (for GitHub Enterprise) or fix the remote`);
+  if (originHost !== config.github.host.toLowerCase()) die(`git's origin points at host "${originHost ? flat(originHost, 60) : shownUrl(url)}" but github.host is "${config.github.host}": set github.host in the config (for GitHub Enterprise) or fix the remote`);
   const origin = url.toLowerCase().replace(/\.git$/, '');
-  if (!origin.endsWith(`/${repo.nameWithOwner.toLowerCase()}`) && !origin.endsWith(`:${repo.nameWithOwner.toLowerCase()}`)) die(`git's origin (${flat(origin, 100)}) is not the repository gh targets (${repo.nameWithOwner}); fix it, for example with "gh repo set-default"`);
+  if (!origin.endsWith(`/${repo.nameWithOwner.toLowerCase()}`) && !origin.endsWith(`:${repo.nameWithOwner.toLowerCase()}`)) die(`git's origin (${shownUrl(origin)}) is not the repository gh targets (${repo.nameWithOwner}); fix it, for example with "gh repo set-default"`);
   const base = opt.base || config.base || repo.defaultBranchRef?.name;
   if (!validRef(base)) die('could not determine a valid base branch; set "base" in the config or pass --base');
   // A build plan (see references/build-plan.md): an order, extra dependencies, person-review holds and notes. It cannot name a config key.
@@ -443,6 +469,11 @@ C.init = async () => {
     planInfo = { file: path.relative(root, pf), sha: crypto.createHash('sha256').update(text).digest('hex').slice(0, 12) };
   }
   must(gitNet('fetch', 'origin'), 'git fetch');
+  const def = repo.defaultBranchRef?.name;
+  if (!opt.base && base !== def && !isProtectedBranch(base, LONG_LIVED)) {
+    let onDefault; try { onDefault = JSON.parse(git('show', `${OR(def)}:${CONFIG_PATH}`).out).base; } catch { onDefault = undefined; }
+    if (onDefault !== base) die(`the base "${flat(base, 60)}" comes from this checkout's config only: pass --base ${flat(base, 60)} if that is the branch you mean`);
+  }
   if (gitNet('ls-remote', '--exit-code', '--heads', 'origin', base).code !== 0) die(`the base branch "${base}" does not exist on origin`);
   // The policy in force must be the one on the base branch (reviewed and merged there), not a local edit.
   const onBase = git('show', `${OR(base)}:${CONFIG_PATH}`);
@@ -462,6 +493,7 @@ C.init = async () => {
   for (const id of only) if (!FEATURE_ID.test(id)) die(`--only has invalid id "${id}"`);
   let features;
   const cur = opt.append ? load() : null;
+  const onBaseSame = (x) => { const r = git('show', `${OR(base)}:${path.relative(root, x.file)}`); return r.code === 0 && r.out.replace(/\r\n/g, '\n').trim() === fs.readFileSync(x.file, 'utf8').replace(/\r\n/g, '\n').trim(); };
   try {
     let specs = discover(featuresDir);
     // An appended spec may depend on a feature this run already merged: its spec still says ready, so count it as done.
@@ -478,17 +510,28 @@ C.init = async () => {
     // dependency order after the existing ones; a dependency on a feature already in the queue is satisfied by that feature.
     if (cur.base !== base) die(`the run in progress targets "${cur.base}", not "${base}": --append cannot change the base`);
     const have = new Set(cur.features.map((x) => x.id));
+    // Only specs that are on the base branch: during a run the checkout is usually a builder's branch.
     let fresh = features.filter((x) => !have.has(x.id));
+    const offBase = fresh.filter((x) => !onBaseSame(x)).map((x) => x.id);
+    // A new spec that depends on one left out goes with it: the queue ignores a dependency it does not hold.
+    const left = new Set(offBase);
+    for (let grew = true; grew;) { grew = false; for (const x of fresh) if (!left.has(x.id) && x.deps.some((d) => left.has(d))) { left.add(x.id); grew = true; } }
+    const waiting = fresh.filter((x) => left.has(x.id) && !offBase.includes(x.id)).map((x) => x.id);
+    fresh = fresh.filter((x) => !left.has(x.id));
+    const offNote = [
+      ...(offBase.length ? [`not added, the spec is not the one on origin/${base}: ${offBase.slice(0, 5).join(', ')}`] : []),
+      ...(waiting.length ? [`not added, they depend on a spec left out: ${waiting.slice(0, 5).join(', ')}`] : []),
+    ];
     if (opt.limit) fresh = fresh.slice(0, Number(opt.limit));
     const view = fresh.map((x) => ({ id: x.id, title: x.title, deps: x.deps, ...(x.plan_hold ? { hold: x.plan_hold } : {}), ...(x.parts_total ? { prs: x.parts_total } : {}) }));
-    if (!fresh.length) { const pw = planNotQueued(plan, features, have); return emit({ appended: [], ...(pw.length ? { warnings: pw } : {}), note: 'no ready spec that is not already in the queue', summary: counts(cur) }); }
+    if (!fresh.length) { const pw = [...offNote, ...planNotQueued(plan, features, have)]; return emit({ appended: [], ...(pw.length ? { warnings: pw } : {}), note: 'no ready spec that is not already in the queue', summary: counts(cur) }); }
     if (opt['dry-run']) return emit({ dry_run: true, would_append: view });
     const dead = fresh.map((x) => [x, x.deps.map((d) => cur.features.find((y) => y.id === d)).find((d) => d && ['blocked', 'skipped'].includes(d.state))]).filter(([, d]) => d);
     cur.features.push(...fresh);
     if (planInfo) cur.plan = planInfo;
     save(cur);
     extra.count = fresh.length;
-    const warns = [...planNotQueued(plan, features, have), ...dead.map(([x, d]) => `${x.id} depends on ${d.id}, which is ${d.state}: it is skipped on the next "next" until ${d.id} is merged or revived`)];
+    const warns = [...offNote, ...planNotQueued(plan, features, have), ...dead.map(([x, d]) => `${x.id} depends on ${d.id}, which is ${d.state}: it is skipped on the next "next" until ${d.id} is merged or revived`)];
     return emit({ appended: view, ...(planInfo ? { plan: planInfo } : {}), ...(warns.length ? { warnings: warns } : {}), note: 'the run keeps its original rules (hold_paths, local_checks, limits); to change them, finish the run and init again', summary: counts(cur) });
   }
   const num = (v, d, lo, hi) => { const n = v === undefined ? d : Number(v); if (!Number.isInteger(n) || n < lo || n > hi) die(`value ${JSON.stringify(v)} must be an integer ${lo}-${hi}`); return n; };
@@ -684,6 +727,13 @@ C.prepare = async () => {
   }
 };
 
+// The implementer installed beside this skill. A machine can hold an older copy under the same name (a global install), so a sub-agent
+// is given this path instead of the name. Beside the path this was started from first: import.meta.url follows a symlinked skill folder.
+function implementerSkill() {
+  const p = [process.argv[1], fileURLToPath(import.meta.url)].map((x) => path.resolve(path.dirname(x), '..', '..', '..', 'implementer', 'SKILL.md')).find((x) => fs.existsSync(x));
+  return p ? { implementer: p } : {};
+}
+
 C.next = () => {
   const q = load();
   refresh(q);
@@ -692,17 +742,17 @@ C.next = () => {
   const { item: f, resume } = pickNext(q);
   for (const x of q.features) if (before.get(x.id) !== x.state) note(x); // dependency skips are made inside queue.mjs
   save(q);
-  if (f && resume) { extra.feature = f.id; return emit({ resume: true, feature: pub(f), base: q.base }); }
+  if (f && resume) { extra.feature = f.id; return emit({ resume: true, feature: pub(f), base: q.base, ...implementerSkill() }); }
   if (stop || !f) {
     const w = waiting(q);
     const reason = stop || (w.length ? `waiting for a person: ${w.length} feature(s) wait on a held feature; merge or release it (or skip it, which skips them), then run next again` : 'queue finished');
-    return emit({ done: true, reason, ...(w.length ? { waiting: w } : {}), summary: counts(q) });
+    return emit({ done: true, reason, ...(w.length ? { waiting: w } : {}), summary: counts(q), ...lessonsPart(q.repo) });
   }
-  if (!clean()) die('the working tree is not clean; resolve it before starting the next feature');
+  if (!clean()) die(`${notClean()}; resolve it before starting the next feature`);
   must(gitNet('fetch', 'origin'), 'git fetch');
   // Start from origin/<base>, detached: the local base branch is never checked out or moved, so it may be checked out in another
   // worktree (the usual setup) or have diverged, and neither stops the run.
-  must(git('checkout', '--detach', OR(q.base)), `git checkout --detach origin/${q.base}`);
+  must(git('checkout', '--detach', '--no-overwrite-ignore', OR(q.base)), `git checkout --detach origin/${q.base}`);
   let branch = `${q.policy.branch_prefix}${f.id.toLowerCase()}-${slugify(f.title)}`;
   const refOk = (r) => git('rev-parse', '--verify', '--quiet', r).code === 0;
   const remoteHas = (b) => refOk(`refs/remotes/origin/${b}`);
@@ -734,14 +784,14 @@ C.next = () => {
     f.note = `${f.note ? `${f.note}; ` : ''}origin already had ${branch}, so this run uses ${pick}`;
     branch = pick;
   }
-  if (reuse) must(git('checkout', branch), 'git checkout'); else must(git('checkout', '-b', branch), 'git checkout -b');
+  if (reuse) must(git('checkout', '--no-overwrite-ignore', branch), 'git checkout'); else must(git('checkout', '-b', branch), 'git checkout -b');
   f.branch = branch;
   f.base_sha = git('rev-parse', 'HEAD').out;
   f.ts_start ||= new Date().toISOString();
   transition(f, 'building');
   save(q);
   extra.feature = f.id;
-  emit({ resume: false, feature: pub(f), base: q.base, ledger_name: f.id.toLowerCase(), guidance: q.policy.implementer_notes || undefined, local_checks: q.policy.local_checks.map((c) => c.name) });
+  emit({ resume: false, feature: pub(f), base: q.base, ledger_name: f.id.toLowerCase(), ...implementerSkill(), guidance: q.policy.implementer_notes || undefined, local_checks: q.policy.local_checks.map((c) => c.name) });
 };
 
 const RANK = { T0: 0, T1: 1, T2: 2, T3: 3 };
@@ -784,7 +834,7 @@ function runLocalChecks(q, f) {
 let registryCache = null;
 const registry = (q, f) => {
   if (!registryCache || registryCache.base !== q.base) {
-    const r = git('show', `${OR(q.base)}:.product/known-failures.json`);
+    const r = git('show', `${OR(q.base)}:${KNOWN_FAILURES_PATH}`);
     registryCache = { base: q.base, ...(r.code === 0 ? parseRegistry(r.out) : { entries: [], errors: [] }) };
   }
   if (registryCache.errors.length) f.known_note = `known-failures.json on ${q.base} is ignored: ${flat(registryCache.errors.slice(0, 3).join('; '), 200)}`;
@@ -848,11 +898,28 @@ C.built = () => {
   emit({ id: f.id, state: f.state, tier: f.tier, commits: ahead, sha: f.built_sha, ci_files_touched: f.ci_files, ...(f.local.some((c) => c.advisory || c.known || c.known_unseen || c.known_blocked) ? { local_checks: f.local } : {}), ...(f.known_note ? { warnings: [f.known_note] } : {}) });
 };
 // -z: NUL-separated, never quoted or escaped, so a path with unusual characters cannot hide from the pattern list. A failing diff holds the merge.
+// Files that decide what gets checked: always a person's to merge, whatever hold_paths says.
+const PROTECTED_FILES = [CONFIG_PATH, KNOWN_FAILURES_PATH];
+// Branch names feature work is not pushed to, so naming one as the base cannot make a branch approve itself.
+const LONG_LIVED = [...DEFAULT_PROTECTED, 'dev', 'develop', 'development', 'staging'];
+// A pushed workflow can run with the repository's secrets before any merge hold. With an unattended builder, do not push it.
+function refusedCiPush(q, f) {
+  const bc = baseConfigNow(q.base); // null = unreadable: treat as required
+  if (!queueInHome() && bc && !bc.verification.required) return false;
+  // NUL-separated: git quotes unusual file names in line output, which would hide them from the pattern.
+  const r = spawnSync('git', ['-c', 'core.commitGraph=false', '-c', 'core.quotePath=false', 'diff', '--name-only', '-z', '--no-renames', `${OR(q.base)}...HEAD`], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (r.status !== 0) die('not pushing: the changed files could not be listed');
+  const ci = touchesCi(r.stdout.split('\0').filter(Boolean));
+  if (!ci.length) return false;
+  const reason = `not pushing: the change touches CI files (${flat(ci.slice(0, 3).join(', '), 120)}) and could run with repository secrets; a person reviews and pushes it`;
+  block(q, f, reason); outcome({ id: f.id, state: f.state, reason });
+  return true;
+}
 const ciFiles = (q, rev) => {
-  const r = spawnSync('git', ['-c', 'core.quotePath=false', 'diff', '--name-only', '-z', '--no-renames', `${OR(q.base)}...${rev}`], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync('git', ['-c', 'core.commitGraph=false', '-c', 'core.quotePath=false', 'diff', '--name-only', '-z', '--no-renames', `${OR(q.base)}...${rev}`], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (r.status !== 0) return ['(could not list the changed files)'];
   const files = r.stdout.split('\0').filter(Boolean);
-  const policy = files.filter((x) => x.toLowerCase() === CONFIG_PATH || matchesAny(x, q.policy.hold_paths) || matchesAny(x, q.policy.review?.human_paths ?? [])); // the config itself, and paths the project wants a person to review
+  const policy = files.filter((x) => PROTECTED_FILES.includes(x.toLowerCase()) || matchesAny(x, q.policy.hold_paths) || matchesAny(x, q.policy.review?.human_paths ?? [])); // the config itself, and paths the project wants a person to review
   return [...new Set([...touchesCi(files), ...policy])];
 };
 
@@ -866,7 +933,13 @@ C.pr = () => {
   if (!bodyPath || !state || !bodyPath.startsWith(state + path.sep) || !fs.statSync(bodyPath).isFile() || fs.statSync(bodyPath).size > 60000) die('--body-file must be a file inside .delivery/ (up to 60 KB)');
   if (branchNow() !== f.branch) die(`expected to be on ${f.branch}, on ${branchNow()}`);
   if (git('rev-parse', 'HEAD').out !== f.built_sha) die('the branch has commits after "built" was recorded; run built again so the new commits are checked');
-  must(gitNet('push', '-u', 'origin', f.branch), 'git push');
+  if (refusedCiPush(q, f)) return undefined;
+  // GitHub closes the issue when the PR is merged into the repository's default branch. A split feature closes it with its last part.
+  if (f.issue && !hasMoreParts(f)) {
+    const text = fs.readFileSync(bodyPath, 'utf8');
+    if (!new RegExp(`\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\\s+#${f.issue}\\b`, 'i').test(text)) fs.writeFileSync(bodyPath, `${text.trimEnd()}\n\nCloses #${f.issue}\n`);
+  }
+  mustPush(gitNet('push', '-u', 'origin', f.branch));
   const open = ghJson(['pr', 'list', '--head', f.branch, '--state', 'open', '--json', 'number,url,isCrossRepository'], 'gh pr list').filter((p) => !p.isCrossRepository);
   let number = open[0]?.number;
   if (!number) {
@@ -879,7 +952,9 @@ C.pr = () => {
   f.pr = { number: v.number, url: v.url, head_sha: v.headRefOid };
   transition(f, 'pr_open');
   save(q);
-  emit({ id: f.id, state: f.state, pr: f.pr });
+  // An open PR of this branch was found, not created: its text on GitHub is not changed.
+  const warnings = open.length && f.issue && !hasMoreParts(f) ? [`PR #${v.number} was already open and its text was not changed: it closes issue #${f.issue} only if it already says so`] : [];
+  emit({ id: f.id, state: f.state, pr: f.pr, ...(warnings.length ? { warnings } : {}) });
 };
 
 // Everything here only reads: no fetch, no checkout, no write. It answers "will a run start here?" before one is tried.
@@ -903,6 +978,14 @@ C.preflight = () => {
     else if (hint) out.push(finding(/accounts that can push/.test(hint) ? 'warn' : 'info', 'gh', `no github.account is set${hint}`));
     else out.push(finding('info', 'gh', 'no github.account is set; the gh default account is used'));
   }
+  // A token without the workflow permission cannot push a change to a workflow file, and GitHub says so only at the push. SSH pushes do not need it.
+  if (ver.code === 0 && isHttps(git('remote', 'get-url', '--push', 'origin').out)) {
+    const s = run('gh', ['auth', 'status', '--hostname', config.github.host], undefined, 15000);
+    const scopes = tokenScopes(`${s.out}\n${s.err}`, config.github.account);
+    let specs = [];
+    try { specs = discover(path.resolve(root, opt['features-dir'] || config.features_dir)).filter((x) => x.status === 'ready' && /\.github\/workflows\b/.test(fs.readFileSync(x.file, 'utf8'))).map((x) => x.id); } catch { /* no specs folder yet */ }
+    if (scopes && !scopes.includes('workflow') && specs.length) out.push(finding('warn', 'gh', `${specs.slice(0, 5).join(', ')} name${specs.length === 1 ? 's' : ''} workflow files, and the gh login has no "workflow" permission: GitHub will refuse the push`, `gh auth refresh -h ${config.github.host} -s workflow`));
+  }
   // git: worktrees, the base branch, hooks, tree state
   const wt = parseWorktrees(git('worktree', 'list', '--porcelain').out);
   const here = fs.realpathSync(root);
@@ -910,7 +993,7 @@ C.preflight = () => {
   if (other) out.push(finding('info', 'git', `"${base}" is checked out in another worktree (${flat(other.path, 100)}); this skill never checks out the base, so that is fine`));
   const stale = wt.filter((w) => w.prunable || !fs.existsSync(w.path));
   if (stale.length) out.push(finding('warn', 'git', `${stale.length} worktree(s) point at a missing folder: ${stale.slice(0, 3).map((w) => flat(w.path, 80)).join(', ')}`, 'git worktree prune'));
-  if (!clean()) out.push(finding('problem', 'git', 'the working tree is not clean; init and next refuse to start', 'commit or stash your changes'));
+  if (!clean()) out.push(finding('problem', 'git', `${notClean()}; init and next refuse to start`, 'commit or stash your changes; if a session hook or a tool rewrote the files, commit its new output or turn it off, or every new session starts dirty'));
   const hp = git('config', '--get', 'core.hooksPath');
   const gp = git('rev-parse', '--git-path', 'hooks'); // right in a linked worktree too, where .git is a file
   const hooksDir = hp.code === 0 && hp.out ? path.resolve(root, hp.out) : path.resolve(root, gp.out || '.git/hooks');
@@ -961,7 +1044,7 @@ C['adopt-pr'] = () => {
   if (notMerged.length) die(`${f.id} depends on ${notMerged.map((d) => `${d.id} (${d.state})`).join(', ')}; adopt it after they are merged`);
   const busy = q.features.find((x) => x.id !== f.id && ACTIVE.includes(x.state));
   if (busy) die(`${busy.id} is ${busy.state}; finish or block it before adopting a PR for ${f.id}`);
-  if (!clean()) die('the working tree is not clean; resolve it before adopting a PR');
+  if (!clean()) die(`${notClean()}; resolve it before adopting a PR`);
   const v = ghJson(['pr', 'view', String(n), '--json', 'number,url,state,baseRefName,headRefName,headRefOid,isCrossRepository'], 'gh pr view');
   if (v.state !== 'OPEN') die(`PR #${n} is ${flat(v.state, 20)}, not open`);
   if (v.isCrossRepository) die(`PR #${n} is from a fork; only branches of this repository are adopted`);
@@ -978,20 +1061,28 @@ C['adopt-pr'] = () => {
   if (local.code !== 0) must(git('branch', v.headRefName, v.headRefOid), 'git branch');
   const mb = git('merge-base', OR(q.base), v.headRefOid);
   if (mb.code !== 0 || !mb.out) die(`PR #${n} shares no history with origin/${q.base}`);
-  // Same rules as built: the local checks run on the PR's head, and the implementer's ledger can only raise the tier.
-  must(git('checkout', v.headRefName), 'git checkout of the PR branch');
-  const failing = runLocalChecks(q, f);
-  if (failing.length) die(`local check "${failing[0].name}" fails on PR #${n} (exit ${failing[0].exit}): ${failing[0].tail}; fix the PR, then run adopt-pr again`);
+  // Local checks run the PR's own code, unsandboxed. Only a person at a terminal does that here; otherwise CI is the evidence.
+  const atTerminal = !!(process.stdin.isTTY && process.stdout.isTTY);
+  if (!atTerminal && q.no_ci) die(`PR #${n} cannot be adopted unattended in a run without CI: its local checks would run its code; run adopt-pr yourself at a terminal`);
+  if (atTerminal) {
+    must(git('checkout', '--no-overwrite-ignore', v.headRefName), 'git checkout of the PR branch');
+    const failing = runLocalChecks(q, f);
+    if (failing.length) die(`local check "${failing[0].name}" fails on PR #${n} (exit ${failing[0].exit}): ${failing[0].tail}; fix the PR, then run adopt-pr again`);
+  }
   const ledger = path.join(root, '.implementation', f.id.toLowerCase(), 'tasks.json');
   const tiers = [tier];
   if (fs.existsSync(ledger)) { try { tiers.push(JSON.parse(fs.readFileSync(ledger, 'utf8')).tier); } catch { /* ignore */ } }
-  const warnings = [];
+  const onHead = git('show', `${v.headRefOid}:${path.relative(root, ledger)}`); // not checked out, so read it from the PR head
+  if (onHead.code === 0) { try { tiers.push(JSON.parse(onHead.out).tier); } catch { die(`PR #${n} has an unreadable task ledger, so its tier cannot be confirmed`); } }
+  const warnings = atTerminal ? [] : ['local checks were not run (not at a terminal): CI is the only check on this PR'];
   const sp = git('show', `${v.headRefOid}:${path.relative(root, f.file)}`);
   if (sp.code !== 0 || (frontmatter(sp.out).delivery || 'none').toLowerCase() !== 'complete') warnings.push('the spec on the PR branch does not say "delivery: complete"; a later init would queue this feature again after the merge');
+  if (f.issue) warnings.push(`PR #${n} closes issue #${f.issue} only if its text already says so`);
   f.branch = v.headRefName;
   f.base_sha = mb.out;
   f.built_sha = v.headRefOid;
   f.tier = tiers.filter((t) => t in RANK).sort((x, y) => RANK[y] - RANK[x])[0];
+  f.adopted = true; // someone else can push to the branch later: no unattended fix round, whoever adopted it
   f.ci_files = ciFiles(q, v.headRefOid);
   f.ts_start ||= new Date().toISOString();
   f.note = `adopted PR #${v.number} (opened by hand)`;
@@ -1029,7 +1120,9 @@ C.ci = () => {
   for (;;) {
     // Head and checks are read around each other: checks of an older commit are never stamped onto a newer head.
     const before = headOf(f.pr.number);
-    const checks = checksOf(f.pr.number).filter((c) => !isIgnored(q, c.name));
+    // After a recheck GitHub may still list the old failure for a moment: that job counts as pending until its new attempt replaces it.
+    const old = f.rechecks?.at(-1);
+    const checks = checksOf(f.pr.number).filter((c) => !isIgnored(q, c.name)).map((c) => (old?.sha === f.pr.head_sha && old.links.includes(c.link) ? { ...c, bucket: 'pending' } : c));
     // factory/verified is posted by the factory driver AFTER CI passed (verification runs on the CI-passed sha): waiting for it here
     // would never end. It is still required at merge (branch protection), where it must be on the commit.
     const required = requiredOf(f.pr.number).filter((n) => !isIgnored(q, n) && lc(n) !== 'factory/verified');
@@ -1040,16 +1133,23 @@ C.ci = () => {
     const failed = checks.filter((c) => ['fail', 'cancel'].includes(c.bucket));
     const pending = checks.some((c) => c.bucket === 'pending');
     const elapsed = Date.now() - start;
-    const verified = (how, names) => { tallyCi(f); f.pr.head_sha = sha; f.ci_sha = sha; f.ci = how; f.ci_checks = names; transition(f, 'ci_passed'); save(q); return emit({ id: f.id, result: how === 'verified' ? 'passed' : 'unverified-allowed', checks: names, sha, ...(how === 'verified' ? {} : { note: 'no required or allowlisted check exists; proceeding because the run was started with --no-ci' }) }); };
+    const recheckNote = () => { const r = recheckOf(f, sha); return r ? { rechecked: { failed_before: r.failed, reason: r.reason } } : {}; };
+    const verified = (how, names) => { tallyCi(f); f.pr.head_sha = sha; f.ci_sha = sha; f.ci = how; f.ci_checks = names; transition(f, 'ci_passed'); save(q); return emit({ id: f.id, result: how === 'verified' ? 'passed' : 'unverified-allowed', checks: names, sha, ...recheckNote(), ...(how === 'verified' ? {} : { note: 'no required or allowlisted check exists; proceeding because the run was started with --no-ci' }) }); };
 
+    // Every check is waited for, so one fix round can deal with all failures and a review can be read at the same time.
+    if (failed.length && pending && elapsed < timeout) { sleep(interval); continue; }
+    const names = (list) => list.map((c) => flat(c.name, 80));
+    if (failed.length && pending && (f.ci_waited_s || 0) + Math.round(elapsed / 1000) < q.ci_budget_s) return waited(q, f, elapsed, { pending: names(checks.filter((c) => c.bucket === 'pending')), failed_so_far: names(failed) });
     if (failed.length) {
       tallyCi(f);
       f.pr.head_sha = sha;
       transition(f, 'ci_failed', `failed: ${failed.map((c) => flat(c.name, 60)).join(', ')}`.slice(0, 200));
       const failing = failed.map((c) => ({ name: flat(c.name, 80), link: flat(c.link, 300) }));
-      if (f.fix_rounds >= q.max_fix_rounds) { block(q, f, `CI still failing after ${f.fix_rounds} fix round(s)`); return outcome({ id: f.id, result: 'failed', state: f.state, reason: f.reason, failing, fix_allowed: false }); }
+      const left = f.fix_rounds < q.max_fix_rounds;
+      const again = !pending && !recheckRefusal(q, f, sha, failed);
+      if (!left && !again) { block(q, f, `CI still failing after ${f.fix_rounds} fix round(s)`); return outcome({ id: f.id, result: 'failed', state: f.state, reason: f.reason, failing, fix_allowed: false }); }
       save(q);
-      return outcome({ id: f.id, result: 'failed', failing, fix_rounds_used: f.fix_rounds, fix_allowed: true });
+      return outcome({ id: f.id, result: 'failed', failing, fix_rounds_used: f.fix_rounds, fix_allowed: left, recheck_allowed: again });
     }
     if (needed.length) { // a named check must exist and pass: a lint or secret scanner passing proves nothing about the tests
       const missing = needed.filter((n) => !by.has(lc(n)));
@@ -1084,19 +1184,135 @@ function stopRun(q, f, why) {
   return outcome({ id: f.id, result: 'unconfirmed', stop: why });
 }
 
+// ---- recheck and sync: neither is a fix of the feature, so neither uses a fix round -----------------------------------------
+const RECHECKS_MAX = 3; // per feature, and once per commit
+const SYNCS_MAX = 3; // per feature
+const recheckOf = (f, sha) => (f.rechecks || []).find((r) => r.sha === sha);
+const actionsRun = (q, link) => {
+  const m = /^https:\/\/([^/]+)\/([^/]+\/[^/]+)\/actions\/runs\/(\d+)(?:\/|$)/.exec(String(link || ''));
+  return m && lc(m[1]) === lc(pinHost(q)) && lc(m[2]) === lc(q.repo) ? m[3] : null;
+};
+// Why these failures cannot be run again on this commit, or null when they can.
+function recheckRefusal(q, f, sha, failed) {
+  if (queueInHome()) return 'the factory driver does not re-run checks'; // asked by ci too
+  if (recheckOf(f, sha)) return `the checks of ${sha.slice(0, 8)} were run again already: a second failure is a real one, fix it`;
+  if ((f.rechecks || []).length >= RECHECKS_MAX) return `checks were run again ${RECHECKS_MAX} times for this feature already`;
+  const other = failed.filter((c) => !actionsRun(q, c.link)).map((c) => flat(c.name, 60));
+  return other.length ? `not a GitHub Actions job of this repository: ${other.slice(0, 3).join(', ')}` : null;
+}
+
+C.recheck = () => {
+  const q = load(); const f = item(q);
+  need(f, 'ci_failed');
+  if (queueInHome()) die('the factory driver does not re-run checks');
+  const reason = flat(opt.reason === true ? '' : opt.reason, 300);
+  if (reason.length < 10) die('--reason is required: what in the log shows that the failure is random and not caused by this change');
+  const sha = headOf(f.pr.number);
+  const checks = checksOf(f.pr.number).filter((c) => !isIgnored(q, c.name));
+  const failed = checks.filter((c) => ['fail', 'cancel'].includes(c.bucket));
+  // Somebody pushed, or ran the jobs again on GitHub (or this command died after it did): only the CI result has to be read again.
+  if (sha !== f.pr.head_sha || !failed.length) {
+    f.pr.head_sha = sha; f.ci_waited_s = 0;
+    transition(f, 'pr_open', 'the failure is no longer the state of the PR'); save(q);
+    return emit({ id: f.id, state: f.state, rechecking: [], note: 'nothing was started: the PR has a new commit, or its checks were run again already', next: 'ci' });
+  }
+  if (checks.some((c) => c.bucket === 'pending')) die('other checks are still running; GitHub re-runs failed jobs only when their run has finished');
+  const no = recheckRefusal(q, f, sha, failed);
+  if (no) die(no);
+  const started = []; const warnings = [];
+  for (const id of new Set(failed.map((c) => actionsRun(q, c.link)))) {
+    const r = gh('run', 'rerun', id, '--failed', '--repo', q.repo);
+    if (r.code === 0) started.push(...failed.filter((c) => actionsRun(q, c.link) === id));
+    else warnings.push(`run ${id} was not started again: ${flat((r.err || r.out).split('\n')[0], 200)}`);
+  }
+  if (!started.length) die(warnings.join('; ')); // nothing was started, so nothing is recorded
+  f.rechecks = [...(f.rechecks || []), { sha, reason, failed: started.map((c) => flat(c.name, 80)), links: started.map((c) => c.link), ts: new Date().toISOString() }];
+  f.ci_waited_s = 0;
+  transition(f, 'pr_open', `recheck: ${reason}`);
+  save(q);
+  emit({ id: f.id, state: f.state, rechecking: started.map((c) => flat(c.name, 80)), fix_rounds_used: f.fix_rounds, ...(warnings.length ? { warnings } : {}), next: 'ci' });
+};
+
+C.sync = () => {
+  const q = load(); const f = item(q);
+  need(f, 'pr_open', 'ci_failed', 'ci_passed');
+  if (queueInHome()) die('the factory driver updates branches itself');
+  if ((f.syncs || 0) >= SYNCS_MAX) die(`the base was merged into ${f.branch} ${SYNCS_MAX} times already; a person decides (deliver block)`);
+  if (holdAdopted(q, f)) return undefined;
+  // Cut off between a conflict and saving the state: MERGE_HEAD is the commit this command was merging, so go on from there.
+  const half = f.syncing && branchNow() === f.branch && git('rev-parse', '--verify', '--quiet', 'MERGE_HEAD').out === f.syncing;
+  let base = f.syncing;
+  if (!half) {
+    toRemoteTip(q, f);
+    must(gitNet('fetch', 'origin', `+refs/heads/${q.base}:${OR(q.base)}`), 'git fetch of the base');
+    base = git('rev-parse', OR(q.base)).out;
+    if (git('merge-base', '--is-ancestor', base, OR(f.branch)).code === 0) die(`${f.branch} already contains origin/${q.base}; nothing to merge`);
+    f.syncing = base;
+    save(q);
+  }
+  // Merged here already when an earlier push failed: only the push is left. rerere must not stage a remembered resolution unseen.
+  const m = half ? { code: 1 } : git('merge-base', '--is-ancestor', base, 'HEAD').code === 0 ? { code: 0 } : git('-c', 'rerere.autoupdate=false', 'merge', '--no-ff', '--no-edit', '--no-overwrite-ignore', '-m', `Merge ${q.base} into ${f.branch}`, base);
+  if (m.code !== 0) {
+    const files = git('-c', 'core.quotePath=false', 'diff', '--name-only', '--diff-filter=U').out.split('\n').filter(Boolean).map((x) => flat(x, 200));
+    if (!files.length && !half) { git('merge', '--abort'); delete f.syncing; save(q); die(`git merge failed: ${flat(m.err || m.out, 300)}`); }
+    f.syncs = (f.syncs || 0) + 1;
+    transition(f, 'fixing', `merging ${q.base}: ${files.length} conflict(s)`);
+    save(q);
+    return outcome({ id: f.id, result: 'conflict', state: f.state, files, fix_rounds_used: f.fix_rounds, next: 'resolve only the conflicts, keeping both sides, run the tests, commit the merge, then push' });
+  }
+  if (refusedCiPush(q, f)) return undefined;
+  mustPush(gitNet('push', 'origin', f.branch));
+  delete f.syncing;
+  f.ci_waited_s = 0;
+  f.syncs = (f.syncs || 0) + 1;
+  f.pr.head_sha = git('rev-parse', 'HEAD').out;
+  f.ci_files = ciFiles(q, 'HEAD');
+  if (f.state !== 'pr_open') transition(f, 'pr_open', `merged ${q.base}`);
+  save(q);
+  emit({ id: f.id, state: f.state, sha: f.pr.head_sha, merged: q.base, fix_rounds_used: f.fix_rounds, next: 'ci' });
+};
+// On the feature branch, at the tip GitHub has (it may have added an "update branch" merge), so the next push needs no force.
+function toRemoteTip(q, f) {
+  if (!clean()) die(notClean());
+  if (branchNow() !== f.branch) must(git('checkout', '--no-overwrite-ignore', f.branch), 'git checkout');
+  must(gitNet('fetch', 'origin', f.branch), 'git fetch');
+  if (git('merge', '--ff-only', '--no-overwrite-ignore', OR(f.branch)).code === 0) return;
+  // A sync whose push failed left a merge of the base here, and GitHub then merged the base itself: joining the two loses nothing.
+  const own = git('rev-list', '--first-parent', '--no-merges', `${OR(f.branch)}..HEAD`, `^${OR(q.base)}`);
+  if (own.code === 0 && own.out === '') {
+    if (git('-c', 'rerere.autoupdate=false', 'merge', '--no-edit', '--no-overwrite-ignore', OR(f.branch)).code === 0) return;
+    git('merge', '--abort');
+  }
+  die(`local ${f.branch} and origin/${f.branch} have diverged; resolve it by hand`);
+}
+
+// A fix round checks the branch out to edit and test it, which runs its code: not for an adopted PR without a person.
+function holdAdopted(q, f, more = () => ({})) {
+  if (!f.adopted || (process.stdin.isTTY && process.stdout.isTTY)) return false;
+  f.hold_kind = null;
+  transition(f, 'awaiting_human', 'an adopted PR needs a fix: its code is not run unattended, so a person fixes it');
+  save(q); outcome({ id: f.id, state: f.state, reason: f.reason, ...more() });
+  return true;
+}
+
 C.fix = () => {
   const q = load(); const f = item(q);
   need(f, 'ci_failed', 'verify_failed');
+  if (holdAdopted(q, f)) return undefined;
   if (f.fix_rounds >= q.max_fix_rounds) { block(q, f, `${f.state === 'verify_failed' ? 'verification' : 'CI'} still failing after ${f.fix_rounds} fix round(s)`); return outcome({ id: f.id, state: f.state, reason: f.reason }); }
-  if (!clean()) die('the working tree is not clean');
-  if (branchNow() !== f.branch) must(git('checkout', f.branch), 'git checkout');
-  // GitHub may have added commits (an "update branch" merge): start from the remote tip so the fix can be pushed without force.
-  must(gitNet('fetch', 'origin', f.branch), 'git fetch');
-  if (git('merge', '--ff-only', OR(f.branch)).code !== 0) die(`local ${f.branch} and origin/${f.branch} have diverged; resolve it by hand`);
+  toRemoteTip(q, f);
+  delete f.syncing;
   f.fix_rounds++;
   transition(f, 'fixing');
   save(q);
-  emit({ id: f.id, round: f.fix_rounds, of: q.max_fix_rounds });
+  emit({ id: f.id, round: f.fix_rounds, of: q.max_fix_rounds, ...(f.review?.verdict === 'fail' && !f.review.fixed ? { also_fix: `the ${f.review.findings} finding(s) of the failed review of ${String(f.review.head).slice(0, 8)}` } : {}) });
+};
+
+// A commit made on the branch itself after the reviewed one. A merge of the base (by sync, or by GitHub's "update branch") fixes no finding.
+const fixedSince = (q, sha) => {
+  if (!SHA.test(String(sha)) || git('merge-base', '--is-ancestor', sha, 'HEAD').code !== 0) return false;
+  const r = git('rev-list', '--first-parent', '--no-merges', `${sha}..HEAD`, `^${OR(q.base)}`);
+  return r.code === 0 && r.out !== '';
 };
 
 C.push = () => {
@@ -1106,7 +1322,12 @@ C.push = () => {
   if (!clean()) die('uncommitted changes remain; commit the fix first');
   const head = git('rev-parse', 'HEAD').out;
   if (head === f.pr.head_sha) die('no new commit since CI failed; fix and commit first');
-  must(gitNet('push', 'origin', f.branch), 'git push'); // never forced
+  if (f.syncing && git('merge-base', '--is-ancestor', f.syncing, 'HEAD').code !== 0) die(`the merge of ${q.base} is not in the branch: resolve the conflicts and commit the merge first`);
+  if (refusedCiPush(q, f)) return undefined;
+  mustPush(gitNet('push', 'origin', f.branch)); // never forced
+  if (f.review?.verdict === 'fail' && fixedSince(q, f.review.head)) f.review.fixed = true;
+  delete f.syncing;
+  f.ci_waited_s = 0; // each pushed commit has its own CI run to wait for
   f.pr.head_sha = head;
   f.ci_files = ciFiles(q, 'HEAD');
   transition(f, 'pr_open');
@@ -1159,6 +1380,7 @@ function specList(base, featuresDir, own) {
   if (names.length > 5000) throw new Error('too many specs');
   return [...new Set([...names, own])];
 }
+const antiGamingHits = (q, f, bc, headSha) => checkDiff({ git: (...a) => rawGit('-c', 'core.commitGraph=false', ...a), baseRef: OR(q.base), headSha, config: bc, specPaths: specList(q.base, bc.features_dir, specRel(f)) });
 // null when the merge may go on; otherwise { why, kind } with a category reason only (never scenario text, ids or paths).
 function verdictGate(q, f, bc, headSha) {
   const G = (why, kind = 'verification') => ({ why, kind });
@@ -1186,7 +1408,7 @@ function verdictGate(q, f, bc, headSha) {
   if (!isCurrentApproved(doc, crHash, bc?.verification?.scenario_approval ?? 'human')) return G('verification gate: the stored scenarios are not approved for the current criteria');
   let hits;
   try {
-    hits = checkDiff({ git: rawGit, baseRef: OR(q.base), headSha, config: bc, specPaths: specList(q.base, bc.features_dir, rel) });
+    hits = antiGamingHits(q, f, bc, headSha);
     if (classify(hits, 'merge') === 'clean') return null;
   } catch { return { ...G('anti-gaming checks could not run on the merge commit (fail-closed): a person reviews it', 'antigaming'), ids: [] }; }
   // A person's override (retry --note at a terminal) counts only for this exact head and only for the G-ids it was given for,
@@ -1222,81 +1444,119 @@ const pinnedUrl = (q, url) => (/^https:/i.test(url) ? `https://${pinHost(q)}/${q
 const fetchRef = (q, url, branch, driver) => (driver ? gitNet(...HARD, 'fetch', pinnedUrl(q, url), `+refs/heads/${branch}:${OR(branch)}`) : gitNet('fetch', 'origin', `+refs/heads/${branch}:${OR(branch)}`));
 // The files of the change that need a person, computed with gitSafe (no replace objects, raw output); throws on any git failure.
 function ciFilesAt(pq, rev) {
-  const mb = rawGit('merge-base', OR(pq.base), rev);
+  const mb = rawGit('-c', 'core.commitGraph=false', 'merge-base', OR(pq.base), rev);
   const base = mb.code === 0 ? mb.out.trim() : '';
   if (!SHA.test(base) || !SHA.test(rev)) throw new Error('merge-base failed');
-  const r = rawGit('-c', 'core.quotePath=false', 'diff', '--name-only', '-z', '--no-renames', base, rev);
+  const r = rawGit('-c', 'core.commitGraph=false', '-c', 'core.quotePath=false', 'diff', '--name-only', '-z', '--no-renames', base, rev);
   if (r.code !== 0) throw new Error('diff failed');
   const files = r.out.split('\0').filter(Boolean);
-  const policy = files.filter((x) => x.toLowerCase() === CONFIG_PATH || matchesAny(x, pq.policy.hold_paths) || matchesAny(x, pq.policy.review.human_paths));
+  const policy = files.filter((x) => PROTECTED_FILES.includes(x.toLowerCase()) || matchesAny(x, pq.policy.hold_paths) || matchesAny(x, pq.policy.review.human_paths));
   return [...new Set([...touchesCi(files), ...policy])];
 }
 
 // ---- review gate --------------------------------------------------------------------------------------------------------
 const SEVERITIES = ['critical', 'high', 'medium', 'low'];
 const CONFIDENCES = ['high', 'medium', 'low'];
+// Findings quote code and are kept on disk, so what looks like a secret is taken out. Unlike proc.mjs redact() this keeps file paths and
+// URLs without a login, which a finding needs.
+const noSecrets = (s) => String(s ?? '')
+  .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g, '<secret>')
+  .replace(/(\b[a-z][a-z0-9+.-]*:\/\/)[^\s/@]+@/gi, '$1<secret>@')
+  .replace(/\b(?:Bearer|Basic)\s+[\w.~+/=-]{8,}/gi, '<secret>')
+  .replace(/([\w-]{0,40}(?:password|passwd|pwd|passphrase|secret|token|auth|credential|(?:api|access|private|signing|encryption)[_-]?key)[\w-]{0,40}\\{0,3}["']?\s{0,5}[=:]\s{0,5}\\{0,3})(?:"(?:\\[\s\S]|[^"\\])*(?:"|\\?$)|'(?:\\[\s\S]|[^'\\])*(?:'|\\?$)|`(?:\\[\s\S]|[^`\\])*(?:`|\\?$)|[^\s"',;)]{6,})/gi, '$1<secret>') // a quote left open runs to the end of the text
+  .replace(/\b(?:AKIA|ASIA|AIza|gh[opusr]_|github_pat_|glpat-|xox[baprs]-|sk[-_]|eyJ)[\w.-]{8,}/g, '<secret>')
+  .replace(/\b(?=\w*\d)(?=\w*[A-Za-z])\w{32,}\b/g, '<secret>');
 // The findings file is reviewer output: inside .delivery/, a regular file, small, an array of up to 50 objects. Everything in it is
 // data: strings are flattened and capped, an unknown severity or confidence becomes "medium".
-function readFindings(file) {
+function readFindings(file, flag = '--findings') {
   const abs = file ? path.resolve(root, file) : '';
   const real = abs && fs.existsSync(abs) ? fs.realpathSync(abs) : '';
   const state = fs.existsSync(dirState) ? fs.realpathSync(dirState) : '';
-  if (!real || !state || !real.startsWith(state + path.sep) || !fs.statSync(real).isFile() || fs.statSync(real).size > 60000) die('--findings must be a file inside .delivery/ (up to 60 KB)');
+  if (!real || !state || !real.startsWith(state + path.sep) || !fs.statSync(real).isFile() || fs.statSync(real).size > 60000) die(`${flag} must be a file inside .delivery/ (up to 60 KB)`);
   let raw;
-  try { raw = JSON.parse(fs.readFileSync(real, 'utf8')); } catch { die('--findings is not valid JSON (expected an array of { severity, confidence, file, line, title, evidence })'); }
-  if (!Array.isArray(raw) || raw.length > 50) die('--findings must be an array of at most 50 findings');
+  try { raw = JSON.parse(fs.readFileSync(real, 'utf8')); } catch { die(`${flag} is not valid JSON (expected an array of { severity, confidence, file, line, title, evidence })`); }
+  if (!Array.isArray(raw) || raw.length > 50) die(`${flag} must be an array of at most 50 findings`);
+  const word = (v) => String(v ?? '').trim().toLowerCase();
+  // --minor feeds the pass gate: nothing in it may be dropped or read as "medium" because it is misspelt.
+  if (flag === '--minor' && !raw.every((x) => x && typeof x === 'object' && !Array.isArray(x) && flat(x.title, 160) && SEVERITIES.includes(word(x.severity)))) die(`${flag}: every entry needs a title and a severity (${SEVERITIES.join(', ')})`);
   return raw.filter((x) => x && typeof x === 'object' && !Array.isArray(x) && flat(x.title, 160)).map((x) => ({
-    severity: SEVERITIES.includes(x.severity) ? x.severity : 'medium',
-    confidence: CONFIDENCES.includes(x.confidence) ? x.confidence : 'medium',
-    file: flat(x.file, 120),
+    severity: SEVERITIES.includes(word(x.severity)) ? word(x.severity) : 'medium',
+    confidence: CONFIDENCES.includes(word(x.confidence)) ? word(x.confidence) : 'medium',
+    file: flat(noSecrets(x.file), 120),
     line: Number.isInteger(x.line) && x.line > 0 ? x.line : null,
-    title: flat(x.title, 160),
-    evidence: flat(x.evidence, 300),
+    title: flat(noSecrets(x.title), 160), // redacted before the cut: a shortened token would no longer be recognised
+    evidence: flat(noSecrets(x.evidence), 300),
+    ...(lessons.isPattern(word(x.pattern)) ? { pattern: word(x.pattern) } : {}),
   }));
 }
 const findingsSig = (list) => crypto.createHash('sha256').update(list.map((x) => `${x.file}|${x.title.toLowerCase()}`).sort().join('\n')).digest('hex').slice(0, 16);
+
+const storeFile = (kind, key) => path.join(factoryHome(), kind, `${key}.jsonl`);
+// Every finding is kept in FACTORY_HOME/findings/<repo-key>.jsonl: outside the project, so it survives a removed worktree and is never
+// committed. It is what shows that the same mistake keeps coming back. Best effort: a failed write never changes the verdict.
+function keepFindings(q, f, verdict, round, sets) {
+  let key; try { key = repoKey(q.repo); } catch { return false; }
+  if (!/^[A-Za-z0-9._-]+$/.test(key) || key.startsWith('.')) return false;
+  const at = storeFile('findings', key);
+  const base = { kind: 'review-finding', ts: new Date().toISOString(), repo: q.repo, feature: f.id, pr: f.pr.number, head: opt.head, verdict, round };
+  return sets.flatMap(([list, minor]) => list.map((x) => appendRecordTo(at, { ...base, minor, ...x }))).every(Boolean);
+}
 
 // Records the verdict of an independent review of the PR head that passed CI. pass: merge may go ahead. fail: the findings go back to
 // the implementer (fixing), at most review.max_rounds times; the same findings twice, or too many rounds, hold the feature.
 C.reviewed = () => {
   const q = load(); const f = item(q);
-  need(f, 'ci_passed');
   if (!['pass', 'fail'].includes(opt.verdict)) die('--verdict must be pass or fail');
+  // A review can run beside CI. Its findings are recorded at once, also when CI is red; only a pass has to wait for CI.
+  need(f, ...(opt.verdict === 'fail' ? ['ci_passed', 'ci_failed', 'pr_open'] : ['ci_passed']));
+  const early = f.state !== 'ci_passed';
   if (!SHA.test(String(opt.head))) die('--head must be the full 40-character commit sha that was reviewed');
   const bc = baseConfigNow(q.base);
   if (!bc) die(`${CONFIG_PATH} on origin/${q.base} cannot be read; not recording a verdict`);
-  if (!bc.review.required && bc.review.hold_mode !== 'review') die(`neither review.required nor review.hold_mode "review" is set in ${CONFIG_PATH} on origin/${q.base}: no verdict is recorded`);
+  if (!bc.review.required && bc.review.hold_mode !== 'review' && f.review?.verdict !== 'fail') die(`neither review.required nor review.hold_mode "review" is set in ${CONFIG_PATH} on origin/${q.base}: no verdict is recorded`);
   const v = ghJson(['pr', 'view', String(f.pr.number), '--json', 'state,headRefOid'], 'gh pr view');
   if (v.state !== 'OPEN') die(`PR #${f.pr.number} is ${v.state}`);
   if (v.headRefOid !== opt.head) die(`${flat(opt.head, 40).slice(0, 8)} is not the PR head (${flat(v.headRefOid, 40).slice(0, 8)}): review the current head`);
-  if (f.ci_sha !== opt.head) die(`CI passed on ${String(f.ci_sha).slice(0, 8)}, not ${opt.head.slice(0, 8)}: run CI on the head first`);
+  if (!early && f.ci_sha !== opt.head) die(`CI passed on ${String(f.ci_sha).slice(0, 8)}, not ${opt.head.slice(0, 8)}: run CI on the head first`);
   const ts = new Date().toISOString();
+  const minor = Object.hasOwn(opt, 'minor') ? readFindings(opt.minor, '--minor') : []; // a flag without a value is an error, not "no findings"
+  const kept = (ok, list = []) => {
+    const n = [...list, ...minor].filter((x) => !x.pattern).length;
+    return { ...(ok ? {} : { warnings: ['the findings could not be saved under FACTORY_HOME/findings'] }), ...(n ? { unlabelled_findings: n } : {}) };
+  };
+  const open = f.review?.verdict === 'fail' && !f.review.fixed; // a failed review nobody has pushed a fix for
   if (opt.verdict === 'pass') {
+    if (f.review?.verdict === 'fail' && f.review.head === opt.head) die(`a review of ${opt.head.slice(0, 8)} failed already: fix the findings and review the new commit. If that review was wrong, stop here (deliver block) and let a person merge the PR`);
+    if (Object.hasOwn(opt, 'findings')) die('--findings is what a fail sends back to be fixed; with --verdict pass list what is left in --minor FILE');
+    if (minor.some((x) => ['critical', 'high'].includes(x.severity) && x.confidence !== 'low')) die('a critical or high finding that is not low confidence cannot be minor: the verdict is fail');
     f.review = { verdict: 'pass', head: opt.head, round: f.review_rounds || 0, ts };
     f.review_sigs = []; // a pass ends the streak: later findings are compared with later findings only
     save(q);
-    return emit({ id: f.id, state: f.state, review: 'pass', head: opt.head });
+    return emit({ id: f.id, state: f.state, review: 'pass', head: opt.head, minor: minor.length, ...kept(keepFindings(q, f, 'pass', f.review_rounds || 0, [[minor, true]])) });
   }
   if (!opt.findings || opt.findings === true) die('--findings FILE is required with --verdict fail (what to fix, as JSON, inside .delivery/)');
   const list = readFindings(opt.findings);
   if (!list.length) die('a fail needs at least one finding (an array of { severity, confidence, file, line, title, evidence })');
   const sig = findingsSig(list);
   const max = bc.review.max_rounds;
-  const rounds = (f.review_rounds || 0) + 1;
-  const same = (f.review_sigs || []).at(-1) === sig;
+  // The same report recorded before CI had passed, with no fix pushed since, is not a repeated finding, and is in the log already.
+  const known = open && !!f.review.early && f.review.sig === sig;
+  const rounds = (f.review_rounds || 0) + (early ? 0 : 1); // an early report is fixed in the CI fix round, or counted once CI has passed
+  const same = !known && (f.review_sigs || []).at(-1) === sig;
   f.review_rounds = rounds;
-  f.review_sigs = [...(f.review_sigs || []), sig].slice(-4);
-  f.review = { verdict: 'fail', head: opt.head, round: rounds, findings: list.length, sig, ts };
-  const holdFor = (why) => { f.hold_kind = 'review'; transition(f, 'awaiting_human', flat(why, 200)); save(q); return outcome({ id: f.id, state: f.state, reason: f.reason, hold_kind: 'review', round: rounds, of: max, findings: list }); };
-  if (same) return holdFor(`review reported the same findings again after fix round ${rounds - 1}: a person looks at them`);
+  if (!known) f.review_sigs = [...(f.review_sigs || []), sig].slice(-4);
+  f.review = { verdict: 'fail', head: opt.head, round: rounds, findings: list.length, sig, ts, ...(early ? { early: true } : {}) };
+  const keep = () => kept(keepFindings(q, f, 'fail', rounds, [[known ? [] : list, false], [minor, true]]), list); // after save(): an aborted command records nothing
+  const holdFor = (why) => { f.hold_kind = 'review'; transition(f, 'awaiting_human', flat(why, 200)); save(q); return outcome({ id: f.id, state: f.state, reason: f.reason, hold_kind: 'review', round: rounds, of: max, findings: list, ...keep() }); };
+  if (same) return holdFor(`review reported the same findings again after a fix: a person looks at them`);
+  if (early) { save(q); return emit({ id: f.id, state: f.state, review: 'fail', head: opt.head, recorded: true, findings: list, next: f.state === 'ci_failed' ? 'fix' : 'ci', ...keep() }); }
   if (rounds > max) return holdFor(`review findings still open after ${max} review round(s): a person looks at them`);
-  if (!clean()) die('the working tree is not clean');
-  if (branchNow() !== f.branch) must(git('checkout', f.branch), 'git checkout');
-  must(gitNet('fetch', 'origin', f.branch), 'git fetch');
-  if (git('merge', '--ff-only', OR(f.branch)).code !== 0) die(`local ${f.branch} and origin/${f.branch} have diverged; resolve it by hand`);
+  if (holdAdopted(q, f, keep)) return undefined;
+  toRemoteTip(q, f);
+  delete f.syncing;
   transition(f, 'fixing', `review round ${rounds}: ${list.length} finding(s)`);
   save(q);
-  emit({ id: f.id, state: f.state, round: rounds, of: max, findings: list });
+  emit({ id: f.id, state: f.state, round: rounds, of: max, findings: list, ...keep() });
 };
 
 C.merge = () => {
@@ -1338,10 +1598,14 @@ C.merge = () => {
   if (f.plan_hold === 'human') return hold(`the build plan says a person reviews ${f.id} before it merges${f.plan_note ? `: ${flat(f.plan_note, 120)}` : ''}`);
   // Review gate: a pass recorded for exactly the commit that passed CI. The verdict is written by `deliver reviewed` (the lead, from a
   // fresh-context reviewer), so this is tamper-evident, not tamper-proof. Not a hold: the next step is the review, not a person.
+  // Only a pass of a newer commit clears a failed review: a pushed commit alone does not show that the findings are gone.
+  if (f.review?.verdict === 'fail' && f.review.head !== f.ci_sha) die(`the review of ${String(f.review.head).slice(0, 8)} failed: ${f.id} needs a new review of ${String(f.ci_sha).slice(0, 8)}, then "deliver reviewed ${f.id} --verdict pass|fail --head ${f.ci_sha}"`);
+  if (f.review?.verdict === 'fail' && f.review.head === f.ci_sha) die(`the review of ${String(f.ci_sha).slice(0, 8)} failed: run "deliver reviewed ${f.id} --verdict fail --head ${f.ci_sha} --findings FILE" again now that CI has passed, and fix the findings`);
   if (bc.review.required && !(f.review?.verdict === 'pass' && f.review.head === f.ci_sha)) die(`review is required by ${CONFIG_PATH} on origin/${q.base}: ${f.id} has no passing review for ${String(f.ci_sha).slice(0, 8)}; run the independent review, then "deliver reviewed ${f.id} --verdict pass --head ${f.ci_sha}"`);
   if (og('cat-file', '-e', `${f.ci_sha}^{commit}`).code !== 0) must(fetchRef(q, oUrl, f.branch, driver), 'git fetch');
   let ci = null; // recomputed on the verified commit with gitSafe, renames included; a git failure holds (after the gate, below)
-  try { ci = [...new Set([...(f.ci_files || []), ...ciFilesAt(pq, f.ci_sha)])]; } catch { /* ci stays null */ }
+  // Grafts, a shallow file or replace refs change what the diff (and so the hold list) is computed from: they leave ci null.
+  try { checkRepoMetadata(root, { skip: ['commit-graph', 'commit-graphs', 'config.worktree', 'alternates', 'http-alternates'] }); checkNoReplaceRefs(root); ci = [...new Set([...(f.ci_files || []), ...ciFilesAt(pq, f.ci_sha)])]; } catch { /* ci stays null */ }
   // review.hold_mode "review" (interactive loop only): an independent review of the commit that passed CI clears hold_paths changes, and a
   // tier-3 change that merge.allow_tier3 allowed, in place of a person. The verified (factory) mode keeps the evaluator's verdict.
   const reviewMode = bc.review.hold_mode === 'review' && !required;
@@ -1349,7 +1613,18 @@ C.merge = () => {
   const needReview = (why) => die(`${why}: ${f.id} has no passing review for ${String(f.ci_sha).slice(0, 8)}; run the independent review, then "deliver reviewed ${f.id} --verdict pass|fail --head ${f.ci_sha}"`);
   // T3 needs the opt-in AND a passing verdict: the evaluator's verdict, or in review mode the independent review's. With verification required every feature needs the evaluator's.
   if (f.tier === 'T3' && !q.merge_t3) return hold('T3 work (auth, data, migrations or public API) needs a person to review before merge');
-  if (f.tier === 'T3' && reviewMode && !required) { if (!reviewed) needReview('T3 work is cleared by an independent review (review.hold_mode "review")'); }
+  // In review mode there is no evaluator verdict, so the opt-in must still be on the base branch now, not only when the run started.
+  if (f.tier === 'T3' && reviewMode && !bc.merge.allow_tier3) return hold(`T3 work needs a person: merge.allow_tier3 is not true in ${CONFIG_PATH} on origin/${q.base} (--merge-t3 alone does not apply when review.hold_mode is "review")`);
+  if (f.tier === 'T3' && reviewMode) {
+    if (!reviewed) needReview('T3 work is cleared by an independent review (review.hold_mode "review")');
+    let hits;
+    // An ordinary clone has a commit-graph, so it is not refused here but not read either; anything that rewrites history is refused.
+    try {
+      checkRepoMetadata(root, { skip: ['commit-graph', 'commit-graphs'] }); checkNoReplaceRefs(root);
+      hits = antiGamingHits(q, f, bc, f.ci_sha);
+    } catch { return hold('T3 work: anti-gaming checks could not run on the merge commit (fail-closed): a person reviews and merges it'); }
+    if (classify(hits, 'merge') !== 'clean') return hold(`T3 work: anti-gaming check ${holdReason(hits).ids.join(', ')} hit on the merge commit: a person reviews and merges it`); // no override here: the queue of an interactive run is writable by the builder
+  }
   else if (required || f.tier === 'T3') {
     if (required && (v.state !== 'OPEN' || v.isDraft)) die(`PR #${f.pr.number} is ${v.isDraft ? 'a draft' : v.state}`);
     // Required: the verdict must be for the PR head as GitHub reports it now, and that must be the commit CI passed on.
@@ -1363,7 +1638,7 @@ C.merge = () => {
   if (!ci) return hold('the changed files could not be listed on the verified commit (fail-closed): a person reviews it', 'verification');
   // In review mode a path that only matches hold_paths is cleared by the review; CI and ownership files, the config file and
   // review.human_paths always wait for a person, and so does anything the base config no longer lists (stay on the safe side).
-  const reviewable = (x) => reviewMode && matchesAny(x, bc.hold_paths) && !touchesCi([x]).length && x.toLowerCase() !== CONFIG_PATH && !matchesAny(x, bc.review.human_paths);
+  const reviewable = (x) => reviewMode && matchesAny(x, bc.hold_paths) && !touchesCi([x]).length && !PROTECTED_FILES.includes(x.toLowerCase()) && !matchesAny(x, bc.review.human_paths);
   const humanFiles = ci.filter((x) => !reviewable(x));
   const viaReview = ci.filter(reviewable);
   if (humanFiles.length) return hold(`the change touches CI or ownership files (${humanFiles.slice(0, 3).join(', ')}): a person must review it`);
@@ -1383,6 +1658,7 @@ C.merge = () => {
     must(gh('pr', 'update-branch', String(f.pr.number)), 'gh pr update-branch'); transition(f, 'pr_open'); save(q);
     return outcome({ id: f.id, result: 'updated', reason: 'the branch was behind the base and was updated on GitHub: wait for CI again', next: 'ci' });
   }
+  if (v.mergeStateStatus === 'DIRTY' && !driver && !f.adopted && (f.syncs || 0) < SYNCS_MAX) return outcome({ id: f.id, result: 'conflict', state: f.state, reason: 'merge conflict with the base branch', next: `sync ${f.id}` });
   if (v.mergeStateStatus === 'DIRTY') { block(q, f, 'merge conflict with the base branch'); return outcome({ id: f.id, state: f.state, reason: f.reason }); }
   if (v.mergeStateStatus === 'UNSTABLE') return hold('a non-required check is failing: a person decides');
   if (!['CLEAN', 'HAS_HOOKS'].includes(v.mergeStateStatus)) return hold(`GitHub reports the PR is "${v.mergeStateStatus}" (required reviews, required checks or branch protection): a person must act`);
@@ -1399,7 +1675,7 @@ function merged(q, f, sha, warn = []) {
   if (more) advancePart(f, sha, 'merged'); else transition(f, 'merged');
   gitNet('push', 'origin', '--delete', was.branch); // best effort: many repos delete merged branches themselves
   if (gitNet('fetch', 'origin').code !== 0) warn.push(`could not fetch origin; the next feature will fetch again`);
-  if (git('checkout', '--detach', OR(q.base)).code !== 0) warn.push(`could not move to origin/${q.base}; check the remote before the next feature`); // the already-fetched ref is used even when the fetch failed, so the feature branch can be deleted below
+  if (git('checkout', '--detach', '--no-overwrite-ignore', OR(q.base)).code !== 0) warn.push(`could not move to origin/${q.base}; check the remote before the next feature`); // the already-fetched ref is used even when the fetch failed, so the feature branch can be deleted below
   if (git('rev-parse', '--verify', '--quiet', `refs/heads/${was.branch}`).code === 0) git('branch', '-D', was.branch);
   save(q);
   emit({ id: f.id, state: f.state, pr: was.pr.url, merged_sha: sha || null, ...(more ? { part_merged: was.part, parts_total: f.parts_total, next: 'next' } : {}), ...(warn.length ? { warnings: warn } : {}) });
@@ -1519,13 +1795,228 @@ C.skip = () => {
 };
 
 C.status = () => {
-  const q = load();
-  refresh(q); save(q);
+  const q = load(); const before = JSON.stringify(q);
+  refresh(q); if (JSON.stringify(q) !== before) save(q);
   const stop = runStop(q);
-  const out = { repo: q.repo, base: q.base, protected_base: q.protected_base, merge: q.merge, no_ci: q.no_ci, checks: q.checks, stop: stop || null, summary: counts(q), waiting: waiting(q), features: q.features.map(pub) };
+  const out = { repo: q.repo, base: q.base, protected_base: q.protected_base, merge: q.merge, no_ci: q.no_ci, checks: q.checks, stop: stop || null, summary: counts(q), waiting: waiting(q), features: q.features.map(pub), ...lessonsPart(q.repo) };
   if (opt.json) return emit(out);
   for (const f of q.features) console.log(`${f.id}  ${f.state.padEnd(15)} ${f.pr ? f.pr.url : ''}${f.reason ? `  (${f.reason})` : ''}`);
   if (stop) console.log(`STOPPED: ${stop}`);
+};
+
+// ---- status issue (config status_issue) ------------------------------------------------------------------------------
+// One pinned GitHub issue, a view of the specs on origin/<base>, this run's queue and open PRs. It is never read back as state, and a
+// problem with it never changes what a command did: updatePage() returns { problem } and does not exit.
+const PAGE_MS = 20000;
+let pageHost = 'github.com';
+const ghPage = (...a) => run('gh', [...a, '--repo', REPO], { GH_HOST: pageHost, ...GH_ENV }, PAGE_MS);
+function pageBody(q, { base, config }) {
+  // The page is about this checkout's repository: never publish it to another repository or host that gh happens to resolve.
+  const url = git('config', '--get', 'remote.origin.url').out;
+  pageHost = config.github.host;
+  if (remoteHost(url) !== pageHost.toLowerCase() || !new RegExp(`[/:]${REPO.toLowerCase().replace(/[.]/g, '\\.')}$`).test(url.toLowerCase().replace(/\/+$/, '').replace(/\.git$/, ''))) throw new Error(`git's origin (${shownUrl(url)}) is not ${REPO} on ${pageHost}`);
+  const ref = OR(base); const dir = config.features_dir.replace(/\/+$/, '');
+  const ls = git('ls-tree', '-z', ref, '--', `${dir}/`);
+  if (ls.code !== 0) throw new Error(`the specs on origin/${base} could not be listed`);
+  const files = ls.out.split('\0').map((l) => /^100(?:644|755) blob ([0-9a-f]+)\t(.*)$/s.exec(l)).filter(Boolean).map(([, oid, p]) => ({ oid, id: /^(FEATURE-\d+)\.md$/.exec(path.posix.basename(p))?.[1] })).filter((x) => x.id);
+  const cat = spawnSync('git', ['cat-file', '--batch'], { cwd: root, input: files.map((x) => `${x.oid}\n`).join(''), maxBuffer: 64 * 1024 * 1024 });
+  if (cat.status !== 0) throw new Error(`the specs on origin/${base} could not be read`);
+  const specs = []; let at = 0;
+  for (const x of files) {
+    const nl = cat.stdout.indexOf(10, at); const size = Number(cat.stdout.toString('utf8', at, nl).split(' ')[2]);
+    if (nl === -1 || !Number.isInteger(size)) throw new Error('git cat-file gave an unexpected answer');
+    specs.push(specInfo(x.id, cat.stdout.toString('utf8', nl + 1, nl + 1 + size))); at = nl + 1 + size + 1;
+  }
+  const log = git('log', '-p', '-U0', '--no-ext-diff', '--no-textconv', '--no-color', '--src-prefix=a/', '--dst-prefix=b/', '--format=%x01%cs%x02%s', '-G^delivery:', ref, '--', `${dir}/`);
+  if (log.code !== 0) console.error('warning: status issue: delivery dates are missing (the spec history could not be read)');
+  const delivered = log.code === 0 ? parseDelivered(log.out) : new Map();
+  // Open PRs of features this machine has no queue for. A fork can use any branch name, so its PRs do not count.
+  const prs = new Map();
+  const r = ghPage('pr', 'list', '--state', 'open', '--base', base, '--limit', '500', '--json', 'number,headRefName,isCrossRepository');
+  if (r.code !== 0) throw new Error(`gh pr list failed: ${flat(r.err || r.out)}`);
+  for (const p of JSON.parse(r.out)) {
+    const n = p.isCrossRepository ? null : String(p.headRefName).startsWith(config.branch_prefix) && /^feature-(\d+)(?:-|$)/i.exec(String(p.headRefName).slice(config.branch_prefix.length))?.[1];
+    if (n && Number.isInteger(p.number)) prs.set(`FEATURE-${n}`, p.number);
+  }
+  const groups = sortPage({ specs, features: q?.features || [], prs, delivered });
+  return renderPage(groups, { web: `https://${config.github.host}/${REPO}`, base, dir, now: new Date() });
+}
+function updatePage(q, where) {
+  try {
+    const body = pageBody(q, where);
+    const l = ghPage('issue', 'list', '--author', '@me', '--state', 'all', '--limit', '1000', '--json', 'number,title,state,url');
+    if (l.code !== 0) return { problem: `gh issue list failed: ${flat(l.err || l.out)}` };
+    const named = JSON.parse(l.out).filter((i) => i.title === PAGE_TITLE).slice(0, 10);
+    for (const i of named) {
+      const v = ghPage('issue', 'view', String(i.number), '--json', 'body');
+      if (v.code !== 0) return { problem: `gh issue view failed: ${flat(v.err || v.out)}` };
+      i.body = JSON.parse(v.out).body;
+    }
+    const have = findIssue(named);
+    if (have && have.state !== 'OPEN') return { issue: have.url, updated: false, note: 'the issue is closed, so it is not updated; reopen it to resume' };
+    if (have) {
+      if (samePage(have.body, body)) return { issue: have.url, updated: false };
+      const e = ghPage('issue', 'edit', String(have.number), '--body', body);
+      return e.code === 0 ? { issue: have.url, updated: true } : { problem: `gh issue edit failed: ${flat(e.err || e.out)}` };
+    }
+    const c = ghPage('issue', 'create', '--title', PAGE_TITLE, '--body', body);
+    const url = /https:\/\/\S+\/issues\/(\d+)/.exec(c.out);
+    if (c.code !== 0 || !url) return { problem: `gh issue create failed: ${flat(c.err || c.out)}` };
+    // Locked so only people with write access can comment; pinned so it is easy to find. Neither is worth failing for.
+    const warnings = [['lock', 'locked'], ['pin', 'pinned']].filter(([v]) => ghPage('issue', v, url[1]).code !== 0).map(([, w]) => `the issue could not be ${w}; do it by hand on GitHub`);
+    return { issue: url[0], created: true, updated: true, ...(warnings.length ? { warnings } : {}) };
+  } catch (e) { return { problem: flat(e.message) }; }
+}
+
+const baseConfig = (base) => { try { const { config, errors } = parseConfig(JSON.parse(git('show', `${OR(base)}:${CONFIG_PATH}`).out)); return errors.length ? null : config; } catch { return null; } };
+// After a command that saved the run, also when it then stopped with an error. The setting is the one on the base branch as last fetched.
+function flushPage() {
+  if (!saved || cmd === 'status' || cmd === 'page' || !curQ) return;
+  saved = false;
+  REPO = curQ.repo; // init has not pinned it yet
+  const config = baseConfig(curQ.base); // unreadable or absent: off
+  if (config?.status_issue !== true) return;
+  const r = updatePage(curQ, { base: curQ.base, config });
+  for (const w of [...(r.problem ? [r.problem] : []), ...(r.warnings || [])]) console.error(`warning: status issue: ${w}`);
+}
+
+// `deliver page` updates the issue now; `--dry-run` prints the page and changes nothing. Neither writes the queue.
+C.page = () => {
+  if (git('rev-parse', '--show-toplevel').code !== 0) die('not a git repository');
+  const { config: own, errors } = parseConfig(readConfigFile());
+  if (errors.length) die(`${CONFIG_PATH}: ${errors.join('; ')}`);
+  let q = null;
+  if (fs.existsSync(file)) q = load(); // also selects the account and the repository
+  else {
+    useAccount(own.github.account, own.github.host);
+    const repo = ghJson(['repo', 'view', '--json', 'nameWithOwner,defaultBranchRef'], 'gh repo view');
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo.nameWithOwner || '')) die('gh repo view gave no repository name');
+    REPO = repo.nameWithOwner;
+    own.base ||= repo.defaultBranchRef?.name;
+  }
+  // A factory driver keeps its own queue. A live one is the current run; else the one written last. Read only.
+  const fq = path.join(factoryHome(), 'queues', `${repoKey(REPO)}.json`);
+  let live = false; try { live = inspect(repoKey(REPO), { home: factoryHome() }).state === 'live'; } catch { /* no lock */ }
+  if (!queueOverride && fs.existsSync(fq) && (!q || live || fs.statSync(fq).mtimeMs > fs.statSync(file).mtimeMs)) {
+    const d = readJson(fq);
+    if (d && d.repo === REPO && Array.isArray(d.features)) q = { base: d.base, features: d.features.filter((f) => f && FEATURE_ID.test(f.id) && f.state in TRANSITIONS) };
+  }
+  const base = q?.base || own.base;
+  if (!validRef(base)) die(`could not determine a valid base branch; set "base" in ${CONFIG_PATH}`);
+  must(gitNet('fetch', 'origin'), 'git fetch');
+  const config = baseConfig(base);
+  if (q?.policy) refresh(q); // in memory: a PR somebody merged by hand shows as delivered
+  if (opt['dry-run']) return console.log(pageBody(q, { base, config: config || own }));
+  if (!config?.status_issue) die(`the status issue is off: set "status_issue": true in ${CONFIG_PATH} and merge it to ${base} (deliver page --dry-run shows the page)`);
+  const r = updatePage(q, { base, config });
+  if (r.problem) die(`the status issue was not updated: ${r.problem}`);
+  emit(r);
+};
+
+// ---- lessons: mistakes that keep coming back (lib/lessons.mjs). Local files under FACTORY_HOME only; nothing here reaches GitHub ----
+const STORE_MAX = 5 * 1024 * 1024;
+function readStore(kind, key) {
+  const f = storeFile(kind, key);
+  let st; try { st = fs.lstatSync(f); } catch { return []; }
+  if (!st.isFile() || st.size > STORE_MAX) throw new Error(`${kind}/${key}.jsonl under FACTORY_HOME is not a regular file of at most 5 MB`);
+  return lessons.parseLines(fs.readFileSync(f, 'utf8'));
+}
+const lessonsOf = (key) => { const events = readStore('lessons', key); return { key, events, ...lessons.fold(readStore('findings', key), events) }; };
+function allLessons() {
+  const keys = new Set();
+  for (const kind of ['findings', 'lessons']) { try { for (const n of fs.readdirSync(path.join(factoryHome(), kind))) if (/^[A-Za-z0-9_-][A-Za-z0-9._-]*\.jsonl$/.test(n)) keys.add(n.slice(0, -6)); } catch { /* none yet */ } }
+  const repos = []; const unreadable = []; // another product's unreadable file never stops this one, but it is named
+  for (const k of keys) { try { repos.push(lessonsOf(k)); } catch { unreadable.push(k); } }
+  return { repos, unreadable };
+}
+const sharedOf = (repos, key) => lessons.shared(repos).filter((s) => s.seen_in.includes(key) || s.fixed_in.includes(key));
+// Best effort: a problem with these files never stops a run.
+function lessonsNote(repo) {
+  try {
+    const key = repoKey(repo); const { repos, unreadable } = allLessons();
+    const own = repos.find((r) => r.key === key);
+    const n = own ? lessons.attention(own, sharedOf(repos, key)) : null;
+    return unreadable.length ? { ...n, unreadable } : n;
+  } catch { return null; }
+}
+const lessonsPart = (repo) => { const n = lessonsNote(repo); return n ? { lessons: { ...n, next: 'deliver lessons' } } : {}; };
+// The repository of this folder without asking GitHub: the run's, else the one origin points at.
+function lessonsRepo() {
+  const q = fs.existsSync(file) ? readJson(file) : null;
+  const name = typeof q?.repo === 'string' ? q.repo : /[/:]([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/.exec(git('config', '--get', 'remote.origin.url').out)?.[1];
+  if (!name || !/^[\w-][\w.-]*\/[\w.-]+$/.test(name)) die('cannot tell which repository this is: run it inside the project, with a GitHub remote named origin');
+  return name;
+}
+C.lessons = () => {
+  const repo = lessonsRepo(); const key = repoKey(repo);
+  const now = lessonsOf(key);
+  const known = (p) => now.patterns.find((x) => x.pattern === p);
+  const text = (name, max = 300) => { const v = opt[name] === true ? '' : flat(noSecrets(opt[name]), Infinity); if (!v) die(`--${name} is required`); if (v.length > max) die(`--${name} is longer than ${max} characters: shorten it`); return v; };
+  const link = () => { let u; try { u = new URL(String(opt.ref)); } catch { /* below */ } if (!u || !/^https?:$/.test(u.protocol) || u.username || u.password || u.search || u.hash || u.href.length > 300 || noSecrets(u.href.replace(/\b[0-9a-f]{40}\b/g, '')) !== u.href.replace(/\b[0-9a-f]{40}\b/g, '')) die('--ref must be a plain web link (at most 300 characters, without a login, a secret, "?" or "#")'); return u.href; };
+  const name = (v) => { if (!lessons.isPattern(v)) die('a pattern is 2 to 8 lower-case words joined by "-", at most 60 characters, for example money-rounding-off-by-one'); return v; };
+  const write = (event, o) => { const e = { kind: 'lesson', event, ts: new Date().toISOString(), ...o }; if (!appendRecordTo(storeFile('lessons', key), e)) die('could not write under FACTORY_HOME/lessons'); };
+  const show = (p) => { const x = lessonsOf(key).patterns.find((y) => y.pattern === p); emit({ pattern: p, state: x.state, features: x.count }); };
+  const target = () => { const p = name(pos[2]); const x = known(p); if (!x) die(`no mistake named "${p}" is recorded for ${repo}`); return x; };
+  if (arg === 'label') {
+    const p = name(opt.pattern); const all = String(pos[2] || '').split(',').filter(Boolean);
+    const ids = new Set(readStore('findings', key).map(lessons.findingId));
+    if (!all.length || all.some((i) => !ids.has(i))) die('name one or more finding ids as "deliver lessons" prints them');
+    for (const finding of all) write('label', { finding, pattern: p });
+    return show(p);
+  }
+  if (arg === 'add') {
+    const p = name(opt.pattern);
+    if (!lessons.SOURCES.includes(opt.source)) die(`--source must be one of: ${lessons.SOURCES.join(', ')} (review findings are recorded by "deliver reviewed")`);
+    if (!FEATURE_ID.test(String(opt.feature))) die('--feature ID is required: repeats are counted per feature');
+    write('seen', { pattern: p, source: opt.source, feature: opt.feature, title: text('title', 160) });
+    return show(p);
+  }
+  if (arg === 'propose') {
+    const x = target();
+    if (!['due', 'came_back'].includes(x.state) && !(['watching', 'declined'].includes(x.state) && opt.note && opt.note !== true)) die(`"${x.pattern}" is ${x.state} (${x.count} feature(s)): a fix is proposed after ${lessons.REPEATS}, or when it came back after a fix, or earlier when the user asked for it (--note "<their words>")`);
+    if (!['project', 'skill'].includes(opt.where)) die('--where must be project or skill');
+    write('propose', { pattern: x.pattern, fix: text('fix', 600), where: opt.where, ...(opt.note ? { note: text('note') } : {}) });
+    return show(x.pattern);
+  }
+  if (arg === 'decide') {
+    const x = target();
+    if (x.state !== 'proposed' && !(x.state === 'approved' && opt.verdict === 'declined')) die(`"${x.pattern}" is ${x.state}: propose a fix first`);
+    if (!['approved', 'declined'].includes(opt.verdict)) die('--verdict must be approved or declined');
+    write('decide', { pattern: x.pattern, verdict: opt.verdict, by: text('by', 60), note: text('note') });
+    return show(x.pattern);
+  }
+  if (arg === 'fixed') {
+    const x = target();
+    if (x.state !== 'approved') die(`"${x.pattern}" is ${x.state}: only an approved fix can be recorded as delivered`);
+    write('fixed', { pattern: x.pattern, ref: link() });
+    return show(x.pattern);
+  }
+  if (arg === 'shared') {
+    const x = target();
+    const s = lessons.shared(allLessons().repos).find((y) => y.pattern === x.pattern);
+    if (s?.state !== 'due') die(`"${x.pattern}" ${s ? `is ${s.state}` : 'has no delivered fix in any product yet'}: a shared fix is recorded once a second product shows a mistake fixed in one`);
+    write('shared', { pattern: x.pattern, ref: link() });
+    return emit({ pattern: x.pattern, shared: 'done' });
+  }
+  if (arg) die('lessons takes: label, add, propose, decide, fixed or shared');
+  const { repos, unreadable } = allLessons();
+  const sh = sharedOf(repos, key);
+  const elsewhere = [...new Set(repos.filter((r) => r.key !== key).flatMap((r) => r.patterns.map((p) => p.pattern)))].filter((p) => !known(p)).sort();
+  const clean1 = (x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, typeof v === 'string' ? flat(v, 300) : v]));
+  const patterns = now.patterns.map((p) => ({ ...p, seen: p.seen.map(clean1) }));
+  const unlabelled = now.unlabelled.map(({ id, feature, pr, severity, file: at, title }) => clean1({ id, feature, pr, severity, file: at, title }));
+  if (opt.json) return emit({ repo, repeats: lessons.REPEATS, patterns, unlabelled, shared: sh, other_products: elsewhere, unreadable });
+  for (const k of unreadable) console.error(`warning: the records of ${k} under FACTORY_HOME cannot be read and are left out`);
+  if (!patterns.length && !unlabelled.length && !elsewhere.length) return console.log('No mistakes recorded yet.');
+  for (const p of patterns) {
+    console.log(`${p.state.padEnd(9)}  ${p.pattern}  (${p.count} feature(s)${p.total !== p.count ? `, ${p.total} in all` : ''})`);
+    for (const s of p.seen.slice(-5)) console.log(`             ${s.feature} ${s.source}: ${s.title}`);
+    if (p.proposal && ['proposed', 'approved'].includes(p.state)) console.log(`             proposal (${flat(p.proposal.where, 10)}): ${flat(p.proposal.fix, 600)}`);
+  }
+  for (const s of sh.filter((x) => x.state !== 'done')) console.log(`shared: ${s.pattern} is fixed in ${s.fixed_in.length} product(s) and seen in ${s.seen_in.length}: ${s.state === 'due' ? 'propose it for the shared skills' : 'kept for the shared skills until a second product shows it'}`);
+  if (elsewhere.length) console.log(`\nNames used in other products (reuse one for the same mistake): ${elsewhere.join(', ')}`);
+  if (unlabelled.length) console.log('\nWithout a pattern:');
+  for (const u of unlabelled) console.log(`  ${u.id}  ${u.feature} ${u.severity} ${u.file}: ${u.title}`);
 };
 
 C.reset = () => {
@@ -1533,12 +2024,14 @@ C.reset = () => {
   const old = readJson(file);
   if (old && typeof old.repo === 'string') factoryGuard(old.repo);
   fs.rmSync(file, { force: true });
-  emit({ reset: true });
+  const on = old && validRef(old.base) && baseConfig(old.base)?.status_issue === true;
+  emit({ reset: true, ...(on ? { next: 'the status issue still shows the discarded run: "deliver page" updates it' } : {}) });
 };
 
 // ---- helpers ---------------------------------------------------------------------------------------------------------
-const pub = (f) => ({ id: f.id, title: f.title, spec: path.relative(root, f.file), state: f.state, branch: f.branch, note: f.note, tier: f.tier, plan_hold: f.plan_hold, plan_note: f.plan_note, pr: f.pr?.url, fix_rounds: f.fix_rounds, reason: f.reason, merged_sha: f.merged_sha, ci: f.ci, ...((f.parts_total || 1) > 1 ? { part: f.part || 1, parts_total: f.parts_total, part_scope: f.part_scopes?.[(f.part || 1) - 1], parts_done: f.parts_done } : {}) });
+const pub = (f) => ({ id: f.id, title: f.title, spec: path.relative(root, f.file), state: f.state, branch: f.branch, note: f.note, tier: f.tier, plan_hold: f.plan_hold, plan_note: f.plan_note, pr: f.pr?.url, fix_rounds: f.fix_rounds, ...(f.rechecks?.length ? { rechecks: f.rechecks.map(({ sha, reason, failed }) => ({ sha, reason, failed })) } : {}), ...(f.syncs ? { syncs: f.syncs } : {}), reason: f.reason, merged_sha: f.merged_sha, ci: f.ci, ...((f.parts_total || 1) > 1 ? { part: f.part || 1, parts_total: f.parts_total, part_scope: f.part_scopes?.[(f.part || 1) - 1], parts_done: f.parts_done } : {}) });
 const counts = (q) => Object.fromEntries(Object.entries(summarize(q)).map(([k, v]) => [k, v.map((f) => f.id)]));
 
 if (!C[cmd]) die(`unknown command "${cmd}". ${HELP}`);
 try { await C[cmd](); } catch (e) { die(e.message); }
+flushPage();

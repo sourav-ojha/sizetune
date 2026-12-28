@@ -1399,13 +1399,18 @@ function stepBuilt(ctx, f) {
   }
   return d.code === 2 ? null : { step: 'built', kind: 'error' };
 }
+// A refusal that blocked this feature (a CI-file change) is its outcome, not a failed step: the run goes on with the others.
+const refusedAndBlocked = (ctx, f, d) => d.code === 2 && readQueue(ctx).features.find((x) => x.id === f.id)?.state === 'blocked';
 function stepPr(ctx, f) {
-  const text = ctx.B ? readBuilderFile(path.join(ctx.B, '.delivery', `pr-${f.id}.md`), 60000) : null;
+  let from = null; // a .delivery the builder turned into a link could point anywhere
+  if (ctx.B) { try { if (fs.realpathSync(path.join(ctx.B, '.delivery')) === path.join(fs.realpathSync(ctx.B), '.delivery')) from = path.join(ctx.B, '.delivery', `pr-${f.id}.md`); } catch { /* none */ } }
+  const text = from ? readBuilderFile(from, 60000) : null;
   const dir = realSubdir(ctx.D, '.delivery');
   const file = path.join(dir, `pr-${f.id}.md`);
   writeFresh(file, text && text.trim() ? text : `Factory delivery of ${f.id}. Hidden verification runs before merge.\n`);
   const title = clean(`${f.id}: ${f.title || ''}`, 120);
   const d = deliver(ctx, 'pr', f.id, '--title', title, '--body-file', file);
+  if (refusedAndBlocked(ctx, f, d)) return null;
   return d.code === 0 ? { step: 'pr', kind: 'ok' } : { step: 'pr', kind: 'error' };
 }
 // Phase 4 convergence stop: one failure signature per CI failure or failed verdict, with the fix round it was seen at (driver.mjs
@@ -1443,6 +1448,7 @@ function stepFix(ctx, f, act) {
 function stepPush(ctx, f) {
   try { toDriver(ctx, f); } catch (e) { if (e instanceof Unsafe) return blockUnsafe(ctx, f); throw e; }
   const d = deliver(ctx, 'push', f.id);
+  if (refusedAndBlocked(ctx, f, d)) return null;
   return d.code === 0 ? { step: 'push', kind: 'ok' } : { step: 'push', kind: 'error' };
 }
 // U48 preflight, before the first evaluator session of a verification: the expected cost (nUi x 2 x EVALUATOR_ESTIMATE_TOKENS) above
@@ -1753,7 +1759,7 @@ export async function cmdRun(ctx) {
     const bad = missingScenarios(ctx, picked.map((f) => f.id));
     if (bad.length) refuse(`features without current approved scenarios: ${bad.join(', ')}`, 'run "factory scenarios" (and approve them when scenario_approval is human)');
     refuseUnverifiable(ctx, picked.map((f) => f.id));
-    const d = deliver(ctx, 'init', ...(only.length ? ['--only', only.join(',')] : []), ...(opt.limit ? ['--limit', String(opt.limit)] : []));
+    const d = deliver(ctx, 'init', '--base', ctx.base, ...(only.length ? ['--only', only.join(',')] : []), ...(opt.limit ? ['--limit', String(opt.limit)] : []));
     if (d.code !== 0) refuse('deliver init refused (readiness gate, config or repository checks)', `run "DELIVER_QUEUE=${ctx.queueFile} node deliver.mjs init --dir ${ctx.D} --dry-run" to see why`);
     if (!fs.existsSync(ctx.queueFile)) { ctx.out('no feature is ready'); return 0; }
   } else {

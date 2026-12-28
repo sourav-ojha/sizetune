@@ -116,7 +116,7 @@ export function loosens(e, before, after, raw) {
     }
     case 'checks.ignored': { const n = added(b, a); return n.length ? `ignores more CI checks (${n.join(', ')}), which can then never hold a feature` : null; }
     case 'local_checks': return added(b, a).length ? 'adds or changes a local check, which runs as you outside the sandbox' : null;
-    case 'review.hold_mode': return b !== 'review' && a === 'review' ? 'lets an independent review, not a person, clear changes to hold_paths paths' : null;
+    case 'review.hold_mode': return b !== 'review' && a === 'review' ? 'lets an independent review, not a person, clear changes to hold_paths paths, and replace the evaluator verdict for allowed tier-3 work' : null;
     case 'review.human_paths': { const gone = added(a, b); return gone.length ? `removes review.human_paths entries (${gone.join(', ')}), so an automated review can clear them` : null; }
     case 'review.required': return b === true && a !== true ? 'turns off the review gate' : null;
     case 'verification.required': return b === true && a !== true ? 'turns off the verification gate' : null;

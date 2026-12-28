@@ -1,0 +1,19 @@
+# A pull request moved to `main` after it was opened (its base was changed) needs the full suite, and GitHub starts no ci.yml run for that.
+# Kept apart from ci.yml: `edited` also fires for every title or text change, where a skipped `verify` would count as passed and a run in
+# progress would be cancelled. The answer is shown as "full suite for main / result"; the next commit gets a full `verify` from ci.yml.
+name: retarget
+on:
+  pull_request:
+    types: [edited]
+permissions:
+  contents: read
+jobs:
+  full:
+    name: full suite for main
+    if: github.event.changes.base != null && github.base_ref == 'main'
+    uses: ./.github/workflows/suite.yml
+    permissions:
+      contents: read
+      actions: read
+    with:
+      full_reason: the pull request was moved to main

@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import PriceTools from '../components/PriceTools.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'Discount, Margin, Tip and Fuel Cost Calculator | SizeTune';
+const description =
+  'Work out a sale price, profit margin and markup, a tip split or the fuel cost of a trip in rupees, with the formula shown. Runs in your browser.';
+const jsonLd = webApplicationLd('SizeTune: discount, margin, tip and fuel cost calculators', '/price-and-cost-calculators/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/price-and-cost-calculators/" jsonLd={jsonLd}>
+  <Hero badge="Free · Calculated on this device · No sign-up" title="Discount, margin, tip and fuel cost calculators" lead="Pick a tab and type your numbers. The answer appears as you type, in rupees, with the formula and your own figures under it." />
+
+  <PriceTools client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      These calculators need JavaScript, which is turned off in your browser. Turn it on and reload to use them. The
+      guide below shows how each kind of answer is worked out, so you can also do it by hand.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>Margin and markup are not the same</h2>
+    <p>
+      Both describe the same profit, but they compare it with different amounts. Margin is the profit as a share of the
+      selling price. Markup is the profit as a share of the cost. Buy a lunch box for ₹80 and sell it for ₹100, and the
+      ₹20 profit is a 20% margin but a 25% markup.
+    </p>
+    <p>
+      Mixing them up costs money. A shopkeeper who wants a 20% margin and simply adds 20% to an ₹80 cost charges ₹96 and
+      keeps a margin of only 16.67%. To reach the target, divide instead of adding: ₹80 ÷ (1 − 20 ÷ 100) = ₹100. The second
+      calculator on that tab does this for either target. A markup can go past 100%, for example when you sell something
+      for three times its cost. A margin cannot reach 100% unless the item cost you nothing.
+    </p>
+
+    <h2>Working out a discount</h2>
+    <p>
+      Multiply the original price by the discount and divide by 100 to get the saving, then take it off. A ₹2,000 kurta at
+      15% off saves ₹300 and costs ₹1,700. If the shop shows only the old and the new price, use the second calculator to
+      see the real percentage.
+    </p>
+    <p>
+      Two discounts in a row do not add up. "20% off, plus an extra 10%" on ₹1,000 gives ₹800 and then ₹720, which is 28%
+      off, not 30%. To check an offer like this, work out the first price, then enter it as the original price for the
+      second discount.
+    </p>
+
+    <h2>Splitting a bill with a tip</h2>
+    <p>
+      The tip is worked out on the bill you enter, added to it, and the total is divided equally. Look at the bill first:
+      if the restaurant has already added a service charge, you may not want to tip on top of it. For a split without a
+      tip, enter 0.
+    </p>
+    <p>
+      Some totals do not divide evenly. ₹1,000 between three people is ₹333.33 each, which leaves one paisa over. The
+      page shows a note when that happens.
+    </p>
+
+    <h2>Fuel cost and mileage</h2>
+    <p>
+      Divide the distance by your vehicle's mileage to get the litres, then multiply by the price of a litre. A 450 km
+      drive at 15 km per litre uses 30 litres, so at ₹100 a litre it costs ₹3,000, or ₹6.67 for each kilometre.
+    </p>
+    <p>
+      The mileage printed in a brochure is usually better than what you get in traffic. To measure your own:
+    </p>
+    <ol>
+      <li>Fill the tank and set the trip meter to zero.</li>
+      <li>Drive as you normally do, for a few hundred kilometres if you can.</li>
+      <li>Fill the tank again. The litres on that receipt are the fuel you used.</li>
+      <li>Enter the trip meter reading and those litres under "Mileage from fuel used".</li>
+    </ol>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Is GST included?</h3>
+    <p>
+      This page does not calculate GST. It uses the prices exactly as you type them, so decide first whether to work with
+      or without GST, and enter the cost and the selling price on the same basis.
+    </p>
+    <h3>How are the answers rounded?</h3>
+    <p>
+      Only the figure you see is rounded, to two decimals. The full value is kept between steps, so a long
+      calculation does not drift.
+    </p>
+    <h3>Which numbers can I type?</h3>
+    <p>
+      Whole numbers or decimals with a point, up to ₹10,000 crore and six decimal places. A ₹ sign and commas such as
+      1,50,000 are fine. Commas are read only as separators, never as a decimal point, so type 12.50 and not 12,50.
+    </p>
+    <h3>Can I use the fuel tab for CNG?</h3>
+    <p>
+      Yes. Enter the mileage in km per kg and the price per kg, and read the litres in the answer as kilograms.
+    </p>
+    <h3>Are my numbers saved or sent?</h3>
+    <p>
+      No. They stay in the page while it is open and are gone when you close it. The{' '}<a href="/privacy/">privacy page</a>{' '}has the
+      details. Treat the results as a guide, not as financial or tax advice.
+    </p>
+  </Prose>
+  <RelatedTools path="/price-and-cost-calculators/" />
+</Base>

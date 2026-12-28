@@ -1,0 +1,53 @@
+# The complete suite on the latest `dev`, every day at 12:00 noon India time (06:30 UTC; GitHub may start it some minutes late) or by hand.
+# GitHub reads schedules from the default branch only, so a change here takes effect after a release to `main`. Never deploys.
+name: daily
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:   # one at a time, so two failures cannot both open an issue
+  group: daily
+  cancel-in-progress: false
+jobs:
+  commit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with: { ref: dev }
+      - id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  suite:
+    needs: commit
+    # The workflow of `dev`, not of `main`: it has to match the scripts of the commit it tests.
+    uses: sourav-ojha/sizetune/.github/workflows/suite.yml@dev
+    permissions:
+      contents: read
+      actions: read
+    with:
+      ref: ${{ needs.commit.outputs.sha }}
+      full_reason: the daily run of dev runs everything
+      # A scheduled run saves caches for `main`, and the production deploy restores those. This run executes code of `dev`, so it saves none.
+      cache: false
+  issue:
+    needs: [commit, suite]
+    if: ${{ !cancelled() && (needs.suite.result != 'success' || needs.suite.outputs.verdict != 'passed') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with: { ref: "${{ needs.commit.outputs.sha || 'dev' }}" }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version-file: .nvmrc }
+      - run: node scripts/ci/daily-issue.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.commit.outputs.sha }}

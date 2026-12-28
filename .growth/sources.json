@@ -473,5 +473,157 @@
     "note": "repo:.product/directories.md",
     "ref": "repo:.product/directories.md",
     "id": "S-058"
+  },
+  {
+    "type": "documentation",
+    "url": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+    "title": "Google: optimizing for generative AI features on Search",
+    "accessed": "2026-12-25",
+    "note": "Last updated 2026-12-02. AEO and GEO are still SEO; unique first-hand content matters most; llms.txt, chunking, AI rewriting and special schema not needed; pages for every query variation can break the scaled content abuse policy; site must be included in the generative AI setting in Search Console",
+    "id": "S-059"
+  },
+  {
+    "type": "documentation",
+    "url": "https://blog.google/products-and-platforms/products/search/new-controls-website-owners/",
+    "title": "Google: new control and insights for website owners",
+    "accessed": "2026-12-25",
+    "note": "Setting and generative AI report available to all sites worldwide as of 2026-08-31; opting out removes AI traffic only",
+    "id": "S-060"
+  },
+  {
+    "type": "documentation",
+    "url": "https://support.google.com/webmasters/answer/16984139",
+    "title": "Google: Generative AI performance report",
+    "accessed": "2026-12-25",
+    "note": "Read through search results only; impressions, pages, countries, devices, dates",
+    "id": "S-061"
+  },
+  {
+    "type": "documentation",
+    "url": "https://blogs.bing.com/search/June-2026/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare",
+    "title": "Bing: AI visibility insights in Webmaster Tools",
+    "accessed": "2026-12-25",
+    "note": "AI Performance report shows citations in Copilot and Bing AI answers, with intents, topics and citation share",
+    "id": "S-062"
+  },
+  {
+    "type": "documentation",
+    "url": "https://developers.openai.com/api/docs/bots",
+    "title": "OpenAI: overview of crawlers",
+    "accessed": "2026-12-25",
+    "note": "OAI-SearchBot must be allowed for a site to be shown in ChatGPT search answers",
+    "id": "S-063"
+  },
+  {
+    "type": "web",
+    "url": "https://ahrefs.com/blog/llmstxt-study/",
+    "title": "Ahrefs: llms.txt study, 137K sites",
+    "accessed": "2026-12-25",
+    "note": "97% of valid llms.txt files had no request in May 2026",
+    "id": "S-064"
+  },
+  {
+    "type": "web",
+    "url": "https://ahrefs.com/blog/ai-brand-visibility-correlations/",
+    "title": "Ahrefs: brand visibility factors in AI answers",
+    "accessed": "2026-12-25",
+    "note": "75,000 brands. YouTube mentions about 0.737 correlation, number of site pages about 0.194. Correlation, not cause",
+    "id": "S-065"
+  },
+  {
+    "type": "web",
+    "url": "https://ahrefs.com/blog/ai-overviews-reduce-clicks-update",
+    "title": "Ahrefs: AI Overviews reduce clicks by 58 percent",
+    "accessed": "2026-12-25",
+    "note": "Informational keywords, position one, December 2025 against December 2023; read through search results only",
+    "id": "S-066"
+  },
+  {
+    "type": "web",
+    "url": "https://searchengineland.com/google-ai-overviews-ctr-recovery-study-475566",
+    "title": "Search Engine Land on Seer CTR study",
+    "accessed": "2026-12-25",
+    "note": "AI Overviews on about 36% of informational and 5% of transactional queries in their data; read through search results only, page blocked direct reading",
+    "id": "S-067"
+  },
+  {
+    "type": "web",
+    "url": "https://sizetune.com/",
+    "title": "Live site audit after the release",
+    "accessed": "2026-12-25",
+    "note": "80 sitemap pages answer 200; unique titles and descriptions; correct canonicals; ten crawler user agents got the full page; llms.txt absent; throttled phone load of four pages: LCP 732 to 888 ms, layout shift 0",
+    "id": "S-068"
+  },
+  {
+    "type": "web",
+    "url": "https://sizetune.com/sitemap-0.xml",
+    "title": "Live sitemap after the release",
+    "accessed": "2026-12-25",
+    "note": "80 unique pages, all with lastmod, 44 dated 2026-12-25",
+    "id": "S-069"
+  },
+  {
+    "type": "serp",
+    "url": "https://suggestqueries.google.com/complete/search?client=firefox&gl=in&hl=en&q=increase%20photo%20size%20in%20kb",
+    "title": "Autocomplete: increase photo size in kb",
+    "accessed": "2026-12-25",
+    "note": "gl=in; phrasings include online, jpg, without changing pixels, to 100kb",
+    "id": "S-070"
+  },
+  {
+    "type": "serp",
+    "url": "https://suggestqueries.google.com/complete/search?client=firefox&gl=in&hl=en&q=signature%20not%20uploading",
+    "title": "Autocomplete: signature not uploading",
+    "accessed": "2026-12-25",
+    "note": "gl=in; phrasings name JEE Mains, NEET, RRB, SSC CGL, IBPS PO forms",
+    "id": "S-071"
+  },
+  {
+    "type": "serp",
+    "url": "https://www.google.com/search?q=photo+not+uploading+in+online+application+form",
+    "title": "Search: photo not uploading in online application form",
+    "accessed": "2026-12-25",
+    "note": "Search tool served from the US: help forums, an NZ immigration help page, few tool pages",
+    "id": "S-072"
+  },
+  {
+    "type": "serp",
+    "url": "https://www.google.com/search?q=%22sizetune.com%22+image+resizer",
+    "title": "Search: sizetune.com image resizer",
+    "accessed": "2026-12-25",
+    "note": "Search tool served from the US returned no page from sizetune.com and none that names it",
+    "id": "S-073"
+  },
+  {
+    "type": "repo",
+    "ref": "repo:src/lib/engine/search.ts",
+    "title": "Engine support for a minimum size",
+    "accessed": "2026-12-25",
+    "note": "minKb is reached by raising quality, optionally by enlarging pixels; never by padding",
+    "id": "S-074"
+  },
+  {
+    "type": "web",
+    "url": "https://github.com/sourav-ojha/seo-workflow-orchestrator/actions/runs/50806108097",
+    "title": "Owner's Search Console audit, run of 21 December 2026",
+    "accessed": "2026-12-25",
+    "note": "21 Sep to 19 Dec 2026: 24 clicks (21 brand), 4,879 impressions (971 brand), average position 13.5. 32 audited URLs not indexed: 27 unknown to Google, 4 discovered, 1 crawled (the online forms guide). Before the 25 December release",
+    "id": "S-075"
+  },
+  {
+    "type": "serp",
+    "url": "https://www.google.com/search?q=increase+image+size+in+kb+online",
+    "title": "Search: increase image size in kb online",
+    "accessed": "2026-12-25",
+    "note": "Search tool served from the US: WPS, W3Schools, imresizer, Cloudinary pages",
+    "id": "S-076"
+  },
+  {
+    "type": "serp",
+    "url": "https://www.google.com/search?q=site%3Asizetune.com+image+resizer",
+    "title": "Search limited to sizetune.com",
+    "accessed": "2026-12-25",
+    "note": "Search tool returned the 20 KB page and the icon sizes guide, so an earlier empty result does not mean the site is absent",
+    "id": "S-077"
   }
 ]

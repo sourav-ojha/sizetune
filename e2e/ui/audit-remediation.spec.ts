@@ -54,7 +54,7 @@ test.describe('audit remediation', () => {
     await resize(page);
     const href = await page.getByTestId('keep-original').getAttribute('href');
     // The page CSP blocks fetch() of blob URLs, so open the link in a new tab and read the type the browser assigned.
-    const [popup] = await Promise.all([page.waitForEvent('popup'), page.evaluate((u) => { window.open(u!); }, href)]);
+    const [popup] = await Promise.all([page.waitForEvent('popup'), page.evaluate((u) => { window.open(`blob:${u}`); }, href!.replace(/^blob:/, ''))]);
     await popup.waitForLoadState();
     const type = await popup.evaluate(() => document.contentType);
     await popup.close();

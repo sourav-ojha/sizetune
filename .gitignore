@@ -10,3 +10,5 @@ tests/fixtures/.generated/
 .vitest/
 # .unlighthouse
 dist-ads
+ci-plan/
+ci-count/

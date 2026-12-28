@@ -3,6 +3,10 @@
 <!-- Owned by the plan phase (lead). -->
 
 ## Summary
+**Update, 25 December 2026.** Indexing comes before new pages (GRO-026), then a better online forms guide (GRO-024), then one new page: increase image size in KB (GRO-023). Dates for new items: weeks 1-4 run to 22 January 2027, weeks 5-8 to 19 February, weeks 9-13 to 26 March. Exam pages beyond UPSC (GRO-007, GRO-008) stay deferred by the owner; reopen them if exam names earn impressions on the UPSC page. Add no more number-only pages until Search Console shows which existing ones earn impressions. Prefer tasks over definitions: one study links AI Overviews with about 58% fewer clicks for the top result on informational searches. [E: inference; medium; S-066; 2026-12-25]
+
+Not doing, with reasons: llms.txt (Google ignores it; 97% of files got no request in one study), FAQ or special AI schema, rewriting text for AI, a page per question variation, bought mentions. [E: fact; high; S-059; 2026-12-25] [E: fact; medium; S-064; 2026-12-25]
+
 SizeTune already has the tools; growth needs (1) unique, useful pages for the intents people actually type, (2) a few high-quality guides, (3) tighter internal links. Volumes are unknown, so the plan favours specific long-tail tasks where large platforms are absent or thin (signature queries still show signNow programmatic pages plus small tools), and ships a few pages at a time then checks indexing. [E: inference; medium; S-002; 2026-11-19]
 
 ## Topic clusters

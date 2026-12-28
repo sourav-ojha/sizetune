@@ -72,6 +72,14 @@
   "file": "/og/developer-converters.png",
   "h1": "Base64, colour, JSON, UUID and hash converters"
  },
+ "/dummy-image-generator/": {
+  "file": "/og/dummy-image-generator.png",
+  "h1": "Dummy image generator"
+ },
+ "/exif-viewer/": {
+  "file": "/og/exif-viewer.png",
+  "h1": "EXIF viewer and image compare"
+ },
  "/fancy-text-generator/": {
   "file": "/og/fancy-text-generator.png",
   "h1": "Fancy text generator"
@@ -181,6 +189,10 @@
   "file": "/og/png-to-jpg.png",
   "h1": "Convert PNG to JPG"
  },
+ "/price-and-cost-calculators/": {
+  "file": "/og/price-and-cost-calculators.png",
+  "h1": "Discount, margin, tip and fuel cost calculators"
+ },
  "/privacy/": {
   "file": "/og/privacy.png",
   "h1": "Privacy policy"
@@ -275,6 +287,10 @@
   "h1": "Signature resizer: 20 KB or any size",
   "caption": "Under 20 KB"
  },
+ "/resize-thumb-impression/": {
+  "file": "/og/resize-thumb-impression.png",
+  "h1": "Thumb impression resizer"
+ },
  "/rotate-image/": {
   "file": "/og/rotate-image.png",
   "h1": "Rotate or flip an image"
@@ -330,5 +346,9 @@
  "/youtube-thumbnail-resizer/": {
   "file": "/og/youtube-thumbnail-resizer.png",
   "h1": "YouTube thumbnail resizer"
+ },
+ "/zip-and-unzip-files/": {
+  "file": "/og/zip-and-unzip-files.png",
+  "h1": "Make a ZIP or unzip a file"
  }
 }

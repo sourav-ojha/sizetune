@@ -15,6 +15,14 @@ export interface AxeViolation { id: string; impact: string; help: string; nodes:
  */
 export async function runAxe(page: Page, context?: string): Promise<AxeViolation[]> {
   await page.evaluate(AXE_SRC);
+  // Playwright's Firefox (build 1572) can crash the page when `ariaLabelledByElements` is read: a null pointer inside the browser, traced call by
+  // call on 2026-12-26. axe reads it; the site never does. Without these properties axe still reads the aria-* attributes, so nothing is checked
+  // less. Remove this once a newer Firefox build passes the EXIF viewer scan repeatedly without it.
+  if (page.context().browser()?.browserType().name() === 'firefox') {
+    await page.evaluate(() => {
+      for (const p of Object.getOwnPropertyNames(Element.prototype)) if (/^aria\w+Elements?$/.test(p)) delete (Element.prototype as any)[p];
+    });
+  }
   return page.evaluate(async (ctx) => {
     // @ts-expect-error axe is defined by the evaluated source
     const res = await window.axe.run(ctx ? document.querySelector(ctx) : document, {

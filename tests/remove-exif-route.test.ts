@@ -6,7 +6,7 @@ const ROUTE = '/remove-exif-data/';
 
 describe('remove EXIF data route (AC-5, AC-6)', () => {
   it('is one page with no per-keyword variant, listed once in the convert family with related tools', () => {
-    expect(readdirSync('src/pages').filter((f) => /exif|metadata|gps/i.test(f))).toEqual(['remove-exif-data.astro']);
+    expect(readdirSync('src/pages').filter((f) => /exif|metadata|gps/i.test(f))).toEqual(['exif-viewer.astro', 'remove-exif-data.astro']); // the viewer only reads (FEATURE-048)
     expect(TOOLS.filter((t) => t.href === ROUTE)).toHaveLength(1);
     expect(TOOLS.find((t) => t.href === ROUTE)!.family).toBe('convert');
     expect(relatedTools(ROUTE).length).toBeGreaterThanOrEqual(2);

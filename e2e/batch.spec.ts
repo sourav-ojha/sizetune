@@ -2,7 +2,6 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'node:path';
 import fs from 'node:fs';
 import { unzipSync } from 'fflate';
-import sharp from 'sharp';
 import { makePng, NOISE } from './ui/helpers';
 
 const FIX = path.join(import.meta.dirname, '..', 'tests', 'fixtures');
@@ -95,18 +94,33 @@ test('AC-7: a selection above the cap is limited, explained, and the excess is n
   await allDone(page, 10);
 });
 
-test('AC-8: cancelling stops the batch, keeps finished files downloadable and marks the rest cancelled', async ({ page }) => {
-  // big noisy pictures take long enough to cancel in the middle of the batch
-  const big = await sharp({ create: { width: 3000, height: 2000, channels: 3, noise: { type: 'gaussian', mean: 128, sigma: 60 } } }).jpeg({ quality: 90 }).toBuffer();
+test('AC-8: Cancel stays put while files finish, stops the batch and keeps finished files downloadable', async ({ page }) => {
+  // The third file never reaches the worker, so the batch cannot finish before Cancel is pressed, however fast the machine is.
+  await page.addInitScript(() => {
+    let n = 0;
+    const post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (...a: unknown[]) {
+      if ((a[0] as { type?: string })?.type === 'process' && ++n === 3) return;
+      return (post as (...x: unknown[]) => void).apply(this, a);
+    };
+  });
+  await page.setViewportSize({ width: 375, height: 812 });
   await open(page);
-  await page.getByTestId('target').fill('5');
-  await page.getByTestId('file').setInputFiles(Array.from({ length: 6 }, (_, i) => ({ name: `big${i}.jpg`, mimeType: 'image/jpeg', buffer: big })));
-  await expect(rows(page).first()).toHaveAttribute('data-status', /reached|not-reached/, { timeout: 90_000 });
-  await page.getByTestId('batch-cancel').click();
-  await expect(page.getByTestId('batch-cancel')).toHaveCount(0, { timeout: 60_000 });
-  const statuses = await Promise.all((await rows(page).all()).map((r) => r.getAttribute('data-status')));
-  expect(statuses).toContain('cancelled');
-  expect(['reached', 'not-reached']).toContain(statuses[0]);
+  await page.getByTestId('file').setInputFiles(Array.from({ length: 6 }, (_, i) => tinyPng(i)));
+  const cancel = page.getByTestId('batch-cancel');
+  const belowPanelTop = async () => (await cancel.boundingBox())!.y - (await page.getByTestId('batch-panel').boundingBox())!.y;
+  await expect(cancel).toBeVisible();
+  const before = await belowPanelTop();
+  expect(before).toBeLessThan((await rows(page).first().boundingBox())!.y - (await page.getByTestId('batch-panel').boundingBox())!.y); // above the list that grows
+  await expect(rows(page).nth(1)).toHaveAttribute('data-status', 'reached', { timeout: 60_000 });
+  await expect(rows(page).nth(2)).toHaveAttribute('data-status', 'processing');
+  expect(Math.abs((await belowPanelTop()) - before)).toBeLessThan(1); // each finished file makes the list taller; the button must not move with it
+  await cancel.click();
+  await expect(cancel).toHaveCount(0);
+  expect(await Promise.all((await rows(page).all()).map((r) => r.getAttribute('data-status')))).toEqual(['reached', 'reached', 'cancelled', 'cancelled', 'cancelled', 'cancelled']);
+  await expect(page.getByTestId('batch-status')).toBeFocused(); // the pressed button is gone, so focus goes to the line that says what happened
+  await expect(page.getByTestId('batch-status')).toBeInViewport();
+  await expect(page.getByTestId('batch-status')).toHaveText('Finished. 2 reached the target, 4 cancelled.');
   await expect(page.getByTestId('batch-download-0')).toBeVisible();
 });
 

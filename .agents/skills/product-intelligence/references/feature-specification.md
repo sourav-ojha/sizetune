@@ -10,9 +10,9 @@ Only for opportunities the user approved. You never implement; the spec is the e
    Use a repository-analyst for large areas.
 4. Fill all 19 sections. Remove every placeholder.
 5. Separate **[Approved]** requirements (derivable from the approved opportunity and user statements) from **[Suggestion]** implementation approaches. Anything that needs a product decision you cannot ground goes under
-   **Unresolved decisions**; mark `[BLOCKING]` if implementation cannot start without it. **Do not invent product requirements to make the spec look complete.**
+   **Unresolved decisions**; mark `[BLOCKING]` if implementation cannot start without it. Ask the user the `[BLOCKING]` ones **one at a time**: two to four options, the main cost of each, your suggestion and why; record the choice, the options and who decided, then drop the mark. **Do not invent product requirements to make the spec look complete.**
 6. `pi validate`. Fix errors. Optionally run the reviewer on the spec (testable criteria, invented requirements, missing failure modes).
-7. Show the user the spec summary and any unresolved decisions. When no `[BLOCKING]` items remain: set frontmatter `status: ready`, then `pi transition OPP-001 "Ready for Implementation"`.
+7. Show the user the spec summary, the decisions they made and the defaults you chose. When no `[BLOCKING]` items remain: set frontmatter `status: ready`, then `pi transition OPP-001 "Ready for Implementation"`.
 
 ## Quality rules
 

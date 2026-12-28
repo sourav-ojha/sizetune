@@ -388,16 +388,16 @@ The owner reported traffic close to zero. Three parallel agents covered channels
 | OPP-057 | Face and skin retouching (skin smoothing, wrinkles, blemishes) | Deferred | 43 | Low | Backlog | L | 2026-12-24 | FEATURE-042 |
 | OPP-058 | Health calculators workbench (BMI, calorie and TDEE, body fat, water intake, ideal weight, due date, ovulation) | Ready for Implementation | 61 | Low | Needs evidence | S | 2026-11-29 | FEATURE-050 |
 | OPP-059 | Maths and education calculators workbench (percentage, fraction, average, standard deviation, quadratic, ratio) | Ready for Implementation | 61 | Low | Needs evidence | M | 2026-11-29 | FEATURE-051 |
-| OPP-060 | Everyday money calculators (discount, profit margin and markup, tip split, fuel cost and mileage) | Ready for Implementation | 64 | Low | Needs evidence | S | 2026-11-29 | FEATURE-047 |
+| OPP-060 | Everyday money calculators (discount, profit margin and markup, tip split, fuel cost and mileage) | Implemented | 64 | Low | Needs evidence | S | 2026-12-26 | FEATURE-047 |
 | OPP-061 | Unit converter workbench (length, mass, temperature, area, volume, speed, plus pixel, cm and inch) | Deferred | 58 | Low | Needs evidence | M | 2026-11-29 | - |
 | OPP-062 | Text toolkit extension (remove duplicate lines, sort lines, text diff, find and replace, repeater, reverse, slug, reading time) | Implemented | 58 | Low | Needs evidence | S | 2026-12-24 | FEATURE-065 |
 | OPP-063 | Fancy text and social bio generators (Unicode fonts, text to emoji letters, username and bio ideas) | Implemented | 54 | Low | Backlog | S | 2026-12-24 | FEATURE-067 |
 | OPP-064 | Data converters and formatters (CSV, JSON, XML, YAML; SQL, HTML formatters; minifiers; URL encode; px to rem) | Implemented | 58 | Low | Needs evidence | M | 2026-12-24 | FEATURE-068 |
 | OPP-065 | Vector and legacy image converters (SVG to PNG, JPG and PDF; PNG to ICO; TIFF and BMP to JPG; image to SVG trace) | Ready for Implementation | 66 | Low | Needs evidence | M | 2026-11-29 | FEATURE-044 |
-| OPP-066 | Image inspection tools (EXIF viewer and before/after compare slider) | Ready for Implementation | 62 | Low | Needs evidence | S | 2026-11-29 | FEATURE-048 |
+| OPP-066 | Image inspection tools (EXIF viewer and before/after compare slider) | Implemented | 62 | Low | Needs evidence | S | 2026-12-26 | FEATURE-048 |
 | OPP-067 | Meme maker (canvas text on an image) | Implemented | 48 | Low | Backlog | M | 2026-12-24 | FEATURE-070 |
 | OPP-068 | PDF extras (PDF to text and PDF crop) | Approved | 64 | Low | Needs evidence | M | 2026-11-29 | FEATURE-045 |
-| OPP-069 | ZIP maker and unzip in the browser | Ready for Implementation | 61 | Low | Needs evidence | S | 2026-11-29 | FEATURE-049 |
+| OPP-069 | ZIP maker and unzip in the browser | Implemented | 61 | Low | Needs evidence | S | 2026-12-26 | FEATURE-049 |
 | OPP-070 | Browser recorders and text to speech (text to speech, screen recorder, voice recorder) | Discovered | 52 | Low | Backlog | S | 2026-11-29 | - |
 | OPP-071 | QR extra modes (vCard, UPI), barcode generator and WhatsApp link generator | Implemented | 59 | Low | Needs evidence | S | 2026-12-24 | FEATURE-066 |
 | OPP-072 | SEO and marketing toolkit (meta tags, robots.txt, OG preview, UTM builder, schema JSON-LD, keyword density) | Deferred | 55 | Low | Needs evidence | M | 2026-11-29 | - |

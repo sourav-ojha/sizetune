@@ -34,6 +34,16 @@ export function denyHits(docs) {
   return hits;
 }
 
+// The scopes of one account in `gh auth status` output: the named account, else the active one, else the first. null = not shown (for
+// example a fine-grained token), so nothing can be said about them.
+export function tokenScopes(text, account) {
+  const blocks = String(text || '').split(/(?=Logged in to \S+ account )/).filter((b) => b.startsWith('Logged in to '));
+  const named = (b) => (b.match(/^Logged in to \S+ account (\S+)/) || [])[1];
+  const b = account ? blocks.find((x) => named(x)?.toLowerCase() === account.toLowerCase()) : blocks.find((x) => /Active account: true/.test(x)) || blocks[0];
+  const m = b?.match(/Token scopes: (.+)/);
+  return m && !/^none$/i.test(m[1].trim()) ? m[1].split(',').map((x) => x.replace(/['"\s]/g, '')).filter(Boolean) : null;
+}
+
 // One finding: level 'problem' stops a run, 'warn' will probably cost time, 'info' is context.
 export const finding = (level, topic, msg, fix) => ({ level, topic, msg, ...(fix ? { fix } : {}) });
 

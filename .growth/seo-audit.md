@@ -3,6 +3,17 @@
 <!-- Owned by the audit phase (product-seo-auditor). -->
 
 ## Summary
+**Update, 25 December 2026, after the release.** Older bullets below describe 19 November.
+- **Main problem: indexing.** On 21 December, 18 of 50 checked pages were in Google and 32 were not: 27 unknown to it, 4 discovered, 1 crawled and left out (the online forms guide). Most of the missing pages had shipped on 18 December, so part of this is normal delay. [E: inference; medium; repo:.product/opportunities.md; 2026-12-25] About 30 of the 80 sitemap pages were not checked. [E: fact; high; S-075; 2026-12-25]
+- Traffic, 21 September to 19 December: 24 clicks, 21 of them brand searches; 4,879 impressions; average position 13.5. All before the 25 December release. [E: fact; high; S-075; 2026-12-25]
+- Sitemap: 80 unique pages, all answer 200, all carry `lastmod`, 44 dated 2026-12-25. [E: fact; high; S-069; 2026-12-25]
+- Every page has a unique title and description, one H1, a correct canonical and no `noindex`. [E: fact; high; S-068; 2026-12-25]
+- Search and AI crawler user agents (Google, Bing, OpenAI, Perplexity, Anthropic, Common Crawl) got the full page. This tests the user-agent text only, not requests from their real addresses. [E: fact; medium; S-068; 2026-12-25]
+- Speed on a throttled phone, one run each on four pages: main content in 0.7 to 0.9 seconds, layout shift 0. Field data was not available. [E: fact; medium; S-068; 2026-12-25]
+- Still missing: usage analytics (Cloudflare's script is injected but blocked by our own policy), a contact page, and a Search Console export in this folder. [E: fact; high; S-068; 2026-12-25]
+- A US-served search for the name returned no page about SizeTune; a search limited to the site returned two of its pages. [E: fact; medium; S-077; 2026-12-25]
+- AI search needs no separate technical work on Google: no llms.txt, special schema or rewriting. [E: fact; high; S-059; 2026-12-25]
+
 - Site is live and crawlable: 38 URLs in the sitemap, `robots.txt` allows all, repo matches live. [E: fact; high; S-035; 2026-11-19]
 - No analytics, no consent tool, no `ads.txt`, no contact page: nothing can be measured and AdSense is not ready. [E: fact; high; S-036; 2026-11-19]
 - Preset pages (20/50/100 KB, signature 10 KB) are close variants of one tool; thin/doorway risk. [E: inference; medium; S-041; 2026-11-19]

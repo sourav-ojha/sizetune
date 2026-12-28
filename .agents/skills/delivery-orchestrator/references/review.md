@@ -1,6 +1,6 @@
 # Independent review (review.required)
 
-Used when the config on the base branch sets `review.required: true`, and in `review.hold_mode: "review"` when `deliver merge` asks for it: a change to a `hold_paths` path (or a tier-3 change allowed by `merge.allow_tier3`) is then cleared by a passing review of the commit that passed CI instead of waiting for a person. CI and ownership files, the config file and `review.human_paths` always wait for a person. Interactive loop only; the factory driver refuses it. `deliver merge` refuses until a passing verdict is recorded for the exact commit that passed CI. The verdict is recorded by the lead with `deliver reviewed`. It stores only the verdict, the commit and the round, not the reviewer's identity or report, and the queue file is writable by whoever runs the loop. So the gate stops a review being skipped by mistake; it does not stop a lead that skips it on purpose. It is not access control and does not replace branch protection. On a repository without server-side protection (for example a private repository on a free plan), add deny rules for the agent: no `gh pr merge` outside `deliver`, no push to the base or protected branches.
+Used when the config on the base branch sets `review.required: true`, and in `review.hold_mode: "review"` when `deliver merge` asks for it: a change to a `hold_paths` path (or a tier-3 change allowed by `merge.allow_tier3`) is then cleared by a passing review of the commit that passed CI instead of waiting for a person. CI and ownership files, the config file and `review.human_paths` always wait for a person. Tier-3 work also runs the anti-gaming diff checks, and a hit (editing an existing test is one) is for a person to merge. Interactive loop only; the factory driver refuses it. `deliver merge` refuses until a passing verdict is recorded for the exact commit that passed CI. The verdict is recorded by the lead with `deliver reviewed`. The queue stores only the verdict, the commit and the round, not the reviewer's identity or report, and the queue file is writable by whoever runs the loop. So the gate stops a review being skipped by mistake; it does not stop a lead that skips it on purpose. It is not access control and does not replace branch protection. On a repository without server-side protection (for example a private repository on a free plan), add deny rules for the agent: no `gh pr merge` outside `deliver`, no push to the base or protected branches.
 
 ## The reviewer
 
@@ -13,7 +13,7 @@ It receives only:
 
 It does not receive the implementer's summary, ledger, or any claim that tests pass. It checks the code and runs the project's own test command itself where it can. A "tests pass" statement from anyone else is not evidence.
 
-If a code-review skill is installed (for example `pr-review-orchestrator`), use it for the reviewer session. Otherwise give the reviewer this brief: find bugs that make the code fail its acceptance criteria, regressions, security problems on a trust boundary, missing error handling on a real failure path, and tests that cannot fail (assert nothing, copy the implementation, mock the thing under test). Skip style.
+If a code-review skill is installed (for example `pr-review-orchestrator`), use it for the reviewer session. Otherwise give the reviewer this brief: find bugs that make the code fail its acceptance criteria, regressions, security problems on a trust boundary, missing error handling on a real failure path, and tests that cannot fail (assert nothing, copy the implementation, mock the thing under test) or that pass only by luck (a new browser test that depends on timing: run it several times). Skip style.
 
 ## Verdict and findings
 
@@ -26,9 +26,17 @@ Report only findings you can point to: file, line, and the evidence (the code pa
 | `file`, `line` | where |
 | `title` | one line, what is wrong |
 | `evidence` | what shows it |
+| `pattern` | optional: the name of the mistake, so repeats are counted ([lessons.md](lessons.md)) |
 
 - `pass`: no `critical` or `high` finding with `high` or `medium` confidence, and every acceptance criterion has code and a test that would fail without it.
 - `fail`: otherwise. Put the actionable findings (the ones to fix) in `.delivery/findings-<id>.json` as a JSON array of the objects above, at most 50. `low` severity or `low` confidence findings go in the PR as a comment, not in the fail list.
+- With either verdict, put the findings that are not to be fixed now in `.delivery/minor-<id>.json` (same shape) and pass it with `--minor`. A pass is refused when that file holds a `critical` or `high` finding that is not `low` confidence.
+
+`deliver reviewed` keeps every finding, fixed or not, as one line each in `$FACTORY_HOME/findings/<owner>__<repo>.jsonl` (default `~/.factory/`): feature, PR, commit, verdict, round, severity, confidence, file, line, title, evidence. It is outside the project, so it survives a removed worktree and is never committed. `deliver lessons` reads it to find mistakes that keep coming back. The lead adds `pattern` when writing the file; `unlabelled_findings` in the output counts the ones of this report without it. Put no secrets in a finding.
+
+## While CI is still running or red
+
+The reviewer may start as soon as the PR is open. A `fail` is recorded at once in `pr_open` or `ci_failed`: the findings are kept, the state does not change and no review round is used. If CI is red, fix its failures and the findings together (`deliver fix`). If CI then passes on the same commit, `deliver merge` refuses, and the same `reviewed --verdict fail` command sends the feature to `fixing`. A `pass` is accepted only for a commit that passed CI, and never for a commit whose review failed. Merging the base (`deliver sync`) fixes no finding, and a pushed fix alone does not clear a failed review: `deliver merge` refuses until a review of the new commit passes.
 
 ## Loop limits
 

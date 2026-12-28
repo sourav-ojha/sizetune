@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import ZipTool from '../components/ZipTool.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { ZIP_LIMITS, formatCount, formatMb } from '../lib/archive';
+import { webApplicationLd } from './_seo';
+const title = 'ZIP Maker and Unzip: Make or Open a ZIP Online | SizeTune';
+const description =
+  'Put several files into one ZIP, or open a ZIP and download one file or all of them. Works on a phone or computer, in your browser, with no upload.';
+const jsonLd = webApplicationLd('SizeTune: ZIP maker and unzip', '/zip-and-unzip-files/', description);
+const input = formatMb(ZIP_LIMITS.maxInputBytes);
+const total = formatMb(ZIP_LIMITS.maxTotalBytes);
+const each = formatMb(ZIP_LIMITS.maxEntryBytes);
+const entries = formatCount(ZIP_LIMITS.maxEntries);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/zip-and-unzip-files/" jsonLd={jsonLd}>
+  <Hero badge="Free · Your files stay on this device · No sign-up" title="Make a ZIP or unzip a file" lead="Pack several files into one ZIP to send them together, or open a ZIP you received and save what is inside. No app to install and nothing is uploaded." />
+
+  <ZipTool client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      JavaScript is turned off in your browser, so the buttons above do nothing. Turn it on and reload to pack or open files
+      here. Without it, Windows and macOS can open a ZIP by themselves: double-click the file.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>How to put files into a ZIP</h2>
+    <ol>
+      <li>Stay on "Make a ZIP" and choose your files, or drop them on the box. You can add more afterwards.</li>
+      <li>Check the list. It shows the name each file will have in the ZIP and its size. Remove what does not belong.</li>
+      <li>Type a name for the ZIP if you want one, for example your name and the form it is for.</li>
+      <li>Press Create ZIP, then Download ZIP.</li>
+    </ol>
+    <p>
+      Folders cannot be added, only the files in them. Two files with the same name are both kept, and the second becomes, for
+      example, <code>marksheet-2.pdf</code>.
+    </p>
+
+    <h2>How to open a ZIP</h2>
+    <ol>
+      <li>Switch to "Open a ZIP" and choose the archive.</li>
+      <li>The list shows the files with their unpacked size. Nothing has been unpacked yet.</li>
+      <li>Press Download beside one file, or "Download all as one ZIP".</li>
+    </ol>
+    <p>
+      Browsers often ask before a page may save many files in one go, so "Download all" gives you one new ZIP instead. All files in it sit side by side, without the original folders, and with today's date. To keep the folders, unpack
+      the original ZIP with the tool built into your computer or phone.
+    </p>
+
+    <h2>Limits on this page</h2>
+    <p>The work happens in your browser's memory, and a phone has little to spare. These limits are there so that the page does not run out of it:</p>
+    <ul>
+      <li>Making a ZIP: up to {entries} files, {each} for each file and {input} in all.</li>
+      <li>Opening a ZIP: the ZIP can be up to {input}, with up to {entries} files and folders that unpack to {total} in all. The list of file names itself can be up to {formatMb(ZIP_LIMITS.maxDirectoryBytes)}, far more than a normal ZIP needs.</li>
+      <li>The hidden helper files that a Mac adds to a ZIP (<code>__MACOSX</code> and <code>.DS_Store</code>) are not listed, saved or counted as files, but a ZIP with more than {formatCount(ZIP_LIMITS.maxRawEntries)} entries in all is not opened.</li>
+      <li>A single file inside a ZIP can be up to {each} unpacked, and no more than {ZIP_LIMITS.maxRatio} times its packed size.</li>
+    </ul>
+    <p>
+      A ZIP over a limit for opening is refused with a message. A single file over its own limit is marked in the list and
+      cannot be downloaded, while the others still can.
+    </p>
+
+    <h2>Archives that cannot be opened here</h2>
+    <ul>
+      <li>ZIPs with a password. The page tells you when it finds one, but it cannot ask for the password or remove it.</li>
+      <li>RAR, 7z, TAR and GZ files. They are different formats, even if someone renames them to .zip.</li>
+      <li>ZIPs split into several parts, and ZIP64, a variant meant for very large archives that some programs use for small ones too.</li>
+      <li>Files packed with a rare compression method. They are marked in the list. Ordinary ZIPs use the two methods this page reads.</li>
+      <li>ZIPs that were cut off during a download, or that have other data after their end (a short run of zeros is usually fine). Fetch the file again and compare its size with the sender's.</li>
+    </ul>
+
+    <h2>Is it safe to open a ZIP from a stranger?</h2>
+    <p>
+      Looking at the list is low risk: nothing in the archive is run or shown, only names and sizes. This page also stops
+      "ZIP bombs", small archives built to fill up a device by unpacking to an enormous size. It counts the bytes that
+      really come out and stops when there are more than the archive promised. File names are cleaned too, so they cannot
+      point to another folder or hide their real ending.
+    </p>
+    <p>
+      It is not a virus scanner. A harmful program inside a ZIP is still harmful after you save it, so do not open a file you
+      did not expect, above all one ending in .exe, .apk, .bat or .js.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Will a ZIP make my photos or PDFs smaller?</h3>
+    <p>
+      Hardly. JPG, PNG and most PDF files are already compressed, so the ZIP is about as large as the files together. Text,
+      spreadsheets saved as CSV and similar files shrink a lot. If a form has a size limit, make each file smaller first with
+      the <a href="/">image resizer</a> or follow <a href="/guides/reduce-pdf-to-100kb/">how to get a PDF under 100 KB</a>.
+    </p>
+    <h3>Should I send a ZIP or one PDF?</h3>
+    <p>
+      Follow the form. Many upload boxes accept a PDF but not a ZIP. If you have several PDFs for one box,{' '}
+      <a href="/merge-pdf/">merge them</a>; if you have photos of pages, <a href="/image-to-pdf/">turn them into a PDF</a>.
+    </p>
+    <h3>Why did a file get a different name?</h3>
+    <p>
+      Characters that some systems refuse, such as a colon or a question mark, become an underscore. Very long names are
+      shortened, and a repeated name gets a number. The content of the file is not changed.
+    </p>
+    <h3>A file is marked as damaged. Can I still get it?</h3>
+    <p>
+      Not here. The file does not match what the ZIP says about it, for example its checksum, so its content cannot be
+      trusted. Ask for a new copy. Each file is checked by itself, so you can still download the others that pass.
+    </p>
+    <h3>Are my files uploaded?</h3>
+    <p>
+      No. They are packed and unpacked by code running in this browser tab, and the result is handed to you as a download. See
+      the <a href="/privacy/">privacy page</a> for details.
+    </p>
+  </Prose>
+  <RelatedTools path="/zip-and-unzip-files/" />
+</Base>

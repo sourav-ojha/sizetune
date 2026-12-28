@@ -9,8 +9,8 @@ export const TRANSITIONS = {
   queued: ['building', 'skipped', 'blocked'],
   building: ['built', 'blocked', 'awaiting_human'], // awaiting_human: a budget hold only (deliver hold --kind budget)
   built: ['pr_open', 'blocked'],
-  pr_open: ['ci_passed', 'ci_failed', 'awaiting_human', 'blocked'],
-  ci_failed: ['fixing', 'blocked', 'awaiting_human'], // awaiting_human: the convergence stop only (deliver hold --kind no_progress)
+  pr_open: ['ci_passed', 'ci_failed', 'fixing', 'awaiting_human', 'blocked'], // fixing: deliver sync met a merge conflict
+  ci_failed: ['fixing', 'pr_open', 'blocked', 'awaiting_human'], // pr_open: deliver recheck or sync; awaiting_human: a repeated review finding, or the convergence stop (deliver hold --kind no_progress)
   verify_failed: ['fixing', 'blocked', 'awaiting_human'], // awaiting_human: the convergence stop only
   fixing: ['pr_open', 'blocked', 'awaiting_human'], // awaiting_human: a budget hold only
   ci_passed: ['merged', 'queued', 'verified', 'verify_failed', 'pr_open', 'fixing', 'awaiting_human', 'blocked'], // awaiting_human: also a verification budget hold (U48)
@@ -70,12 +70,15 @@ export function discover(dir) {
     if (!m) continue;
     const full = path.join(dir, f);
     if (fs.lstatSync(full).isSymbolicLink()) continue; // never follow links out of the folder
-    const text = fs.readFileSync(full, 'utf8');
-    const fm = frontmatter(text);
-    const title = (text.match(/^#\s+(.+)$/m) || [, m[1]])[1].trim().slice(0, 100);
-    out.push({ id: m[1], file: full, title, status: (fm.status || '').toLowerCase(), delivery: (fm.delivery || 'none').toLowerCase(), opportunity: fm.opportunity || '', deps: parseDeps(fm.depends_on) });
+    out.push({ file: full, ...specInfo(m[1], fs.readFileSync(full, 'utf8')) });
   }
   return out;
+}
+
+export function specInfo(id, text) {
+  const fm = frontmatter(text);
+  const title = (text.match(/^#\s+(.+)$/m) || [, id])[1].trim().replace(/^([\s\S]{100})[\s\S]*$/u, '$1');
+  return { id, title, status: (fm.status || '').toLowerCase(), delivery: (fm.delivery || 'none').toLowerCase(), opportunity: fm.opportunity || '', deps: parseDeps(fm.depends_on), ...(/^[1-9]\d{0,8}$/.test(fm.issue || '') ? { issue: Number(fm.issue) } : {}) };
 }
 
 // Ready specs, ordered so a feature comes after the ones it depends on (ties: id order).
@@ -114,7 +117,7 @@ export function buildQueue(specs, { only, limit, plan } = {}) {
   const keep = new Set(pick.map((s) => s.id));
   return pick.map((s) => {
     const pf = plan?.features.get(s.id);
-    return { id: s.id, file: s.file, title: s.title, deps: s.deps.filter((d) => keep.has(d) || !inQueue.has(d)), state: 'queued', fix_rounds: 0, history: [], ...(pf?.hold ? { plan_hold: pf.hold } : {}), ...(pf?.note ? { plan_note: pf.note } : {}), ...(pf?.prs > 1 ? { parts_total: pf.prs, part: 1, ...(pf.parts.length ? { part_scopes: pf.parts } : {}) } : {}) };
+    return { id: s.id, file: s.file, title: s.title, deps: s.deps.filter((d) => keep.has(d) || !inQueue.has(d)), state: 'queued', fix_rounds: 0, history: [], ...(s.issue ? { issue: s.issue } : {}), ...(pf?.hold ? { plan_hold: pf.hold } : {}), ...(pf?.note ? { plan_note: pf.note } : {}), ...(pf?.prs > 1 ? { parts_total: pf.prs, part: 1, ...(pf.parts.length ? { part_scopes: pf.parts } : {}) } : {}) };
   });
 }
 

@@ -24,3 +24,14 @@ Append-only record of the user's decisions (written by the helper).
 | 2026-11-19 17:45 | GRO-016 | approve | sourav | Approve weeks 9-13 |
 | 2026-11-19 17:45 | GRO-017 | approve | sourav | Approve weeks 9-13 |
 | 2026-11-19 17:45 | GRO-018 | approve | sourav | Approve weeks 9-13 |
+| 2026-12-25 12:51 | GRO-020 | approve | sourav | Approve all |
+| 2026-12-25 12:51 | GRO-021 | approve | sourav | Approve all |
+| 2026-12-25 12:51 | GRO-022 | approve | sourav | Approve all |
+| 2026-12-25 12:51 | GRO-023 | approve | sourav | Approve all |
+| 2026-12-25 12:51 | GRO-024 | approve | sourav | Approve all |
+| 2026-12-25 12:51 | GRO-025 | approve | sourav | Approve all |
+| 2026-12-25 12:51 | GRO-026 | approve | sourav | Approve all |
+| 2026-12-25 12:51 | GRO-027 | approve | sourav | Approve all |
+| 2026-12-25 12:51 | GRO-028 | approve | sourav | Approve all |
+| 2026-12-25 12:51 | GRO-009 | supersede | sourav | Approve all (the plan shown said approving item 6 also settles the method: raise quality first, then enlarge the image, never pad the file) (by GRO-023) |
+| 2026-12-25 12:51 | GRO-019 | supersede | sourav | Approve all (the plan shown said approving item 6 also settles the method: raise quality first, then enlarge the image, never pad the file) (by GRO-023) |

@@ -2,6 +2,10 @@ import fs from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { NOISE, bombPng, unreadablePng, file, flatPng, openTool, pick, resize, signaturePng, transparentPng } from './helpers';
 import { format, runAxe, unexpected } from './axe-helper';
+import { affects, pagesToVisit } from '../affected';
+import { buildZip } from '../../tests/helpers/raw-zip';
+import { photo } from '../../tests/helpers/exif-fixtures';
+import { fixture } from '../../tests/helpers/meta-fixtures';
 
 /** Fails on ANY axe violation (all impacts) not in the justified ALLOW list (e2e/ui/axe-helper.ts). */
 async function expectClean(page: Page, label: string, scope?: string) {
@@ -10,13 +14,13 @@ async function expectClean(page: Page, label: string, scope?: string) {
 }
 
 const expectCleanIn = expectClean;
-const PAGES = ['/', '/resize-image-to-20kb/', '/resize-image-to-100kb/', '/resize-image-to-25kb/', '/resize-image-to-1mb/', '/resize-image-to-a4-size/', '/resize-signature/', '/resize-signature-to-10kb/', '/upsc-photo-signature-resizer/', '/rotate-image/', '/check-image-size/', '/remove-exif-data/', '/image-dpi-checker-converter/', '/webp-to-jpg/', '/png-to-jpg/', '/jpg-to-png/', '/image-to-jpg/', '/instagram-image-resizer/', '/instagram-grid-splitter/', '/linkedin-image-resizer/', '/youtube-thumbnail-resizer/', '/guides/photo-size-for-online-forms/', '/guides/reduce-pdf-to-100kb/', '/guides/social-image-sizes/', '/favicon-generator/', '/guides/icon-sizes-and-sources/', '/guides/reduce-pdf-to-200kb/', '/tools/', '/date-calculators/', '/text-tools/', '/fancy-text-generator/', '/data-converter/', '/code-formatter/', '/developer-converters/', '/qr-code-generator/', '/barcode-generator/', '/whatsapp-link-generator/', '/latex-to-image/', '/image-to-pdf/', '/merge-pdf/', '/split-pdf/', '/rotate-pdf/', '/add-page-numbers-to-pdf/', '/signature-maker/', '/add-name-date-to-photo/', '/meme-maker/', '/timers-and-notepad/', '/merge-photo-and-signature/', '/crop-shapes/', '/join-images/', '/blur-pixelate-censor/', '/photo-effects/', '/add-watermark-to-photo/', '/adjust-image-contrast/', '/adjust-image-brightness/', '/motion-blur-image/', '/deep-fry-image/', '/colour-picker-from-image/', '/kb-mb-size-converter/', '/avif-jfif-to-jpg/', '/text-to-handwriting/', '/privacy/', '/about/', '/terms/', '/definitely-missing/'];
+const PAGES = ['/', '/resize-image-to-20kb/', '/resize-image-to-100kb/', '/resize-image-to-25kb/', '/resize-image-to-1mb/', '/resize-image-to-a4-size/', '/resize-signature/', '/resize-signature-to-10kb/', '/upsc-photo-signature-resizer/', '/resize-thumb-impression/', '/rotate-image/', '/check-image-size/', '/remove-exif-data/', '/exif-viewer/', '/image-dpi-checker-converter/', '/webp-to-jpg/', '/png-to-jpg/', '/jpg-to-png/', '/image-to-jpg/', '/instagram-image-resizer/', '/instagram-grid-splitter/', '/linkedin-image-resizer/', '/youtube-thumbnail-resizer/', '/guides/photo-size-for-online-forms/', '/guides/reduce-pdf-to-100kb/', '/guides/social-image-sizes/', '/favicon-generator/', '/guides/icon-sizes-and-sources/', '/guides/reduce-pdf-to-200kb/', '/tools/', '/date-calculators/', '/price-and-cost-calculators/', '/text-tools/', '/fancy-text-generator/', '/data-converter/', '/code-formatter/', '/developer-converters/', '/qr-code-generator/', '/barcode-generator/', '/whatsapp-link-generator/', '/latex-to-image/', '/dummy-image-generator/', '/image-to-pdf/', '/merge-pdf/', '/split-pdf/', '/rotate-pdf/', '/add-page-numbers-to-pdf/', '/zip-and-unzip-files/', '/signature-maker/', '/add-name-date-to-photo/', '/meme-maker/', '/timers-and-notepad/', '/merge-photo-and-signature/', '/crop-shapes/', '/join-images/', '/blur-pixelate-censor/', '/photo-effects/', '/add-watermark-to-photo/', '/adjust-image-contrast/', '/adjust-image-brightness/', '/motion-blur-image/', '/deep-fry-image/', '/colour-picker-from-image/', '/kb-mb-size-converter/', '/avif-jfif-to-jpg/', '/text-to-handwriting/', '/privacy/', '/about/', '/terms/', '/definitely-missing/'];
 const VIEWPORTS = [{ name: 'desktop', width: 1280, height: 800 }, { name: 'mobile 375', width: 375, height: 800 }];
 
 for (const vp of VIEWPORTS) {
   test.describe(`axe: launch pages, ${vp.name}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
-    for (const url of PAGES) {
+    for (const url of pagesToVisit(PAGES, '/definitely-missing/')) {
       test(url, async ({ page }) => {
         await page.goto(url);
         await page.waitForLoadState('networkidle');
@@ -26,7 +30,7 @@ for (const vp of VIEWPORTS) {
   });
 }
 
-for (const vp of VIEWPORTS) {
+if (affects('/')) for (const vp of VIEWPORTS) {
   test.describe(`axe: image tool states, ${vp.name}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
     // Audit the tool itself: the surrounding page is covered by the launch-page tests above, and auditing the whole long home page
@@ -148,7 +152,7 @@ for (const vp of VIEWPORTS) {
   });
 }
 
-for (const vp of VIEWPORTS) {
+if (affects('/resize-signature/')) for (const vp of VIEWPORTS) {
   test.describe(`axe: signature tool, ${vp.name}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
     test('crop editor, auto-trim status, result on white', async ({ page }) => {
@@ -164,6 +168,7 @@ for (const vp of VIEWPORTS) {
   });
 }
 
+// Never limited: every accessibility answer depends on it.
 test('axe harness self-test: it really detects missing names, missing alt, low contrast and tiny targets', async ({ page }) => {
   await page.goto('/privacy/');
   await page.evaluate(() => {
@@ -178,7 +183,7 @@ test('axe harness self-test: it really detects missing names, missing alt, low c
   for (const id of ['button-name', 'image-alt', 'color-contrast', 'target-size']) expect(ids, `axe must report ${id}`).toContain(id);
 });
 
-for (const vp of VIEWPORTS) {
+if (affects('/data-converter/', '/code-formatter/')) for (const vp of VIEWPORTS) {
   test(`axe: data converter and code formatter states, ${vp.name}`, async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     const ready = () => page.waitForFunction(() => { const i = document.querySelector('astro-island'); return !!i && !i.hasAttribute('ssr'); });
@@ -208,7 +213,7 @@ for (const vp of VIEWPORTS) {
   });
 }
 
-for (const vp of VIEWPORTS) {
+if (affects('/developer-converters/')) for (const vp of VIEWPORTS) {
   test(`axe: developer converters states, ${vp.name}`, async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto('/developer-converters/');
@@ -243,7 +248,7 @@ for (const vp of VIEWPORTS) {
   });
 }
 
-for (const vp of VIEWPORTS) {
+if (affects('/fancy-text-generator/')) for (const vp of VIEWPORTS) {
   test(`axe: fancy text results in every mode, ${vp.name}`, async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto('/fancy-text-generator/');
@@ -265,5 +270,113 @@ for (const vp of VIEWPORTS) {
     await page.getByTestId('bio-text').fill('a'.repeat(160));
     await expect(page.getByTestId('bio-count')).toContainText('10 over');
     await expectClean(page, 'bio results', scope);
+  });
+}
+
+if (affects('/price-and-cost-calculators/')) for (const vp of VIEWPORTS) {
+  test(`axe: price and cost calculator states, ${vp.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto('/price-and-cost-calculators/');
+    await page.waitForFunction(() => { const i = document.querySelector('astro-island'); return !!i && !i.hasAttribute('ssr'); });
+    const scope = '[data-testid=tool]';
+    await page.getByTestId('sale-price').fill('2000');
+    await page.getByTestId('sale-percent').fill('15');
+    await page.getByTestId('off-price').fill('abc');
+    await expect(page.getByTestId('sale-final')).toHaveText('₹1,700.00');
+    await expect(page.getByTestId('off-price-msg')).toContainText('digits');
+    await expectClean(page, 'discount result and error', scope);
+    await page.getByTestId('tab-margin').click();
+    await page.getByTestId('margin-cost').fill('80');
+    await page.getByTestId('margin-price').fill('100');
+    await expect(page.getByTestId('margin-markup')).toHaveText('25.00%');
+    await expectClean(page, 'margin result', scope);
+    await page.getByTestId('tab-tip').click();
+    await page.getByTestId('tip-bill').fill('1000');
+    await page.getByTestId('tip-quick-10').click();
+    await page.getByTestId('tip-people').fill('3');
+    await expect(page.getByTestId('tip-note')).toBeVisible();
+    await expectClean(page, 'tip result', scope);
+  });
+}
+
+if (affects('/exif-viewer/')) for (const vp of VIEWPORTS) {
+  test(`axe: EXIF viewer and compare states, ${vp.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto('/exif-viewer/');
+    await page.waitForFunction(() => { const i = document.querySelector('astro-island'); return !!i && !i.hasAttribute('ssr'); });
+    const scope = '[data-testid=tool]';
+    const add = (panel: string, name: string, buffer: Buffer) => page.getByTestId(panel).getByTestId('file').setInputFiles(file(name, buffer));
+    await add('panel-metadata', 'gps.jpg', await photo('jpeg', { gps: true }));
+    await expect(page.getByTestId('location')).toHaveAttribute('data-state', 'found');
+    await expectClean(page, 'location found', scope);
+    await add('panel-metadata', 'plain.png', await photo('png', { exif: false }));
+    await expect(page.getByTestId('no-exif')).toBeVisible();
+    await expectClean(page, 'no EXIF', scope);
+    await add('panel-metadata', 'x.gif', Buffer.from('GIF89a and some more bytes'));
+    await expect(page.getByTestId('exif-error')).toBeVisible();
+    await expectClean(page, 'error', scope);
+    await page.getByTestId('tab-compare').click();
+    await add('side-first', 'a.jpg', fixture('photo-1200x800.jpg'));
+    await add('side-second', 'b.jpg', fixture('photo-200x230.jpg'));
+    await expect(page.getByTestId('compare')).toBeVisible();
+    await expectClean(page, 'compare', scope);
+  });
+}
+
+if (affects('/zip-and-unzip-files/')) for (const vp of VIEWPORTS) {
+  test(`axe: ZIP tool states, ${vp.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto('/zip-and-unzip-files/');
+    await page.waitForFunction(() => { const i = document.querySelector('astro-island'); return !!i && !i.hasAttribute('ssr'); });
+    const scope = '[data-testid=tool]';
+    const make = page.getByTestId('panel-make');
+    const open = page.getByTestId('panel-open');
+    const pick = (panel: typeof make, name: string, data: Uint8Array) => panel.getByTestId('file').setInputFiles({ name, mimeType: 'application/zip', buffer: Buffer.from(data) });
+    const long = `${'a-very-long-name-without-any-space'.repeat(5)}.pdf`;
+    await pick(make, long, new Uint8Array(10));
+    await make.getByTestId('zip-create').click();
+    await expect(make.getByTestId('zip-result')).toBeVisible();
+    await expectClean(page, 'ZIP made', scope);
+    await page.getByTestId('tab-open').click();
+    await pick(open, 'a.zip', buildZip([{ name: long, data: new Uint8Array(10) }, { name: 'bomb', data: new Uint8Array(1e6) }, { name: 'bad', data: new Uint8Array(10), crc: 1 }]));
+    await expect(open.getByTestId('open-problem')).toBeVisible();
+    await page.getByRole('button', { name: 'Download bad' }).click();
+    await expect(open.getByTestId('zip-error')).toBeVisible();
+    await expectClean(page, 'archive listed, refused file and error', scope);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await pick(open, 'b.zip', buildZip([{ name: 'a', data: new Uint8Array(10), flags: 1 }]));
+    await expect(open.getByTestId('zip-refused')).toBeVisible();
+    await expectClean(page, 'archive refused', scope);
+  });
+}
+
+if (affects('/dummy-image-generator/')) for (const vp of [...VIEWPORTS, { name: 'mobile 320', width: 320, height: 640 }]) {
+  test(`axe: dummy image generator states, ${vp.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto('/dummy-image-generator/');
+    await page.waitForFunction(() => { const i = document.querySelector('astro-island'); return !!i && !i.hasAttribute('ssr'); });
+    const scope = '[data-testid=tool]';
+    const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const add = async (w: string, h: string) => { await page.getByTestId('next-w').fill(w); await page.getByTestId('next-h').fill(h); await page.getByTestId('add').click(); };
+    await add('16384', '900');
+    await add('16384', '900');
+    await expect(page.getByTestId('add-error')).toBeVisible();
+    await page.getByTestId('main-w').fill('16384');
+    await page.getByTestId('main-h').fill('900');
+    await page.getByTestId('fg-hex').fill('#cbd5e1');
+    await expect(page.getByTestId('same-colour')).toBeVisible();
+    await page.getByTestId('exact-on').check();
+    await page.getByTestId('exact-unit').selectOption('bytes');
+    await page.getByTestId('exact-amount').fill('10');
+    await page.getByTestId('download').click();
+    await expect(page.getByTestId('failure')).toBeVisible();
+    await expectClean(page, 'set, notes, refused size', scope);
+    await fits();
+    await page.getByTestId('exact-amount').fill('99999999999');
+    await page.getByTestId('main-w').fill('0');
+    await page.getByTestId('bg-hex').fill('blue');
+    await expect(page.getByTestId('exact-error')).toBeVisible();
+    await expectClean(page, 'errors beside the fields', scope);
+    await fits();
   });
 }

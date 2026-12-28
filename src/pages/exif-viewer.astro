@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import ExifViewer from '../components/ExifViewer.tsx';
+import Hero from '../components/Hero.astro';
+import Prose from '../components/Prose.astro';
+import { webApplicationLd } from './_seo';
+const title = 'EXIF Viewer and Image Compare Slider | SizeTune';
+const description =
+  'Read the EXIF data in a photo: camera, date, settings and GPS location. Or put two images under a before and after slider. Nothing is uploaded.';
+const jsonLd = webApplicationLd('SizeTune: EXIF viewer and image compare slider', '/exif-viewer/', description);
+---
+<Base pageType="tool" width="wide" title={title} description={description} path="/exif-viewer/" jsonLd={jsonLd}>
+  <Hero badge="Free · Read on this device · No sign-up" title="EXIF viewer and image compare" lead="Open a photo to read what the camera wrote into it, including where it was taken. Or switch tabs and slide between two images to spot what changed." />
+
+  <ExifViewer client:load />
+  <noscript>
+    <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
+      Reading a photo and comparing images both need JavaScript, which is turned off in your browser. Turn it on and
+      reload to use them. The guide below still explains what the entries mean.
+    </p>
+  </noscript>
+
+  <Prose>
+    <h2>What the entries tell you</h2>
+    <p>
+      A camera or phone can write dozens of small notes into each photo. The viewer sorts them into groups and keeps
+      the tag name that photo programs use beside each value, so you can look it up.
+    </p>
+    <ul>
+      <li><strong>Camera.</strong> Maker, model, lens and software. A serial number here is the same in every photo from that camera, so it can link pictures posted under different names.</li>
+      <li><strong>Capture settings.</strong> Shutter speed, aperture, ISO and focal length. Handy for learning how a shot was made, and harmless to share.</li>
+      <li><strong>Date and time.</strong> "Taken" is the camera's own clock. If the clock was wrong, so is the entry. "File changed" is often written by an editing program.</li>
+      <li><strong>Location.</strong> The coordinates and sometimes the altitude, the direction the camera faced and the time from the satellites.</li>
+      <li><strong>Other.</strong> Everything else, such as orientation, colour space, author and comments. Private data of the camera maker is listed with its size but not decoded. A small preview picture can be stored as well; it is not shown or listed.</li>
+    </ul>
+
+    <h2>Reading the location line</h2>
+    <p>
+      Coordinates are shown in decimal degrees, latitude first. A minus sign means south or west. Four decimals already
+      narrow a place down to about 11 metres, enough to pick out one house. The page shows the numbers as text and
+      does not look them up on a map, because that would tell a map service where the photo was taken.
+    </p>
+    <p>
+      If you do not want to pass the place on, <a href="/remove-exif-data/">make a copy without the metadata</a> before you
+      send the photo. That page is for cleaning a file; this one only looks and never changes anything.
+    </p>
+
+    <h2>When a photo shows nothing</h2>
+    <p>
+      No EXIF data is a normal answer. Screenshots rarely have any, and many chat and social apps drop it when they save
+      a smaller copy. To see what the camera recorded, open the original file and not one that was sent to you. On a phone, even the original may
+      reach this page without its location, because some phones take it out before they hand a photo to a browser. Copy the
+      file to a computer to be sure.
+    </p>
+    <p>
+      "No EXIF data" does not mean the file holds no notes at all. This page reads the EXIF block only. It does not read
+      XMP or IPTC captions, PNG text notes or a colour profile, and an editing program may have copied a place name or
+      even coordinates there.
+    </p>
+
+    <h2>Comparing two images</h2>
+    <ol>
+      <li>Open the Compare tab and add a first and a second image, for example an original and its resized copy.</li>
+      <li>Drag the slider under the picture. With the keyboard, move to the slider and use the arrow keys.</li>
+      <li>Zoom to 2× or 4× and look at edges, hair and small text. That is where strong compression shows first.</li>
+    </ol>
+    <p>
+      The first image sets the size of the frame and the second is fitted inside it on a plain background, so the slider works best when both
+      have the same shape. It helps your eye; it does not measure or mark the differences.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Which files can I open?</h3>
+    <p>
+      JPEG, PNG, WebP, HEIC and AVIF for metadata. Raw camera files, TIFF, PDF and video are not supported. Comparing also needs a
+      browser that can display the format, and many browsers cannot display HEIC.
+    </p>
+    <h3>Is the photo sent anywhere when I check it?</h3>
+    <p>
+      No. Your browser opens the file from your device, and the entries stay in the page until you close it, press Clear or
+      choose another photo. See the{' '}<a href="/privacy/">privacy page</a>{' '}for what the site itself receives.
+    </p>
+    <h3>Can I trust what it says?</h3>
+    <p>
+      Treat it as a hint and not as proof. EXIF can be edited with free programs, and a camera with the wrong date writes
+      the wrong date.
+    </p>
+    <h3>Why is the stored size turned sideways?</h3>
+    <p>
+      Phones often save an upright photo on its side and add an Orientation entry that tells programs to turn it. The
+      viewer shows the size as it is stored, before that turn.
+    </p>
+  </Prose>
+  <RelatedTools path="/exif-viewer/" />
+</Base>

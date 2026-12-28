@@ -207,7 +207,7 @@ export function touchesWorktree(rest) {
 // objects/info/packs is not refused: it only lists packs for dumb http transport and never changes what an object id resolves to.
 const PLANTED = [['objects', 'info', 'alternates'], ['objects', 'info', 'http-alternates'], ['info', 'grafts'], ['shallow'], ['config.worktree'],
   ['objects', 'info', 'commit-graph'], ['objects', 'info', 'commit-graphs']];
-export function checkRepoMetadata(cwd, { global = [], timeout = DEFAULT_TIMEOUT_MS } = {}) {
+export function checkRepoMetadata(cwd, { global = [], timeout = DEFAULT_TIMEOUT_MS, skip = [] } = {}) {
   const dirs = spawnGit(cwd, [...GIT_SAFE_FLAGS, ...locationOf(global), 'rev-parse', '--path-format=absolute', '--git-dir', '--git-common-dir'], timeout);
   if (dirs.status !== 0) throw new Error('git worktree not safe: git dir unreadable');
   const [gitDir, commonDir] = dirs.stdout.split('\n');
@@ -217,7 +217,7 @@ export function checkRepoMetadata(cwd, { global = [], timeout = DEFAULT_TIMEOUT_
   // symlink in its place, is still refused.
   const emptyDir = (p) => { try { return fs.lstatSync(p).isDirectory() && fs.readdirSync(p).length === 0; } catch { return false; } };
   const exists = (p) => { try { fs.lstatSync(p); } catch { return false; } return !(path.basename(p) === 'commit-graphs' && emptyDir(p)); };
-  for (const rel of PLANTED) for (const d of new Set([commonDir, gitDir])) if (exists(path.join(d, ...rel))) throw new Error(`git worktree not safe: ${rel.join('/')} present`);
+  for (const rel of PLANTED.filter((r) => !skip.includes(r.at(-1)))) for (const d of new Set([commonDir, gitDir])) if (exists(path.join(d, ...rel))) throw new Error(`git worktree not safe: ${rel.join('/')} present`);
 }
 // Throws when <git dir>/hooks or <common dir>/hooks holds anything but git's own *.sample files (core.hooksPath itself is refused by
 // the config allowlist). For plain-git commands that must run in a checkout before it is otherwise trusted (deliver merge's fetch).

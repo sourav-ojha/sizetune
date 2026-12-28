@@ -32,6 +32,14 @@ describe('tools data (FEATURE-012)', () => {
     }
   });
 
+  it('shows every related tool that is listed, and every tool is reached from another tool page', () => {
+    const reached = new Set(TOOLS.flatMap((t) => relatedTools(t.href).map((r) => r.href)));
+    for (const t of TOOLS) {
+      if (t.related) expect(relatedTools(t.href).map((r) => r.href), `${t.href} lists more than it shows`).toEqual(t.related);
+      expect(reached.has(t.href), `${t.href} is not a related tool of any page`).toBe(true);
+    }
+  });
+
   it('relatedTools of an unknown path is empty, never throws', () => {
     expect(relatedTools('/nope/')).toEqual([]);
   });
