@@ -217,6 +217,20 @@ describe('workflows', () => {
     for (const [r, v] of [['success', ''], ['failure', 'passed'], ['cancelled', ''], ['skipped', ''], ['', '']]) expect(status(r, v), `${r}/${v}`).not.toBe(0);
   });
 
+  it('only a release branch may go into main, and verify fails with any other', () => {
+    const { jobs } = read('ci');
+    const run = (step: any, env: object) => spawnSync('bash', ['-e', '-c', step.run], { env: { ...process.env, ...env } }).status;
+    const [check] = jobs['release-branch'].steps;
+    expect(jobs['release-branch'].if).toBeUndefined(); // skipped would not be "success"
+    expect(check.env).toEqual({ BASE: '${{ github.base_ref }}', HEAD: '${{ github.head_ref }}' });
+    for (const [BASE, HEAD] of [['main', 'release/20261225-134332'], ['dev', 'claude/some-name'], ['', '']]) expect(run(check, { BASE, HEAD }), `${HEAD} to ${BASE}`).toBe(0);
+    for (const HEAD of ['claude/inspiring-allen-5ojwky', 'dev', 'release/', 'x/release/1', '']) expect(run(check, { BASE: 'main', HEAD }), HEAD).not.toBe(0);
+    expect(jobs.verify.needs).toContain('release-branch');
+    const last = jobs.verify.steps.at(-1);
+    expect(last.env).toEqual({ BRANCH: '${{ needs.release-branch.result }}' });
+    expect(['success', 'failure', 'cancelled', 'skipped'].map((BRANCH) => run(last, { BRANCH }) === 0)).toEqual([true, false, false, false]);
+  });
+
   it('AC-10: the result job sees every other job, and the full-run request reaches the decision', () => {
     const { jobs, on } = read('suite');
     expect([...jobs.result.needs].sort()).toEqual(Object.keys(jobs).filter((j) => j !== 'result').sort());

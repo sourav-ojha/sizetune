@@ -21,9 +21,23 @@ jobs:
       actions: read
     with:
       full_reason: ${{ github.base_ref == 'main' && 'a pull request into main runs everything' || github.ref == 'refs/heads/main' && 'a push to main runs everything' || '' }}
+  # Releases come from release/<date>-<time> only (AGENTS.md). Fails within seconds, and `verify` fails with it.
+  release-branch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: A pull request into main comes from a release branch
+        run: |
+          [ "$BASE" = main ] || exit 0
+          case "$HEAD" in release/?*) exit 0 ;; esac
+          echo "::error::Pull requests into main must come from release/<date>-<time>, not '$HEAD'. Use pnpm release:prod (see AGENTS.md)."
+          exit 1
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
   # The one required check. It always reports: a skipped required check would count as passed.
   verify:
-    needs: suite
+    needs: [suite, release-branch]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -35,6 +49,10 @@ jobs:
         env:
           RESULT: ${{ needs.suite.result }}
           VERDICT: ${{ needs.suite.outputs.verdict }}
+      - name: The branch may go into its target
+        run: '[ "$BRANCH" = success ]'
+        env:
+          BRANCH: ${{ needs.release-branch.result }}
 
   # ---- Deploys: only after `verify` is green, only on push (never on pull_request). ----
   # dev -> Worker "sizetune-staging" (workers.dev). main -> Worker "sizetune" (sizetune.com).
