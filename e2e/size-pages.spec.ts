@@ -29,9 +29,10 @@ for (const p of SIZE_PAGES) {
 
 test('example pictures hold their space before they load, so the page does not jump', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
-  await page.route('**/examples/*', (r) => r.abort());
+  // The answer never comes, as on a slow connection. An aborted request is a failed picture instead, which Safari shows as one line of its alt text.
+  await page.route('**/examples/*', () => {});
   for (const url of ['/', '/resize-image-to-20kb/', '/resize-signature/', '/guides/reduce-image-size-in-kb/']) {
-    await page.goto(url);
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
     const heights = await page.getByTestId('example').locator('img').evaluateAll((imgs) => imgs.map((i) => i.getBoundingClientRect().height));
     expect(heights.length, url).toBeGreaterThan(0);
     for (const h of heights) expect(h, url).toBeGreaterThan(50);
