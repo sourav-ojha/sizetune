@@ -60,7 +60,7 @@ test('AC-3: a JFIF file becomes a JPG', async ({ page }) => {
 test('an AVIF can also be saved as a PNG', async ({ page }) => {
   test.skip(!(await canDecodeAvif(page)), 'this browser cannot decode AVIF');
   await input(page).setInputFiles(AVIF);
-  await expect(page.getByTestId('format-png')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('result')).toBeInViewport({ timeout: 60_000 }); // the page scrolls to the first result; a click before that can miss
   await page.getByTestId('format-png').check();
   const { buf } = await download(page);
   expect((await sharp(buf).metadata()).format).toBe('png');

@@ -45,11 +45,13 @@ interface Props {
   gps?: boolean;
   /** Focus the heading when this panel appears. */
   autoFocus?: boolean;
+  /** Scroll to the result when Download is off screen. Off while the visitor is changing settings, which stand above it. */
+  reveal?: boolean;
   /** Two related tools and Share, shown at the end (FEATURE-080). */
   next?: NextTool[];
 }
 
-export default function ResultPanel({ view, originalName, original, preview, onReset, onTryJpeg, resetLabel = 'Process another image', autoFocus = true, hints, gps = false, next }: Props) {
+export default function ResultPanel({ view, originalName, original, preview, onReset, onTryJpeg, resetLabel = 'Process another image', autoFocus = true, reveal = true, hints, gps = false, next }: Props) {
   const { data, options } = view;
   const headingRef = useRef<HTMLHeadingElement>(null);
   const downloadRef = useRef<HTMLAnchorElement>(null);
@@ -59,7 +61,7 @@ export default function ResultPanel({ view, originalName, original, preview, onR
     const a = document.activeElement;
     const trigger = !a || a === document.body || ['run', 'retry', 'use-jpeg', 'cancel'].includes(a.getAttribute('data-testid') ?? '');
     if (trigger) headingRef.current?.focus({ preventScroll: true });
-    revealResult(headingRef.current, downloadRef.current); // only scrolls when the heading or Download is off-screen
+    if (reveal) revealResult(headingRef.current, downloadRef.current); // only scrolls when the heading or Download is off-screen
   }, [autoFocus, view.url]);
   const ok = isSuccess(data.status);
   const plainOk = data.status === 'ok'; // the engine's one-liner for plain success just repeats the numbers below

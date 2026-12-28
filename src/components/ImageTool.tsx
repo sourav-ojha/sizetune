@@ -97,6 +97,7 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
   const areaRef = useRef<HTMLDivElement>(null);
   const ranFor = useRef<string | null>(null);
   const lastSerial = useRef(-1);
+  const reveal = useRef(true); // scroll to the next result? Yes for a new picture or a pressed button, no while the visitor is changing settings
   const [rev, setRev] = useState(0);
   const attempted = token !== null && ranFor.current === token;
 
@@ -138,6 +139,7 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
     session.clearResult(null); // the changed settings re-run by themselves, so no "run was cancelled" notice
     session.dismissError();
     ranFor.current = null;
+    reveal.current = false;
     setRev((n) => n + 1);
   }, [session, setForm, anchor.hold]);
 
@@ -149,13 +151,14 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
 
   const run = (override?: Partial<FormState>) => {
     const b = buildOptions({ ...effective, ...override });
-    if (b.ok) { anchor.hold(); ranFor.current = `${state.fileSerial}|${JSON.stringify(b.options)}`; void session.run(b.options); }
+    if (b.ok) { anchor.hold(); reveal.current = true; ranFor.current = `${state.fileSerial}|${JSON.stringify(b.options)}`; void session.run(b.options); }
   };
 
   useEffect(() => {
     if (token === null || state.inspecting || ranFor.current === token) return;
     const fresh = lastSerial.current !== state.fileSerial; // a new file starts at once; typed settings wait for a pause
     lastSerial.current = state.fileSerial;
+    if (fresh) reveal.current = true;
     const t = setTimeout(() => { ranFor.current = tokenRef.current; anchor.hold(); if (optsRef.current) void session.run(optsRef.current, { keepNotice: true }); }, fresh ? 0 : 350);
     return () => clearTimeout(t);
   }, [token, state.fileSerial, state.inspecting, rev, session, anchor.hold]);
@@ -287,8 +290,9 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
               preview={state.previewUrl
                 ? <Compare beforeUrl={state.previewUrl} afterUrl={state.result.url} />
                 : <img src={state.result.url} alt="Result image" data-testid="result-image" className="mx-auto block max-h-[70vh] max-w-full rounded-lg border border-slate-300" />}
+              reveal={reveal.current}
               onReset={reset}
-              onTryJpeg={() => { setUserFormat('jpeg'); session.clearResult(); }}
+              onTryJpeg={() => { reveal.current = true; setUserFormat('jpeg'); session.clearResult(); }}
               original={state.originalUrl ? { url: state.originalUrl, name: state.file?.name ?? 'original' } : null}
               gps={state.gps}
               next={next}

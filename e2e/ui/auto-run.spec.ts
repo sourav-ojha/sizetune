@@ -13,13 +13,13 @@ test('a setting changed at the moment the automatic run starts gives one run, wi
       if (m?.type === 'process') w.limits.push(m.opts!.maxKb);
       return (post as (...x: unknown[]) => void).apply(this, a);
     };
-    // hold the start timer of a new file (the only 0 ms one) and let it go right after the click has been drawn
+    // hold the start timer of a new file (the only 0 ms one) and let it go right after the typed limit has been drawn
     const real = window.setTimeout, held: Array<() => void> = [];
     window.setTimeout = ((fn: () => void, ms?: number, ...rest: unknown[]) => {
       if (ms === 0 && w.armed) { held.push(fn); return -1; }
       return real(fn, ms, ...rest);
     }) as typeof window.setTimeout;
-    document.addEventListener('click', () => { if (held.length) queueMicrotask(() => held.splice(0).forEach((f) => f())); });
+    document.addEventListener('input', () => { if (held.length) queueMicrotask(() => held.splice(0).forEach((f) => f())); });
   });
   await openTool(page);
   await page.evaluate(() => { (window as unknown as { armed: boolean }).armed = true; });
@@ -31,4 +31,19 @@ test('a setting changed at the moment the automatic run starts gives one run, wi
   await expect(page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
   await page.waitForTimeout(800); // longer than the 350 ms pause that would start a second run
   expect(await limits()).toEqual([20]);
+});
+
+test('changing a setting never scrolls it away, even when the new result has Download below the fold', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 560 });
+  await openTool(page);
+  await page.getByTestId('file').setInputFiles(NOISE);
+  await expect(page.getByTestId('download')).toBeInViewport({ timeout: 60_000 }); // a new picture does bring its result on screen
+  const target = page.getByTestId('target');
+  await target.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await expect(page.getByTestId('download')).not.toBeInViewport({ ratio: 1 });
+  await target.fill('30');
+  const top = await target.evaluate((e) => e.getBoundingClientRect().top);
+  await expect(page.getByTestId('result-target')).toContainText('below 30 × 1,000', { timeout: 60_000 });
+  await page.waitForTimeout(300); // the scroll, if any, follows the result
+  expect(Math.abs((await target.evaluate((e) => e.getBoundingClientRect().top)) - top)).toBeLessThanOrEqual(2);
 });
