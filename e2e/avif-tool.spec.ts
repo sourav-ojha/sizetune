@@ -66,6 +66,21 @@ test('an AVIF can also be saved as a PNG', async ({ page }) => {
   expect((await sharp(buf).metadata()).format).toBe('png');
 });
 
+test('the converter under an opened AVIF does not move while the picture loads, so a click lands', async ({ page }) => {
+  test.skip(!(await canDecodeAvif(page)), 'this browser cannot decode AVIF');
+  const moved = page.evaluate(() => new Promise<number>((done) => {
+    let first: number | null = null, max = 0;
+    const look = () => {
+      const el = document.querySelector('[data-testid=format-png]');
+      if (el) { const top = el.getBoundingClientRect().top + scrollY; first ??= top; max = Math.max(max, Math.abs(top - first)); }
+      if (document.querySelector('[data-testid=result]')) done(max); else requestAnimationFrame(look);
+    };
+    look();
+  }));
+  await input(page).setInputFiles(AVIF);
+  expect(await moved).toBeLessThanOrEqual(2);
+});
+
 test('an animated AVIF converts its first frame and says so', async ({ page }) => {
   test.skip(!(await canDecodeAvif(page)), 'this browser cannot decode AVIF');
   await input(page).setInputFiles(ANIMATED);

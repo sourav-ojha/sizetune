@@ -52,7 +52,9 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
   const anchor = useScrollAnchor();
   const manyRef = useRef<((files: File[]) => void) | undefined>(undefined);
   const { inputRef, onPick } = useIntake(session, (files) => manyRef.current?.(files));
-  useEffect(() => { if (initialFile) void session.selectFile(initialFile); }, [initialFile, session]);
+  // A picture handed over by the page takes the file row from the first paint: the large empty box would shrink a moment later and move the settings.
+  const [opening, setOpening] = useState(!!initialFile);
+  useEffect(() => { if (initialFile) void session.selectFile(initialFile).finally(() => setOpening(false)); }, [initialFile, session]);
   // Several files at once go to a batch: one queue, one file at a time, one ZIP. A single file keeps using the single-file view above.
   const [batch] = useState(() => new BatchRunner({ process: processWithDpi, createObjectURL: (b) => URL.createObjectURL(b), revokeObjectURL: (u) => URL.revokeObjectURL(u) }));
   const batchState = useSyncExternalStore(batch.subscribe, batch.getSnapshot, batch.getSnapshot);
@@ -212,9 +214,15 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
       {/* One column, always in this order: the picture, one setting, the result. DOM order is the reading and tab order. */}
       <div className="space-y-4">
         {!inBatch && (
-          <Dropzone tall quiet inputRef={inputRef} hasFile={!!state.file} capText={cap ? `Up to ${formatCap(cap)}.` : null} supportedText="JPEG, PNG or WebP. Choose several files to process them together." onPick={onPick} onPickMany={onPickMany}>
+          <Dropzone tall quiet inputRef={inputRef} hasFile={!!state.file || opening} capText={cap ? `Up to ${formatCap(cap)}.` : null} supportedText="JPEG, PNG or WebP. Choose several files to process them together." onPick={onPick} onPickMany={onPickMany}>
+            {!state.file && opening && initialFile && (
+              <div className="flex min-h-12 min-w-0 items-center gap-3">
+                <span className="size-12 flex-none rounded border border-slate-300 bg-slate-100" />
+                <p className="min-w-0 truncate text-base font-semibold text-slate-950">{initialFile.name}</p>
+              </div>
+            )}
             {state.file && (
-              <div className="flex min-w-0 items-center gap-3" data-testid="file-card">
+              <div className="flex min-h-12 min-w-0 items-center gap-3" data-testid="file-card">
                 {state.previewUrl && (
                   <img data-testid="preview" src={state.previewUrl} alt="Preview of the selected image" className="size-12 flex-none rounded border border-slate-300 bg-slate-100 object-contain" />
                 )}
