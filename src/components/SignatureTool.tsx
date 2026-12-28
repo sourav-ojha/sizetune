@@ -308,7 +308,7 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
             <CleanPreview
               on={clean}
               onChange={(on) => { setClean(on); anchor.hold(); session.clearResult(); session.dismissError(); }}
-              imgRef={cropImg}
+              file={state.file}
               natural={state.natural}
               crop={crop}
               transparent={hasAlpha === true}
