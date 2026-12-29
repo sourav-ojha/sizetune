@@ -4,6 +4,7 @@ import { EngineError, getLimits, inspectSize, processImage } from './tool/engine
 import { formatCap, formatDims, formatSize, normalizeHex } from './tool/format';
 import { HEIC_HELP } from './tool/errors';
 import { revealResult } from './tool/hooks';
+import { Settings } from './tool/Advanced';
 import NextSteps, { type NextTool } from './tool/NextSteps';
 import { SNIFF_BYTES, sniffImage } from './tool/sniff';
 import { btnPrimary, btnSecondary, hintCls, inputCls, labelCls, panelCls } from './tool/ui';
@@ -11,6 +12,7 @@ import { compose, type Fit } from './social/compose';
 import { detectKind } from '../lib/avif';
 import { decodeSize, type Focus } from './social/layout';
 import { presetsFor, type PlatformId } from '../data/socialPresets';
+import { canvasToBlob } from '../lib/canvas-blob';
 
 /** A message written for the user. Anything else that goes wrong is replaced by a generic one so raw browser errors never reach the page. */
 class PickError extends Error {}
@@ -108,7 +110,7 @@ export default function SocialTool({ platform, next }: Props) {
     const t = setTimeout(async () => {
       try {
         const canvasEl = compose(bmp, preset.width, preset.height, fit, focus, bg);
-        let blob = await new Promise<Blob | null>((res) => canvasEl.toBlob(res, 'image/jpeg', 0.92));
+        let blob = await canvasToBlob(canvasEl, 'image/jpeg', 0.92);
         if (!blob || blob.type !== 'image/jpeg') throw new EngineError('encode_failed', 'This browser could not save the picture. Try another browser.');
         let note: string | null = null;
         if (capKb !== null && blob.size > capKb * 1000) {
@@ -133,7 +135,7 @@ export default function SocialTool({ platform, next }: Props) {
     return () => clearTimeout(t);
   }, [hasFile, rev, preset.id, fit, focus, bg, capKb, capInvalid]);
 
-  // A new picture brings its result into view once. A changed setting does not: the person is working on the settings below.
+  // A new picture brings its result into view once. A changed setting does not: the person is working on the settings above it.
   const shownRev = useRef(0);
   useEffect(() => {
     if (!out || shownRev.current === rev) return;
@@ -149,30 +151,19 @@ export default function SocialTool({ platform, next }: Props) {
     <section data-testid="tool" aria-label={`${platform === 'youtube' ? 'YouTube' : platform === 'linkedin' ? 'LinkedIn' : 'Instagram'} image resizer`} className={`${panelCls} lg:p-6`}>
       <h2 className="sr-only">Fit your image to a size</h2>
       <div role="status" aria-live="polite" data-testid="status" className="sr-only">{out ? `Ready, ${formatDims(out.width, out.height)}.` : busy ? 'Working.' : ''}</div>
+      {/* Always in this order: the picture, one setting, the result. */}
       <div className="space-y-5">
-        <div className="space-y-5">
-          <Dropzone tall inputRef={inputRef} hasFile={hasFile} capText={cap ? `Up to ${formatCap(cap)}.` : null} onPick={(f, extra) => { void pick(f, extra); }} />
+          <Dropzone tall inputRef={inputRef} hasFile={hasFile} capText={cap ? `Up to ${formatCap(cap)}.` : null} onPick={(f, extra) => { void pick(f, extra); }}>
+            {hasFile && fileRef.current && (
+              <p className="min-w-0 text-sm text-slate-700" data-testid="file-info">
+                <span className="block truncate text-base font-semibold text-slate-950">{fileRef.current.name}</span>
+                {formatSize(fileRef.current.size)}
+              </p>
+            )}
+          </Dropzone>
           {error && <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{error}</div>}
           {pickNote && <p role="note" data-testid="notice" className="text-sm text-slate-800">{pickNote}</p>}
-          {out && (
-            <div ref={resultRef} data-testid="social-result" data-width={out.width} data-height={out.height} data-fit={out.fit} data-bytes={out.blob.size} data-busy={busy ? 'true' : 'false'} className="scroll-mt-4 space-y-3">
-              <p className="text-sm text-slate-800" data-testid="social-info">{formatDims(out.width, out.height)}, JPEG, {formatSize(out.blob.size)}</p>
-              {out.note && <p className="text-sm text-slate-800" data-testid="lowered-note">{out.note}</p>}
-              {busy && <p className="text-sm text-slate-700" data-testid="updating">Updating the preview.</p>}
-              {out.enlarged && <p role="note" className="rounded-lg border border-amber-600 bg-amber-50 p-3 text-sm text-amber-950" data-testid="enlarge-note">Your picture is smaller than this size, so it was enlarged and may look soft. A larger original gives a sharper result.</p>}
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <a data-testid="download" role="button" href={out.url} download={`${name}-${preset.id}.jpg`} aria-disabled={busy ? 'true' : undefined} onClick={(e) => { if (busy) e.preventDefault(); }} ref={downloadRef} className={`${btnPrimary} ${busy ? 'opacity-50' : ''}`}>Download image</a>
-                <a data-testid="resize-link" className={btnSecondary} href="/">Resize to a KB limit</a>
-              </div>
-              <div className="flex justify-center rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <img data-testid="social-preview" src={out.url} width={out.width} height={out.height} alt={`Preview, ${formatDims(out.width, out.height)}`} className="block h-auto max-h-[70vh] w-auto max-w-full" />
-              </div>
-              {next && <NextSteps tools={next} />}
-            </div>
-          )}
-        </div>
-
-        <div className="space-y-4 border-t border-slate-200 pt-5">
+          <Settings below forceOpen={capInvalid} lead={(
           <div>
             <label htmlFor={`${uid}-preset`} className={labelCls}>Size</label>
             <select id={`${uid}-preset`} data-testid="preset" className={inputCls} value={preset.id} onChange={(e) => choosePreset(e.currentTarget.value)}>
@@ -184,9 +175,9 @@ export default function SocialTool({ platform, next }: Props) {
               {' '}<span data-testid="preset-checked">Last checked {preset.checkedOn}.</span>
             </p>
           </div>
-
+          )}>
           <fieldset className="min-w-0 space-y-2" data-testid="fit-picker">
-            <legend className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-600">If the picture has a different shape</legend>
+            <legend className="mb-2 text-base font-semibold text-slate-950">If the picture has a different shape</legend>
             {([['crop', 'Crop to fill the frame'], ['pad', 'Fit whole picture, add colour bars'], ['blur', 'Fit whole picture, blurred background']] as Array<[Fit, string]>).map(([v, label]) => (
               <label key={v} className="flex min-h-11 items-center gap-2 text-base text-slate-900">
                 <input type="radio" name={`${uid}-fit`} data-testid={`fit-${v}`} className={radio} checked={fit === v} onChange={() => setFit(v)} />{label}
@@ -205,7 +196,7 @@ export default function SocialTool({ platform, next }: Props) {
 
           {fit === 'pad' && (
             <fieldset className="min-w-0 space-y-2" data-testid="pad-picker">
-              <legend className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-600">Bar colour</legend>
+              <legend className="mb-2 text-base font-semibold text-slate-950">Bar colour</legend>
               {([['white', 'White'], ['black', 'Black'], ['custom', 'Custom colour']] as Array<['white' | 'black' | 'custom', string]>).map(([v, label]) => (
                 <label key={v} className="flex min-h-11 items-center gap-2 text-base text-slate-900">
                   <input type="radio" name={`${uid}-pad`} data-testid={`pad-${v}`} className={radio} checked={pad === v} onChange={() => setPad(v)} />{label}
@@ -226,8 +217,25 @@ export default function SocialTool({ platform, next }: Props) {
             <input id={`${uid}-max`} data-testid="max-kb" type="text" inputMode="numeric" autoComplete="off" className={inputCls} value={maxKb} aria-invalid={capInvalid ? 'true' : undefined} onInput={(e) => setMaxKb(e.currentTarget.value)} />
             {capInvalid ? <p className="mt-1 text-sm font-medium text-red-800">Enter a whole number above zero, or leave it empty.</p> : <p className={hintCls}>Leave empty for no limit. If a result is larger, the quality is lowered to fit.</p>}
           </div>
-          {hasFile && <button type="button" className={btnSecondary} data-testid="start-over" onClick={() => { run.current++; serial.current++; setBusy(false); bitmapRef.current?.close(); bitmapRef.current = null; setHasFile(false); setOut((o) => { if (o) URL.revokeObjectURL(o.url); return null; }); setError(null); inputRef.current?.focus(); }}>Start over</button>}
-        </div>
+          </Settings>
+
+          {out && (
+            <div ref={resultRef} data-testid="social-result" data-width={out.width} data-height={out.height} data-fit={out.fit} data-bytes={out.blob.size} data-busy={busy ? 'true' : 'false'} className="scroll-mt-4 space-y-3">
+              <p className="text-sm text-slate-800" data-testid="social-info">{formatDims(out.width, out.height)}, JPEG, {formatSize(out.blob.size)}</p>
+              {out.note && <p className="text-sm text-slate-800" data-testid="lowered-note">{out.note}</p>}
+              {busy && <p className="text-sm text-slate-700" data-testid="updating">Updating the preview.</p>}
+              {out.enlarged && <p role="note" className="rounded-lg border border-amber-600 bg-amber-50 p-3 text-sm text-amber-950" data-testid="enlarge-note">Your picture is smaller than this size, so it was enlarged and may look soft. A larger original gives a sharper result.</p>}
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <a data-testid="download" role="button" href={out.url} download={`${name}-${preset.id}.jpg`} aria-disabled={busy ? 'true' : undefined} onClick={(e) => { if (busy) e.preventDefault(); }} ref={downloadRef} className={`${btnPrimary} ${busy ? 'opacity-50' : ''}`}>Download image</a>
+                <a data-testid="resize-link" className={btnSecondary} href="/">Resize to a KB limit</a>
+              </div>
+              <div className="flex justify-center rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <img data-testid="social-preview" src={out.url} width={out.width} height={out.height} alt={`Preview, ${formatDims(out.width, out.height)}`} className="block h-auto max-h-[70vh] w-auto max-w-full" />
+              </div>
+              <button type="button" className={btnSecondary} data-testid="start-over" onClick={() => { run.current++; serial.current++; setBusy(false); bitmapRef.current?.close(); bitmapRef.current = null; setHasFile(false); setOut((o) => { if (o) URL.revokeObjectURL(o.url); return null; }); setError(null); inputRef.current?.focus(); }}>Start over</button>
+              {next && <NextSteps tools={next} />}
+            </div>
+          )}
       </div>
       <p className="mt-5 text-sm text-slate-700">SizeTune fits your image in your browser. The site's code does not upload it, and SizeTune keeps no copy of it.</p>
     </section>

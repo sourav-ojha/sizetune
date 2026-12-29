@@ -176,7 +176,7 @@ export default function ColourPicker() {
             )}
             {recent.length > 0 && (
               <div data-testid="recent">
-                <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-600">Recent colours</h3>
+                <h3 className="text-base font-semibold text-slate-950">Recent colours</h3>
                 <ul className="mt-2 flex flex-wrap gap-2">
                   {recent.map((p) => (
                     <li key={toHex(p)}>

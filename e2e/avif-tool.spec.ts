@@ -57,6 +57,34 @@ test('AC-3: a JFIF file becomes a JPG', async ({ page }) => {
   expect([meta.width, meta.height]).toEqual([64, 48]);
 });
 
+test('the file on show, its size and the comparison are those of the AVIF, not of the PNG made from it', async ({ page }) => {
+  test.skip(!(await canDecodeAvif(page)), 'this browser cannot decode AVIF');
+  const bytes = fs.statSync(AVIF).size;
+  await input(page).setInputFiles(AVIF);
+  await expect(page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('file-info')).toContainText('two-tone-64x48.avif');
+  await expect(page.getByTestId('original-info')).toContainText(`${bytes} bytes`);
+  await expect(page.getByTestId('file')).toHaveCount(1); // one chooser
+});
+
+test('a second picture, another AVIF included, can be chosen from the converter', async ({ page }) => {
+  await input(page).setInputFiles(JFIF);
+  await expect(page.getByTestId('file-info')).toContainText('two-tone.jfif', { timeout: 60_000 });
+  test.skip(!(await canDecodeAvif(page)), 'this browser cannot decode AVIF');
+  await input(page).setInputFiles(AVIF);
+  await expect(page.getByTestId('file-info')).toContainText('two-tone-64x48.avif', { timeout: 60_000 });
+  await expect(page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
+});
+
+test('a converted file that grew is a plain result with a note, not a warning', async ({ page }) => {
+  await input(page).setInputFiles(JFIF);
+  await page.getByTestId('format-png').check();
+  await expect(page.getByTestId('result-summary')).toContainText('PNG', { timeout: 60_000 });
+  await expect(page.getByTestId('result-heading')).toContainText('ready');
+  await expect(page.getByTestId('larger-note')).toHaveCount(0);
+  await expect(page.getByTestId('download')).toContainText('Download PNG');
+});
+
 test('an AVIF can also be saved as a PNG', async ({ page }) => {
   test.skip(!(await canDecodeAvif(page)), 'this browser cannot decode AVIF');
   await input(page).setInputFiles(AVIF);

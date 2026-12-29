@@ -4,8 +4,12 @@ import ImageTool from './ImageTool';
 import { EngineError, getLimits, MAX_CANVAS_PIXELS } from './tool/engine';
 import { formatCap, formatDims } from './tool/format';
 import { SNIFF_BYTES } from './tool/sniff';
-import { hintCls } from './tool/ui';
+import { hintCls, panelCls } from './tool/ui';
 import { detectKind } from '../lib/avif';
+import { canvasToBlob } from '../lib/canvas-blob';
+
+const ACCEPT = 'image/avif,.avif,image/jpeg,.jfif,.jpg,.jpeg,.jpe,image/png,image/webp';
+const SUPPORTED = 'Supported: AVIF, JFIF (JPEG), PNG and WebP.';
 
 class PickError extends Error {}
 const LARGE_BYTES = 8 * 1024 * 1024;
@@ -22,7 +26,7 @@ async function avifToPng(file: File): Promise<{ png: File; w: number; h: number 
     const ctx = c.getContext('2d');
     if (!ctx) throw new PickError('This browser cannot draw images on a canvas.');
     ctx.drawImage(bitmap, 0, 0);
-    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
+    const blob = await canvasToBlob(c, 'image/png');
     if (!blob) throw new PickError('This browser could not convert the picture.');
     return { png: new File([blob], `${file.name.replace(/\.[^.]+$/, '') || 'picture'}.png`, { type: 'image/png' }), w: bitmap.width, h: bitmap.height };
   } finally { bitmap.close(); }
@@ -32,7 +36,7 @@ async function avifToPng(file: File): Promise<{ png: File; w: number; h: number 
 export default function AvifTool({ label = 'AVIF and JFIF to JPG converter' }: { label?: string } = {}) {
   const input = useRef<HTMLInputElement>(null);
   const serial = useRef(0);
-  const [loaded, setLoaded] = useState<{ file: File; key: number } | null>(null);
+  const [loaded, setLoaded] = useState<{ file: File; source?: { name: string; bytes: number }; key: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notes, setNotes] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -49,9 +53,11 @@ export default function AvifTool({ label = 'AVIF and JFIF to JPG converter' }: {
       if (extra > 0) more.push('Only the first file was used.');
       if (file.size > LARGE_BYTES) more.push(`This file is ${(file.size / 1048576).toFixed(1)} MB, so opening it may take a few seconds.`);
       let ready: File;
+      let source: { name: string; bytes: number } | undefined;
       if (kind === 'avif' || kind === 'avif-animated') {
         const { png, w, h } = await avifToPng(file);
         ready = png;
+        source = { name: file.name, bytes: file.size };
         if (kind === 'avif-animated') more.push('This AVIF is animated. Only its first frame is converted.');
         setStatus(`AVIF opened, ${formatDims(w, h)}.`);
       } else if (kind === 'jpeg' || kind === 'png' || kind === 'webp') {
@@ -64,7 +70,7 @@ export default function AvifTool({ label = 'AVIF and JFIF to JPG converter' }: {
       }
       if (mine !== serial.current) return;
       setNotes(more);
-      setLoaded((old) => ({ file: ready, key: (old?.key ?? 0) + 1 }));
+      setLoaded((old) => ({ file: ready, source, key: (old?.key ?? 0) + 1 }));
     } catch (e) {
       if (mine !== serial.current) return;
       setLoaded(null);
@@ -81,26 +87,25 @@ export default function AvifTool({ label = 'AVIF and JFIF to JPG converter' }: {
   }, []);
   useEffect(() => () => { serial.current++; }, []);
 
+  const onPick = (f: File, extra: number) => { void choose(f, extra); };
+  const messages = notes.map((n) => <p key={n} data-testid="note" className="rounded-lg border border-amber-400 bg-amber-50 p-3 text-amber-950">{n}</p>);
+  // One chooser at a time: this one until a picture is open, then the one in the converter, which hands a new choice back to `choose`.
   return (
-    <div className="space-y-6">
-      <section data-testid="tool" aria-label={label} className="space-y-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-card sm:p-7 lg:p-8">
-        <h2 className="sr-only">Open a picture to convert</h2>
-        <div role="status" aria-live="polite" data-testid="status" className="sr-only">{status}</div>
-        <Dropzone
-          inputRef={input}
-          hasFile={!!loaded}
-          capText={cap ? `Up to ${formatCap(cap)}.` : null}
-          accept="image/avif,.avif,image/jpeg,.jfif,.jpg,.jpeg,.jpe,image/png,image/webp"
-          supportedText="Supported: AVIF, JFIF (JPEG), PNG and WebP."
-          disabled={busy}
-          onPick={(f, extra) => { void choose(f, extra); }}
-        />
-        {busy && <p className={hintCls} data-testid="busy">Opening the picture…</p>}
-        {error && <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{error}</div>}
-        {notes.map((n) => <p key={n} data-testid="note" className="rounded-lg border border-amber-400 bg-amber-50 p-3 text-amber-950">{n}</p>)}
-      </section>
-      {loaded && (
-        <ImageTool key={loaded.key} initialFile={loaded.file} defaultFormat="jpeg" defaultNoLimit label={label} />
+    <div className="space-y-4">
+      <div role="status" aria-live="polite" data-testid="open-status" className="sr-only">{status}</div>
+      {loaded ? (
+        <>
+          {messages}
+          <ImageTool key={loaded.key} initialFile={loaded.file} source={loaded.source} intake={{ accept: ACCEPT, supportedText: SUPPORTED, onPick }} defaultFormat="jpeg" defaultNoLimit label={label} />
+        </>
+      ) : (
+        <section data-testid="tool" aria-label={label} className={`${panelCls} space-y-4`}>
+          <h2 className="sr-only">Open a picture to convert</h2>
+          <Dropzone tall inputRef={input} hasFile={false} capText={cap ? `Up to ${formatCap(cap)}.` : null} accept={ACCEPT} supportedText={SUPPORTED} disabled={busy} onPick={onPick} />
+          {busy && <p className={hintCls} data-testid="busy">Opening the picture…</p>}
+          {error && <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{error}</div>}
+          {messages}
+        </section>
       )}
     </div>
   );

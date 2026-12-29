@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import sharp from 'sharp';
-import { makePng, NOISE, transparentPng } from './ui/helpers';
+import { makePng, moreOptions, NOISE, transparentPng } from './ui/helpers';
 
 // 400x200 PNG: red grows left to right, green top to bottom, blue constant 60 (so a white pad is never mistaken for picture).
 const wide = () => ({ name: 'wide.png', mimeType: 'image/png', buffer: makePng(400, 200, (x, y) => [Math.round((x / 399) * 255), Math.round((y / 199) * 255), 60, 255]) });
@@ -13,6 +13,7 @@ async function load(page: Page, url: string, f: string | { name: string; mimeTyp
     await page.getByTestId('file').setInputFiles(f);
     await expect(page.getByTestId('social-result')).toBeVisible({ timeout: 4000 });
   }).toPass({ timeout: 40_000 });
+  await moreOptions(page); // the shape, bar colour and size limit are folded away
 }
 
 async function download(page: Page, timeout?: number): Promise<Buffer> {
@@ -35,6 +36,17 @@ test('AC-1: crop mode outputs exactly the preset pixels', async ({ page }) => {
   const buf = await download(page);
   const meta = await sharp(buf).metadata();
   expect([meta.format, meta.width, meta.height]).toEqual(['jpeg', 1080, 1080]);
+});
+
+test('one setting is on show, between the picture and the result', async ({ page }) => {
+  await page.goto('/instagram-image-resizer/');
+  await expect(page.getByTestId('preset')).toBeVisible();
+  await expect(page.getByTestId('fit-picker')).toBeHidden();
+  await expect(page.getByTestId('max-kb')).toBeHidden();
+  await load(page, '/instagram-image-resizer/', wide());
+  const top = async (id: string) => (await page.getByTestId(id).boundingBox())!.y;
+  expect(await top('dropzone')).toBeLessThan(await top('preset'));
+  expect(await top('preset')).toBeLessThan(await top('download'));
 });
 
 test('changing the preset changes the output size', async ({ page }) => {

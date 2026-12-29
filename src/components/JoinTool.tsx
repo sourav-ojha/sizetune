@@ -6,6 +6,7 @@ import { formatCap, formatDims } from './tool/format';
 import { SNIFF_BYTES, sniffImage } from './tool/sniff';
 import { btnPrimary, btnSecondary, btnToggleOff, btnToggleOn, fieldsetCls, hintCls, inputCls, labelCls, legendCls, panelCls } from './tool/ui';
 import { GAP_RANGE_PCT, MAX_IMAGES, OUTPUT_WIDTH_RANGE, layoutJoin, moveItem, type JoinMode } from '../lib/join-layout';
+import { canvasToBlob } from '../lib/canvas-blob';
 
 class PickError extends Error {}
 interface Pic { id: number; bitmap: ImageBitmap; name: string }
@@ -92,12 +93,12 @@ export default function JoinTool() {
     const kb = Math.floor(Number(capKb));
     if (!c || !L || tooBig) return;
     if (!Number.isFinite(kb) || kb < 1) { setSizeError('Enter the size limit as a whole number of KB, 1 or more.'); return; }
-    c.toBlob((blob) => {
+    void canvasToBlob(c, 'image/jpeg', 0.92).then((blob) => {
       if (!blob) { setSizeError('This browser could not prepare the picture.'); return; }
       setSizeError(null);
       setResize((r) => ({ file: new File([blob], 'joined.jpg', { type: 'image/jpeg' }), key: (r?.key ?? 0) + 1, kb }));
       setStatus(`The joined picture is loaded in the resizer below with a ${kb} KB limit.`);
-    }, 'image/jpeg', 0.92);
+    });
   };
   useEffect(() => { if (resize) resizeRef.current?.scrollIntoView({ block: 'start' }); }, [resize?.key]);
 
@@ -110,7 +111,7 @@ export default function JoinTool() {
         <div role="status" aria-live="polite" data-testid="status" className="sr-only">{status}</div>
         <div className="space-y-6">
           <Dropzone
-            inputRef={inputRef} hasFile={pics.length > 0} capText={`Up to ${MAX_IMAGES} pictures, ${formatCap(cap)} each.`}
+            inputRef={inputRef} hasFile={pics.length > 0} againText="Add more images" capText={`Up to ${MAX_IMAGES} pictures, ${formatCap(cap)} each.`}
             onPick={(f) => { void addFiles([f]); }} onPickMany={(fs) => { void addFiles(fs); }}
           />
           {messages.length > 0 && (
@@ -123,7 +124,7 @@ export default function JoinTool() {
             <ol data-testid="pic-list" className="space-y-2" aria-label="Pictures, in the order they will be joined">
               {pics.map((p, i) => (
                 <li key={p.id} data-testid="pic" className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 text-sm">
-                  <span className="min-w-0 flex-1 truncate text-slate-900"><span className="font-semibold">{i + 1}.</span> {p.name} <span className="text-slate-600">({formatDims(p.bitmap.width, p.bitmap.height)})</span></span>
+                  <span className="min-w-0 basis-full truncate text-slate-900 sm:flex-1 sm:basis-0"><span className="font-semibold">{i + 1}.</span> {p.name} <span className="text-slate-600">({formatDims(p.bitmap.width, p.bitmap.height)})</span></span>
                   <button type="button" className={btnSecondary} data-testid="move-up" disabled={i === 0} aria-label={`Move ${p.name} earlier`} onClick={() => move(i, -1)}>Earlier</button>
                   <button type="button" className={btnSecondary} data-testid="move-down" disabled={i === pics.length - 1} aria-label={`Move ${p.name} later`} onClick={() => move(i, 1)}>Later</button>
                   <button type="button" className={btnSecondary} data-testid="remove" aria-label={`Remove ${p.name}`} onClick={() => remove(p.id)}>Remove</button>

@@ -113,7 +113,7 @@ export default function TimerTools() {
       </div>
       {!dur.ok && <p className={errCls} data-testid="cd-error">{dur.error}</p>}
       {dur.ok && dur.ms === 0 && cdIdle && <p className={hintCls} data-testid="cd-hint">Set a time above zero</p>}
-      <p role="timer" aria-label="Time left" className="text-center font-mono text-6xl font-semibold tabular-nums text-slate-950 sm:text-7xl" data-testid="cd-readout" data-state={cdState}>
+      <p role="timer" aria-label="Time left" className="text-center font-mono text-5xl font-semibold tabular-nums text-slate-950 sm:text-7xl" data-testid="cd-readout" data-state={cdState}>
         {formatCountdown(cdIdle ? cdTotal : cdLeft)}
       </p>
       <div className="flex flex-wrap justify-center gap-3">
@@ -136,7 +136,7 @@ export default function TimerTools() {
       <p className="text-center text-lg font-semibold text-slate-900" data-testid="pm-label">
         {POMODORO_LABELS[point.kind]} <span className="font-normal text-slate-700">(round {point.round} of {POMODORO_DEFAULTS.rounds})</span>
       </p>
-      <p role="timer" aria-label="Time left in this phase" className="text-center font-mono text-6xl font-semibold tabular-nums text-slate-950 sm:text-7xl" data-testid="pm-readout">
+      <p role="timer" aria-label="Time left in this phase" className="text-center font-mono text-5xl font-semibold tabular-nums text-slate-950 sm:text-7xl" data-testid="pm-readout">
         {formatCountdown(point.remaining)}
       </p>
       <div className="flex flex-wrap justify-center gap-3">

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'preact/hooks';
 import type { SessionState, ToolSession } from './session';
 import { formatSize } from './format';
+import { largerIsExpected } from './larger';
 
 /** File picking: native input (also for a pick made before hydration), drag-and-drop via Dropzone's onPick. */
 export function useIntake(session: ToolSession, onMany?: (files: File[]) => void) {
@@ -34,7 +35,7 @@ export function statusText(s: SessionState, auto = false): string {
   if (s.result) {
     const d = s.result.data;
     if (d.status === 'ok' || d.status === 'raised') {
-      return d.bytes > d.source.bytes
+      return d.bytes > d.source.bytes && !largerIsExpected(s.result)
         ? `Finished, but the result is larger than your original. The result is ${formatSize(d.bytes)}.`
         : `Finished. The result is ${formatSize(d.bytes)}.`;
     }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useSyncExternalStore } from 'preact/compat';
 import type { OutputFormat, ProcessOptions } from '../lib/engine/types';
 import { DimensionFields, MinimumField, Settings, StrategyField } from './tool/Advanced';
@@ -33,6 +33,10 @@ export interface ImageToolProps {
   label?: string;
   /** A picture to load as if the visitor had chosen it (used by tools that make an image on the same page). */
   initialFile?: File | null;
+  /** What the visitor really chose, when `initialFile` was made from it (an AVIF opened as a PNG). Shown and compared with instead of `initialFile`. */
+  source?: { name: string; bytes: number };
+  /** The page opens files itself (AVIF), so a new choice goes to it. One file at a time. */
+  intake?: { accept: string; supportedText: string; onPick: (file: File, extra: number) => void };
   /** Output size typed in when the tool opens (FEATURE-054 dimension pages); width and height are then the setting on show. */
   defaultSize?: { width: number; height: number; unit: Unit; dpi?: string };
   /** Related tools offered after a result. */
@@ -42,8 +46,14 @@ export interface ImageToolProps {
 const linkCls = 'inline-flex min-h-11 items-center font-medium text-slate-900 underline underline-offset-4 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700';
 const ADVANCED_FIELDS = ['minKb', 'width', 'height', 'maxWidth', 'maxHeight', 'dpi'] as const;
 
-export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoLimit = false, label, initialFile = null, defaultSize, next }: ImageToolProps) {
-  const { session, state } = useToolSession();
+export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoLimit = false, label, initialFile = null, source, intake, defaultSize, next }: ImageToolProps) {
+  const { session, state: raw } = useToolSession();
+  const state = useMemo(() => {
+    if (!source || !raw.result) return raw;
+    const { data } = raw.result;
+    return { ...raw, result: { ...raw.result, data: { ...data, source: { ...data.source, bytes: source.bytes }, originalFits: undefined } } };
+  }, [raw, source]);
+  const chosen = state.file && (source ?? { name: state.file.name, bytes: state.file.size });
   const [form, setForm] = useForm({
     maxKb: String(defaultMaxKb), noLimit: defaultNoLimit,
     ...(defaultSize ? { width: String(defaultSize.width), height: String(defaultSize.height), unit: defaultSize.unit, dpi: defaultSize.dpi ?? '' } : {}),
@@ -217,21 +227,21 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
       {/* One column, always in this order: the picture, one setting, the result. DOM order is the reading and tab order. */}
       <div className="space-y-4">
         {!inBatch && (
-          <Dropzone tall quiet inputRef={inputRef} hasFile={!!state.file || opening} capText={cap ? `Up to ${formatCap(cap)}.` : null} supportedText="JPEG, PNG or WebP. Choose several files to process them together." onPick={onPick} onPickMany={onPickMany}>
+          <Dropzone tall quiet inputRef={inputRef} hasFile={!!state.file || opening} capText={cap ? `Up to ${formatCap(cap)}.` : null} {...(intake ?? { supportedText: 'JPEG, PNG or WebP. Choose several files to process them together.', onPick, onPickMany })}>
             {!state.file && opening && initialFile && (
               <div className="flex min-h-12 min-w-0 items-center gap-3">
                 <span className="size-12 flex-none rounded border border-slate-300 bg-slate-100" />
-                <p className="min-w-0 truncate text-base font-semibold text-slate-950">{initialFile.name}</p>
+                <p className="min-w-0 truncate text-base font-semibold text-slate-950">{source?.name ?? initialFile.name}</p>
               </div>
             )}
-            {state.file && (
+            {chosen && (
               <div className="flex min-h-12 min-w-0 items-center gap-3" data-testid="file-card">
                 {state.previewUrl && (
                   <img data-testid="preview" src={state.previewUrl} alt="Preview of the selected image" className="size-12 flex-none rounded border border-slate-300 bg-slate-100 object-contain" />
                 )}
                 <p className="min-w-0 text-sm text-slate-700" data-testid="file-info">
-                  <span className="block truncate text-base font-semibold text-slate-950">{state.file.name}</span>
-                  {state.natural ? `${formatDims(state.natural.width, state.natural.height)}, ` : ''}{formatKb(state.file.size)}
+                  <span className="block truncate text-base font-semibold text-slate-950">{chosen.name}</span>
+                  {state.natural ? `${formatDims(state.natural.width, state.natural.height)}, ` : ''}{formatKb(chosen.bytes)}
                 </p>
               </div>
             )}
@@ -286,14 +296,14 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
           {state.result && (
             <ResultPanel
               view={state.result}
-              originalName={state.file?.name ?? 'your image'}
+              originalName={chosen?.name ?? 'your image'}
               preview={state.previewUrl
                 ? <Compare beforeUrl={state.previewUrl} afterUrl={state.result.url} />
                 : <img src={state.result.url} alt="Result image" data-testid="result-image" className="mx-auto block max-h-[70vh] max-w-full rounded-lg border border-slate-300" />}
               reveal={reveal.current}
               onReset={reset}
               onTryJpeg={() => { reveal.current = true; setUserFormat('jpeg'); session.clearResult(); }}
-              original={state.originalUrl ? { url: state.originalUrl, name: state.file?.name ?? 'original' } : null}
+              original={state.originalUrl && !source ? { url: state.originalUrl, name: state.file?.name ?? 'original' } : null}
               gps={state.gps}
               next={next}
             />

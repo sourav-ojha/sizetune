@@ -4,6 +4,7 @@ import { revealResult } from './hooks';
 import NextSteps, { type NextTool } from './NextSteps';
 import type { ResultStatus } from '../../lib/engine/types';
 import { describeWindow, formatChange, formatDims, formatInt, formatKb, formatSize } from './format';
+import { largerIsExpected } from './larger';
 import type { ResultView } from './session';
 import { btnPrimary, btnSecondary } from './ui';
 
@@ -69,7 +70,8 @@ export default function ResultPanel({ view, originalName, original, preview, onR
   const over = maxBytes != null && data.bytes > maxBytes ? data.bytes - maxBytes : 0;
   const under = minBytes != null && data.bytes < minBytes ? minBytes - data.bytes : 0;
   const typedW = options.width, typedH = options.height;
-  const larger = data.bytes > data.source.bytes;
+  const bigger = data.bytes > data.source.bytes;
+  const larger = bigger && !largerIsExpected(view); // a warning
   const keepOriginal = larger && data.originalFits === true && !!original;
   const dimsMissed = !!(typedW && typedH && (data.width !== typedW || data.height !== typedH));
   const good = ok && !larger && !dimsMissed;
@@ -116,6 +118,14 @@ export default function ResultPanel({ view, originalName, original, preview, onR
               ? 'Your original contains location data; the SizeTune result does not. The original already fits your limit, so keep it only if you are happy to share that location.'
               : 'Your original already fits your limit, so you can keep it. Note that an original can still contain camera details and sometimes location data; the SizeTune result does not.')
             : data.originalFits === false ? 'Your original does not fit your limit either, so neither file meets it.' : ''}
+        </p>
+      )}
+
+      {bigger && good && data.status === 'ok' && (
+        <p className="text-sm text-slate-600" data-testid="bigger-note">
+          {data.width * data.height > data.source.width * data.source.height
+            ? 'The file is larger than your original because the picture now has more pixels.'
+            : `This ${fmt === 'JPEG' ? 'JPG' : fmt} is larger than your original, which was already compressed more. Need a smaller file? Set a size limit.`}
         </p>
       )}
 

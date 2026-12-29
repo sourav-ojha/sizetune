@@ -39,12 +39,12 @@ export default function SizeConverter() {
         {good && (
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-slate-300 bg-slate-50 p-4" data-testid="decimal">
-              <p className="text-sm font-semibold uppercase tracking-wide text-slate-600">1 KB = 1,000 bytes</p>
+              <p className="text-base font-semibold text-slate-950">1 KB = 1,000 bytes</p>
               <p className="mt-1 text-2xl font-semibold text-slate-950" data-testid="decimal-value">{formatAmount(good.decimal.value)} {to}</p>
               <p className={hintCls}>{formatAmount(good.decimal.bytes)} bytes in all. Used by disk makers and in the metric system.</p>
             </div>
             <div className="rounded-xl border border-slate-300 bg-slate-50 p-4" data-testid="binary">
-              <p className="text-sm font-semibold uppercase tracking-wide text-slate-600">1 KB = 1,024 bytes</p>
+              <p className="text-base font-semibold text-slate-950">1 KB = 1,024 bytes</p>
               <p className="mt-1 text-2xl font-semibold text-slate-950" data-testid="binary-value">{formatAmount(good.binary.value)} {to}</p>
               <p className={hintCls}>{formatAmount(good.binary.bytes)} bytes in all. Used by Windows, most upload forms and image tools.</p>
             </div>

@@ -8,6 +8,7 @@ import { btnPrimary, btnSecondary, btnToggleOff, btnToggleOn, fieldsetCls, hintC
 import { fitFont } from '../lib/caption';
 import { LOGO_SIZE_RANGE_PCT, logoBox, type LogoPosition } from '../lib/effects';
 import { EDGE_MARGIN_PCT, MAX_TEXT_LENGTH, OPACITY_RANGE_PCT, TEXT_POSITIONS, TEXT_SIZE_RANGE_PCT, WATERMARK_ANGLE_DEG, alphaOf, fontPx, textBox, tileCenters, type TextPosition } from '../lib/watermark';
+import { canvasToBlob } from '../lib/canvas-blob';
 
 class PickError extends Error {}
 interface Pic { bitmap: ImageBitmap; name: string }
@@ -158,7 +159,7 @@ export default function WatermarkTool() {
     const c = canvasRef.current;
     if (!c) { resolve(null); return; }
     try {
-      if (kind === 'png') { c.toBlob((b) => resolve(b), 'image/png'); return; }
+      if (kind === 'png') { resolve(canvasToBlob(c, 'image/png')); return; }
       const flat = document.createElement('canvas');
       flat.width = c.width; flat.height = c.height;
       const fx = flat.getContext('2d');
@@ -167,7 +168,7 @@ export default function WatermarkTool() {
       fx.fillRect(0, 0, flat.width, flat.height);
       fx.drawImage(c, 0, 0);
       const q = Math.min(100, Math.max(50, Number(kind === 'jpg' ? quality : 92) || 92)) / 100;
-      flat.toBlob((b) => resolve(b), 'image/jpeg', q);
+      resolve(canvasToBlob(flat, 'image/jpeg', q));
     } catch { resolve(null); }
   });
   const download = async () => {

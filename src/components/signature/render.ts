@@ -1,4 +1,5 @@
 import { ALL_FONTS, DRAW_H, DRAW_W, EXPORT_PAD, LINE, smoothPath, strokeBounds, type AnyFontId, type Stroke } from '../../lib/signature-maker';
+import { canvasToBlob } from '../../lib/canvas-blob';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -77,5 +78,5 @@ export function renderTyped(text: string, id: AnyFontId, color: string, backgrou
 }
 
 export function toBlob(canvas: HTMLCanvasElement, type: 'image/png' | 'image/jpeg'): Promise<Blob | null> {
-  return new Promise((resolve) => canvas.toBlob((b) => resolve(b), type, type === 'image/jpeg' ? 0.92 : undefined));
+  return canvasToBlob(canvas, type, type === 'image/jpeg' ? 0.92 : undefined);
 }

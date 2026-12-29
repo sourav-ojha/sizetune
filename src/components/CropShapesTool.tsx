@@ -248,8 +248,9 @@ export default function CropShapesTool() {
                 {hasResult && note && <p className={hintCls}>{note}</p>}
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <button type="button" data-testid="save-png" className={btnPrimary} disabled={!hasResult} onClick={() => void download('png')}>Download PNG</button>
-                  <button type="button" data-testid="save-jpg" className={btnSecondary} disabled={!hasResult} onClick={() => void download('jpg')}>Download JPG (white behind transparent parts)</button>
+                  <button type="button" data-testid="save-jpg" className={btnSecondary} disabled={!hasResult} onClick={() => void download('jpg')}>Download JPG</button>
                 </div>
+                <p className={hintCls}>PNG keeps the transparent parts. JPG makes them white.</p>
               </div>
             </div>
           </div>

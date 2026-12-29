@@ -6,6 +6,7 @@ import { formatCap, formatDims } from './tool/format';
 import { SNIFF_BYTES, sniffImage } from './tool/sniff';
 import { btnPrimary, btnSecondary, btnToggleOff, btnToggleOn, fieldsetCls, hintCls, inputCls, labelCls, legendCls, panelCls } from './tool/ui';
 import { blackout, boxBlur, levelToBlock, pixelate, rectMask, strokeMask, type Mask, type Pixels, type Pt, type Rect, type Rgb } from '../lib/redact';
+import { canvasToBlob } from '../lib/canvas-blob';
 
 class PickError extends Error {}
 interface Loaded { bitmap: ImageBitmap; name: string }
@@ -166,7 +167,7 @@ export default function RedactTool() {
     o?.getContext('2d')?.clearRect(0, 0, o.width, o.height);
   };
 
-  const toBlob = (kind: 'png' | 'jpg') => new Promise<Blob | null>((resolve) => canvasRef.current ? canvasRef.current.toBlob((b) => resolve(b), kind === 'jpg' ? 'image/jpeg' : 'image/png', kind === 'jpg' ? 0.95 : undefined) : resolve(null));
+  const toBlob = async (kind: 'png' | 'jpg') => (canvasRef.current ? canvasToBlob(canvasRef.current, kind === 'jpg' ? 'image/jpeg' : 'image/png', kind === 'jpg' ? 0.95 : undefined) : null);
   const download = async (kind: 'png' | 'jpg') => {
     const blob = await toBlob(kind);
     if (!blob) { setError('This browser could not save the picture.'); return; }

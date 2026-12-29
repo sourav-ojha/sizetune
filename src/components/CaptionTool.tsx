@@ -6,6 +6,7 @@ import { formatCap, formatDims } from './tool/format';
 import { SNIFF_BYTES, sniffImage } from './tool/sniff';
 import { btnPrimary, btnSecondary, btnToggleOff, btnToggleOn, fieldsetCls, hintCls, inputCls, labelCls, legendCls, panelCls } from './tool/ui';
 import { DATE_STYLES, STRIP_RANGE, TEXT_RANGE, captionLines, fitFont, formatDate, layoutCaption, type DateStyleId, type Placement } from '../lib/caption';
+import { canvasToBlob } from '../lib/canvas-blob';
 
 const TEXT_COLORS = [['#111827', 'Black'], ['#ffffff', 'White'], ['#1e3a8a', 'Navy'], ['#b91c1c', 'Red']] as const;
 const STRIP_COLORS = [['#ffffff', 'White'], ['#111827', 'Black'], ['#e5e7eb', 'Light grey'], ['#fde68a', 'Yellow']] as const;
@@ -101,7 +102,7 @@ export default function CaptionTool() {
     });
   }, [loaded, name, dateText, placement, lines, textPct, stripPct, textColor, stripColor]);
 
-  const toJpeg = () => new Promise<Blob | null>((resolve) => canvasRef.current ? canvasRef.current.toBlob((b) => resolve(b), 'image/jpeg', 0.92) : resolve(null));
+  const toJpeg = async () => (canvasRef.current ? canvasToBlob(canvasRef.current, 'image/jpeg', 0.92) : null);
   const download = async () => {
     const blob = await toJpeg();
     if (!blob) { setError('This browser could not save the picture.'); return; }

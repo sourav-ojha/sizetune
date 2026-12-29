@@ -2,6 +2,7 @@
 import type { Env } from './env';
 import { sniffType } from './sniff';
 import { classifyBrowserError } from './errors';
+import { canvasToBlob } from '../canvas-blob';
 
 type AnyCanvas = OffscreenCanvas | HTMLCanvasElement;
 type Ctx2D = (OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D) & { isContextLost?: () => boolean };
@@ -15,7 +16,7 @@ export function createCanvasEnv(kind: 'offscreen' | 'dom'): Env<ImageBitmap> {
   };
   const encode = (c: AnyCanvas, type: string, quality?: number): Promise<Blob> => {
     if ('convertToBlob' in c) return c.convertToBlob({ type, quality });
-    return new Promise((resolve, reject) => (c as HTMLCanvasElement).toBlob((b) => (b ? resolve(b) : reject(classifyBrowserError(null, 'encode', c.width * c.height))), type, quality));
+    return canvasToBlob(c as HTMLCanvasElement, type, quality).then((b) => { if (!b) throw classifyBrowserError(null, 'encode', c.width * c.height); return b; });
   };
   let canvas: AnyCanvas | null = null;
   let ctx: Ctx2D | null = null;

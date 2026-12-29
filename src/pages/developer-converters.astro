@@ -39,7 +39,7 @@ const jsonLd = webApplicationLd('SizeTune: base64, hex to RGBA, JSON formatter, 
     <p>
       Base64 writes any bytes using 64 safe characters, which is how binary data travels inside text such as an email,
       a header or a JSON field. Text is converted as UTF-8 first, so accents, symbols and emoji survive the round trip.
-      When decoding, line breaks and the URL-safe alphabet (<code>-</code> and <code>_</code>) are accepted, and missing
+      When decoding, line breaks and the URL-safe alphabet (<code>-</code> and <code>_</code>) are accepted, and missing{' '}
       <code>=</code> padding is added for you. Base64 is an encoding, not encryption: anyone can reverse it.
     </p>
 
@@ -54,8 +54,8 @@ const jsonLd = webApplicationLd('SizeTune: base64, hex to RGBA, JSON formatter, 
 
     <h2>Hex to RGBA</h2>
     <p>
-      Type a colour with 3, 4, 6 or 8 hex digits, with or without the hash. The short forms double each digit, so
-      <code>#f80</code> is <code>#ff8800</code>, and the 4 and 8 digit forms carry an alpha channel, so <code>#f80c</code>
+      Type a colour with 3, 4, 6 or 8 hex digits, with or without the hash. The short forms double each digit, so{' '}
+      <code>#f80</code> is <code>#ff8800</code>, and the 4 and 8 digit forms carry an alpha channel, so <code>#f80c</code>{' '}
       becomes <code>rgba(255, 136, 0, 0.8)</code>. The fields below convert red, green, blue and alpha back into hex.
     </p>
 

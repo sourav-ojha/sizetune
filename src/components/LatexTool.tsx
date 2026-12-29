@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import 'katex/dist/katex.min.css';
 import { buildSvg, exportCss, pngSize, renderLatex, usedKatexFamilies } from '../lib/latex';
-import { btnSecondary, errCls, hintCls, inputCls, labelCls, panelCls } from './tool/ui';
+import { btnPrimary, btnSecondary, errCls, hintCls, inputCls, labelCls, panelCls } from './tool/ui';
+import { canvasToBlob } from '../lib/canvas-blob';
 
 const SCALES = [1, 2, 3, 4];
 /** The layout of the image, in CSS pixels. The preview box has the same values, so what is shown is what is saved. */
@@ -77,7 +78,7 @@ export default function LatexTool() {
         if (!settled) await new Promise((r) => setTimeout(r, 50));
       }
       if (!settled) throw new Error('unsettled');
-      const png = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
+      const png = await canvasToBlob(canvas, 'image/png');
       if (!png) throw new Error('empty');
       save(png, 'latex-equation.png');
     } catch {
@@ -113,7 +114,7 @@ export default function LatexTool() {
           </div>
           {shown && (
             <div className="flex flex-wrap gap-3">
-              <button type="button" data-testid="latex-png" disabled={busy} className={btnSecondary} onClick={() => download('png')}>Download PNG</button>
+              <button type="button" data-testid="latex-png" disabled={busy} className={btnPrimary} onClick={() => download('png')}>Download PNG</button>
               <button type="button" data-testid="latex-svg" disabled={busy} className={btnSecondary} onClick={() => download('svg')}>Download SVG</button>
             </div>
           )}

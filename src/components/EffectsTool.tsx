@@ -6,6 +6,7 @@ import { formatCap, formatDims } from './tool/format';
 import { SNIFF_BYTES, sniffImage } from './tool/sniff';
 import { btnPrimary, btnSecondary, btnToggleOff, btnToggleOn, fieldsetCls, hintCls, inputCls, labelCls, legendCls, panelCls } from './tool/ui';
 import { ADJUST_RANGE, BORDER_MAX_PX, LOGO_SIZE_RANGE_PCT, adjustBrightness, adjustContrast, blackAndWhite, borderedSize, deepFry, grayscale, logoBox, motionBlur, pixelArt, type LogoPosition, type Pixels } from '../lib/effects';
+import { canvasToBlob } from '../lib/canvas-blob';
 
 class PickError extends Error {}
 interface Pic { id: number; bitmap: ImageBitmap; name: string }
@@ -134,9 +135,9 @@ export default function EffectsTool({ start }: { start?: EffectsStart } = {}) {
   const toBlob = (kind: 'png' | 'jpg') => new Promise<Blob | null>((resolve) => {
     const c = canvasRef.current;
     if (!c || tooBig) { resolve(null); return; }
-    if (kind === 'png') { c.toBlob((b) => resolve(b), 'image/png'); return; }
+    if (kind === 'png') { resolve(canvasToBlob(c, 'image/png')); return; }
     // a JPG has no transparency: a logo with transparent parts goes onto the picture, which is already opaque, so it can be saved as is
-    c.toBlob((b) => resolve(b), 'image/jpeg', 0.92);
+    resolve(canvasToBlob(c, 'image/jpeg', 0.92));
   });
   const download = async (kind: 'png' | 'jpg') => {
     const blob = await toBlob(kind);

@@ -157,9 +157,9 @@ export function DimensionFields({ form, errors, update, basis, showMax, legend, 
             aria-describedby={`${id}-fit-hint`}
             onChange={(e) => update({ fit: e.currentTarget.value as FormState['fit'] })}
           >
-            <option value="contain">Fit inside the size (nothing is cropped)</option>
-            <option value="cover">Fill the size (edges are cropped)</option>
-            {!form.lockAspect && <option value="stretch">Stretch to exactly this size (may distort)</option>}
+            <option value="contain">Fit inside (nothing cut off)</option>
+            <option value="cover">Fill the size (edges cut off)</option>
+            {!form.lockAspect && <option value="stretch">Stretch to fit (may distort)</option>}
           </select>
           </SelectBox>
           <p id={`${id}-fit-hint`} className={hintCls}>

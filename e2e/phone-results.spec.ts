@@ -109,6 +109,25 @@ test('image to PDF: the button says Add more images once one is added (078 AC-6)
   await expect(page.getByTestId('dropzone')).toContainText('Add more images');
 });
 
+test('lists of files: every name keeps its own line, clear of the buttons', async ({ page }) => {
+  await ready(page, '/join-images/');
+  await page.getByTestId('file').setInputFiles([file('first-picture.png', transparentPng()), file('second-picture.png', transparentPng())]);
+  await expect(page.getByTestId('pic')).toHaveCount(2);
+  await expect(page.getByTestId('dropzone')).toContainText('Add more images');
+  const row = page.getByTestId('pic').nth(1);
+  const name = (await row.locator('span').first().boundingBox())!;
+  expect(name.width).toBeGreaterThan(250);
+  expect(name.y + name.height).toBeLessThanOrEqual((await row.getByTestId('remove').boundingBox())!.y);
+});
+
+test('timers: the timer comes before the introduction, and nothing touches it', async ({ page }) => {
+  await ready(page, '/timers-and-notepad/');
+  const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
+  const tool = await box('[data-testid=tool]'), pad = await box('[data-testid=notepad]'), lead = await box('p.hero-more');
+  expect(pad.y - (tool.y + tool.height)).toBeGreaterThanOrEqual(16);
+  expect(lead.y - (pad.y + pad.height)).toBeGreaterThanOrEqual(16);
+});
+
 const stub = (page: Page, mode: 'sheet' | 'cancel' | 'copy' | 'refused') => page.addInitScript((m) => {
   const calls: unknown[] = []; (window as unknown as { calls: unknown[] }).calls = calls;
   const share = async (d: unknown) => { calls.push(d); if (m === 'cancel') throw new DOMException('closed', 'AbortError'); };

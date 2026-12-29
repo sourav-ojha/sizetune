@@ -31,7 +31,7 @@ export default function FormatPicker({ form, update, formats, webp, intro, lead 
     <fieldset className={fieldsetCls} data-testid="format-picker">
       <legend className={legendCls}>{lead ? 'Save as' : 'Output format'}</legend>
       {intro && <p className={hintCls}>{intro}</p>}
-      <div className="flex flex-wrap gap-1.5">
+      <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
         {formats.map((f) => {
           const disabled = f === 'webp' && webp === false;
           return (

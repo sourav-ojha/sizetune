@@ -6,6 +6,7 @@ import { SNIFF_BYTES, sniffImage } from './tool/sniff';
 import { btnPrimary, btnSecondary, btnToggleOff, btnToggleOn, fieldsetCls, hintCls, inputCls, labelCls, legendCls, panelCls } from './tool/ui';
 import { GRID_COLS, GRID_ROWS, MIN_TILE_PX, gridLayout, tileName, type Fit, type Format, type Tile } from '../lib/grid-split';
 import { makeZip, uniqueNames } from '../lib/zip';
+import { canvasToBlob } from '../lib/canvas-blob';
 
 class PickError extends Error {}
 const PREVIEW_MAX_W = 1200;
@@ -93,7 +94,7 @@ export default function GridSplitTool() {
       const { width: W, height: H } = pic.bitmap;
       const sx = Math.max(0, t.x), sy = Math.max(0, t.y), ex = Math.min(W, t.x + t.w), ey = Math.min(H, t.y + t.h);
       if (ex > sx && ey > sy) ctx.drawImage(pic.bitmap, sx, sy, ex - sx, ey - sy, sx - t.x, sy - t.y, ex - sx, ey - sy); // only the part inside the picture; the tile canvas is the only big buffer
-      return await new Promise<Blob | null>((resolve) => c.toBlob(resolve, format === 'png' ? 'image/png' : 'image/jpeg', format === 'jpg' ? JPG_QUALITY : undefined));
+      return await canvasToBlob(c, format === 'png' ? 'image/png' : 'image/jpeg', format === 'jpg' ? JPG_QUALITY : undefined);
     } catch { return null; } finally { c.width = 0; c.height = 0; }
   };
   const save = (blob: Blob, name: string) => {
