@@ -183,6 +183,23 @@ test.describe('layout, scroll and cold-start robustness (D1, D5-D8)', () => {
     expect(Math.abs((await top()) - t0)).toBeLessThanOrEqual(2);
   });
 
+  test('a press that is under way when the first result arrives still counts: the page does not scroll from under it', async ({ page }) => {
+    await page.setViewportSize({ width: 640, height: 400 }); // the result lands below the fold, so the page would scroll to it
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    await page.route('**/_astro/*worker*.js', async (route) => { await gate; await route.continue(); });
+    await openTool(page);
+    await pick(page, NOISE);
+    const options = page.getByTestId('advanced').locator('summary');
+    await options.hover();
+    await page.mouse.down();
+    release();
+    await expect(page.getByTestId('result')).toBeAttached({ timeout: 60_000 });
+    await page.waitForTimeout(200);
+    await page.mouse.up();
+    await expect(page.getByTestId('advanced')).toHaveAttribute('open', '');
+  });
+
   test('D6: Cancel keeps the picked file and the settings, and Resize works again', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE);
