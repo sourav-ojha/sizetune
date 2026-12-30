@@ -156,7 +156,7 @@ export default function ImagePdfTool() {
               {items.map((p, i) => (
                 <li key={p.id} data-testid="pic" className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 text-sm">
                   <img src={p.thumb} alt="" className="h-12 w-12 flex-none rounded-md border border-slate-200 object-cover" />
-                  <span className="min-w-0 flex-1 truncate text-slate-900"><span className="font-semibold">Page {i + 1}.</span> {p.name} <span className="text-slate-600">({formatDims(p.width, p.height)})</span></span>
+                  <span className="min-w-0 flex-1 basis-[calc(100%-4rem)] truncate text-slate-900 sm:basis-0"><span className="font-semibold">Page {i + 1}.</span> {p.name} <span className="text-slate-600">({formatDims(p.width, p.height)})</span></span>
                   <button type="button" className={btnSecondary} data-testid="move-up" disabled={!!busy || i === 0} aria-label={`Move ${p.name} earlier`} onClick={() => move(i, -1)}>Earlier</button>
                   <button type="button" className={btnSecondary} data-testid="move-down" disabled={!!busy || i === items.length - 1} aria-label={`Move ${p.name} later`} onClick={() => move(i, 1)}>Later</button>
                   <button type="button" className={btnSecondary} data-testid="remove" disabled={!!busy} aria-label={`Remove ${p.name}`} onClick={() => remove(p.id)}>Remove</button>

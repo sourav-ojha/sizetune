@@ -1,4 +1,5 @@
 import { hasTransparentPixel } from './alpha';
+import { canvasToBlob } from '../../lib/canvas-blob';
 
 /** Longest side of the preview image. Previews, the alpha probe and the "before" half of the comparison all come from this, never from a full-size decode. */
 export const PREVIEW_SIDE = 1024;
@@ -12,7 +13,6 @@ export type Thumb =
   | { kind: 'thumb'; blob: Blob; alpha: boolean | null }
   | { kind: 'none'; alpha: boolean | null; /** 'too-large': above the preview decode limit; 'failed': the reduced decode failed (file may be incomplete or damaged). */ reason: 'too-large' | 'failed' };
 
-const toBlob = (c: HTMLCanvasElement, type: string, q?: number) => new Promise<Blob | null>((res) => c.toBlob(res, type, q));
 
 /**
  * Builds the preview for a picked file from a REDUCED decode: createImageBitmap(file, {resizeWidth/Height}) (EXIF orientation applied),
@@ -39,7 +39,7 @@ export async function makeThumbnail(file: Blob, w: number, h: number, alphaPossi
     bmp = null;
     const alpha = alphaPossible ? hasTransparentPixel(ctx.getImageData(0, 0, tw, th).data) : false;
     if (pixels <= SMALL_PIXELS) { c.width = 0; c.height = 0; return { kind: 'original', alpha }; }
-    const blob = await toBlob(c, alpha ? 'image/png' : 'image/jpeg', 0.9);
+    const blob = await canvasToBlob(c, alpha ? 'image/png' : 'image/jpeg', 0.9);
     c.width = 0; c.height = 0;
     if (!blob) throw new Error('no blob');
     return { kind: 'thumb', blob, alpha };

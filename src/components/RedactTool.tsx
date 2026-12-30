@@ -6,6 +6,7 @@ import { formatCap, formatDims } from './tool/format';
 import { SNIFF_BYTES, sniffImage } from './tool/sniff';
 import { btnPrimary, btnSecondary, btnToggleOff, btnToggleOn, fieldsetCls, hintCls, inputCls, labelCls, legendCls, panelCls } from './tool/ui';
 import { blackout, boxBlur, levelToBlock, pixelate, rectMask, strokeMask, type Mask, type Pixels, type Pt, type Rect, type Rgb } from '../lib/redact';
+import { canvasToBlob } from '../lib/canvas-blob';
 
 class PickError extends Error {}
 interface Loaded { bitmap: ImageBitmap; name: string }
@@ -117,7 +118,7 @@ export default function RedactTool() {
     if (tool === 'rect') {
       const x = Math.min(d.start.x, d.cur.x) * scale, y = Math.min(d.start.y, d.cur.y) * scale, w = Math.abs(d.cur.x - d.start.x) * scale, h = Math.abs(d.cur.y - d.start.y) * scale;
       ctx.fillStyle = 'rgba(15,118,110,0.25)'; ctx.fillRect(x, y, w, h);
-      ctx.lineWidth = 2; ctx.strokeStyle = '#0f766e'; ctx.setLineDash([8, 6]); ctx.strokeRect(x, y, w, h);
+      ctx.lineWidth = 2; ctx.strokeStyle = '#0a6b55'; ctx.setLineDash([8, 6]); ctx.strokeRect(x, y, w, h);
     } else if (d.pts.length) {
       ctx.beginPath(); d.pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x * scale, p.y * scale) : ctx.lineTo(p.x * scale, p.y * scale)));
       if (d.pts.length === 1) ctx.lineTo(d.pts[0].x * scale + 0.01, d.pts[0].y * scale);
@@ -166,7 +167,7 @@ export default function RedactTool() {
     o?.getContext('2d')?.clearRect(0, 0, o.width, o.height);
   };
 
-  const toBlob = (kind: 'png' | 'jpg') => new Promise<Blob | null>((resolve) => canvasRef.current ? canvasRef.current.toBlob((b) => resolve(b), kind === 'jpg' ? 'image/jpeg' : 'image/png', kind === 'jpg' ? 0.95 : undefined) : resolve(null));
+  const toBlob = async (kind: 'png' | 'jpg') => (canvasRef.current ? canvasToBlob(canvasRef.current, kind === 'jpg' ? 'image/jpeg' : 'image/png', kind === 'jpg' ? 0.95 : undefined) : null);
   const download = async (kind: 'png' | 'jpg') => {
     const blob = await toBlob(kind);
     if (!blob) { setError('This browser could not save the picture.'); return; }

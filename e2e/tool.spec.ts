@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
-import { unreadablePng } from './ui/helpers';
+import { unreadablePng, moreOptions, setLimit } from './ui/helpers';
 import fs from 'node:fs';
 
 const IMG = path.join(import.meta.dirname, 'noise.png');
@@ -26,7 +26,7 @@ test('compresses in-browser to a valid image <= target KB, with no uploads', asy
   await page.goto('/');
   await expect(page.getByTestId('tool')).toBeVisible();
   // wait for hydration, then watch only the processing phase for requests too
-  await page.getByTestId('preset-100').click();
+  await setLimit(page, 100);
   const afterLoad = { external: external.length, nonGet: nonGet.length };
   const size = await compress(page);
   const bytes = Number(await size.getAttribute('data-bytes'));
@@ -73,7 +73,7 @@ test('no CSP violations on the tool page (hydration + processing + preview + com
   await compress(page);
   await page.getByTestId('compare-slider').focus();
   await page.keyboard.press('ArrowLeft');
-  await page.getByTestId('advanced').locator('summary').click();
+  await moreOptions(page);
   await Promise.all([page.waitForEvent('download'), page.getByTestId('download').click()]);
   expect(await page.evaluate(() => (window as any).__csp)).toEqual([]);
   expect(errs).toEqual([]);
@@ -113,7 +113,7 @@ test('file picked BEFORE hydration is not lost (image tool and signature tool)',
 
 test('stale result from a superseded run is dropped', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('preset-100').click();
+  await setLimit(page, 100);
   // Pick a file, then another one in the same task (before the engine can answer for the first).
   await page.evaluate(async (b64) => {
     const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -142,7 +142,7 @@ test('non-image content is rejected by magic-byte check', async ({ page }) => {
 
 test('an invalid target stops the automatic run and says so', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('preset-100').click(); // wait for hydration
+  await setLimit(page, 100); // wait for hydration
   await page.getByTestId('file').setInputFiles(IMG);
   await expect(page.getByTestId('result')).toBeVisible({ timeout: 30_000 });
   await page.getByTestId('target').fill('0');
@@ -159,7 +159,7 @@ test('an invalid target stops the automatic run and says so', async ({ page }) =
 // The cross-browser run-time failure path is covered by the blocked-worker tests (Try again / alert / focus).
 test('undecodable file shows an error, no crash (complete structure, unreadable pixels: fails at Resize) @chromium-only', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('preset-100').click();
+  await setLimit(page, 100);
   // valid PNG structure (signature, IHDR 100x100, IDAT, IEND) whose IDAT is not a valid zlib stream: every decoder rejects it
   const bad = unreadablePng(100, 100);
   await page.getByTestId('file').setInputFiles({ name: 'bad.png', mimeType: 'image/png', buffer: bad });
@@ -169,7 +169,7 @@ test('undecodable file shows an error, no crash (complete structure, unreadable 
 
 test('a truncated file is rejected at pick with a friendly message, and a good file recovers', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('preset-100').click();
+  await setLimit(page, 100);
   await page.getByTestId('file').setInputFiles({ name: 'cut.png', mimeType: 'image/png', buffer: fs.readFileSync(IMG).subarray(0, 200) });
   await expect(page.getByRole('alert')).toContainText(/incomplete or damaged/);
   await expect(page.getByTestId('run')).toHaveCount(0);

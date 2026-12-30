@@ -5,6 +5,7 @@ import { formatCap, formatDims } from './tool/format';
 import { SNIFF_BYTES, sniffImage } from './tool/sniff';
 import { btnPrimary, btnToggleOff, btnToggleOn, fieldsetCls, hintCls, inputCls, labelCls, legendCls, panelCls } from './tool/ui';
 import { DEFAULT_SIZE_PCT, SIZE_RANGE, blockTops, exportSize, fitText, fontPx } from '../lib/meme';
+import { canvasToBlob } from '../lib/canvas-blob';
 
 const FILLS = [['#ffffff', 'White'], ['#facc15', 'Yellow'], ['#ef4444', 'Red'], ['#111827', 'Black']] as const;
 const OUTLINES = [['#000000', 'Black'], ['#ffffff', 'White'], ['#1e3a8a', 'Navy']] as const;
@@ -103,14 +104,14 @@ export default function MemeTool() {
     const c = canvasRef.current;
     if (!c) return;
     const png = format === 'png';
-    c.toBlob((blob) => {
+    void canvasToBlob(c, png ? 'image/png' : 'image/jpeg', 0.92).then((blob) => {
       if (!blob) { setError('Could not make the file. Try a smaller picture.'); return; }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url; a.download = `${(loaded?.name ?? 'meme').replace(/\.[^.]+$/, '') || 'meme'}-meme.${png ? 'png' : 'jpg'}`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    }, png ? 'image/png' : 'image/jpeg', 0.92);
+    });
   };
 
   const sel = (id: string, label: string, v: string, set: (s: string) => void, opts: ReadonlyArray<readonly [string, string]>) => (

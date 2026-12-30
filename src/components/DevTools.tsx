@@ -159,7 +159,7 @@ function HexRgba() {
         </div>
       ) : <p className={hintCls} data-testid="hex-empty">{parsed ? '' : 'Type a hex colour to see rgb() or rgba().'}</p>}
       <fieldset className="min-w-0 space-y-3 border-t border-slate-200 pt-4">
-        <legend className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-600">RGBA to hex</legend>
+        <legend className="mb-2 text-base font-semibold text-slate-950">RGBA to hex</legend>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {num('r', 'Red (0-255)', '255')}{num('g', 'Green (0-255)', '255')}{num('b', 'Blue (0-255)', '255')}{num('a', 'Alpha (0-1)', '1')}
         </div>

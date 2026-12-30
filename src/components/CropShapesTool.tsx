@@ -86,7 +86,7 @@ export default function CropShapesTool() {
     ctx.closePath();
     ctx.lineJoin = 'round';
     ctx.lineWidth = 5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
-    ctx.lineWidth = 2; ctx.strokeStyle = '#0f766e'; ctx.setLineDash([8, 6]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.lineWidth = 2; ctx.strokeStyle = '#0a6b55'; ctx.setLineDash([8, 6]); ctx.stroke(); ctx.setLineDash([]);
   };
   useEffect(() => { if (mode === 'free') paintDraw(path); }, [loaded, path, mode]);
 
@@ -248,8 +248,9 @@ export default function CropShapesTool() {
                 {hasResult && note && <p className={hintCls}>{note}</p>}
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <button type="button" data-testid="save-png" className={btnPrimary} disabled={!hasResult} onClick={() => void download('png')}>Download PNG</button>
-                  <button type="button" data-testid="save-jpg" className={btnSecondary} disabled={!hasResult} onClick={() => void download('jpg')}>Download JPG (white behind transparent parts)</button>
+                  <button type="button" data-testid="save-jpg" className={btnSecondary} disabled={!hasResult} onClick={() => void download('jpg')}>Download JPG</button>
                 </div>
+                <p className={hintCls}>PNG keeps the transparent parts. JPG makes them white.</p>
               </div>
             </div>
           </div>

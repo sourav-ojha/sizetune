@@ -2,6 +2,7 @@
 import { whitenPaper } from '../../lib/paper';
 import { MAX_CANVAS_PIXELS } from './engine';
 import { fullRect, type Rect, type Size } from './crop';
+import { canvasToBlob } from '../../lib/canvas-blob';
 
 /** Above this many pixels the picture is decoded at a reduced size, as the engine does, so a phone does not run out of memory. */
 const DECODE_PIXELS = 12_000_000;
@@ -15,7 +16,7 @@ const newCanvas = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingCon
   return [c, ctx];
 };
 
-export const canvasBlob = (c: HTMLCanvasElement): Promise<Blob> => new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('no blob'))), 'image/png'));
+export const canvasBlob = (c: HTMLCanvasElement): Promise<Blob> => canvasToBlob(c, 'image/png').then((b) => { if (!b) throw new Error('no blob'); return b; });
 
 /** The crop (in source pixels) drawn on its own canvas with at most `maxSide` pixels on the longer side. `img` may be a reduced copy of the source. */
 export function cropCanvas(img: CanvasImageSource & Size, natural: Size, crop: Rect, maxSide = Infinity): HTMLCanvasElement {

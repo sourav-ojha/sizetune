@@ -1,5 +1,15 @@
 # CHANGELOG — SizeTune (local only; nothing released or deployed)
 
+## Unreleased — interface redesign (2026-12-28)
+### Changed
+- **One setting on show in every resizer.** The panel is one column: the picture, one setting, the result. The setting is the KB limit ("Resize to under [50] KB"), the format on converter pages, or width and height on exact-size pages. Everything else is behind "More options". The preset chips (10 to 200 KB) are gone; "No limit" is a checkbox there.
+- **Result:** new size first, one green Download, then the picture. On wide panels the picture stands beside the numbers.
+- **Header:** seven tool families and a link to the tool search, which opens with the field focused. **Footer:** grouped links plus every KB page.
+- **Look:** new logo and icons, warm paper background, one green action colour, yellow only for the number that matters, Bricolage Grotesque headings (self-hosted, one 22 KB weight). Share pictures redrawn.
+- **Home:** the tool takes the full width like on every other tool page, so a result shows the picture and the numbers side by side. A real before and after, drawn to scale, follows it.
+### Fixed
+- Two exact-size pages said that changing the unit converts the numbers. It empties them; the text now says so.
+
 ## Unreleased — staging audit sprint (2026-11-13, local commits `c8ec1ea`, `3220309`; not pushed, not deployed)
 ### Added
 - Tests: the keyboard-only flow test armed Playwright's file-chooser interception in parallel with the Enter keypress, so under load (about 10% of runs with 6 workers) the key could win the race and no `filechooser` event arrived (CI timeout on dev). It now arms the listener and round-trips to the page first (60/60 under the same load) and also waits for island hydration after the reload.

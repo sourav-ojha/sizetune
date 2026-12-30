@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { barcodeSvg, drawBarcode, encodeBarcode, type BarcodeFormat } from '../lib/barcode';
-import { btnSecondary, errCls, hintCls, inputCls, labelCls, panelCls } from './tool/ui';
+import { btnPrimary, btnSecondary, errCls, hintCls, inputCls, labelCls, panelCls } from './tool/ui';
+import { canvasToBlob } from '../lib/canvas-blob';
 
 const FORMATS: Array<[BarcodeFormat, string]> = [['code128', 'Code 128 (letters, digits, punctuation)'], ['ean13', 'EAN-13 (12 or 13 digits)']];
 
@@ -25,7 +26,7 @@ export default function BarcodeTool() {
     if (canvasRef.current) drawBarcode(canvasRef.current, ok.modules, ok.text, 3);
     const off = document.createElement('canvas');
     drawBarcode(off, ok.modules, ok.text, 4);
-    off.toBlob((b) => { if (!b || !alive) return; const u = URL.createObjectURL(b); made.push(u); setPngUrl(u); }, 'image/png');
+    void canvasToBlob(off, 'image/png').then((b) => { if (!b || !alive) return; const u = URL.createObjectURL(b); made.push(u); setPngUrl(u); });
     const svg = URL.createObjectURL(new Blob([barcodeSvg(ok.modules, ok.text)], { type: 'image/svg+xml' }));
     made.push(svg); setSvgUrl(svg);
     return () => { alive = false; for (const u of made) URL.revokeObjectURL(u); };
@@ -60,7 +61,7 @@ export default function BarcodeTool() {
           </div>
           {ok && (
             <div className="flex flex-wrap gap-3">
-              <a data-testid="bc-png" href={pngUrl || undefined} download="barcode.png" aria-disabled={!pngUrl} className={btnSecondary}>Download PNG</a>
+              <a data-testid="bc-png" href={pngUrl || undefined} download="barcode.png" aria-disabled={!pngUrl} className={btnPrimary}>Download PNG</a>
               <a data-testid="bc-svg" href={svgUrl || undefined} download="barcode.svg" aria-disabled={!svgUrl} className={btnSecondary}>Download SVG</a>
             </div>
           )}

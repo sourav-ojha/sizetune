@@ -17,10 +17,22 @@ async function check(page: Page, f: string | { name: string; mimeType: string; b
   }).toPass({ timeout: 20_000 });
 }
 
+/** The form's limits are folded away until they are wanted. */
+const openRules = (page: Page) => page.getByTestId('rules-box').locator('summary').click();
+
 test('AC-1: a JPEG named .png is reported as a JPEG', async ({ page }) => {
   await check(page, { name: 'photo.png', mimeType: 'image/png', buffer: fs.readFileSync(PHOTO) });
   await expect(page.getByTestId('real-type')).toHaveText(/JPEG/);
   await expect(page.getByTestId('type-mismatch')).toContainText(/\.png/i);
+});
+
+test('the page opens with the file chooser only; the limits are one click away', async ({ page }) => {
+  await page.goto(PAGE);
+  await expect(page.getByTestId('rule-maxKb')).toBeHidden();
+  await check(page, PHOTO);
+  await expect(page.getByTestId('rule-maxKb')).toBeHidden();
+  await openRules(page);
+  await expect(page.getByTestId('rule-maxKb')).toBeVisible();
 });
 
 test('AC-2: size in KB and pixel dimensions are shown', async ({ page }) => {
@@ -32,6 +44,7 @@ test('AC-2: size in KB and pixel dimensions are shown', async ({ page }) => {
 
 test('AC-3: rules give pass or fail per rule, with the measured value on a fail', async ({ page }) => {
   await check(page, PHOTO);
+  await openRules(page);
   const kb = fs.statSync(PHOTO).size / 1000;
   await page.getByTestId('rule-maxKb').fill(String(Math.ceil(kb) + 20));
   await expect(page.getByTestId('rule-row-max-size')).toHaveAttribute('data-status', 'pass');
@@ -46,6 +59,7 @@ test('AC-3: rules give pass or fail per rule, with the measured value on a fail'
 
 test('AC-4: the fix link opens the resizer with the size target filled in', async ({ page }) => {
   await check(page, PHOTO);
+  await openRules(page);
   await page.getByTestId('rule-minKb').fill('5');
   await page.getByTestId('rule-maxKb').fill('30');
   const link = page.getByTestId('fix-link');
@@ -66,6 +80,7 @@ test('AC-5: no network request carries the file', async ({ page, context, baseUR
     if (r.method() !== 'GET') bad.push(`${r.method()} ${r.url()}`);
   });
   await check(page, PHOTO);
+  await openRules(page);
   await page.getByTestId('rule-maxKb').fill('20');
   expect(bad).toEqual([]);
 });
@@ -82,6 +97,7 @@ test('a file that is not an image says what it is and does not crash', async ({ 
 
 test('H1: a HEIC file is named, and an accepted-type rule fails it', async ({ page }) => {
   await check(page, path.join(FIX, 'heic-header.heic'));
+  await openRules(page);
   await expect(page.getByTestId('real-type')).toHaveText(/HEIC/);
   await page.getByTestId('rule-type-jpeg').check();
   await expect(page.getByTestId('rule-row-type')).toHaveAttribute('data-status', 'fail');

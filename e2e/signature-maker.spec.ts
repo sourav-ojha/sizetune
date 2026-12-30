@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { setLimit } from './ui/helpers';
 import fs from 'node:fs';
 
 type Img = { width: number; height: number; b64: string };
@@ -121,7 +122,7 @@ test('AC-3: Resize to KB opens the resizer on this page with the signature alrea
   await expect(area).toBeVisible();
   const resizer = area.getByTestId('tool');
   await expect(resizer.getByTestId('crop-box')).toBeVisible(); // the picture was loaded without picking a file
-  await resizer.getByTestId('preset-20').click();
+  await setLimit(resizer, 20);
   await resizer.getByTestId('run').click();
   await expect(resizer.getByTestId('result')).toBeVisible();
   await expect(resizer.getByTestId('result-size')).toHaveAttribute('data-bytes', /^\d+$/);

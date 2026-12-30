@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'node:path';
 import fs from 'node:fs';
 import { unzipSync } from 'fflate';
-import { makePng, NOISE } from './ui/helpers';
+import { makePng, NOISE, chooseFormat, noLimit } from './ui/helpers';
 
 const FIX = path.join(import.meta.dirname, '..', 'tests', 'fixtures');
 const three = [NOISE, path.join(FIX, 'photo-1200x800.jpg'), path.join(FIX, 'photo-200x230.jpg')];
@@ -149,7 +149,7 @@ test('review L6: invalid settings at pick time are explained, and the batch star
 
 test('review M2: a transparent PNG flattened to JPEG shows the engine note in its row', async ({ page }) => {
   await open(page);
-  await page.getByTestId('format-jpeg').check();
+  await chooseFormat(page, 'jpeg');
   await page.getByTestId('file').setInputFiles([{ name: 't0.png', mimeType: 'image/png', buffer: makePng(40, 40, (x) => (x < 20 ? [0, 0, 0, 0] : [200, 10, 10, 255])) }, tinyPng(1)]);
   await expect(rows(page).first()).toHaveAttribute('data-status', 'reached', { timeout: 60_000 });
   await expect(rows(page).first()).toContainText(/Transparent areas were filled/);
@@ -157,7 +157,7 @@ test('review M2: a transparent PNG flattened to JPEG shows the engine note in it
 
 test('review L11: with no size limit the rows say done, not "reached the target"', async ({ page }) => {
   await open(page);
-  await page.getByTestId('preset-none').click();
+  await noLimit(page);
   await page.getByTestId('file').setInputFiles([tinyPng(1), tinyPng(2)]);
   await expect(rows(page).first()).toHaveAttribute('data-status', 'reached', { timeout: 60_000 });
   await expect(rows(page).first()).not.toContainText(/Reached the target/);

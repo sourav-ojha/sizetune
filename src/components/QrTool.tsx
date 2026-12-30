@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { buildMatrix, toPixels, toSvg, upiPayload, urlPayload, vcardPayload, wifiPayload, type Ecl, type VcardInput, type WifiSecurity } from '../lib/qr';
-import { btnSecondary, btnToggleOff, btnToggleOn, errCls, fieldsetCls, hintCls, inputCls, labelCls, legendCls, panelCls } from './tool/ui';
+import { btnPrimary, btnSecondary, btnToggleOff, btnToggleOn, errCls, fieldsetCls, hintCls, inputCls, labelCls, legendCls, panelCls } from './tool/ui';
+import { canvasToBlob } from '../lib/canvas-blob';
 
 type Kind = 'url' | 'text' | 'wifi' | 'vcard' | 'upi';
 const KINDS: Array<[Kind, string]> = [['url', 'Web address'], ['text', 'Text'], ['wifi', 'Wi-Fi'], ['vcard', 'vCard'], ['upi', 'UPI']];
@@ -54,10 +55,10 @@ export default function QrTool() {
     if (canvasRef.current) draw(canvasRef.current);
     const off = document.createElement('canvas');
     draw(off);
-    off.toBlob((b) => {
+    void canvasToBlob(off, 'image/png').then((b) => {
       if (!b || !alive) return;
       const u = URL.createObjectURL(b); made.push(u); setPngUrl(u);
-    }, 'image/png');
+    });
     const svg = URL.createObjectURL(new Blob([toSvg(matrix, 4)], { type: 'image/svg+xml' }));
     made.push(svg); setSvgUrl(svg);
     return () => { alive = false; for (const u of made) URL.revokeObjectURL(u); };
@@ -156,7 +157,7 @@ export default function QrTool() {
           </div>
           {matrix && (
             <div className="flex flex-wrap gap-3">
-              <a data-testid="qr-png" href={pngUrl || undefined} download="qr-code.png" aria-disabled={!pngUrl} className={btnSecondary}>Download PNG</a>
+              <a data-testid="qr-png" href={pngUrl || undefined} download="qr-code.png" aria-disabled={!pngUrl} className={btnPrimary}>Download PNG</a>
               <a data-testid="qr-svg" href={svgUrl || undefined} download="qr-code.svg" aria-disabled={!svgUrl} className={btnSecondary}>Download SVG</a>
             </div>
           )}

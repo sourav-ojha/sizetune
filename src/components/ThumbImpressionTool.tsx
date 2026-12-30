@@ -157,7 +157,7 @@ export default function ThumbImpressionTool() {
   const verdict = failed.length ? `${THUMB.file} does not meet your limits` : `${THUMB.file} meets your limits`;
   // aria-label, not aria-labelledby: the latter crashes Firefox's page process when the accessibility of the page is read (see RelatedTools.astro).
   return (
-    <section data-testid="tool" aria-label="Thumb impression resizer" className={`${panelCls} mx-auto max-w-4xl space-y-5`}>
+    <section data-testid="tool" aria-label="Thumb impression resizer" className={`${panelCls} space-y-5`}>
       <h2 className="sr-only">Prepare your thumb impression</h2>
       <div role="status" aria-live="polite" data-testid="status" className="sr-only">{state.phase === 'processing' ? 'Preparing your file.' : result ? `${verdict}. ${formatDims(result.data.width, result.data.height)}, ${formatSize(result.data.bytes)}.` : ''}</div>
 

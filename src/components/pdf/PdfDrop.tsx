@@ -19,6 +19,7 @@ export default function PdfDrop({ inputRef, hasFile, multiple = false, disabled,
       inputRef={inputRef} hasFile={hasFile} capText={cap} disabled={disabled}
       accept="application/pdf,.pdf" supportedText="Supported: PDF files." noun="PDF"
       dropText={multiple ? 'Drag and drop PDFs here' : 'Drag and drop a PDF here'}
+      againText={multiple ? 'Add more PDFs' : undefined}
       onPick={(f) => onFiles([f])}
       onPickMany={multiple ? onFiles : undefined}
     />

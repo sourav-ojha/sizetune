@@ -2,7 +2,6 @@ import type { Background, CropRect, FitMode, OutputFormat, ProcessOptions, Strat
 import { normalizeHex } from './format';
 import { toPixels, unitLabel, type Unit } from './units';
 
-export const PRESETS_KB = [10, 20, 30, 50, 100, 200] as const;
 export const MAX_KB_LIMIT = 50_000;
 export const MAX_DIM_LIMIT = 16_384; // = engine limits.maxSide
 
@@ -172,12 +171,6 @@ export function buildOptions(f: FormState, ctx: BuildContext = {}): BuildResult 
   if (f.allowEnlarge && minKb != null && width == null && height == null) options.allowEnlarge = true;
   if (ctx.crop) options.crop = { x: ctx.crop.x, y: ctx.crop.y, width: ctx.crop.width, height: ctx.crop.height };
   return { ok: true, options };
-}
-
-/** Which preset (if any) matches the current max text exactly. */
-export function activePreset(maxKb: string): number | null {
-  const p = parseNumber(maxKb, 'kb');
-  return p.kind === 'ok' && (PRESETS_KB as readonly number[]).includes(p.value) ? p.value : null;
 }
 
 /** When one output dimension is typed and aspect is locked, the other is shown (not sent) from this ratio. */

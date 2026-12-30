@@ -1,6 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { btnToggleOff, btnToggleOn } from './ui';
 
+const small = (on: boolean) => `${on ? btnToggleOn : btnToggleOff} !px-3 !text-sm`;
+
 interface Props { beforeUrl: string; afterUrl: string; beforeLabel?: string; afterLabel?: string; /** Puts a plain backing behind the second image, for two unrelated pictures: the first must not show through or around it. */ backed?: boolean }
 
 /**
@@ -32,7 +34,7 @@ export default function Compare({ beforeUrl, afterUrl, beforeLabel = 'Original',
     <div data-testid="compare" className="space-y-2">
       <div ref={box} data-testid="compare-frame" className={`mx-auto max-w-full rounded-lg border border-slate-300 bg-slate-100 ${zoomed ? 'max-h-[70vh] w-full overflow-auto' : 'w-fit overflow-hidden'}`}>
         <div ref={inner} className={zoomed ? 'relative w-[var(--cz)]' : 'relative w-fit max-w-full'}>
-        <img ref={before} src={beforeUrl} alt={`${beforeLabel} image`} data-testid="compare-before" className={zoomed ? 'block h-auto w-full select-none' : 'block max-h-[70vh] max-w-full select-none'} draggable={false} />
+        <img ref={before} src={beforeUrl} alt={`${beforeLabel} image`} data-testid="compare-before" className={zoomed ? 'block h-auto w-full select-none' : 'block max-h-[min(70vh,28rem)] max-w-full select-none'} draggable={false} />
         <img
           src={afterUrl}
           alt={`${afterLabel} image`}
@@ -58,17 +60,18 @@ export default function Compare({ beforeUrl, afterUrl, beforeLabel = 'Original',
         className="h-11 w-full accent-teal-700"
         onChange={(e) => setPos(Number(e.currentTarget.value))}
       />
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Zoom">
-        <span className="text-sm font-medium text-slate-700">Zoom:</span>
-        {[1, 2, 4].map((z) => (
-          <button key={z} type="button" data-testid={`compare-zoom-${z}`} aria-pressed={zoom === z} className={zoom === z ? btnToggleOn : btnToggleOff} onClick={() => setZoom(z)}>{z === 1 ? 'Fit' : `${z}×`}</button>
-        ))}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="flex gap-1" role="group" aria-label="Quick comparison views">
+          <button type="button" data-testid="compare-show-before" aria-pressed={pos >= 100} className={small(pos >= 100)} onClick={() => setPos(100)}><span className="sr-only">Show </span>{beforeLabel}</button>
+          <button type="button" data-testid="compare-show-split" aria-pressed={pos > 0 && pos < 100} className={small(pos > 0 && pos < 100)} onClick={() => setPos(50)}>Split<span className="sr-only"> view</span></button>
+          <button type="button" data-testid="compare-show-after" aria-pressed={pos <= 0} className={small(pos <= 0)} onClick={() => setPos(0)}><span className="sr-only">Show </span>{afterLabel}</button>
+        </div>
+        <div className="flex gap-1" role="group" aria-label="Zoom">
+          {[1, 2, 4].map((z) => (
+            <button key={z} type="button" data-testid={`compare-zoom-${z}`} aria-pressed={zoom === z} className={small(zoom === z)} onClick={() => setZoom(z)}>{z === 1 ? 'Fit' : `${z}×`}</button>
+          ))}
+        </div>
         {zoomed && <span className="text-xs text-slate-600">Scroll the picture to inspect detail.</span>}
-      </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Quick comparison views">
-        <button type="button" data-testid="compare-show-before" aria-pressed={pos >= 100} className={pos >= 100 ? btnToggleOn : btnToggleOff} onClick={() => setPos(100)}>Show {beforeLabel.toLowerCase()}</button>
-        <button type="button" data-testid="compare-show-split" aria-pressed={pos > 0 && pos < 100} className={pos > 0 && pos < 100 ? btnToggleOn : btnToggleOff} onClick={() => setPos(50)}>Split view</button>
-        <button type="button" data-testid="compare-show-after" aria-pressed={pos <= 0} className={pos <= 0 ? btnToggleOn : btnToggleOff} onClick={() => setPos(0)}>Show {afterLabel.toLowerCase()}</button>
       </div>
     </div>
   );

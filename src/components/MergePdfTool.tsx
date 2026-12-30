@@ -80,7 +80,7 @@ export default function MergePdfTool() {
             <ol data-testid="pdf-list" className="space-y-2" aria-label="PDFs, in the order they will be joined">
               {items.map((p, i) => (
                 <li key={p.id} data-testid="pdf-item" className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 text-sm">
-                  <span className="min-w-0 flex-1 truncate text-slate-900"><span className="font-semibold">{i + 1}.</span> {p.file.name} <span className="text-slate-600">({p.pageCount} page{p.pageCount === 1 ? '' : 's'}, {formatSize(p.file.size)})</span></span>
+                  <span className="min-w-0 basis-full truncate text-slate-900 sm:flex-1 sm:basis-0"><span className="font-semibold">{i + 1}.</span> {p.file.name} <span className="text-slate-600">({p.pageCount} page{p.pageCount === 1 ? '' : 's'}, {formatSize(p.file.size)})</span></span>
                   <button type="button" className={btnSecondary} data-testid="move-up" disabled={busy || i === 0} aria-label={`Move ${p.file.name} earlier`} onClick={() => move(i, -1)}>Earlier</button>
                   <button type="button" className={btnSecondary} data-testid="move-down" disabled={busy || i === items.length - 1} aria-label={`Move ${p.file.name} later`} onClick={() => move(i, 1)}>Later</button>
                   <button type="button" className={btnSecondary} data-testid="remove" disabled={busy} aria-label={`Remove ${p.file.name}`} onClick={() => remove(p.id)}>Remove</button>

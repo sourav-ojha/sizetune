@@ -36,13 +36,13 @@ export default function NextSteps({ tools }: { tools: NextTool[] }) {
   }, [press]);
 
   return (
-    <div data-testid="next-steps" className="flex flex-col gap-2 border-t border-slate-300 pt-3 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
+    <div data-testid="next-steps" className="flex flex-wrap items-center gap-x-5 border-t border-slate-200 pt-3 text-sm">
       {tools.length > 0 && <span className="font-semibold">Next:</span>}
       {tools.map((t) => <a key={t.href} href={t.href} className={`inline-flex min-h-11 items-center font-medium text-teal-800 underline underline-offset-4 ${focusRing}`}>{t.title}</a>)}
-      <button type="button" data-testid="share" className={`${btnSecondary} sm:ml-auto`} onClick={() => void share()}>Share this page</button>
+      <button type="button" data-testid="share" className={`${btnSecondary} my-1 !text-sm max-sm:w-full sm:ml-auto`} onClick={() => void share()}>Share this page</button>
       {/* Exists only after Share fell back to copying, so the result panel has no live region of its own next to the tool's. */}
       {address && (
-        <div className="sm:basis-full">
+        <div className="basis-full">
           <span role="status" data-testid="share-status">{said}</span>
           <input ref={field} data-testid="share-address" readOnly aria-label="Address of this page" value={address} className={`mt-1 min-h-11 w-full rounded-xl border border-slate-500 bg-white px-3 text-slate-900 ${focusRing}`} />
         </div>

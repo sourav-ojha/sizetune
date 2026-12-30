@@ -1,5 +1,6 @@
 import { FONTS, type FontId } from '../../lib/signature-maker';
 import { PAGE_H, PAGE_W, baselineY, pageGeometry, paginate, ruleYs, wrapText, type PaperId } from '../../lib/handwriting';
+import { canvasToBlob } from '../../lib/canvas-blob';
 
 const fontCss = (id: FontId, px: number) => `${px}px "${FONTS.find((f) => f.id === id)!.family}", cursive`;
 
@@ -54,4 +55,4 @@ export async function ensureFont(id: FontId): Promise<void> {
 }
 
 export const blobOf = (canvas: HTMLCanvasElement, type: 'image/png' | 'image/jpeg'): Promise<Blob | null> =>
-  new Promise((resolve) => canvas.toBlob((b) => resolve(b), type, type === 'image/jpeg' ? 0.92 : undefined));
+  canvasToBlob(canvas, type, type === 'image/jpeg' ? 0.92 : undefined);

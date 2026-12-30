@@ -5,6 +5,7 @@ import { formatCap, formatDims } from './tool/format';
 import { SNIFF_BYTES, sniffImage, type SniffKind } from './tool/sniff';
 import { btnPrimary, btnSecondary, panelCls } from './tool/ui';
 import { IDENTITY, flipDisplay, matrixFor, outputSize, rotateDisplay, type Op } from './rotate/transform';
+import { canvasToBlob } from '../lib/canvas-blob';
 
 const MIME: Record<SniffKind, string> = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 const EXT: Record<SniffKind, string> = { jpeg: 'jpg', png: 'png', webp: 'webp' };
@@ -81,7 +82,7 @@ export default function RotateTool() {
     const c = canvasRef.current;
     if (!c || !loaded) return;
     const mime = MIME[loaded.kind];
-    c.toBlob((blob) => {
+    void canvasToBlob(c, mime, loaded.kind === 'png' ? undefined : 0.95).then((blob) => {
       if (!blob || blob.type !== mime) { setError(`This browser cannot save ${EXT[loaded.kind].toUpperCase()} files. Try another browser, or start with a JPEG or PNG.`); return; }
       const base = loaded.name.replace(/\.[^.]+$/, '') || 'image';
       const url = URL.createObjectURL(blob);
@@ -92,7 +93,7 @@ export default function RotateTool() {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    }, mime, loaded.kind === 'png' ? undefined : 0.95);
+    });
   };
 
   const o = loaded ? outputSize(loaded.bitmap.width, loaded.bitmap.height, op.turns) : null;

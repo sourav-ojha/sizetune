@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activePreset, backgroundFor, buildOptions, defaultForm, derivedDimension, needsFlattenChoice, outputIsLossless, parseNumber, alphaUnchecked } from '../../src/components/tool/options';
+import { backgroundFor, buildOptions, defaultForm, derivedDimension, needsFlattenChoice, outputIsLossless, parseNumber, alphaUnchecked } from '../../src/components/tool/options';
 
 const ok = (r: ReturnType<typeof buildOptions>) => { if (!r.ok) throw new Error(JSON.stringify(r.errors)); return r.options; };
 
@@ -62,7 +62,7 @@ describe('buildOptions', () => {
     expect(buildOptions(defaultForm({ width: '20 KB' }))).toMatchObject({ ok: false, errors: { width: expect.stringContaining('whole number') } });
     expect(buildOptions(defaultForm({ maxKb: 'abc' }))).toMatchObject({ errors: { maxKb: expect.stringContaining('“20 KB”') } });
     expect(parseNumber('1,000', null)).toEqual({ kind: 'ok', value: 1000 });
-    expect(activePreset('50 KB')).toBe(50);
+    expect(parseNumber('50 KB', 'kb')).toEqual({ kind: 'ok', value: 50 });
   });
   it('maps fit/aspect: fit only matters with both dimensions', () => {
     expect(ok(buildOptions(defaultForm({ width: '400', height: '300', fit: 'cover' })))).toMatchObject({ fit: 'cover', lockAspect: true });
@@ -94,12 +94,6 @@ describe('helpers', () => {
     expect(parseNumber(' 12.5 ')).toEqual({ kind: 'ok', value: 12.5 });
     expect(parseNumber('1e3')).toEqual({ kind: 'bad' });
     expect(parseNumber('-1')).toEqual({ kind: 'bad' });
-  });
-  it('activePreset', () => {
-    expect(activePreset('20')).toBe(20);
-    expect(activePreset('20.0')).toBe(20);
-    expect(activePreset('25')).toBeNull();
-    expect(activePreset('')).toBeNull();
   });
   it('derivedDimension keeps the source ratio', () => {
     expect(derivedDimension('300', 600, 400, 'height')).toBe(200);

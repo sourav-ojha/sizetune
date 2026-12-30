@@ -7,6 +7,7 @@ import {
   toExactSize, zipTotalError, type Format, type Ink, type Size, type Unit,
 } from '../lib/dummy-image';
 import { zipParts } from '../lib/zip';
+import { canvasToBlob } from '../lib/canvas-blob';
 
 /** Everything but the size, which is all that differs between the images of a set. */
 interface Look { bg: string; fg: string; textOn: boolean; /** Empty for the size itself. */ text: string }
@@ -58,7 +59,7 @@ async function encode(size: Size, job: Job): Promise<{ file: Uint8Array; textFit
     if (!ctx) return null;
     const textFits = paint(ctx, size, job);
     if (!wasPainted(ctx, size, job.bg)) return null;
-    const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, job.format === 'png' ? 'image/png' : 'image/jpeg', job.format === 'jpg' ? JPG_QUALITY : undefined));
+    const blob = await canvasToBlob(c, job.format === 'png' ? 'image/png' : 'image/jpeg', job.format === 'jpg' ? JPG_QUALITY : undefined);
     return blob && blob.size > 0 ? { file: new Uint8Array(await blob.arrayBuffer()), textFits } : null;
   } catch { return null; } finally { c.width = 0; c.height = 0; }
 }

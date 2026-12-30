@@ -6,17 +6,19 @@ import Hero from '../components/Hero.astro';
 import Prose from '../components/Prose.astro';
 import ExampleFigure from '../components/ExampleFigure.astro';
 import KbLinks from '../components/KbLinks.astro';
-import { SIGNATURE, SUBJECTS, at, shownMb } from '../data/examples';
+import { SIGNATURE, SUBJECTS, at, shownKb, shownMb } from '../data/examples';
 import { featuredByFamily, nextTools } from '../data/tools';
 import { websiteLd, webApplicationLd } from './_seo';
 const title = 'Resize Image to KB Online, Free Photo Resizer | SizeTune';
 const description =
   'Resize a photo to the KB limit your form sets: 10, 20, 50, 100 KB or any number you type. Free, no sign-up, and the picture stays on your device.';
 const directory = featuredByFamily(4);
+const before = SUBJECTS.portrait.source.bytes;
+const sample = at('portrait', 20);
 const jsonLd = webApplicationLd('SizeTune', '/', description);
 ---
 <Base pageType="home" width="wide" title={title} description={description} path="/" jsonLd={[jsonLd, websiteLd]}>
-  <Hero title="Resize an image to a size in KB" lead="Pick your form’s limit, add the photo, download. You see the real before and after sizes." />
+  <Hero title="Resize an image to a size in KB" mark="size in KB" lead="Add a photo and it is resized straight away. Change the number if your form asks for another size." />
 
   <ImageTool client:load next={nextTools('/')} defaultMaxKb={50} />
   <noscript>
@@ -26,37 +28,38 @@ const jsonLd = webApplicationLd('SizeTune', '/', description);
     </p>
   </noscript>
 
-  <section aria-label="Why people trust SizeTune" class="mt-8 grid gap-4 sm:grid-cols-3">
-    {[
-      ['Nothing is uploaded', 'Your image is resized by code running on your own device.', 'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3'],
-      ['Test it yourself', 'Once this page has loaded, switch off your internet. It still works.', 'M2 8.8a15 15 0 0 1 4-2.5M22 8.8a15 15 0 0 0-8.5-3.7M5 12.5a10 10 0 0 1 3.5-2M19 12.5a10 10 0 0 0-3-2M8.5 16a5 5 0 0 1 7 0M3 3l18 18'],
-      ['Free, no strings', 'No sign-up, no watermark, no limit on how many images.', 'M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.8 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3'],
-    ].map(([t, d, icon]) => (
-      <div class="flex items-start gap-3">
-        <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-900">
-          <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={icon} /></svg>
-        </span>
-        <div>
-          <p class="font-semibold text-slate-950">{t}</p>
-          <p class="mt-0.5 text-sm leading-relaxed text-slate-600">{d}</p>
-        </div>
-      </div>
-    ))}
-  </section>
+  <div class="mt-10 grid gap-x-12 gap-y-8 lg:grid-cols-[7fr_5fr]">
+    <div class="border-t-[1.5px] border-slate-950 pt-4" data-testid="home-proof">
+      <p class="font-semibold text-slate-950">A real file from this tool</p>
+      <dl class="mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 text-[0.9375rem]">
+        <dt class="text-slate-700">Before</dt>
+        <svg aria-hidden="true" viewBox="0 0 1000 40" preserveAspectRatio="none" class="h-5 w-full"><rect width="1000" height="40" fill="#101614" /></svg>
+        <dd class="text-right font-semibold tabular-nums">{shownMb(before)} MB</dd>
+        <dt class="text-slate-700">After</dt>
+        <svg aria-hidden="true" viewBox="0 0 1000 40" preserveAspectRatio="none" class="h-5 w-full"><rect width={(sample.bytes / before) * 1000} height="40" fill="#0a6b55" /></svg>
+        <dd class="text-right font-semibold tabular-nums"><mark>{shownKb(sample.bytes)} KB</mark></dd>
+      </dl>
+      <p class="mt-3 text-sm leading-relaxed text-slate-600">A test portrait at a 20 KB limit, {sample.width} × {sample.height} pixels. The bars are drawn to scale.</p>
+    </div>
+    <div class="border-t-[1.5px] border-slate-950 pt-4">
+      <p class="font-semibold text-slate-950">Test it yourself</p>
+      <p class="mt-3 leading-relaxed text-slate-700">Once this page has loaded, switch off your internet. It still works, because nothing is uploaded.</p>
+    </div>
+  </div>
 
   <section aria-label="Start from the job you have" class="mt-12">
     <h2 class="text-2xl font-bold text-slate-950">Start from the job you have</h2>
     <p class="mt-1 text-slate-600">Each page opens the tool with the right settings already chosen.</p>
     <div class="mt-4"><KbLinks label="Your limit:" /></div>
-    <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
       {[
         ['/resize-signature/', 'Resize a signature', 'Crop to the ink, put it on white, then shrink.'],
         ['/upsc-photo-signature-resizer/', 'UPSC photo and signature', 'Make both files and check each published limit.'],
         ['/guides/reduce-image-size-in-kb/', 'Keep the quality', 'See what each limit leaves of a photo and a scan.'],
         ['/guides/photo-size-for-online-forms/', 'Photo size guide', 'Pixels, KB and formats, explained from scratch.'],
       ].map(([href, t, d]) => (
-        <a href={href} class="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
-          <span class="block font-semibold text-slate-950">{t}</span>
+        <a href={href} class="group block border-t-[1.5px] border-slate-950 pt-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+          <span class="block text-lg font-semibold text-slate-950 underline-offset-4 group-hover:underline">{t}<span aria-hidden="true">&nbsp;→</span></span>
           <span class="mt-1 block text-sm leading-relaxed text-slate-600">{d}</span>
         </a>
       ))}
@@ -78,13 +81,13 @@ const jsonLd = webApplicationLd('SizeTune', '/', description);
   <section aria-labelledby="browse-tools" class="mt-12" data-testid="home-directory">
     <h2 id="browse-tools" class="text-2xl font-bold text-slate-950">Browse all tools</h2>
     <p class="mt-1 text-slate-600">More than a resizer: PDF, text, developer and other tools that also run inside your browser.</p>
-    <div class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="mt-5 grid gap-x-10 gap-y-8 rounded-3xl border-[1.5px] border-slate-950 bg-white p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
       {directory.map((g) => (
         <div data-testid="home-family">
           <h3 class="font-semibold text-slate-950">{g.label}</h3>
-          <ul class="mt-2 space-y-1">
+          <ul class="mt-2">
             {g.tools.map((t) => (
-              <li><a href={t.href} class="text-teal-800 underline decoration-teal-300 underline-offset-4 hover:decoration-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">{t.title}</a></li>
+              <li class="border-t border-slate-200"><a href={t.href} class="flex min-h-11 items-center py-1.5 leading-snug text-slate-800 underline-offset-4 hover:text-teal-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">{t.title}</a></li>
             ))}
           </ul>
         </div>
@@ -98,24 +101,24 @@ const jsonLd = webApplicationLd('SizeTune', '/', description);
     <p>
       Many upload forms refuse a file that is even slightly over a limit written in kilobytes. A modern phone photo is
       usually several megabytes, so it has to shrink a lot before a form will take it. SizeTune does that shrinking
-      without any software to install. You can drop a file onto the page or use the file picker, then set the maximum
-      size with one of the presets (10, 20, 30, 50, 100 or 200 KB) or type your own number.
+      without any software to install. You can drop a file onto the page or use the file picker. The
+      limit starts at 50 KB; type another number if your form asks for one.
     </p>
     <p>
-      Some forms also set a minimum, for example a file that must be between 20 and 50 KB. You can enter a range
-      instead of a single limit. The tool shows the original and the new file size, the pixel width and height before
+      Some forms also set a minimum, for example a file that must be between 20 and 50 KB. You can add the minimum
+      under More options. The tool shows the original and the new file size, the pixel width and height before
       and after, and a before and after view so you can judge the picture yourself.
     </p>
 
     <h2>How a picture gets under the limit</h2>
     <p>
-      There are two levers, and the tool lets you choose which one comes first. With quality-first, the pixels are kept for as long as possible and the compression is made stronger until the file fits; the picture is shrunk only if quality alone cannot reach the limit and you did not fix the dimensions. With dimensions-first, the
+      There are two levers, and More options lets you choose which one comes first. With quality-first, the pixels are kept for as long as possible and the compression is made stronger until the file fits; the picture is shrunk only if quality alone cannot reach the limit and you did not fix the dimensions. With dimensions-first, the
       picture is made smaller in pixels and the quality is kept higher. Quality-first suits a form that fixes the exact
       pixel size. Dimensions-first suits a form that only cares about the file size, because a smaller picture with
       cleaner detail often looks better than a large, heavily compressed one.
     </p>
     <p>
-      If you want a specific width or height, type it in. The aspect lock keeps the picture from being stretched. An
+      If you want a specific width or height, type it in under More options. The aspect lock keeps the picture from being stretched. An
       opaque PNG with a size limit is preselected as JPEG, with a note, and you can switch back to PNG. Every other file keeps its own format (JPEG, PNG or WebP) unless you choose another. WebP output is
       offered only where your browser can produce it. The tool can also be stopped part-way with the cancel button, and nothing is saved until
       you press download.
@@ -163,7 +166,7 @@ const jsonLd = webApplicationLd('SizeTune', '/', description);
     </p>
   </Prose>
 
-  <section aria-label="Frequently asked questions" class="mx-auto mt-12 max-w-3xl">
+  <section aria-label="Frequently asked questions" class="mt-12 max-w-3xl">
     <h2 class="text-2xl font-bold text-slate-950">Frequently asked questions</h2>
     <div class="mt-4 border-b border-slate-300">
       <details class="group border-t border-slate-300">

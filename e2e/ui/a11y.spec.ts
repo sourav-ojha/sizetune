@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { tab, NOISE, openTool, pick, resize } from './helpers';
+import { tab, NOISE, openTool, pick, resize, moreOptions } from './helpers';
 
 /** Simple DOM accessibility assertions (no axe dependency). */
 async function audit(page: Page) {
@@ -42,7 +42,7 @@ for (const url of ['/', '/resize-signature/']) {
     expect(await audit(page), 'empty').toEqual([]);
     await openTool(page, url);
     await pick(page, NOISE);
-    await page.getByTestId('advanced').locator('summary').click();
+    await moreOptions(page);
     expect(await audit(page), 'ready').toEqual([]);
     await resize(page);
     expect(await audit(page), 'result').toEqual([]);
@@ -52,12 +52,13 @@ for (const url of ['/', '/resize-signature/']) {
 test('keyboard-only main flow and focus management', async ({ page }) => {
   await openTool(page);
   await pick(page, NOISE);
-  await page.getByTestId('preset-20').focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByTestId('preset-20')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('target').focus();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('20');
+  await expect(page.getByTestId('target')).toHaveValue('20');
   // changing the setting resizes by itself; focus stays on the control the user is using
   await expect(page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByTestId('preset-20')).toBeFocused();
+  await expect(page.getByTestId('target')).toBeFocused();
   await expect(page.getByTestId('status')).toContainText(/Finished/);
   // Tab reaches the download link, then Enter on Reset returns focus to the file chooser
   await tab(page);
@@ -78,16 +79,18 @@ test('no keyboard trap: Tab eventually leaves the tool', async ({ page }) => {
   expect(left).toBe(true);
 });
 
-test('focus ring is visible on the file chooser and on buttons', async ({ page }) => {
+test('focus ring is visible on the file chooser, the limit and the options link', async ({ page }) => {
   await openTool(page);
   await tab(page);
   await page.getByTestId('file').focus();
   const outline = await page.getByTestId('file').locator('xpath=..').evaluate((el) => getComputedStyle(el).outlineStyle);
   expect(outline).not.toBe('none');
-  await page.getByTestId('preset-50').focus();
-  await tab(page, true);
-  await tab(page);
-  expect(await page.getByTestId('preset-50').evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+  for (const el of [page.getByTestId('target'), page.getByTestId('advanced').locator('summary')]) {
+    await el.focus();
+    await tab(page, true);
+    await tab(page);
+    expect(await el.evaluate((e) => getComputedStyle(e).outlineStyle)).not.toBe('none');
+  }
 });
 
 test('reduced motion: nothing animates', async ({ page }) => {

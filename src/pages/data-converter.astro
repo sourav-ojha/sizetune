@@ -57,8 +57,8 @@ const jsonLd = webApplicationLd('SizeTune: CSV, JSON, XML and YAML converter', '
     <h2>XML shape</h2>
     <p>
       XML has attributes and text where JSON has only keys, so the page uses a fixed shape. An attribute becomes a key
-      that starts with <code>@</code>, and the text of an element that also has attributes or child elements becomes
-      <code>#text</code>. An element with only text is just a string, and repeated elements become a list. For example
+      that starts with <code>@</code>, and the text of an element that also has attributes or child elements becomes{' '}
+      <code>#text</code>. An element with only text is just a string, and repeated elements become a list. For example{' '}
       <code>&lt;i id="1"&gt;a&lt;/i&gt;</code> becomes <code>{'{'}"@id": "1", "#text": "a"{'}'}</code>, and the same shape
       turns back into the same XML. Comments and processing instructions are dropped, CDATA is kept as text, and
       namespace prefixes stay part of the name. XML values come out as text, because XML has no numbers.
@@ -67,7 +67,7 @@ const jsonLd = webApplicationLd('SizeTune: CSV, JSON, XML and YAML converter', '
     <h2>YAML, safely</h2>
     <p>
       YAML is read with a parser that builds plain data only, so a custom tag cannot create objects or run code, and
-      such a tag is reported instead. Anchors and aliases are expanded. A file with several documents separated by
+      such a tag is reported instead. Anchors and aliases are expanded. A file with several documents separated by{' '}
       <code>---</code> is rejected with a message, so paste one document at a time. Dates and times stay as text.
     </p>
 

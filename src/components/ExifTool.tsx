@@ -115,7 +115,7 @@ export default function ExifTool() {
               <p className="text-slate-900"><span className="font-semibold">{picked.file.name}</span>, {formatSize(picked.file.size)}</p>
               {picked.found.length > 0 ? (
                 <>
-                  <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-600">Metadata found</h3>
+                  <h3 className="text-base font-semibold text-slate-950">Metadata found</h3>
                   <ul className="list-disc space-y-1 pl-5 text-slate-900" data-testid="found-list">
                     {picked.found.map((g) => <li key={g}>{GROUP_LABEL[g]}: found</li>)}
                   </ul>

@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { OutputFormat, ProcessOptions } from '../lib/engine/types';
-import { AdvancedBlock, DimensionFields, MinimumField, StrategyField } from './tool/Advanced';
+import { DimensionFields, MinimumField, Settings, StrategyField } from './tool/Advanced';
 import CleanPreview from './tool/CleanPreview';
 import CropEditor from './tool/CropEditor';
 import Dropzone from './tool/Dropzone';
-import FormatPicker from './tool/FormatPicker';
+import FormatPicker, { FormatNotes } from './tool/FormatPicker';
 import ProgressBar from './tool/Progress';
 import ResultPanel from './tool/ResultPanel';
 import type { NextTool } from './tool/NextSteps';
-import SizePicker from './tool/SizePicker';
+import SizePicker, { NoLimitField } from './tool/SizePicker';
 import { aspectOf, coversMostOf, fitAspectKeeping, fullRect, isFullRect, padRect, setRectField, type Rect, type RectField } from './tool/crop';
 import { getLimits } from './tool/engine';
 import { formatCap, formatDims, formatSize } from './tool/format';
@@ -19,7 +19,7 @@ import { findInkBounds, scaleRect } from './tool/trim';
 import { statusText, useIntake } from './tool/useIntake';
 import { useToolSession } from './tool/useSession';
 import SelectBox, { selectCls } from './tool/SelectBox';
-import { btnPrimary, btnSecondary, errCls, hintCls, inputCls, labelCls, legendCls, panelCls } from './tool/ui';
+import { btnPrimary, btnSecondary, errCls, focusRing, hintCls, inputCls, labelCls, legendCls, panelCls } from './tool/ui';
 
 export interface SignatureToolProps {
   defaultMaxKb?: number;
@@ -34,7 +34,7 @@ export interface SignatureToolProps {
   next?: NextTool[];
 }
 
-const ADVANCED_FIELDS = ['minKb'] as const;
+const ADVANCED_FIELDS = ['minKb', 'width', 'height'] as const;
 const CROP_FIELDS: Array<[RectField, string]> = [['x', 'Left (px)'], ['y', 'Top (px)'], ['width', 'Crop width (px)'], ['height', 'Crop height (px)']];
 
 const SIGNATURE_HINTS = {
@@ -217,7 +217,7 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
   };
 
   return (
-    <section ref={anchor.ref} data-testid="tool" aria-label="Signature resizer" className={`space-y-5 ${panelCls} mx-auto max-w-4xl`}>
+    <section ref={anchor.ref} data-testid="tool" aria-label="Signature resizer" className={`space-y-5 ${panelCls}`}>
       <h2 className="sr-only">Resize your signature</h2>
       <div role="status" aria-live="polite" data-testid="status" className="sr-only">{statusText(state)}</div>
 
@@ -226,15 +226,17 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
       {state.error && !state.file && (
         <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{state.error.message}</div>
       )}
-      <div data-testid="signature-guidance" className="rounded-lg border border-slate-300 bg-slate-50 p-3 text-sm text-slate-900">
-        <p className="font-semibold">For a clean signature</p>
-        <ul className="ml-5 mt-1 list-disc space-y-0.5">
-          <li>Sign with dark ink (black or dark blue) on plain white paper.</li>
-          <li>Scan it, or photograph it straight on in even light, with no shadows.</li>
-          <li>Crop tight around the signature and keep a small margin.</li>
-          <li>Leave the output size blank unless your form states a pixel size.</li>
-        </ul>
-      </div>
+      {!state.file && (
+        <details data-testid="signature-guidance" className="text-sm text-slate-900">
+          <summary className={`inline-flex min-h-11 cursor-pointer items-center font-semibold underline decoration-slate-400 underline-offset-4 ${focusRing}`}>Tips for a clean signature</summary>
+          <ul className="ml-5 list-disc space-y-0.5 pb-2">
+            <li>Sign with dark ink (black or dark blue) on plain white paper.</li>
+            <li>Scan it, or photograph it straight on in even light, with no shadows.</li>
+            <li>Crop tight around the signature and keep a small margin.</li>
+            <li>Leave the output size blank unless your form states a pixel size.</li>
+          </ul>
+        </details>
+      )}
 
       {state.file && (
         <fieldset className="min-w-0 space-y-3" data-testid="crop-section">
@@ -330,21 +332,20 @@ export default function SignatureTool({ defaultMaxKb = 20, defaultWidthPx, defau
         </fieldset>
       )}
 
-      <SizePicker form={effective} errors={errors} update={update} showQuality />
-      <DimensionFields form={effective} errors={errors} update={update} basis={basis} showMax={false} legend="Output size in pixels (optional)" />
-      <FormatPicker
-        form={effective}
-        errors={errors}
-        update={update}
-        formats={['jpeg', 'png']}
-        webp={webp}
-        hasAlpha={hasAlpha} hasFile={!!state.file}
-        intro="JPEG is the usual choice for a signature upload. If your scan has transparent areas, PNG is preselected so they are not filled without asking."
-      />
-      <AdvancedBlock forceOpen={ADVANCED_FIELDS.some((k) => errors[k])}>
+      <Settings lead={<SizePicker form={effective} errors={errors} update={update} />} forceOpen={ADVANCED_FIELDS.some((k) => errors[k])}>
+        <DimensionFields form={effective} errors={errors} update={update} basis={basis} showMax={false} legend="Output size in pixels (optional)" />
+        <FormatPicker
+          form={effective}
+          update={update}
+          formats={['jpeg', 'png']}
+          webp={webp}
+          intro="JPEG is the usual choice for a signature upload. If your scan has transparent areas, PNG is preselected so they are not filled without asking."
+        />
         <MinimumField form={effective} errors={errors} update={update} />
         <StrategyField form={effective} update={update} />
-      </AdvancedBlock>
+        <NoLimitField form={effective} update={update} />
+      </Settings>
+      <FormatNotes form={effective} errors={errors} update={update} hasAlpha={hasAlpha} hasFile={!!state.file} />
 
       {state.phase === 'processing' ? (
         <ProgressBar progress={state.progress} onCancel={() => { anchor.hold(); session.cancel(); }} />

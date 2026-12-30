@@ -6,6 +6,7 @@ import { formatCap, formatDims } from './tool/format';
 import { SNIFF_BYTES, sniffImage } from './tool/sniff';
 import { btnPrimary, btnToggleOff, btnToggleOn, fieldsetCls, hintCls, inputCls, labelCls, legendCls, panelCls } from './tool/ui';
 import { OUTPUT_WIDTH_RANGE, layoutMerge, type MergeLayout } from '../lib/merge';
+import { canvasToBlob } from '../lib/canvas-blob';
 
 class PickError extends Error {}
 interface Pic { bitmap: ImageBitmap; name: string }
@@ -83,12 +84,12 @@ export default function MergeTool() {
     const kb = Math.floor(Number(capKb));
     if (!c || !both || tooBig) return;
     if (!Number.isFinite(kb) || kb < 1) { setSizeError('Enter the size limit as a whole number of KB, 1 or more.'); return; }
-    c.toBlob((blob) => {
+    void canvasToBlob(c, 'image/jpeg', 0.92).then((blob) => {
       if (!blob) { setSizeError('This browser could not prepare the picture.'); return; }
       setSizeError(null);
       setResize((r) => ({ file: new File([blob], 'photo-and-signature.jpg', { type: 'image/jpeg' }), key: (r?.key ?? 0) + 1, kb }));
       setStatus(`The merged picture is loaded in the resizer below with a ${kb} KB limit.`);
-    }, 'image/jpeg', 0.92);
+    });
   };
   useEffect(() => { if (resize) resizeRef.current?.scrollIntoView({ block: 'start' }); }, [resize?.key]);
 

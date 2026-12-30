@@ -10,14 +10,14 @@ const description =
   'Every free SizeTune tool in one list: resize photos and signatures to a size in KB, convert, rotate, check an image and make social images and icons.';
 ---
 <Base pageType="tool" width="wide" title={title} description={description} path="/tools/" jsonLd={webApplicationLd('SizeTune tools', '/tools/', description)}>
-  <Hero title="All SizeTune tools" lead="Each tool runs inside your browser. Pick the job you have, and the page opens with the right settings chosen." />
+  <Hero badge="Free · No sign-up · Files stay on this device" title="All SizeTune tools" lead="Each tool runs inside your browser. Pick the job you have, and the page opens with the right settings chosen." />
 
   {/* Search is progressive: the form stays hidden until the script runs, so without JavaScript every card is simply listed.
       The wrapper reserves the form's height so revealing it moves nothing. */}
   <div class="mt-8 min-h-[6.25rem]" data-testid="tool">
     <form role="search" hidden data-tool-search class="max-w-xl">
       <label for="tool-search-input" class="block text-sm font-semibold text-slate-950">Search tools</label>
-      <input id="tool-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Try pdf, qr, json or 20 kb" class="mt-1 block h-12 w-full rounded-xl border border-slate-400 bg-white px-4 text-base text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700" />
+      <input id="tool-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Try pdf, qr, json or 20 kb" class="mt-1 block h-12 w-full rounded-xl border-[1.5px] border-slate-950 bg-white px-4 text-base text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700" />
       <p role="status" aria-live="polite" data-testid="tool-search-count" class="mt-1 h-6 text-sm text-slate-700"></p>
     </form>
     <noscript>
@@ -30,8 +30,8 @@ const description =
   </div>
 
   {groups.map((g) => (
-    <section aria-labelledby={`fam-${g.key}`} class="mt-10" data-testid="tool-family" data-tool-family>
-      <h2 id={`fam-${g.key}`} class="text-2xl font-bold text-slate-950">{g.label}</h2>
+    <section aria-labelledby={`fam-${g.key}`} class="mt-10 scroll-mt-4" data-testid="tool-family" data-tool-family>
+      <h2 id={`fam-${g.key}`} class="scroll-mt-6 text-2xl font-bold text-slate-950">{g.label}</h2>
       <p class="mt-1 text-slate-600">{g.blurb}</p>
       <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {g.tools.map((t) => (
@@ -80,6 +80,7 @@ const description =
     apply();
     form.hidden = false;
     form.dataset.ready = 'true';
+    if (location.hash === `#${input.id}`) input.focus(); // the header's search link; the field was still hidden when the page arrived
   }
 </script>
 

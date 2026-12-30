@@ -14,10 +14,8 @@ const jsonLd = webApplicationLd('SizeTune: countdown timer, pomodoro timer, stop
 <Base pageType="tool" width="wide" title={title} description={description} path="/timers-and-notepad/" jsonLd={jsonLd}>
   <Hero badge="Free · Nothing leaves this device · No sign-up" title="Timers and a notepad for your day" lead="Set a countdown, work in pomodoro rounds or time something with a stopwatch, then jot notes in a notepad that is still there when you come back. Bookmark this page and use it whenever you need it." />
 
-  <div class="space-y-6">
-    <TimerTools client:load />
-    <Notepad client:load />
-  </div>
+  <TimerTools client:load />
+  <Notepad client:load />
   <noscript>
     <p class="mt-4 rounded-xl border border-amber-400 bg-amber-50 p-4">
       The timers and the notepad run inside your browser, so they will not work while JavaScript is turned off. Enable

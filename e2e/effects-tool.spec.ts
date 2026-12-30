@@ -211,3 +211,13 @@ test('FEATURE-057: motion blur softens the edge between red and blue sideways, d
   await page.getByTestId('fry').fill('100');
   await expect.poll(async () => (await colours(page, 0, 0, 400, 300)).length).toBeLessThanOrEqual(8);
 });
+
+test('Download starts at once after a real click, not after the browser has been idle', async ({ page }) => {
+  await open(page);
+  const button = page.getByTestId('save-png');
+  await button.hover();
+  await page.waitForTimeout(700); // a still mouse before the click is what made Chrome wait 6.7 seconds
+  const start = Date.now();
+  await Promise.all([page.waitForEvent('download'), button.click()]);
+  expect(Date.now() - start).toBeLessThan(4_000);
+});

@@ -1,23 +1,22 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
-import { NOISE, flatPng, openTool, pick, resize } from './helpers';
+import { NOISE, flatPng, openTool, pick, resize, chooseFormat, noLimit, setLimit, moreOptions } from './helpers';
 
 // Regression tests for the audit register ST-001 .. ST-015 (AUDIT_ISSUES.md).
 test.describe('audit remediation', () => {
   test('ST-001: no quality slider when the real output is PNG; slider stays for JPEG', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE); // PNG source
-    // A new result moves the settings below it: wait for each one, so a click cannot land where a setting used to be.
     const result = page.getByTestId('result');
     await expect(result).toBeVisible({ timeout: 60_000 });
-    await page.getByTestId('preset-none').click();
-    await expect(page.getByTestId('preset-none')).toHaveAttribute('aria-pressed', 'true');
+    await noLimit(page);
+    await expect(page.getByTestId('no-limit')).toBeChecked();
     await expect(result).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId('quality')).toHaveCount(0); // Auto on a PNG source stays PNG
-    await page.getByTestId('format-png').check();
+    await chooseFormat(page, 'png');
     await expect(result).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId('quality')).toHaveCount(0);
-    await page.getByTestId('format-jpeg').check();
+    await chooseFormat(page, 'jpeg');
     await expect(page.getByTestId('quality')).toBeVisible();
     await expect(page.getByTestId('nolimit-note')).toContainText('12 megapixels'); // ST-006
   });
@@ -26,6 +25,7 @@ test.describe('audit remediation', () => {
     await openTool(page);
     await pick(page, NOISE);
     await expect(page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
+    await moreOptions(page);
     await page.getByTestId('format-jpeg').scrollIntoViewIfNeeded();
     // every position of the JPEG option from the change until the new result is in the page
     const moved = await page.evaluate(() => new Promise<number>((done) => {
@@ -50,7 +50,7 @@ test.describe('audit remediation', () => {
     await openTool(page);
     const tiny = flatPng(60, 30);
     await pick(page, { name: 'polyglot.html', mimeType: 'text/html', buffer: tiny });
-    await page.getByTestId('preset-200').click();
+    await setLimit(page, 200);
     await resize(page);
     const href = await page.getByTestId('keep-original').getAttribute('href');
     // The page CSP blocks fetch() of blob URLs, so open the link in a new tab and read the type the browser assigned.

@@ -1,4 +1,5 @@
 import { pathBounds, ratioCrop, ratioPad, radiusPx, type Pt, type Ratio } from '../../lib/crop-geometry';
+import { canvasToBlob } from '../../lib/canvas-blob';
 
 export type PadColor = 'transparent' | '#ffffff' | '#111827';
 
@@ -76,5 +77,5 @@ export function onWhite(src: HTMLCanvasElement): HTMLCanvasElement {
 
 export function saveBlob(canvas: HTMLCanvasElement, kind: 'png' | 'jpg'): Promise<Blob | null> {
   const c = kind === 'jpg' ? onWhite(canvas) : canvas;
-  return new Promise((resolve) => c.toBlob((b) => resolve(b), kind === 'jpg' ? 'image/jpeg' : 'image/png', kind === 'jpg' ? 0.92 : undefined));
+  return canvasToBlob(c, kind === 'jpg' ? 'image/jpeg' : 'image/png', kind === 'jpg' ? 0.92 : undefined);
 }

@@ -11,6 +11,7 @@ import { buildSnippet } from './icons/snippet';
 import { decodeSize } from './social/layout';
 import { ICON_MODES, filesFor, type IconMode } from '../data/iconSets';
 import { makeZip, type ZipFile } from '../lib/zip';
+import { canvasToBlob } from '../lib/canvas-blob';
 
 /** A message written for the user. Anything else that goes wrong is replaced by a generic one so raw browser errors never reach the page. */
 class PickError extends Error {}
@@ -18,7 +19,7 @@ class PickError extends Error {}
 interface Made { file: string; kind: 'png' | 'ico' | 'manifest' | 'text'; label: string; data: Uint8Array; url: string; size: number }
 
 const toBytes = async (c: HTMLCanvasElement): Promise<Uint8Array> => {
-  const blob = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/png'));
+  const blob = await canvasToBlob(c, 'image/png');
   if (!blob || blob.type !== 'image/png') throw new PickError('This browser could not save PNG files.');
   return new Uint8Array(await blob.arrayBuffer());
 };
@@ -155,7 +156,7 @@ export default function IconTool() {
         {pickNote && <p role="note" data-testid="notice" className="text-sm text-slate-800">{pickNote}</p>}
 
         <fieldset className="min-w-0 space-y-2" data-testid="mode-picker">
-          <legend className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-600">What do you need?</legend>
+          <legend className="mb-2 text-base font-semibold text-slate-950">What do you need?</legend>
           {ICON_MODES.map((m) => (
             <label key={m.id} className="flex min-h-11 items-start gap-2 text-base text-slate-900">
               <input type="radio" name={`${uid}-mode`} data-testid={`mode-${m.id}`} className={`${radio} mt-1.5`} checked={mode === m.id} onChange={() => setMode(m.id)} />

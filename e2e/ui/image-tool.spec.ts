@@ -1,14 +1,12 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
-import { cancelRunInSameTask, NOISE, bombPng, unreadablePng, bytesOf, downloaded, file, flatPng, isJpeg, isPng, isWebp, openTool, pick, resize, transparentPng } from './helpers';
+import { cancelRunInSameTask, NOISE, bombPng, unreadablePng, bytesOf, downloaded, file, flatPng, isJpeg, isPng, isWebp, openTool, pick, resize, transparentPng, chooseFormat, moreOptions, noLimit, setLimit, typeLimitNow } from './helpers';
 
 test.describe('image tool', () => {
-  test('preset buttons set the maximum and the result honours it', async ({ page }) => {
+  test('the typed limit is the maximum and the result honours it', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE);
-    await page.getByTestId('preset-30').click();
-    await expect(page.getByTestId('preset-30')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByTestId('preset-50')).toHaveAttribute('aria-pressed', 'false');
+    await setLimit(page, 30);
     await expect(page.getByTestId('target')).toHaveValue('30');
     await resize(page);
     await expect(page.getByTestId('result')).toHaveAttribute('data-status', 'ok');
@@ -22,13 +20,14 @@ test.describe('image tool', () => {
     expect(d.n).toBeLessThanOrEqual(30_000);
   });
 
-  test('Home v2: the download button carries the size and the saving, and the picture comes before the stats', async ({ page }) => {
+  test('the size and the saving stand above Download, and the picture comes before the stats', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE);
     await resize(page);
     const dl = page.getByTestId('download');
-    await expect(dl).toContainText(/^Download \d/);
-    await expect(dl).toContainText(/\d+% smaller/);
+    await expect(dl).toContainText('Download JPG');
+    await expect(page.getByTestId('result-headline')).toContainText(/\d+% smaller/);
+    expect((await page.getByTestId('result-headline').boundingBox())!.y).toBeLessThan((await dl.boundingBox())!.y);
     const cmp = await page.getByTestId('compare').boundingBox();
     const stats = await page.getByTestId('original-info').boundingBox();
     expect(cmp!.y).toBeLessThan(stats!.y);
@@ -38,10 +37,10 @@ test.describe('image tool', () => {
     await openTool(page);
     await pick(page, NOISE);
     await page.getByTestId('target').fill('35');
-    await expect(page.getByTestId('preset-none')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByTestId('no-limit')).not.toBeChecked();
     await resize(page);
     expect(await bytesOf(page)).toBeLessThanOrEqual(35_000);
-    await page.getByTestId('preset-10').click();
+    await setLimit(page, 10);
     await expect(page.getByTestId('result')).toHaveCount(0);
   });
 
@@ -61,21 +60,21 @@ test.describe('image tool', () => {
   test('"No limit" shows a quality slider and uses a fixed quality', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE);
-    await page.getByTestId('preset-none').click();
-    await page.getByTestId('format-jpeg').check();
+    await noLimit(page);
+    await chooseFormat(page, 'jpeg');
     await expect(page.getByTestId('quality')).toBeVisible();
     await page.getByTestId('quality').fill('30');
     await resize(page);
     await expect(page.getByTestId('result')).toContainText('quality 30');
-    await page.getByTestId('preset-50').click();
+    await setLimit(page, 50);
     await expect(page.getByTestId('quality')).toHaveCount(0);
   });
 
   test('range: minimum and maximum together', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE);
-    await page.getByTestId('preset-50').click();
-    await page.getByTestId('advanced').locator('summary').click();
+    await setLimit(page, 50);
+    await moreOptions(page);
     await page.getByTestId('min-size').fill('20');
     await resize(page);
     const b = await bytesOf(page);
@@ -87,9 +86,9 @@ test.describe('image tool', () => {
   test('range validation: a minimum above the maximum is rejected (and the advanced section opens)', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE);
-    await page.getByTestId('advanced').locator('summary').click();
+    await moreOptions(page);
     await page.getByTestId('min-size').fill('80');
-    await page.getByTestId('preset-50').click();
+    await setLimit(page, 50);
     await expect(page.getByTestId('form-invalid')).toBeVisible();
     await expect(page.getByTestId('advanced')).toContainText('smaller than the maximum');
     await page.getByTestId('min-size').fill('49');
@@ -99,10 +98,10 @@ test.describe('image tool', () => {
   test('impossible minimum is reported honestly: warning, not success, download only as secondary', async ({ page }) => {
     await openTool(page);
     await pick(page, { name: 'tiny.png', mimeType: 'image/png', buffer: flatPng() });
-    await page.getByTestId('format-jpeg').check();
-    await page.getByTestId('advanced').locator('summary').click();
+    await chooseFormat(page, 'jpeg');
+    await moreOptions(page);
     await page.getByTestId('min-size').fill('50');
-    await page.getByTestId('preset-100').click();
+    await setLimit(page, 100);
     await resize(page);
     await expect(page.getByTestId('result')).toHaveAttribute('data-status', 'below_min');
     await expect(page.getByTestId('result-heading')).toContainText('Minimum size not reached');
@@ -117,13 +116,13 @@ test.describe('image tool', () => {
   test('format switching: JPEG, PNG and WebP outputs are real files of that type', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE);
-    await page.getByTestId('preset-200').click();
-    await page.getByTestId('format-jpeg').check();
+    await setLimit(page, 200);
+    await chooseFormat(page, 'jpeg');
     await resize(page);
     let d = await downloaded(page, (await page.getByTestId('download').count()) ? 'download' : 'download-anyway');
     expect(isJpeg(d.buf)).toBe(true);
     expect(d.name).toMatch(/\.jpg$/);
-    await page.getByTestId('format-png').check();
+    await chooseFormat(page, 'png');
     await resize(page);
     d = await downloaded(page, (await page.getByTestId('download').count()) ? 'download' : 'download-anyway');
     expect(isPng(d.buf)).toBe(true);
@@ -154,12 +153,12 @@ test.describe('image tool', () => {
     await expect(page.getByTestId('alpha-note')).toContainText('transparent');
     await expect(page.getByTestId('format-auto')).toBeChecked();
     await expect(page.getByTestId('flatten-choice')).toHaveCount(0);
-    await page.getByTestId('preset-100').click();
+    await setLimit(page, 100);
     await resize(page);
     const kept = await downloaded(page, (await page.getByTestId('download').count()) ? 'download' : 'download-anyway');
     expect(isPng(kept.buf) || isWebp(kept.buf), 'default output must not be JPEG for a transparent image').toBe(true);
 
-    await page.getByTestId('format-jpeg').check();
+    await chooseFormat(page, 'jpeg');
     await expect(page.getByTestId('flatten-choice')).toBeVisible();
     await expect(page.getByTestId('bg-white')).toBeChecked();
     await page.getByTestId('bg-black').check();
@@ -307,7 +306,7 @@ test.describe('image tool', () => {
   test('settings: dimensions with aspect lock show derived placeholders, nothing is prefilled', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE); // 800x600
-    await page.getByTestId('advanced').locator('summary').click();
+    await moreOptions(page);
     await expect(page.getByTestId('width')).toHaveValue('');
     await expect(page.getByTestId('height')).toHaveValue('');
     await page.getByTestId('width').fill('400');
@@ -315,7 +314,7 @@ test.describe('image tool', () => {
     await page.getByTestId('lock-aspect').uncheck();
     await expect(page.getByTestId('height')).toHaveAttribute('placeholder', 'auto');
     await page.getByTestId('lock-aspect').check();
-    await page.getByTestId('preset-200').click();
+    await setLimit(page, 200);
     await resize(page);
     const d = await downloaded(page, (await page.getByTestId('download').count()) ? 'download' : 'download-anyway');
     expect(d.w).toBe(400);
@@ -326,7 +325,7 @@ test.describe('image tool', () => {
     await openTool(page);
     const tiny = flatPng(60, 30);
     await pick(page, { name: 'tiny.png', mimeType: 'image/png', buffer: tiny });
-    await page.getByTestId('preset-200').click();
+    await setLimit(page, 200);
     await resize(page);
     await expect(page.getByTestId('result-heading')).toContainText('The result is larger than your original');
     await expect(page.getByTestId('result-heading')).not.toContainText('ready');
@@ -345,16 +344,16 @@ test.describe('image tool', () => {
     await openTool(page);
     await pick(page, NOISE);
     await expect(page.getByTestId('format-jpeg')).toBeChecked();
-    await expect(page.getByTestId('default-format-note')).toContainText('Your PNG will be saved as a JPEG: smaller files keep more detail. Choose PNG to keep the format.');
-    await page.getByTestId('preset-20').click();
+    await expect(page.getByTestId('default-format-note')).toContainText('Your PNG will be saved as a JPEG: smaller files keep more detail. To keep the format, choose PNG under More options.');
+    await setLimit(page, 20);
     await resize(page);
     const d = await downloaded(page, (await page.getByTestId('download').count()) ? 'download' : 'download-anyway');
     expect(isJpeg(d.buf)).toBe(true);
     expect(d.w).toBeGreaterThan(150); // pixels are not shrunk to a thumbnail (Auto/PNG gave ~99 px); the exact width depends on each browser's JPEG encoder
-    await page.getByTestId('format-auto').check();
+    await chooseFormat(page, 'auto');
     await expect(page.getByTestId('default-format-note')).toHaveCount(0);
     await expect(page.getByTestId('format-auto')).toBeChecked();
-    await page.getByTestId('preset-none').click();
+    await noLimit(page);
     await expect(page.getByTestId('format-auto')).toBeChecked();
     // a transparent PNG is never switched
     await page.getByTestId('file').setInputFiles(file('logo.png', transparentPng()));
@@ -373,13 +372,13 @@ test.describe('image tool', () => {
   test('L1: typed width and height that the aspect lock changes are explained; Fit appears when needed', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE); // 800x600
-    await page.getByTestId('advanced').locator('summary').click();
+    await moreOptions(page);
     await expect(page.getByTestId('fit')).toHaveCount(0);
     await page.getByTestId('width').fill('300');
     await expect(page.getByTestId('fit')).toHaveCount(0);
     await page.getByTestId('height').fill('100');
     await expect(page.getByTestId('fit')).toBeVisible();
-    await page.getByTestId('preset-200').click();
+    await setLimit(page, 200);
     await resize(page);
     await expect(page.getByTestId('result-notes')).toContainText('Aspect lock kept the shape');
     await expect(page.getByTestId('result-notes')).toContainText('133 × 100 px');
@@ -406,7 +405,7 @@ test.describe('image tool', () => {
     await expect(page.getByTestId('file-info')).toContainText('noise.png');
     await expect(page.getByTestId('compare')).toBeVisible();
     // the error goes away with the next real action
-    await page.getByTestId('preset-10').click();
+    await setLimit(page, 10);
     await expect(page.getByRole('alert')).toHaveCount(0);
   });
 
@@ -429,8 +428,8 @@ test.describe('image tool', () => {
   test('L3: changing a setting during a run supersedes it: only the run for the new setting delivers a result', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE);
-    await page.evaluate(() => (document.querySelector('[data-testid=preset-10]') as HTMLButtonElement).click()); // while the first run is in flight
-    await expect(page.getByTestId('preset-10')).toHaveAttribute('aria-pressed', 'true');
+    await typeLimitNow(page, 10); // while the first run is in flight
+    await expect(page.getByTestId('target')).toHaveValue('10');
     await expect(page.getByTestId('notice')).toHaveCount(0); // no "run was cancelled" notice: it simply starts again
     await expect(page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
     await page.waitForTimeout(1000);
@@ -442,8 +441,8 @@ test.describe('image tool', () => {
     await openTool(page);
     await pick(page, NOISE);
     await page.getByTestId('target').fill('20 KB');
-    await expect(page.getByTestId('preset-20')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('form-invalid')).toHaveCount(0);
+    await expect(page.getByTestId('result-target')).toContainText('below 20 × 1,000', { timeout: 30_000 });
     await page.getByTestId('target').fill('1,000');
     await expect(page.getByTestId('form-invalid')).toHaveCount(0);
     await page.getByTestId('target').fill('abc');
@@ -452,7 +451,7 @@ test.describe('image tool', () => {
     await page.getByTestId('target').fill('30kb');
     await resize(page);
     expect(await bytesOf(page)).toBeLessThanOrEqual(30_000);
-    await page.getByTestId('advanced').locator('summary').click();
+    await moreOptions(page);
     await page.getByTestId('width').fill('1,200 px');
     await expect(page.getByTestId('form-invalid')).toHaveCount(0);
     await page.getByTestId('width').fill('12 KB');

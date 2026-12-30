@@ -33,10 +33,11 @@ for (const t of TOOLS.filter((t) => affects(t.href))) {
   });
 }
 
-if (affects('/about/', HUB)) test('main navigation links to the hub', async ({ page }) => {
+if (affects('/about/', HUB)) test('the search link in the header opens the hub, ready to type', async ({ page }) => {
   await page.goto('/about/');
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'All tools' }).click();
-  await expect(page).toHaveURL(/\/tools\/$/);
+  await page.locator('header').getByRole('link', { name: /search all \d+ tools/i }).click();
+  await expect(page).toHaveURL(/\/tools\//);
+  await expect(page.locator('#tool-search-input')).toBeFocused(); // ready to type
 });
 
 // AC-5: the hub is in the sitemap without a separate edit.

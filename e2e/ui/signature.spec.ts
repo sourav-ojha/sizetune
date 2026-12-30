@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { downloaded, exifRotatedJpeg, file, flatPng, isJpeg, isPng, isRed, makePng, openTool, pick, pixelsAt, redBlockPng, resize, signaturePng } from './helpers';
+import { downloaded, exifRotatedJpeg, file, flatPng, isJpeg, isPng, isRed, makePng, openTool, pick, pixelsAt, redBlockPng, resize, signaturePng, chooseFormat, moreOptions, setLimit } from './helpers';
 
 const URL = '/resize-signature/';
 const sig = () => file('sig.png', signaturePng());
@@ -34,7 +34,7 @@ test.describe('signature tool', () => {
     await page.getByTestId('crop-width').fill('9999'); // clamped to what fits
     expect((await crop(page)).w).toBe(450);
     await page.getByTestId('crop-width').fill('300');
-    await page.getByTestId('preset-20').click();
+    await setLimit(page, 20);
     await resize(page);
     const d = await downloaded(page, 'download');
     expect(isJpeg(d.buf)).toBe(true);
@@ -54,7 +54,7 @@ test.describe('signature tool', () => {
     const c = await crop(page);
     expect(Math.abs(c.w / c.h - 4)).toBeLessThan(0.05);
     await expect(page.getByTestId('lock-crop')).toBeChecked();
-    await page.getByTestId('preset-20').click();
+    await setLimit(page, 20);
     await resize(page);
     const d = await downloaded(page, 'download');
     expect(Math.abs(d.w / d.h - 4)).toBeLessThan(0.1);
@@ -197,9 +197,10 @@ test.describe('signature tool', () => {
     await pick(page, sig());
     await page.getByTestId('crop-width').fill('400');
     await page.getByTestId('crop-height').fill('100');
+    await moreOptions(page);
     await page.getByTestId('width').fill('200');
     await expect(page.getByTestId('height')).toHaveAttribute('placeholder', '50');
-    await page.getByTestId('preset-20').click();
+    await setLimit(page, 20);
     await resize(page);
     const d = await downloaded(page, 'download');
     expect(d.w).toBe(200);
@@ -209,9 +210,9 @@ test.describe('signature tool', () => {
   test('impossible minimum explains itself and does not pad', async ({ page }) => {
     await openTool(page, URL);
     await pick(page, { name: 'small.png', mimeType: 'image/png', buffer: flatPng(140, 60) });
-    await page.getByTestId('advanced').locator('summary').click();
+    await moreOptions(page);
     await page.getByTestId('min-size').fill('50');
-    await page.getByTestId('preset-100').click();
+    await setLimit(page, 100);
     await resize(page);
     await expect(page.getByTestId('result')).toHaveAttribute('data-status', 'below_min');
     await expect(page.getByTestId('result-hint')).toContainText('small, simple signature');
@@ -225,11 +226,11 @@ test.describe('signature tool', () => {
     await pick(page, file('t.png', signaturePng(true)));
     await expect(page.getByTestId('format-png')).toBeChecked();
     await expect(page.getByTestId('alpha-note')).toBeVisible();
-    await page.getByTestId('preset-100').click();
+    await setLimit(page, 100);
     await resize(page);
     const d = await downloaded(page, (await page.getByTestId('download').count()) ? 'download' : 'download-anyway');
     expect(isPng(d.buf)).toBe(true);
-    await page.getByTestId('format-jpeg').check();
+    await chooseFormat(page, 'jpeg');
     await expect(page.getByTestId('flatten-choice')).toBeVisible();
     await resize(page);
     await expect(page.getByTestId('result-notes')).toContainText(/transparen/i);
@@ -265,7 +266,7 @@ test.describe('signature tool', () => {
     expect(await crop(page)).toEqual({ x: 0, y: 0, w: 1200, h: 400 });
     await typeInTabOrder(page);
     expect(await crop(page)).toEqual({ x: 290, y: 90, w: 220, h: 70 });
-    await page.getByTestId('preset-20').click();
+    await setLimit(page, 20);
     await resize(page);
     const d = await downloaded(page, 'download');
     expect([d.w, d.h]).toEqual([220, 70]);
@@ -280,7 +281,7 @@ test.describe('signature tool', () => {
     await expect(page.getByTestId('crop-height')).toHaveValue('400');
     await typeInTabOrder(page);
     expect(await crop(page)).toEqual({ x: 290, y: 90, w: 220, h: 70 });
-    await page.getByTestId('preset-20').click();
+    await setLimit(page, 20);
     await resize(page);
     const d = await downloaded(page, 'download');
     expect([d.w, d.h]).toEqual([220, 70]);

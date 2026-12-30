@@ -15,4 +15,7 @@ describe('src/components source conventions (Preact)', () => {
   it.each(files)('%s: no e.target.value / e.target.checked (Preact types target as EventTarget; use currentTarget)', (f) => {
     expect(readFileSync(f, 'utf8')).not.toMatch(/\b(e|ev|event)\.target\.(value|checked|files)\b/);
   });
+  it.each(files)('%s: saves a canvas with canvasToBlob (a bare toBlob can take 6.7 seconds after a click in Chrome)', (f) => {
+    expect(readFileSync(f, 'utf8')).not.toMatch(/\.toBlob\(/);
+  });
 });

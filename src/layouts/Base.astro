@@ -1,10 +1,12 @@
 ---
 import '../styles/global.css';
-import { TOOLS } from '../data/tools';
+import { TOOLS, type FamilyKey } from '../data/tools';
 import { LIMIT_PAGES } from '../data/examples';
 import { breadcrumbLd, breadcrumbTrail } from '../pages/_seo';
 import og from '../data/og.json';
 import { AD_CSP_ALLOW, ADSENSE_ACCOUNT } from '../config/ads.mjs';
+import logo from '../assets/logo.svg?raw';
+import headingFont from '@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff2?url';
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 interface Props {
   title: string;
@@ -44,18 +46,22 @@ const ldBlocks = [...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []), 
 const own = (og as Record<string, { file: string; h1: string }>)[path];
 const ogImage = new URL(own?.file ?? '/og-default.png', Astro.site).href;
 const ogImageAlt = `SizeTune: ${own?.h1 ?? 'resize an image to a size in KB'}`;
-// Main nav: the jobs people come for. Legal pages live in the footer only.
-const navItems = [
-  { href: '/', label: 'Resize image' },
-  { href: '/resize-image-to-20kb/', label: '20 KB' },
-  { href: '/resize-signature/', label: 'Signature' },
-  { href: '/tools/', label: 'All tools' },
-  { href: '/guides/', label: 'Guides' },
-  { href: '/about/', label: 'About' },
+// Main nav: one entry per kind of tool, each opening its part of the full list. A new family is added to an entry here. About and the legal pages are in the footer.
+const navItems: { label: string; href: string; families?: FamilyKey[] }[] = [
+  { label: 'Image', href: '/tools/#fam-size', families: ['size', 'dimensions', 'signature', 'convert', 'social'] },
+  { label: 'PDF', href: '/tools/#fam-pdf', families: ['pdf'] },
+  { label: 'Text', href: '/tools/#fam-text', families: ['text'] },
+  { label: 'Developer', href: '/tools/#fam-developer', families: ['developer'] },
+  { label: 'Generators', href: '/tools/#fam-generators', families: ['generators'] },
+  { label: 'Calculators', href: '/tools/#fam-calculators', families: ['calculators'] },
+  { label: 'Guides', href: '/guides/' },
 ];
-// Footer: grouped by job. The KB pages come first because they are what the site is for; every page passes a link to each of them.
+const family = TOOLS.find((x) => x.href === path)?.family;
+/** "page" for the page itself, "true" for the section the page belongs to. */
+const current = (n: (typeof navItems)[number]) => (n.href === path ? 'page' : (family && n.families?.includes(family)) || (n.href === '/guides/' && path.startsWith('/guides/')) ? 'true' : undefined);
+// Footer: grouped by job. Every page also passes a link to each KB page (the row under the groups), because they are what most people search for.
+const frame = 'mx-auto w-full max-w-6xl px-4 sm:px-8';
 const footerGroups = [
-  { label: 'Resize to a limit', items: LIMIT_PAGES.map((p) => ({ href: p.href, label: p.label, before: 'Resize to ' })) },
   { label: 'Photos and signatures', items: [
     { href: '/resize-signature/', label: 'Resize a signature' },
     { href: '/resize-signature-to-10kb/', label: 'Signature to 10 KB' },
@@ -114,66 +120,74 @@ const footerGroups = [
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
     <link rel="preload" as="font" type="font/woff2" href={geistLatin} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={headingFont} crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {ldBlocks.map((b) => <script type="application/ld+json" set:html={JSON.stringify(b).replace(/</g, '\\u003c')} />)}
   </head>
-  <body data-page-type={pageType} data-ads={adsOn ? 'on' : undefined} class="text-slate-900 antialiased">
+  <body data-page-type={pageType} data-ads={adsOn ? 'on' : undefined} class="flex flex-col text-slate-900 antialiased">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:shadow-pop">Skip to main content</a>
-    <header class="relative z-40 min-h-[4.25rem] border-b border-slate-200/70 bg-white/80 backdrop-blur">
-      <div class="mx-auto flex min-h-[4.25rem] max-w-[70rem] flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-8">
-        <a href="/" class="flex min-h-11 items-center gap-2.5 rounded-lg text-xl font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
-          <svg aria-hidden="true" viewBox="0 0 32 32" class="size-8 shrink-0"><rect width="32" height="32" rx="9" fill="#0f766e" /><path d="M9 11h14M9 16h14M9 21h14" stroke="#ccfbf1" stroke-width="2" stroke-linecap="round" /><circle cx="13" cy="11" r="2.6" fill="#fff" /><circle cx="20" cy="16" r="2.6" fill="#fff" /><circle cx="12" cy="21" r="2.6" fill="#fff" /></svg>
+    <header class="relative z-40 border-b-[1.5px] border-slate-950 bg-white">
+      <div class={`${frame} flex min-h-16 items-center gap-2 lg:gap-3 xl:gap-5`}>
+        <a href="/" class="mr-auto flex min-h-11 items-center gap-2.5 max-[22rem]:gap-1.5 rounded font-display text-2xl max-[22rem]:text-xl tracking-[-0.035em] text-slate-950 lg:mr-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+          <span aria-hidden="true" class="shrink-0 [&>svg]:size-8" set:html={logo} />
           SizeTune
         </a>
-        {/* Phones: one row, with the links in a native popover (no script; Escape and a tap outside close it). Styles: global.css. */}
-        <button type="button" popovertarget="site-nav" class="site-nav-button min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-semibold text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+        {/* Phones and small tablets: one row, with the links in a native popover (no script; Escape and a tap outside close it). Styles: global.css. */}
+        <button type="button" popovertarget="site-nav" class="site-nav-button order-last min-h-11 items-center gap-2 rounded-lg border-[1.5px] border-slate-950 bg-white px-3.5 max-[22rem]:px-2.5 text-[0.9375rem] font-semibold text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
           <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
           Menu
         </button>
-        <nav id="site-nav" popover aria-label="Main" class="site-nav text-sm font-medium">
+        <nav id="site-nav" popover aria-label="Main" class="site-nav text-[0.9375rem] font-medium">
           {navItems.map((n) => (
-            <a href={n.href} class="inline-flex min-h-11 items-center rounded-lg px-3 text-slate-700 hover:bg-slate-100 hover:text-slate-900 aria-[current=page]:bg-teal-50 aria-[current=page]:font-semibold aria-[current=page]:text-teal-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700" aria-current={n.href === path ? 'page' : undefined}>{n.label}</a>
+            <a href={n.href} class="inline-flex min-h-11 items-center px-3 lg:px-2 xl:px-3 text-slate-800 underline-offset-8 hover:text-slate-950 hover:underline aria-[current]:font-semibold aria-[current]:text-slate-950 aria-[current]:underline aria-[current]:decoration-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700" aria-current={current(n)}>{n.label}</a>
           ))}
         </nav>
+        <a href="/tools/#tool-search-input" class="flex size-11 shrink-0 items-center justify-center gap-2.5 rounded-lg border-[1.5px] border-slate-950 bg-slate-50 text-[0.9375rem] text-slate-700 hover:bg-white hover:text-slate-950 lg:ml-auto lg:w-48 xl:w-60 lg:justify-start lg:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="size-[1.125rem] shrink-0 text-slate-950" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <span class="max-lg:sr-only">Search all {TOOLS.length} tools</span>
+        </a>
       </div>
     </header>
+    <div class="ruler shrink-0" aria-hidden="true"></div>
     {crumbs.length > 1 && (
-      <nav aria-label="Breadcrumb" class={`mx-auto px-4 pt-6 text-sm text-slate-600 ${width === 'wide' ? 'max-w-5xl' : 'max-w-3xl'}`} data-testid="breadcrumbs">
-        <ol class="flex flex-wrap items-center gap-x-1.5">
+      <nav aria-label="Breadcrumb" class={`${frame} pt-3 text-sm text-slate-600`} data-testid="breadcrumbs">
+        <ol class="flex items-center gap-x-1.5">
           {crumbs.map((c, i) => (
-            <li class="flex items-center gap-x-1.5">
-              {i > 0 && <span aria-hidden="true" class="text-slate-400">/</span>}
+            <li class:list={['flex items-center gap-x-1.5', i === crumbs.length - 1 ? 'min-w-0' : 'flex-none']}>
+              {i > 0 && <span aria-hidden="true" class="text-slate-500">/</span>}
               {i < crumbs.length - 1
-                ? <a href={c.href} class="inline-flex min-h-11 items-center rounded px-1 underline decoration-slate-300 underline-offset-4 hover:text-teal-800 hover:decoration-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">{c.name}</a>
-                : <span aria-current="page" class="font-medium text-slate-800">{c.name}</span>}
+                ? <a href={c.href} class="inline-flex min-h-11 items-center rounded underline decoration-slate-300 underline-offset-4 hover:text-teal-800 hover:decoration-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">{c.name}</a>
+                : <span aria-current="page" class="truncate font-medium text-slate-800">{c.name}</span>}
             </li>
           ))}
         </ol>
       </nav>
     )}
-    <main id="main" class={`mx-auto px-4 pb-8 pt-4 sm:pt-6 ${width === 'wide' ? 'max-w-5xl' : 'max-w-3xl'}`}><slot /></main>
-    <footer class="mt-8 border-t border-slate-200 bg-white/60">
-      <div class="mx-auto max-w-[62.5rem] space-y-6 px-4 py-8 text-sm text-slate-600 sm:px-6">
-        <div class="max-w-sm space-y-2">
-          <p class="flex items-center gap-2 font-semibold text-slate-900">
-            <svg aria-hidden="true" viewBox="0 0 32 32" class="size-6 shrink-0"><rect width="32" height="32" rx="9" fill="#0f766e" /><path d="M9 11h14M9 16h14M9 21h14" stroke="#ccfbf1" stroke-width="2" stroke-linecap="round" /><circle cx="13" cy="11" r="2.6" fill="#fff" /><circle cx="20" cy="16" r="2.6" fill="#fff" /><circle cx="12" cy="21" r="2.6" fill="#fff" /></svg>
-            SizeTune
-          </p>
-          <p>A free image resizer that works in your browser. Always follow the instructions on your own form.</p>
+    <main id="main" class:list={[frame, 'grow pb-16', crumbs.length > 1 ? 'pt-2' : 'pt-6 sm:pt-10', width]}><slot /></main>
+    <footer class="bg-slate-950 text-slate-200">
+      <div class={`${frame} space-y-8 pb-8 pt-12 text-[0.9375rem]`}>
+        <div class="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,3fr)]">
+          <div class="max-w-sm space-y-3">
+            <p class="font-display text-2xl tracking-[-0.035em] text-white">SizeTune</p>
+            <p class="leading-relaxed text-slate-300">Free tools that run in your browser. The site's code does not upload the files you open. Always follow the instructions on your own form.</p>
+            <p><a href="mailto:hello@sizetune.com" class="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-mark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mark">hello@sizetune.com</a></p>
+          </div>
+          <nav aria-label="Footer" class="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
+            {footerGroups.map((g) => (
+              <div>
+                <p class="font-semibold text-white">{g.label}</p>
+                <ul class="mt-1">
+                  {g.items.map((n) => <li><a href={n.href} class="inline-flex min-h-11 items-center rounded underline-offset-4 hover:text-mark hover:underline lg:min-h-9 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mark">{n.label}</a></li>)}
+                </ul>
+              </div>
+            ))}
+          </nav>
         </div>
-        <nav aria-label="Footer" class="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
-          {footerGroups.map((g) => (
-            <div>
-              <p class="font-semibold text-slate-900">{g.label}</p>
-              <ul class={g.items === footerGroups[0].items ? 'mt-1 grid grid-cols-2 gap-x-2' : 'mt-1'}>
-                {g.items.map((n) => (
-                  <li><a href={n.href} class="inline-flex min-h-11 items-center rounded text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-teal-800 hover:decoration-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">{'before' in n && <span class="sr-only">{n.before}</span>}{n.label}</a></li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <nav aria-label="Resize to a limit" class="flex flex-wrap items-center gap-2 border-t border-slate-700 pt-6">
+          <span class="mr-2 font-semibold text-white">Resize to</span>
+          {LIMIT_PAGES.map((p) => <a href={p.href} class="inline-flex min-h-11 items-center rounded-lg border border-slate-600 px-3 font-medium tabular-nums hover:border-mark hover:text-mark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mark"><span class="sr-only">Resize to </span>{p.label}</a>)}
         </nav>
       </div>
     </footer>

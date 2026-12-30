@@ -82,7 +82,7 @@ export default function CheckerTool() {
       <h2 className="sr-only">Check your image</h2>
       <div role="status" aria-live="polite" data-testid="status" className="sr-only">{info ? `File checked. ${summary}` : ''}</div>
       <div className="space-y-6">
-        <Dropzone inputRef={inputRef} hasFile={!!info} accept="image/*,.heic,.heif,.avif,.gif,.pdf,.svg,.tif,.tiff,.bmp" supportedText="Any picture or PDF. Pixels are measured for JPEG, PNG and WebP." capText={cap ? `Up to ${formatCap(cap)}.` : null} onPick={(f, extra) => { void pick(f, extra); }} />
+        <Dropzone tall inputRef={inputRef} hasFile={!!info} accept="image/*,.heic,.heif,.avif,.gif,.pdf,.svg,.tif,.tiff,.bmp" supportedText="Any picture or PDF. Pixels are measured for JPEG, PNG and WebP." capText={cap ? `Up to ${formatCap(cap)}.` : null} onPick={(f, extra) => { void pick(f, extra); }} />
         {error && <div role="alert" data-testid="error" className="rounded-lg border border-red-700 bg-red-50 p-3 text-red-950">{error}</div>}
 
         {info && (
@@ -110,8 +110,10 @@ export default function CheckerTool() {
         )}
 
         <div className="space-y-4">
-          <fieldset className="space-y-3" data-testid="rules">
-            <legend className="mb-1 text-sm font-semibold uppercase tracking-wide text-slate-600">Your form's rules (optional)</legend>
+          <details data-testid="rules-box">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-[0.9375rem] font-semibold text-slate-950 underline decoration-slate-400 underline-offset-4 hover:decoration-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 [&::-webkit-details-marker]:hidden">Check it against your form's limits</summary>
+          <fieldset className="mt-2 space-y-3" data-testid="rules">
+            <legend className="sr-only">Your form's limits</legend>
             <p className={hintCls}>Type the limits your form states. Leave a box empty to skip that rule.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {FIELDS.map(([f, label]) => (
@@ -132,6 +134,7 @@ export default function CheckerTool() {
               ))}
             </div>
           </fieldset>
+          </details>
 
           {results.length > 0 && (
             <ul className="space-y-2" data-testid="rule-results" aria-label="Rule results">

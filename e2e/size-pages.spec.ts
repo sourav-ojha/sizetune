@@ -29,9 +29,10 @@ for (const p of SIZE_PAGES) {
 
 test('example pictures hold their space before they load, so the page does not jump', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
-  await page.route('**/examples/*', (r) => r.abort());
+  // The answer never comes, as on a slow connection. An aborted request is a failed picture instead, which Safari shows as one line of its alt text.
+  await page.route('**/examples/*', () => {});
   for (const url of ['/', '/resize-image-to-20kb/', '/resize-signature/', '/guides/reduce-image-size-in-kb/']) {
-    await page.goto(url);
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
     const heights = await page.getByTestId('example').locator('img').evaluateAll((imgs) => imgs.map((i) => i.getBoundingClientRect().height));
     expect(heights.length, url).toBeGreaterThan(0);
     for (const h of heights) expect(h, url).toBeGreaterThan(50);
@@ -40,12 +41,12 @@ test('example pictures hold their space before they load, so the page does not j
 
 test('on a phone the lead waits for the tool above it, so a slow connection does not push it down the page', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
-  const lead = page.locator('.hero-more').last();
+  const lead = page.locator('p.hero-more');
   await page.goto('/resize-image-to-20kb/');
   await expect(lead).toBeVisible();
   // the same page as it stands when only part of the tool has arrived
   const html = await (await page.request.get('/resize-image-to-20kb/')).text();
-  const cut = html.slice(0, html.indexOf('data-testid="preset-20"'));
+  const cut = html.slice(0, html.indexOf('data-testid="target"'));
   expect(cut).toContain('hero-more');
   await page.route('**/resize-image-to-20kb/', (r) => r.fulfill({ contentType: 'text/html', body: cut }));
   await page.reload();

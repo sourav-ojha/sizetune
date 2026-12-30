@@ -72,7 +72,7 @@ export default function Notepad() {
     : 'Nothing saved yet';
 
   return (
-    <section data-testid="notepad" aria-labelledby="notepad-h" className={`${panelCls} space-y-4`}>
+    <section data-testid="notepad" aria-labelledby="notepad-h" className={`${panelCls} mt-6 space-y-4`}>
       <h2 id="notepad-h" className="text-xl font-semibold text-slate-950">Notepad</h2>
       <div>
         <label htmlFor="notepad-text" className={labelCls}>Your notes</label>
