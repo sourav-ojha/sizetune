@@ -4,11 +4,10 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { mkdtempSync, cpSync, rmSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { adsConfig } from '../src/config/ads.mjs';
 import { verifyPrivacy } from '../scripts/verify-privacy.mjs';
 import { verifyDist } from '../scripts/verify-html.mjs';
-import { has } from './verify-helpers';
+import { buildSite, has } from './verify-helpers';
 
 const ADS_ENV = { PUBLIC_ADSENSE_CLIENT: 'ca-pub-1234567890123456', PUBLIC_ADSENSE_SLOT: '1234567890' };
 const LONG_GUIDE = 'guides/photo-size-for-online-forms/index.html';
@@ -24,11 +23,7 @@ function privacyWith(mutate: (d: string) => void): string[] {
 const edit = (d: string, f: string, fn: (s: string) => string) => { const a = read(d, f), b = fn(a); if (a === b) throw new Error(`no-op mutation on ${f}`); writeFileSync(join(d, f), b); };
 const AD_TAG = '<script src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>';
 
-beforeAll(() => {
-  built = mkdtempSync(join(tmpdir(), 'ads-build-'));
-  const r = spawnSync('pnpm', ['exec', 'astro', 'build', '--outDir', built], { env: { ...process.env, ...ADS_ENV }, encoding: 'utf8' });
-  if (r.status !== 0) throw new Error(r.stdout + r.stderr);
-}, 120_000);
+beforeAll(async () => { built = await buildSite(ADS_ENV); }, 240_000);
 afterAll(() => rmSync(built, { recursive: true, force: true }));
 
 describe('ads config', () => {

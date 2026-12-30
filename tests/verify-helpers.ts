@@ -1,7 +1,8 @@
 // Shared helpers for the verifier negative-fixture tests. Mutations are applied to TEMP COPIES of dist (never the real dist).
 // Every mutation helper THROWS if the mutation did not change anything, so a content change in a page can never turn a
 // negative fixture into a silent no-op (which would make the test pass or fail for the wrong reason).
-import { cpSync, mkdtempSync, readFileSync, writeFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, statSync, readFileSync, writeFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect } from 'vitest';
@@ -43,5 +44,24 @@ export const cssChunk = (d: string) => '_astro/' + readdirSync(join(d, '_astro')
 export const preactChunk = (d: string) => jsChunks(d).find((f) => /foreignObject/.test(read(d, f)) && /Math\/MathML/.test(read(d, f)))!;
 /** The @astrojs/preact island hydrator (holds the one audited dynamic import of the bundled signals chunk). */
 export const clientChunk = (d: string) => jsChunks(d).find((f) => /data-preact-island-id/.test(read(d, f)))!;
+/**
+ * Build the site with extra settings into a new temp dir and return its path; the caller removes it. One build at a time: Astro keeps
+ * its working files in .astro/, so two test files that build at the same moment delete each other's.
+ */
+export async function buildSite(env: Record<string, string>): Promise<string> {
+  const lock = join('.astro', 'test-build.lock');
+  mkdirSync('.astro', { recursive: true });
+  for (;;) {
+    try { mkdirSync(lock); break; } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e; }
+    try { if (Date.now() - statSync(lock).mtimeMs > 120_000) rmSync(lock, { recursive: true, force: true }); } catch { /* just released */ } // left by a killed run
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  const out = mkdtempSync(join(tmpdir(), 'site-build-'));
+  try {
+    const r = spawnSync('pnpm', ['exec', 'astro', 'build', '--outDir', out], { env: { ...process.env, ...env }, encoding: 'utf8' });
+    if (r.status !== 0) throw new Error(r.stdout + r.stderr);
+    return out;
+  } finally { rmSync(lock, { recursive: true, force: true }); }
+}
 export const headEnd = (s: string, add: string) => s.replace('</head>', add + '</head>');
 export const mainEnd = (s: string, add: string) => s.replace('</main>', add + '</main>');

@@ -4,11 +4,10 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { cpSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { ANALYTICS_ENDPOINT, ANALYTICS_SCRIPT, analyticsConfig } from '../src/config/analytics.mjs';
 import { verifyPrivacy } from '../scripts/verify-privacy.mjs';
 import { verifyDist } from '../scripts/verify-html.mjs';
-import { edit, has, headEnd, htmlFiles, read, requireDist } from './verify-helpers';
+import { buildSite, edit, has, headEnd, htmlFiles, read, requireDist } from './verify-helpers';
 
 const TOKEN = '0123456789abcdef0123456789abcdef';
 const TAG = /<script type="module" src="https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js"[^>]*><\/script>/;
@@ -19,12 +18,10 @@ function privacyWith(mutate: (d: string) => void): string[] {
 }
 const home = (fn: (s: string) => string) => privacyWith((d) => edit(d, 'index.html', fn));
 
-beforeAll(() => {
+beforeAll(async () => {
   requireDist();
-  built = mkdtempSync(join(tmpdir(), 'analytics-build-'));
-  const r = spawnSync('pnpm', ['exec', 'astro', 'build', '--outDir', built], { env: { ...process.env, PUBLIC_CF_ANALYTICS_TOKEN: TOKEN }, encoding: 'utf8' });
-  if (r.status !== 0) throw new Error(r.stdout + r.stderr);
-}, 120_000);
+  built = await buildSite({ PUBLIC_CF_ANALYTICS_TOKEN: TOKEN });
+}, 240_000);
 afterAll(() => rmSync(built, { recursive: true, force: true }));
 
 describe('analytics config', () => {
