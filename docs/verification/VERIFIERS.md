@@ -79,6 +79,11 @@ Ads are off unless the build has both `PUBLIC_ADSENSE_CLIENT` (ca-pub-...) and `
 - a lower word floor check: the rendered page needs `AD_MIN_RENDERED_WORDS`.
 `adPageIssues` fails a `data-ads` page that is not a guide, is a tool route or has a file input. P3 still fails every ad identifier on any other page or in any JS a tool page loads. The ads-on build is exercised by `tests/ads.test.ts` (verifiers + mutations) and `pnpm run test:e2e:ads` (consent order, decline, blocked consent tool, spacing).
 
+## Visit counts (P7)
+Cloudflare Web Analytics is off unless the build has `PUBLIC_CF_ANALYTICS_TOKEN` (see `src/config/analytics.mjs`). Only the production deploy sets it, from the repository variable `CF_ANALYTICS_TOKEN`. With it, `takeAnalytics` in `verify-lib.mjs` takes the one script and its two CSP addresses out of each parsed page before any rule runs, and only in the exact form the layout writes. A changed, moved, repeated or widened one stays in and fails P1 to P3. `analyticsIssues` then requires the script on every page or none, and the policy, About and home pages to say which.
+Exercised by `tests/analytics.test.ts` (verifiers + mutations) and `e2e/ads/analytics.spec.ts` (loads, reports, blocked).
+The script reports the address of the largest picture on the page. A `blob:` address is a random id, but of a `data:` address Chrome reports the first 100 characters, which are the start of the picture itself, so a visitor's picture must never be shown from a `data:` address (`tests/source-conventions.test.ts`).
+
 ## Limits (honest)
 - JS/CSS scanning is lexical, not an AST/dataflow: `self['fe'+'tch']`, `atob`-built identifiers, or computed property access would evade the regexes (partly mitigated: `eval`/`Function`/dynamic `import` are flagged, CSP forbids unsafe-eval, and `connect-src 'self'` blocks cross-origin requests at runtime). Same-origin requests are allowed by `connect-src 'self'`; today there is no server route to receive them (static assets only) - keep it that way and keep the Playwright "no network request after file select" e2e as the runtime proof.
 - Static analysis only: nothing executes, so runtime-injected content is out of reach here (e2e territory). `frame-ancestors` cannot be set in a meta CSP; `_headers` is checked as a file, not as served by Cloudflare.

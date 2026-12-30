@@ -18,4 +18,7 @@ describe('src/components source conventions (Preact)', () => {
   it.each(files)('%s: saves a canvas with canvasToBlob (a bare toBlob can take 6.7 seconds after a click in Chrome)', (f) => {
     expect(readFileSync(f, 'utf8')).not.toMatch(/\.toBlob\(/);
   });
+  it.each(files)('%s: shows pictures from blob: addresses, not data: ones (the visit-count script reports the address of the largest picture)', (f) => {
+    expect(readFileSync(f, 'utf8')).not.toMatch(/<(img|image)\b[^>]*\b(src|href)=\{[^}]*data(Url|:)/i);
+  });
 });

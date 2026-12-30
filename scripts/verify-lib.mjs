@@ -10,6 +10,7 @@ import { join, relative, dirname, posix } from 'node:path';
 import { createHash } from 'node:crypto';
 import { parse } from 'parse5';
 import { AD_CSP_ALLOW, AD_ORIGINS } from '../src/config/ads.mjs';
+import { ANALYTICS_CSP, ANALYTICS_SCRIPT, TOKEN_RE, beaconData } from '../src/config/analytics.mjs';
 
 export const SITE = 'https://sizetune.com';
 export const HTML_NS = 'http://www.w3.org/1999/xhtml';
@@ -105,6 +106,33 @@ export const scriptText = (el) => (el.childNodes ?? []).map((c) => c.value ?? ''
 
 export const routeOf = (rel) => (rel === '404.html' ? '/404/' : '/' + rel.replace(/index\.html$/, ''));
 
+/**
+ * Take the one permitted analytics script (src/config/analytics.mjs) and its two CSP addresses out of a parsed page, so every other rule
+ * stays exactly as strict as without it. Only the exact form is taken out: one empty <script> at the end of <body> with the expected
+ * address and settings, on a page whose CSP names exactly the two addresses. Anything else stays in and fails the normal rules.
+ * -> the site token, or null when nothing was taken out.
+ */
+export function takeAnalytics(doc) {
+  const els = [...walkNodes(doc)].filter(isEl);
+  const found = els.filter((e) => isHtmlEl(e, 'script') && getAttr(e, 'src') === ANALYTICS_SCRIPT);
+  const metas = els.filter((e) => isHtmlEl(e, 'meta') && (getAttr(e, 'http-equiv') ?? '').toLowerCase() === 'content-security-policy');
+  if (found.length !== 1 || metas.length !== 1) return null;
+  const [s] = found;
+  let token; try { token = JSON.parse(getAttr(s, 'data-cf-beacon') ?? '').token; } catch { return null; }
+  if (typeof token !== 'string' || !TOKEN_RE.test(token) || getAttr(s, 'data-cf-beacon') !== beaconData(token)) return null;
+  if (s.attrs.length !== 3 || getAttr(s, 'type') !== 'module' || scriptText(s) || !isHtmlEl(s.parentNode, 'body')) return null;
+  const policy = metas[0].attrs.find((a) => a.name === 'content');
+  const parts = (policy?.value ?? '').split(';').map((d) => d.trim().split(/\s+/));
+  for (const [name, url] of Object.entries(ANALYTICS_CSP)) {
+    const d = parts.filter(([n]) => n === name);
+    if (d.length !== 1 || d[0].filter((v) => v === url).length !== 1) return null;
+    d[0].splice(d[0].indexOf(url), 1);
+  }
+  policy.value = parts.map((d) => d.join(' ')).join('; ');
+  s.parentNode.childNodes.splice(s.parentNode.childNodes.indexOf(s), 1);
+  return token;
+}
+
 /** Read and parse every .html in dist. */
 export function loadPages(dist) {
   const all = walk(dist);
@@ -113,6 +141,7 @@ export function loadPages(dist) {
     const rel = relative(dist, f).split('\\').join('/');
     const route = routeOf(rel);
     const doc = parseDoc(html);
+    const analytics = takeAnalytics(doc);
     const els = [...walkNodes(doc)].filter(isEl);
     const first = (tag) => els.find((e) => isHtmlEl(e, tag));
     const body = first('body');
@@ -121,7 +150,7 @@ export function loadPages(dist) {
     const type = body ? getAttr(body, 'data-page-type') : undefined;
     const isTool = els.some((e) => getAttr(e, 'data-testid') === 'tool');
     const ads = !!body && getAttr(body, 'data-ads') === 'on';
-    return { f, rel, route, html, doc, els, type, isTool, ads, toolRoute: type === 'tool' || type === 'home' || isTool,
+    return { f, rel, route, html, doc, els, type, isTool, ads, analytics, toolRoute: type === 'tool' || type === 'home' || isTool,
       noindex: robotsDirs.includes('noindex') || robotsDirs.includes('none'), robotsDirs, robotsMetas, main: els.filter((e) => isHtmlEl(e, 'main')) };
   });
 }
@@ -385,6 +414,21 @@ export function adPageIssues(p) {
   if (meta.length === 1) for (const m of cspIssues(getAttr(meta[0], 'content') ?? '', { ad: true })) out.push(m);
   for (const s of p.els.filter((x) => isExecutableScript(x) && !hasAttr(x, 'src'))) for (const m of adScriptIssues('inline <script>', scriptText(s))) out.push(m);
   for (const el of p.els) if (isHtmlEl(el, 'iframe')) out.push('<iframe> in page markup');
+  return out;
+}
+
+/** Visit counts are on for every page or for none, with one token, and the policy, About and home pages must say which. */
+export function analyticsIssues(pages) {
+  const out = []; const on = pages.filter((p) => p.analytics);
+  if (on.length && on.length !== pages.length) out.push(`analytics script on ${on.length} of ${pages.length} pages (missing or malformed on ${pages.find((p) => !p.analytics).route})`);
+  if (new Set(on.map((p) => p.analytics)).size > 1) out.push('analytics script with more than one site token');
+  for (const route of ['/', '/about/', '/privacy/']) {
+    const p = pages.find((x) => x.route === route); if (!p) continue;
+    const text = textOf(p.doc).replace(/\s+/g, ' '); const names = /Cloudflare Web Analytics/.test(text);
+    if (on.length && !names) out.push(`${route} does not name Cloudflare Web Analytics, which this build loads`);
+    if (on.length && /no analytics|no advertising or analytics|(^|\W)None in the code/i.test(text)) out.push(`${route} says there is no analytics, but this build loads it`);
+    if (!on.length && names) out.push(`${route} names Cloudflare Web Analytics, which this build does not load`);
+  }
   return out;
 }
 

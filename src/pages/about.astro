@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import { analyticsConfig } from '../config/analytics.mjs';
+const analyticsOn = analyticsConfig(import.meta.env).enabled;
 const steps = [
   ['Open SizeTune', 'and let the page finish loading.'],
   ['Go offline.', 'Turn on airplane mode or switch off Wi-Fi.'],
@@ -8,7 +10,9 @@ const steps = [
 const glance = [
   ['Your image', "Stays on your device. SizeTune's code does not upload it and keeps no copy."],
   ['Opening the page', 'Sends the normal request every website receives, handled by our hosting provider.'],
-  ['Analytics and ads', 'None in the code of this site today. The privacy policy says so in plain words, and would say if that changed.'],
+  ['Analytics and ads', analyticsOn
+    ? 'Cloudflare Web Analytics counts visits, without cookies. Your files are not part of it. Tool pages have no ads. The privacy policy explains both.'
+    : 'None in the code of this site today. The privacy policy says so in plain words, and would say if that changed.'],
   ['Photo location data', 'The resized file does not carry the original’s location (GPS) data. When your original has some, the result panel tells you.'],
 ];
 const does = ['Write guidance from how the tool actually behaves', "Tell you when a limit can't be met", 'Show the real file size before you download'];

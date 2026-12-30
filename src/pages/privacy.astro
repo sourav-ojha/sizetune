@@ -2,32 +2,38 @@
 import Base from '../layouts/Base.astro';
 import { proseClass } from './_seo';
 import { adsConfig } from '../config/ads.mjs';
+import { analyticsConfig } from '../config/analytics.mjs';
 // Ads are an opt-in build setting (src/config/ads.mjs); this page must describe what the built site actually does.
 const adsOn = adsConfig(import.meta.env).enabled;
+// Visit counts too (src/config/analytics.mjs): on in the production build only.
+const analyticsOn = analyticsConfig(import.meta.env).enabled;
 const desc = adsOn
   ? 'What SizeTune collects: images are resized in your browser, never uploaded. Guide pages may show Google ads after consent where required; tool pages never do.'
+  : analyticsOn
+  ? 'What SizeTune collects: images are resized in your browser and not uploaded. Visits are counted without cookies. There are no accounts and no ads.'
   : 'What SizeTune collects: images are resized in your browser, with currently no accounts, ads or analytics scripts. The host handles ordinary request data.';
 ---
 <Base pageType="policy" title="Privacy policy | SizeTune" description={desc} path="/privacy/">
   <h1 class="mb-3 text-3xl font-bold">Privacy policy</h1>
   <div class={proseClass}>
-    <p><strong>Effective and last updated: 16 November 2026.</strong> This policy covers the website at sizetune.com. The <a href="/terms/">terms of use</a> apply alongside it.</p>
+    <p><strong>Effective and last updated: {analyticsOn ? '30 December 2026' : '16 November 2026'}.</strong> This policy covers the website at sizetune.com. The <a href="/terms/">terms of use</a> apply alongside it.</p>
 
     <h2>The short version</h2>
     <ul>
       <li>You choose an image, your browser resizes it, and you download the result. The code of this site does not upload your image.</li>
       {adsOn ? (
         <>
-          <li>There are no accounts and no analytics scripts. Some guide pages show ads from Google AdSense. The tool pages, where you choose an image, never contain ads or any ad or consent script.</li>
+          <li>There are no accounts{analyticsOn ? '' : ' and no analytics scripts'}. Some guide pages show ads from Google AdSense. The tool pages, where you choose an image, never contain ads or any ad or consent script.</li>
           <li>If you are in the European Economic Area, the United Kingdom or Switzerland, a consent message from Google appears on guide pages before ads that need your consent load. If you decline, those ads do not load.</li>
           <li>The code of this site sets no cookies of its own. On guide pages with ads, Google and its partners may set cookies or similar identifiers, as explained below. The one thing the code stores is the notepad on the <a href="/timers-and-notepad/">timers page</a>, which keeps your text in your own browser's local storage, on your device only.</li>
         </>
       ) : (
         <>
-          <li>There are no accounts, no advertising and no analytics scripts in SizeTune's code today.</li>
+          <li>{analyticsOn ? 'There are no accounts and no advertising on SizeTune today.' : "There are no accounts, no advertising and no analytics scripts in SizeTune's code today."}</li>
           <li>The code of this site sets no cookies and writes nothing to your browser's storage, with one exception: the notepad on the <a href="/timers-and-notepad/">timers page</a> keeps the text you type in your own browser's local storage, on your device only.</li>
         </>
       )}
+      {analyticsOn && <li>We count visits with Cloudflare Web Analytics, which uses no cookies. It sees which page was opened, not your files or what you type. The details are below.</li>}
       <li>Like any website, the hosting provider receives ordinary request details when you open a page. These are explained below.</li>
     </ul>
 
@@ -59,8 +65,7 @@ const desc = adsOn
       The website is delivered through Cloudflare. When you open a page, Cloudflare receives the ordinary details of the
       request: your IP address, the page address, your browser and device type, the time, and your approximate location.
       Cloudflare uses this to deliver the site, keep it secure and keep it running. It may keep records of requests
-      under its own policies and for periods set by Cloudflare's rules and our account settings. The site's fonts are served from the site itself, not from a font provider. We have not added our own
-      logging, tracking or analytics scripts to the site, but Cloudflare may show the owner aggregated traffic
+      under its own policies and for periods set by Cloudflare's rules and our account settings. The site's fonts are served from the site itself, not from a font provider. {analyticsOn ? 'Apart from the visit counts described below, we have not added our own logging or tracking to the site.' : 'We have not added our own logging, tracking or analytics scripts to the site.'}{' '}Cloudflare may also show the owner aggregated traffic
       statistics and may keep request logs for the site. The site's code does not include your images in these requests.
     </p>
     <p>
@@ -87,10 +92,26 @@ const desc = adsOn
     </p>
 
     <h2>Analytics, advertising and search</h2>
+    {analyticsOn && (
+      <>
+        <p>
+          We use <a href="https://www.cloudflare.com/web-analytics/" rel="noopener noreferrer">Cloudflare Web Analytics</a> to see which pages people
+          use and how fast they load. Each page loads a small script from Cloudflare, the company that already delivers this site. When the
+          page has loaded, and again when you leave it, the script sends Cloudflare the page address, the address of the page that linked to
+          it, your browser and operating system versions, loading times and which part of the page was slow to load or respond. Anything after
+          a "?" in either address is left out. As with any request, Cloudflare also receives your IP address, and it shows us visits by country.
+        </p>
+        <p>
+          The script sets no cookies and stores nothing on your device. We do not give it your files, their names or the text you type into a tool.
+          We see totals, not people. Cloudflare says these figures can be
+          viewed for six months. An ad blocker or a browser that blocks <code>cloudflareinsights.com</code> stops the script, and every tool still works.
+        </p>
+      </>
+    )}
     {adsOn ? (
       <>
         <p>
-          SizeTune's code runs no analytics. Some guide pages (the long written guides) show advertising from Google AdSense.
+          {analyticsOn ? '' : "SizeTune's code runs no analytics. "}Some guide pages (the long written guides) show advertising from Google AdSense.
           Ads are never placed on pages where you choose or process an image, and those pages load no ad or consent
           script at all, so your image is never exposed to ad code.
         </p>
@@ -112,7 +133,7 @@ const desc = adsOn
       </>
     ) : (
       <p>
-        SizeTune's code currently runs no analytics and shows no advertising. We may add advertising to some pages in future,
+        SizeTune currently {analyticsOn ? 'shows no advertising' : 'runs no analytics and shows no advertising'}. We may add advertising to some pages in future,
         possibly through Google AdSense. We would update this policy before any advertising starts, and the tools on
         SizeTune are meant to stay free of ads. If advertising uses cookies or similar technology, the update would name the
         companies involved, say what they collect and tell you how to say no. Where the law requires your consent, for
@@ -131,7 +152,7 @@ const desc = adsOn
       SizeTune is run from India, and this policy is written with Indian law in mind, including the Information Technology
       Act, 2000 and the rules under it. The Digital Personal Data Protection Act, 2023 was brought partly into force on
       13 November 2025, and most of its duties for anyone who decides how personal data is used, including individuals like us, apply from 13 May 2027. We will review and update this policy
-      before then. {adsOn ? 'Where the law requires your consent to advertising cookies, we ask for it through the consent message described above before those ads load.' : 'We do not currently run advertising or tracking, so there is no consent request on the site. If that changes, we will add the notice and consent choices the law and the ad provider require before it starts.'}
+      before then. {adsOn ? 'Where the law requires your consent to advertising cookies, we ask for it through the consent message described above before those ads load.' : (analyticsOn ? 'We do not currently run advertising, and the visit counts use no cookies and store nothing on your device, so there is no consent request on the site.' : 'We do not currently run advertising or tracking, so there is no consent request on the site.') + ' If that changes, we will add the notice and consent choices the law and the ad provider require before it starts.'}
     </p>
 
     <h2>Sharing</h2>

@@ -116,7 +116,7 @@ function Base64Image() {
           <Announce id="img-dec-announce" text={decoded ? `Image decoded: ${decoded.mime}, ${fmt(decoded.bytes.length)} bytes.` : ''} />
           {decoded && (
             <div className="space-y-3" data-testid="img-preview-box">
-              <img src={decoded.dataUrl} alt="Preview of the decoded image" data-testid="img-preview" className="max-h-72 max-w-full rounded-xl border border-slate-200 bg-slate-50 object-contain" />
+              <img src={dlUrl || undefined} alt="Preview of the decoded image" data-testid="img-preview" className="max-h-72 max-w-full rounded-xl border border-slate-200 bg-slate-50 object-contain" />
               <p className={hintCls}>{decoded.mime}, {fmt(decoded.bytes.length)} bytes.</p>
               <a data-testid="img-download" href={dlUrl || undefined} download={decoded.filename} aria-disabled={!dlUrl} className={btnSecondary}>Download {decoded.filename}</a>
             </div>

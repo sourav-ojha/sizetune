@@ -9,6 +9,8 @@ import KbLinks from '../components/KbLinks.astro';
 import { SIGNATURE, SUBJECTS, at, shownKb, shownMb } from '../data/examples';
 import { featuredByFamily, nextTools } from '../data/tools';
 import { websiteLd, webApplicationLd } from './_seo';
+import { analyticsConfig } from '../config/analytics.mjs';
+const analyticsOn = analyticsConfig(import.meta.env).enabled; // the copy below says what this build really loads
 const title = 'Resize Image to KB Online, Free Photo Resizer | SizeTune';
 const description =
   'Resize a photo to the KB limit your form sets: 10, 20, 50, 100 KB or any number you type. Free, no sign-up, and the picture stays on your device.';
@@ -160,7 +162,7 @@ const jsonLd = webApplicationLd('SizeTune', '/', description);
     <h2>Your images stay in your browser</h2>
     <p>
       The picture you choose is read and re-encoded by code running on your own device. SizeTune's code does not upload
-      it, and this page loads no advertising or analytics scripts. Opening the page still sends the normal request that
+      it, and this page loads {analyticsOn ? 'no advertising scripts. Cloudflare Web Analytics counts visits here without cookies, and we do not give it your image' : 'no advertising or analytics scripts'}. Opening the page still sends the normal request that
       every website receives, which the hosting company handles. The <a href="/privacy/">privacy page</a> explains
       this in detail, and the <a href="/about/">about page</a> says who runs the site and how to reach them.
     </p>

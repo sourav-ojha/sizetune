@@ -22,6 +22,7 @@ async function simulate(page: Page, opts: { eea?: boolean; cmp?: 'ok' | 'blocked
   const hits: string[] = [];
   const violations: string[] = [];
   page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) violations.push(m.text()); });
+  await page.route(/cloudflareinsights\.com/, (route) => route.abort()); // visit counts: analytics.spec.ts
   await page.route(AD_HOST, async (route) => {
     const url = route.request().url();
     hits.push(url);

@@ -1,6 +1,6 @@
 # SizeTune — local product candidate (not deployed)
 
-Browser-only image and signature resizer. Astro 7 static output + Preact 11 (compat) islands (migrated from React; see `docs/experiments/PREACT.md`), Tailwind v4, MDX guide, in-browser compression engine (`src/lib/engine`). **Nothing is deployed; no remote repository; no ads or analytics; images never leave the browser.**
+Browser-only image and signature resizer. Astro 7 static output + Preact 11 (compat) islands (migrated from React; see `docs/experiments/PREACT.md`), Tailwind v4, MDX guide, in-browser compression engine (`src/lib/engine`). **No ads. Visit counts (Cloudflare Web Analytics) only in a production build with a site token, see `src/config/analytics.mjs`; images never leave the browser.**
 Domain `sizetune.com` is registered (Cloudflare) but no site is live and no DNS record was added by this project.
 
 ## Read first
@@ -44,4 +44,4 @@ Fixtures: `node scripts/gen-fixtures.mjs --check`; phone test pack: `node script
 `src/lib/engine/` engine · `src/components/` image + signature tools · `src/pages/`, `src/content/` launch pages · `scripts/verify-*.mjs` gates · `tests/` unit · `e2e/` browser tests · `docs/ci.md` what CI runs and why · `docs/reviews/` independent reviews · `QA/` readiness + test plans.
 
 ## Rules for this project
-No push/deploy/DNS/ads/analytics/purchases without the owner. Tool pages load no third-party origins. No metadata padding to reach minimum sizes. The only exception is generated dummy images (`/dummy-image-generator/`), which may carry filler to reach an exact test size; the compression engine still refuses padding. Placeholders in copy use `[[HUMAN: …]]`.
+No push/deploy/DNS/ads/analytics/purchases without the owner. Tool pages load no third-party origins except the one visit-count script in `src/config/analytics.mjs`. No metadata padding to reach minimum sizes. The only exception is generated dummy images (`/dummy-image-generator/`), which may carry filler to reach an exact test size; the compression engine still refuses padding. Placeholders in copy use `[[HUMAN: …]]`.

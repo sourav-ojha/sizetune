@@ -5,6 +5,8 @@
 //   P2  strict CSP on every tool route (exact allowed value sets, hashes cover every inline script/style, meta precedes content)
 //   P3  no ad / analytics / tracking / CMP identifier ANYWHERE in dist (markup context of HTML, full text of every other file, file names),
 //       except Google's AdSense + consent hosts on guide pages marked data-ads="on" (and JS only those pages load): see src/config/ads.mjs
+//   P7  the one permitted analytics script (exact form: src/config/analytics.mjs) is on every page or none, and the policy, About and home pages say which.
+//       It is taken out of the parsed page first, so P1 to P6 stay as strict as without it
 //   P6  every ad page is a guide with no file input, a CSP limited to the fixed ad list, and ad scripts that do nothing but inject the two Google tags
 //   P4  _headers: frame-ancestors 'none', nosniff, no-referrer-ish policy, Permissions-Policy, COOP, no CORS wildcard, no cookies, no third-party Link/report endpoints
 //   P5  no network primitive (fetch/XHR/sendBeacon/WebSocket/EventSource/WebRTC/importScripts/...) in any JS a tool page loads, beyond the documented,
@@ -16,7 +18,7 @@ import { pathToFileURL } from 'node:url';
 import {
   SITE, walk, loadPages, classifyUrl, urlRefs, getAttr, tokens, isHtmlEl, isExecutableScript, scriptText, cspIssues, cspAllowsInline, parseCsp,
   jsIssues, cssIssues, jsClosure, findTrackers, markupText, JS_PRIMITIVE_ALLOWLIST, EXTERNAL_RESOURCE_ALLOWLIST, scanJs, workerRefs,
-  adPageIssues, adOnlyJs, adScriptIssues, stripAdIds,
+  adPageIssues, analyticsIssues, adOnlyJs, adScriptIssues, stripAdIds,
 } from './verify-lib.mjs';
 
 const TEXT_EXT = /\.(html?|js|mjs|css|json|xml|txt|svg|map|webmanifest|md)$/i;
@@ -45,6 +47,8 @@ export function verifyPrivacy(dist = 'dist') {
   const adPages = pages.filter((p) => p.ads);
   const adJs = adOnlyJs(dist, pages);
   info.push(`ad pages: ${adPages.map((p) => p.route).join(' ') || '(none: ads off in this build)'}`);
+  info.push(`visit counts: ${pages.some((p) => p.analytics) ? 'on (Cloudflare Web Analytics)' : 'off in this build'}`);
+  for (const m of analyticsIssues(pages)) f(m);
   for (const p of adPages) for (const m of adPageIssues(p)) f(`${p.route}: ${m}`);
   for (const [path, { src }] of adJs) for (const m of adScriptIssues(path, src)) f(`[ad js] ${m}`);
 
