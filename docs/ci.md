@@ -69,7 +69,7 @@ GitHub switches schedules off after 60 days without activity in the repository.
 
 ## Changing the split
 
-`PER_JOB` in `scripts/ci/plan.mjs` sets how many tests one job gets. The account runs about 20 jobs at once; a full run uses 15 browser jobs plus 4 others. `playwright` in the job log prints the time of each test.
+`PER_JOB` in `scripts/ci/plan.mjs` sets how many tests one job gets. The account runs about 20 jobs at once; a full run uses 15 browser jobs plus 3 others. `playwright` in the job log prints the time of each test.
 
 The unit tests are split by file over two jobs. The longest files (`tests/verify-privacy.test.ts` and the two halves of `tests/verify-html*.test.ts`) check a changed copy of the whole site in every test; when one of them becomes the longest wait again, split that file rather than adding a job.
 
