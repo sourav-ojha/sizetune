@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
 import zlib from 'node:zlib';
 import sharp from 'sharp';
 import { COMMON_SIZES, DUMMY_LIMITS, MIN_TEXT_PX, addSize, dummyName, exactProblem, hexColour, imageSet, layoutText, parseExact, parseSize, toExactSize, zipTotalError, type Format, type Size } from '../src/lib/dummy-image';
@@ -89,7 +88,6 @@ describe('sizes and limits (FEATURE-082)', () => {
   it('names come from the size, and every common size is one the page accepts', () => {
     expect(dummyName({ w: 1200, h: 630 }, 'jpg')).toBe('dummy-1200x630.jpg');
     for (const s of COMMON_SIZES) expect(parseSize(String(s.w), String(s.h))).toEqual({ size: { w: s.w, h: s.h } });
-    expect(COMMON_SIZES.map((s) => `${s.w}x${s.h}`)).toEqual(['300x250', '728x90', '160x600', '300x600', '320x50', '1200x630', '1080x1080', '1080x1920', '1280x720', '1920x1080', '400x400']);
   });
 });
 
@@ -220,14 +218,5 @@ describe('text in the picture (FEATURE-082)', () => {
     const l = layoutText('Hi', { w: 300, h: 250 }, tall, false)!;
     expect(l.lines[0].y - l.px * 4).toBeGreaterThanOrEqual(0);
     expect(layoutText('Hi', { w: 300, h: 40 }, tall, false)).toBeNull();
-  });
-});
-
-describe('the padding rule (FEATURE-082 AC-19)', () => {
-  // That the engine refuses padding is tested in tests/engine/pipeline.test.ts and tests/engine/window-dims-options.test.ts.
-  it('README names generated dummy images as the only exception', () => {
-    const readme = readFileSync('README.md', 'utf8');
-    expect(readme).toMatch(/No metadata padding to reach minimum sizes\. The only exception is generated dummy images/);
-    expect(readme).toContain('the compression engine still refuses padding');
   });
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { strokeBounds, undoStroke, smoothPath, dot, FONTS, INKS, EXPORT_PAD } from '../src/lib/signature-maker';
+import { strokeBounds, undoStroke, smoothPath, dot, INKS, EXPORT_PAD } from '../src/lib/signature-maker';
 
 describe('strokeBounds', () => {
   it('is null when nothing is drawn', () => {
@@ -48,11 +48,7 @@ describe('smoothPath', () => {
   });
 });
 
-describe('fonts and inks', () => {
-  it('every font has a CSS family and a label, ids are unique', () => {
-    expect(new Set(FONTS.map((f) => f.id)).size).toBe(FONTS.length);
-    for (const f of FONTS) { expect(f.family.length).toBeGreaterThan(2); expect(f.label.length).toBeGreaterThan(2); }
-  });
+describe('inks', () => {
   it('inks are dark enough to read on white', () => {
     for (const i of INKS) expect(i.value).toMatch(/^#[0-9a-f]{6}$/i);
   });

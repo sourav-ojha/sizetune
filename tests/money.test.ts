@@ -42,6 +42,7 @@ describe('rounding happens once, at display (AC-11, section 12)', () => {
   it('a rounded step is never fed into the next: 100 km at 3 km/L and 100 a litre costs 3,333.33, not 3,333.00', () => {
     expect(shown(tripFuel(100, 3, 100))).toEqual({ litres: '33.33', cost: '3,333.33', costPerKm: '33.33' });
   });
+  // GOOD TEST, caught a real bug: 4,551.85 less 90% was shown one paisa too low.
   it('an exact half rounds up although binary fractions sit just below it', () => {
     expect(shown(discount(1.7, 15))!.final).toBe('1.45'); // 1.445, held as 1.4449999999999998
     expect(shown(discount(2.3, 5))!.final).toBe('2.19'); // 2.185
@@ -52,6 +53,7 @@ describe('rounding happens once, at display (AC-11, section 12)', () => {
 
 describe('shares that add up to the shown total (section 11)', () => {
   const even = (bill: number, percent: number, people: number) => { const r = splitTip(bill, percent, people)!; return dividesEvenly(r.total, r.perPerson, people); };
+  // GOOD TEST, caught a real bug: the same rounding mistake, in shares that have to add up.
   it('compares the amounts as they are shown', () => {
     expect(even(1200, 10, 4)).toBe(true);
     expect(even(1200, 10, 7)).toBe(false);

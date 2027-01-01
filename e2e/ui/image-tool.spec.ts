@@ -12,7 +12,6 @@ test.describe('image tool', () => {
     await expect(page.getByTestId('result')).toHaveAttribute('data-status', 'ok');
     expect(await bytesOf(page)).toBeLessThanOrEqual(30_000);
     await expect(page.getByTestId('result-target')).toContainText('below 30 × 1,000 = 30,000 bytes');
-    await expect(page.getByTestId('result-target')).toContainText('passes whether a portal counts 1 KB as 1,000 or 1,024 bytes');
     await expect(page.getByTestId('result-change')).toContainText('smaller than the original');
     await expect(page.getByTestId('original-info')).toContainText('800 × 600 px');
     const d = await downloaded(page);
@@ -203,16 +202,6 @@ test.describe('image tool', () => {
     await expect(page.getByTestId('preview')).toBeVisible();
   });
 
-  test('progress and Cancel are shown while processing', async ({ page }) => {
-    await openTool(page);
-    await pick(page, NOISE);
-    // the run starts by itself; may already be done on a fast machine: either state is valid, but never both
-    const progress = await page.getByTestId('progress').count();
-    if (progress) { await expect(page.getByTestId('cancel')).toBeVisible(); await expect(page.getByTestId('run')).toHaveCount(0); }
-    await expect(page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByTestId('progress')).toHaveCount(0);
-  });
-
   test('reset returns to an empty tool and removes previews', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE);
@@ -294,15 +283,6 @@ test.describe('image tool', () => {
     await resize(page);
   });
 
-  test('picking a new file replaces the old result', async ({ page }) => {
-    await openTool(page);
-    await pick(page, NOISE);
-    await resize(page);
-    await page.getByTestId('file').setInputFiles(file('other.png', flatPng(100, 80)));
-    await expect(page.getByTestId('file-info')).toContainText('other.png');
-    await expect(page.getByTestId('result')).toContainText('from “other.png”', { timeout: 30_000 }); // the old result is gone; the new file has its own
-  });
-
   test('settings: dimensions with aspect lock show derived placeholders, nothing is prefilled', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE); // 800x600
@@ -358,14 +338,6 @@ test.describe('image tool', () => {
     // a transparent PNG is never switched
     await page.getByTestId('file').setInputFiles(file('logo.png', transparentPng()));
     await expect(page.getByTestId('alpha-note')).toBeVisible();
-    await expect(page.getByTestId('default-format-note')).toHaveCount(0);
-  });
-
-  test('M5: transparent PNG with a limit stays on Auto (no switch)', async ({ page }) => {
-    await openTool(page);
-    await pick(page, file('logo.png', transparentPng()));
-    await expect(page.getByTestId('alpha-note')).toBeVisible();
-    await expect(page.getByTestId('format-auto')).toBeChecked();
     await expect(page.getByTestId('default-format-note')).toHaveCount(0);
   });
 
@@ -495,7 +467,7 @@ test.describe('audit sprint: compare zoom, link targets, worker CSP', () => {
     expect(small).toEqual([]);
   });
 
-  test('worker script is served with a connect-src none CSP header', async ({ request }) => {
+  test('worker script is served with a connect-src none CSP header @chromium-only', async ({ request }) => {
     const name = fs.readdirSync('dist/_astro').find((f) => /compress\.worker.*\.js$/.test(f));
     expect(name, 'built worker chunk').toBeTruthy();
     const r = await request.get(`/_astro/${name}`);

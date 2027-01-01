@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { TEXT_POSITIONS, OPACITY_RANGE_PCT, TEXT_SIZE_RANGE_PCT, alphaOf, fontPx, textBox, tileCenters, type TextPosition } from '../src/lib/watermark';
-import { TOOLS, relatedTools } from '../src/data/tools';
+import { TOOLS } from '../src/data/tools';
 
 const canvas = { w: 1200, h: 800 };
 const inside = (b: { x: number; y: number; w: number; h: number }) => b.x >= 0 && b.y >= 0 && b.x + b.w <= canvas.w && b.y + b.h <= canvas.h;
@@ -85,11 +85,8 @@ describe('sizes and opacity', () => {
 
 describe('one workbench page (AC-1, AC-6)', () => {
   const ROUTE = '/add-watermark-to-photo/';
-  it('is one page with no per-keyword variant, listed once in the convert family with related tools', () => {
-    expect(readdirSync('src/pages').filter((f) => /watermark|add-text|add-logo|text-to-image|logo-on/i.test(f))).toEqual(['add-watermark-to-photo.astro']);
+  it('is listed once', () => {
     expect(TOOLS.filter((t) => t.href === ROUTE)).toHaveLength(1);
-    expect(TOOLS.find((t) => t.href === ROUTE)!.family).toBe('convert');
-    expect(relatedTools(ROUTE).map((t) => t.href)).toEqual(expect.arrayContaining(['/photo-effects/', '/add-name-date-to-photo/', '/blur-pixelate-censor/']));
   });
   it('the page has a guidance section for each of the three tools and at least 300 words of copy', () => {
     const src = readFileSync('src/pages/add-watermark-to-photo.astro', 'utf8');

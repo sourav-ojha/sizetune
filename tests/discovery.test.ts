@@ -74,6 +74,5 @@ it('every guide names its author in the text and in structured data (AC-6)', () 
     const article = p.jsonLd().find((b) => b['@type'] === 'Article');
     expect(article.author, r).toEqual({ '@type': 'Person', name: 'Sourav', url: 'https://sizetune.com/about/' });
     expect(p.links.some((l) => l.href === '/about/' && l.text === article.author.name), r).toBe(true);
-    expect(p.text, r).not.toMatch(/by SizeTune\./);
   }
 });

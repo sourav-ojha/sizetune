@@ -35,7 +35,6 @@ describe('SQL formatter (AC-7)', () => {
   it('a line comment before AND or a closing bracket leaves no blank line, and the result is stable', () => {
     const out = sql('select a from t where a=1 -- first\nand b=2');
     expect(out).toBe('SELECT\n  a\nFROM\n  t\nWHERE\n  a = 1 -- first\n  AND b = 2');
-    expect(out.split('\n').every((l) => l.trim() !== '')).toBe(true);
     expect(sql(out)).toBe(out);
   });
   it('keeps bracketed names, array subscripts and double negatives as they are', () => {

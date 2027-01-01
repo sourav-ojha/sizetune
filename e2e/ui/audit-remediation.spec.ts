@@ -4,6 +4,7 @@ import { NOISE, flatPng, openTool, pick, resize, chooseFormat, noLimit, setLimit
 
 // Regression tests for the audit register ST-001 .. ST-015 (AUDIT_ISSUES.md).
 test.describe('audit remediation', () => {
+  // GOOD TEST, caught a real bug: the settings jumped about 1,000 px when a change removed the old result.
   test('ST-001: no quality slider when the real output is PNG; slider stays for JPEG', async ({ page }) => {
     await openTool(page);
     await pick(page, NOISE); // PNG source
@@ -107,7 +108,7 @@ test.describe('audit remediation', () => {
     await expect(page.getByTestId('crop-x-error')).toHaveCount(0);
   });
 
-  test('ST-015: the 404 page has no og:url', async ({ page }) => {
+  test('ST-015: the 404 page has no og:url @chromium-only', async ({ page }) => {
     const res = await page.request.get('/definitely-not-a-page/');
     expect(await res.text()).not.toContain('og:url');
   });

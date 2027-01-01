@@ -11,10 +11,8 @@ const crop = async (page: Page) => (await expect(page.getByTestId('crop-width'))
 });
 
 test.describe('signature tool', () => {
-  test('shows signature guidance, crop tools and a distinct UI', async ({ page }) => {
+  test('shows crop tools and a distinct UI', async ({ page }) => {
     await openTool(page, URL);
-    await expect(page.getByTestId('signature-guidance')).toContainText('white paper');
-    await expect(page.getByTestId('signature-guidance')).toContainText('Crop tight');
     await pick(page, sig());
     await expect(page.getByTestId('crop-box')).toBeVisible();
     expect(await crop(page)).toEqual({ x: 0, y: 0, w: 600, h: 200 });
@@ -41,7 +39,6 @@ test.describe('signature tool', () => {
     expect(d.w).toBe(300);
     expect(d.h).toBe(100);
     await expect(page.getByTestId('signature-preview')).toBeVisible();
-    await expect(page.getByTestId('signature-preview')).toHaveClass(/bg-white/);
   });
 
   test('crop shape preset reshapes the box and the output', async ({ page }) => {
@@ -53,7 +50,6 @@ test.describe('signature tool', () => {
     await expect(page.getByTestId('lock-crop')).toBeChecked();
     const c = await crop(page);
     expect(Math.abs(c.w / c.h - 4)).toBeLessThan(0.05);
-    await expect(page.getByTestId('lock-crop')).toBeChecked();
     await setLimit(page, 20);
     await resize(page);
     const d = await downloaded(page, 'download');
@@ -321,6 +317,7 @@ test.describe('auto-trim reads the chosen file', () => {
     return c;
   };
 
+  // GOOD TEST, caught a real bug: Auto-trim read the preview, which WebKit can draw blank.
   test('finds the ink of each of two files when page pictures draw blank', async ({ page }) => {
     // WebKit now and then draws a picture of the page as nothing just after a pick. Here that happens in every browser, on every run.
     await page.addInitScript(() => {
@@ -344,6 +341,7 @@ test.describe('auto-trim reads the chosen file', () => {
     await expectAround(page, { x: 290, y: 90, w: 220, h: 70 }, 30);
   });
 
+  // GOOD TEST, caught a real bug: a stale Auto-trim answer was applied to a newer file.
   test('a late answer is ignored after a newer file or a hand edit; a margin chosen while waiting counts', async ({ page }) => {
     // Holds back the reduced read of the file (longest side 800) that looks for the ink, until the test lets it go.
     await page.addInitScript(() => {

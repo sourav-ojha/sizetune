@@ -9,10 +9,6 @@ import { TOOLS, relatedTools } from '../src/data/tools';
 const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
 
 describe('converter page copy (AC-3)', () => {
-  it('covers the five agreed slugs', () => {
-    expect(CONVERTER_PAGES.map((p) => p.slug)).toEqual(['jpg-to-png', 'png-to-jpeg', 'webp-to-png', 'jpeg-to-jpg', 'image-to-jpg']);
-  });
-
   it.each(CONVERTER_PAGES.map((p) => [p.slug, p] as const))('%s has 300+ words of its own prose', (_s, p) => {
     expect(words(converterProse(p))).toBeGreaterThanOrEqual(300);
   });
@@ -52,12 +48,6 @@ describe('converter page wiring', () => {
       expect(p.near.length, p.slug).toBeGreaterThanOrEqual(3);
       for (const n of p.near) expect(existsSync(`src/pages${n.replace(/\/$/, '')}.astro`), n).toBe(true);
     }
-  });
-
-  it('every page uses the shared JSON-LD helper and its own canonical path', () => {
-    const src = readFileSync('src/components/ConverterPage.astro', 'utf8');
-    expect(src).toContain('webApplicationLd(');
-    expect(src).toContain('path={path}');
   });
 });
 

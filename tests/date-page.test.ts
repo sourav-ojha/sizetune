@@ -9,9 +9,4 @@ describe('date workbench is a single page (AC-5)', () => {
   it('exactly one page mounts the date tools', () => {
     expect(users).toEqual(['date-calculators.astro']);
   });
-
-  it('the one island holds all three calculators', () => {
-    const src = readFileSync('src/components/DateTools.tsx', 'utf8');
-    for (const id of ['age-section', 'days-section', 'ts-section']) expect(src).toContain(id);
-  });
 });

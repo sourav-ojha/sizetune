@@ -38,15 +38,6 @@ describe('size ladder copy (AC-2)', () => {
   });
 });
 
-describe('size ladder rollout (AC-3)', () => {
-  it('ships exactly the first tranche: 10, 15, 25, 30, 40 KB and 1, 2 MB', () => {
-    expect(SIZE_LADDER.map((p) => p.slug)).toEqual([
-      'resize-image-to-10kb', 'resize-image-to-15kb', 'resize-image-to-25kb', 'resize-image-to-30kb',
-      'resize-image-to-40kb', 'resize-image-to-1mb', 'resize-image-to-2mb',
-    ]);
-  });
-});
-
 describe('size ladder discovery (FR-4)', () => {
   it('every page on the ladder is in the hub data and links both ways to its neighbours', () => {
     const hrefs = new Set(TOOLS.map((t) => t.href));

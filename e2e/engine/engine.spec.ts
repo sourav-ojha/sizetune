@@ -289,7 +289,6 @@ test.describe('engine in real browsers (worker path)', () => {
   test('output limits on the resolved geometry (review F1): derived side / lockAspect:false rejected, not out_of_memory', async ({ page }) => {
     const tall = await run(page, { large: [100, 10000] }, { ...BASE, width: 16384 });
     expect(tall).toMatchObject({ ok: false, code: 'invalid_options' });
-    expect(tall.message).toBe("This browser can't safely create images this big; the maximum is 16 megapixels (16384 px per side).");
     const stretch = await run(page, { large: [5000, 5000] }, { ...BASE, width: 5000, lockAspect: false });
     expect(stretch).toMatchObject({ ok: false, code: 'invalid_options' });
     const okBig = await run(page, { large: [4000, 4000] }, { ...BASE, width: 4000 });

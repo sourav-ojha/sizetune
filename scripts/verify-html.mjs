@@ -292,7 +292,9 @@ export function verifyDist(dist = 'dist', { strict = false } = {}) {
   /* ---- content / launch rules */
   const words = new Map(pages.map((p) => [p.route, p.main.length ? mainWords(p.main[0]) : []]));
   const sets = new Map(pages.map((p) => [p.route, shingleSet(words.get(p.route))]));
-  const uniqueWords = (p) => { const seen = new Set(pages.filter((o) => o !== p).flatMap((o) => [...sets.get(o.route)])); const w = words.get(p.route); let n = 0; for (let i = 0; i + 5 <= w.length; i++) if (!seen.has(w.slice(i, i + 5).join(' ').toLowerCase())) n++; return n; };
+  const pagesWith = new Map(); // shingle -> number of pages that have it; counted once, because a set per page made this check quadratic in the number of pages
+  for (const set of sets.values()) for (const x of set) pagesWith.set(x, (pagesWith.get(x) ?? 0) + 1);
+  const uniqueWords = (p) => { const w = words.get(p.route); let n = 0; for (let i = 0; i + 5 <= w.length; i++) if (pagesWith.get(w.slice(i, i + 5).join(' ').toLowerCase()) === 1) n++; return n; };
   for (const p of pages) if (p.ads && words.get(p.route).length < AD_MIN_RENDERED_WORDS) fails.push(`${p.route}: ad slot on a page with only ${words.get(p.route).length} words of content (need ${AD_MIN_RENDERED_WORDS}+; ads need substantial content)`);
   const floorDev = { home: 80, tool: 80, guide: 40, policy: 30, error: 0 };
   const floorLaunch = { home: 400, tool: 300, guide: 400, policy: 150, error: 0 };
@@ -313,7 +315,7 @@ export function verifyDist(dist = 'dist', { strict = false } = {}) {
     const s = jaccard(sets.get(a.route), sets.get(b.route)); if (s > 0.35) fails.push(`near-duplicate content (${s.toFixed(2)}): ${a.route} vs ${b.route}`);
   }
   for (const p of pages) rows.push({ route: p.route, type: p.type, words: words.get(p.route).length, unique: p.unique ?? '-', js: p.js, noindex: p.noindex });
-  const jsFiles = all.filter((f) => f.endsWith('.js')).map((f) => ({ f: f.slice(dist.length).replace(/^[\\/]+/, ''), gz: gzipSync(readFileSync(f)).length }));
+  const jsFiles = all.filter((f) => f.endsWith('.js')).map((f) => ({ f: f.slice(dist.length).replace(/^[\\/]+/, ''), get gz() { return gzipSync(readFileSync(f)).length; } })); // only the command line prints the sizes
   const effective = [...fails];
   if (lvl >= 1) effective.push(...launch.map((x) => `[LAUNCH] ${x}`));
   if (lvl >= 2) effective.push(...placeholders.map((x) => `[PLACEHOLDER] ${x}`));

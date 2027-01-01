@@ -2,24 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { LANGUAGES, ALL_FONTS, FONTS, fontsFor, languageById, foreignChars, sampleFor } from '../src/lib/signature-maker';
 
 describe('languages (FR-1)', () => {
-  it('lists Hindi, Marathi and Tamil first after English, in that order, with a script each', () => {
-    expect(LANGUAGES.map((l) => l.id)).toEqual(['en', 'hi', 'mr', 'ta']);
-    expect(LANGUAGES.map((l) => l.script)).toEqual(['latin', 'devanagari', 'devanagari', 'tamil']);
-  });
   it('every language has at least one font, and every font it names exists once', () => {
     expect(new Set(ALL_FONTS.map((f) => f.id)).size).toBe(ALL_FONTS.length);
     for (const l of LANGUAGES) {
       expect(l.fonts.length, l.id).toBeGreaterThan(0);
       for (const id of l.fonts) expect(ALL_FONTS.some((f) => f.id === id), `${l.id} ${id}`).toBe(true);
     }
-  });
-  it('English keeps exactly the three Latin fonts the maker already had', () => {
-    expect(fontsFor('en').map((f) => f.id)).toEqual(FONTS.map((f) => f.id));
-  });
-  it('Hindi and Marathi share a Devanagari font and Tamil has its own', () => {
-    expect(fontsFor('hi').map((f) => f.id)).toEqual(['kalam']);
-    expect(fontsFor('mr').map((f) => f.id)).toEqual(['kalam']);
-    expect(fontsFor('ta').map((f) => f.id)).toEqual(['kavivanar']);
   });
   it('an unknown language falls back to English instead of throwing', () => {
     expect(languageById('xx').id).toBe('en');

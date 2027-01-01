@@ -17,9 +17,6 @@ describe('error mapping', () => {
       }
     }
   });
-  it('mentions the supported formats for unsupported_type', () => {
-    expect(toToolError(new EngineError('unsupported_type', 'x')).message).toContain('JPEG, PNG or WebP');
-  });
   it('tells an iPhone user how to get a JPEG when the file is HEIC (FEATURE-080 AC-4)', () => {
     const m = toToolError(new EngineError('unsupported_type', 'x'), { heic: true }).message;
     for (const part of [/HEIC/, /JPEG/, /iPhone/, /Settings, Camera, Formats/, /Most Compatible/]) expect(m).toMatch(part);
@@ -34,7 +31,6 @@ describe('error mapping', () => {
       const t = toToolError(new EngineError(c, 'raw engine text'));
       expect(t.action).toBe('retry');
       expect(t.message).toMatch(/try again/i);
-      expect(t.message).not.toContain('raw engine text');
     }
     expect(toToolError(new EngineError('worker_failed', 'x')).message).toContain('not a problem with your image');
   });

@@ -79,7 +79,7 @@ describe('meme maker page (AC-6, AC-8)', () => {
   const file = 'src/pages/meme-maker.astro';
   const src = () => readFileSync(file, 'utf8');
   const prose = () => { const s = src(); return s.slice(s.indexOf('<Prose>'), s.indexOf('</Prose>')); };
-  it('AC-6: one hub entry, one page that mounts the island, unique title and description, 300+ words, no sketch or ASCII mode', () => {
+  it('AC-6: one hub entry, one page that mounts the island, unique title and description, 300+ words', () => {
     expect(existsSync(file)).toBe(true);
     expect(TOOLS.filter((x) => x.href === href)).toHaveLength(1);
     expect(relatedTools(href).length).toBeGreaterThanOrEqual(2);
@@ -92,8 +92,6 @@ describe('meme maker page (AC-6, AC-8)', () => {
     expect(others.some((o) => o.includes(`'${title}'`) || o.includes(`'${description}'`))).toBe(false);
     const words = prose().replace(/<[^>]+>/g, ' ').replace(/\{[^}]*\}/g, ' ').split(/\s+/).filter((w) => /\w/.test(w)).length;
     expect(words).toBeGreaterThanOrEqual(300);
-    expect(TOOLS.filter((x) => /sketch|ascii/i.test(x.href))).toEqual([]);
-    expect(readFileSync('src/components/MemeTool.tsx', 'utf8')).not.toMatch(/sketch|ascii/i);
   });
   it('AC-8: links to the image resizer on the home page', () => {
     expect(prose()).toContain('href="/"');

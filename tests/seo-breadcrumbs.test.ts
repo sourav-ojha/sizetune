@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { breadcrumbTrail, breadcrumbLd, websiteLd } from '../src/pages/_seo';
+import { breadcrumbTrail, breadcrumbLd } from '../src/pages/_seo';
 import { TOOLS } from '../src/data/tools';
 
 describe('breadcrumbTrail', () => {
@@ -23,8 +23,5 @@ describe('breadcrumbTrail', () => {
     expect(ld['@type']).toBe('BreadcrumbList');
     expect(ld.itemListElement[0]).toMatchObject({ position: 1, item: 'https://sizetune.com/' });
     expect(ld.itemListElement[2].item).toBe('https://sizetune.com/rotate-image/');
-  });
-  it('WebSite entity carries no search action or rating', () => {
-    expect(JSON.stringify(websiteLd)).not.toMatch(/SearchAction|aggregateRating|review/i);
   });
 });

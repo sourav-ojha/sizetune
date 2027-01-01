@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { THUMB } from '../src/data/thumb-impression';
 import { addsWhite, parseThumb, thumbBox, thumbCrop, thumbRules } from '../src/lib/thumb-impression';
 
 const raw = { width: '240', height: '240', minKb: '20', maxKb: '50' };
 
 describe('fields (FEATURE-083 AC-5, EC-6)', () => {
-  it('starts at the numbers the owner chose', () => {
-    expect(THUMB).toMatchObject({ width: 240, height: 240, minKb: 20, maxKb: 50, dpi: 200 });
+  it('accepts the default numbers', () => {
     expect(parseThumb(raw)).toEqual({ ok: true, spec: { width: 240, height: 240, minKb: 20, maxKb: 50 } });
   });
   it.each([

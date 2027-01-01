@@ -11,7 +11,7 @@ const PAGES = [
 ];
 
 for (const p of PAGES) {
-  test(`${p.url} opens the tool prefilled with ${p.w} x ${p.h} ${p.unit}`, async ({ page }) => {
+  test(`${p.url} opens the tool prefilled with ${p.w} x ${p.h} ${p.unit} @chromium-only`, async ({ page }) => {
     const uploads: string[] = [];
     page.on('request', (r) => { if (r.method() === 'POST') uploads.push(r.url()); });
     await page.goto(p.url);

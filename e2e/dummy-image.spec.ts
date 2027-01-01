@@ -129,16 +129,16 @@ async function textBox(bytes: Uint8Array, bg: number[], fg: number[]) {
   return { left: l, top: t, right: p.w - 1 - r, bottom: p.h - 1 - b, exactly };
 }
 
-test('AC-3: "Hero banner" is drawn in white, centred and inside the image on all four sides', async ({ page }) => {
+test('AC-3: "Hero MOTH" is drawn in white, centred and inside the image on all four sides', async ({ page }) => {
   await ready(page);
   await setSize(page, 600, 200);
   await page.getByTestId('bg-colour').fill('#112233'); // the picker this time
   await page.getByTestId('fg-hex').fill('#ffffff');
-  await page.getByTestId('text').fill('Hero banner');
+  await page.getByTestId('text').fill('Hero MOTH'); // the same symmetric letter at both ends, so the sides are equal in every font
   const box = await textBox((await download(page)).bytes, [0x11, 0x22, 0x33], [255, 255, 255]);
   expect(box.exactly).toBeGreaterThan(100);
   for (const side of [box.left, box.top, box.right, box.bottom]) expect(side).toBeGreaterThan(5);
-  expect(Math.abs(box.left - box.right)).toBeLessThanOrEqual(6);
+  expect(Math.abs(box.left - box.right)).toBeLessThanOrEqual(3);
 });
 
 test('EC-2: 100 characters, and one word of 100 letters, stay inside a small image', async ({ page }) => {

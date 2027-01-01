@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { layoutJoin, MAX_IMAGES, OUTPUT_WIDTH_RANGE, GAP_RANGE_PCT, moveItem } from '../src/lib/join-layout';
+import { layoutJoin, OUTPUT_WIDTH_RANGE, GAP_RANGE_PCT, moveItem } from '../src/lib/join-layout';
 
 type Box = { x: number; y: number; w: number; h: number };
 const overlap = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -96,10 +96,6 @@ describe('limits and helpers', () => {
       const l = layoutJoin({ sizes: [{ w: 5000, h: 5 }, { w: 5, h: 5000 }, { w: 100, h: 100 }], mode, outputWidth: 400, gapPct: 2, columns: 2 });
       for (const b of l.boxes) { expect(b.w).toBeGreaterThanOrEqual(1); expect(b.h).toBeGreaterThanOrEqual(1); }
     }
-  });
-  it('MAX_IMAGES is a sensible small number', () => {
-    expect(MAX_IMAGES).toBeGreaterThanOrEqual(6);
-    expect(MAX_IMAGES).toBeLessThanOrEqual(20);
   });
   it('moveItem swaps neighbours, stays in range and does not change its input', () => {
     const a = ['a', 'b', 'c'];

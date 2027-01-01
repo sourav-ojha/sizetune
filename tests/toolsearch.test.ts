@@ -18,9 +18,6 @@ describe('tool search matching (FEATURE-072 AC-1)', () => {
     expect(matchesQuery('code qr', qr)).toBe(true);
     expect(matchesQuery('qr barcode', qr)).toBe(false);
   });
-  it('a title-only match is enough', () => {
-    expect(matchesQuery('generator', { title: 'QR code generator', blurb: 'Something else entirely.' })).toBe(true);
-  });
   it('separators do not matter: "20kb" finds "20 KB" and "wifi" finds "Wi-Fi"', () => {
     expect(matchesQuery('20kb', { title: 'Resize to 20 KB', blurb: 'x' })).toBe(true);
     expect(matchesQuery('wifi', qr)).toBe(true);

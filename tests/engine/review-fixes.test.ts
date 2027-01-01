@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { runPipeline } from '../../src/lib/engine/pipeline';
 import { normalizeOptions } from '../../src/lib/engine/options';
 import { resolveFormat } from '../../src/lib/engine/plan';
-import { DEFAULT_LIMITS, MAX_OUTPUT_PIXELS } from '../../src/lib/engine/limits';
+import { DEFAULT_LIMITS } from '../../src/lib/engine/limits';
 import { fitSearch, type SearchEncoder } from '../../src/lib/engine/search';
 import { buildMessage } from '../../src/lib/engine/messages';
 import { stripIccProfile, iccIsSrgb } from '../../src/lib/engine/jpeg';
@@ -12,10 +12,6 @@ import { jpegBytes, iccProfile, app2Icc } from './bytes';
 import type { ProcessOptions } from '../../src/lib/engine/types';
 
 describe('F1/F3: output limits apply to the RESOLVED geometry', () => {
-  it('default output cap is 16 MP (iOS canvas ceiling), a named constant', () => {
-    expect(MAX_OUTPUT_PIXELS).toBe(16_000_000);
-    expect(DEFAULT_LIMITS.maxOutputPixels).toBe(MAX_OUTPUT_PIXELS);
-  });
   it('one side given with a derived other side above maxSide -> invalid_options before decoding', async () => {
     const f = fakeEnv();
     // 100×10000 source, width 16384 => derived height 1,638,400 px

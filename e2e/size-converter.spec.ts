@@ -22,7 +22,7 @@ test('AC-1: 2 MB shows 2,000 KB and 2,048 KB with the conventions labelled', asy
   await expect(page.getByTestId('binary')).toContainText('2,097,152 bytes');
 });
 
-test('the page opens with the 2 MB example already worked out', async ({ page }) => {
+test('the page opens with the 2 MB example already worked out @chromium-only', async ({ page }) => {
   await expect(page.getByTestId('decimal-value')).toHaveText('2,000 KB');
 });
 

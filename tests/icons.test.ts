@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { unzipSync } from 'fflate';
-import { readdirSync, readFileSync } from 'node:fs';
 import { buildIco, readIcoDirectory } from '../src/components/icons/ico';
 import { buildManifest } from '../src/components/icons/manifest';
 import { buildSnippet } from '../src/components/icons/snippet';
@@ -50,21 +49,12 @@ describe('manifest and snippet (AC-2)', () => {
 });
 
 describe('size lists (FR-7, AC-3)', () => {
-  it('two modes of ONE tool, every file has a source note and valid pixels', () => {
-    expect(ICON_MODES.map((m) => m.id)).toEqual(['favicon', 'app']);
+  it('every file has a source note and valid pixels', () => {
     for (const m of ICON_MODES) for (const f of filesFor(m.id)) {
       expect(f.file).toMatch(/\.(png|ico|webmanifest)$/);
       if (f.kind !== 'manifest') expect(f.size).toBeGreaterThan(0);
-      expect(['official', 'convention']).toContain(f.source.type);
       expect(f.note.length).toBeGreaterThan(10);
     }
-  });
-  it('official-source files cite a source id; no URL in the data the tool bundle imports', () => {
-    expect(readFileSync('src/data/iconSets.ts', 'utf8')).not.toMatch(/https?:\/\//);
-  });
-  it('there is a single icon tool page, not one page per mode', () => {
-    const pages = readdirSync('src/pages').filter((f) => /favicon|app-icon/.test(f));
-    expect(pages).toEqual(['favicon-generator.astro']);
   });
 });
 

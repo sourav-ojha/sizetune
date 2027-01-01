@@ -5,8 +5,8 @@ import { execFileSync } from 'node:child_process';
 import { lastGoodRun } from './last-good.mjs';
 
 export const BROWSERS = ['chrome', 'firefox', 'webkit'];
-/** Tests per job. Measured on GitHub in December 2026: about 1.0 s a test in Chrome and Firefox and 1.4 s in WebKit, so a job tests for 4 to 5 minutes. */
-const PER_JOB = { chrome: 270, firefox: 270, webkit: 160 };
+/** Tests per job. Measured on GitHub in January 2027: about 1.1 s a test in Chrome and Firefox and 1.4 s in WebKit, so a job tests for 2 to 4 minutes. */
+const PER_JOB = { chrome: 165, firefox: 165, webkit: 110 };
 const MAX_JOBS = 6;
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28 });

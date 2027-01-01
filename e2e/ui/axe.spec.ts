@@ -17,13 +17,14 @@ const expectCleanIn = expectClean;
 const PAGES = ['/', '/resize-image-to-20kb/', '/resize-image-to-100kb/', '/resize-image-to-25kb/', '/resize-image-to-1mb/', '/resize-image-to-a4-size/', '/resize-signature/', '/resize-signature-to-10kb/', '/upsc-photo-signature-resizer/', '/resize-thumb-impression/', '/rotate-image/', '/check-image-size/', '/remove-exif-data/', '/exif-viewer/', '/image-dpi-checker-converter/', '/webp-to-jpg/', '/png-to-jpg/', '/jpg-to-png/', '/image-to-jpg/', '/instagram-image-resizer/', '/instagram-grid-splitter/', '/linkedin-image-resizer/', '/youtube-thumbnail-resizer/', '/guides/photo-size-for-online-forms/', '/guides/reduce-pdf-to-100kb/', '/guides/social-image-sizes/', '/favicon-generator/', '/guides/icon-sizes-and-sources/', '/guides/reduce-pdf-to-200kb/', '/tools/', '/date-calculators/', '/price-and-cost-calculators/', '/text-tools/', '/fancy-text-generator/', '/data-converter/', '/code-formatter/', '/developer-converters/', '/qr-code-generator/', '/barcode-generator/', '/whatsapp-link-generator/', '/latex-to-image/', '/dummy-image-generator/', '/image-to-pdf/', '/merge-pdf/', '/split-pdf/', '/rotate-pdf/', '/add-page-numbers-to-pdf/', '/zip-and-unzip-files/', '/signature-maker/', '/add-name-date-to-photo/', '/meme-maker/', '/timers-and-notepad/', '/merge-photo-and-signature/', '/crop-shapes/', '/join-images/', '/blur-pixelate-censor/', '/photo-effects/', '/add-watermark-to-photo/', '/adjust-image-contrast/', '/adjust-image-brightness/', '/motion-blur-image/', '/deep-fry-image/', '/colour-picker-from-image/', '/kb-mb-size-converter/', '/avif-jfif-to-jpg/', '/text-to-handwriting/', '/privacy/', '/about/', '/terms/', '/definitely-missing/'];
 const VIEWPORTS = [{ name: 'desktop', width: 1280, height: 800 }, { name: 'mobile 375', width: 375, height: 800 }];
 
+// Chromium only: these scans read static pages, and none failed in another browser alone in December 2026. The tool states below still run in all three.
 for (const vp of VIEWPORTS) {
-  test.describe(`axe: launch pages, ${vp.name}`, () => {
+  test.describe(`axe: launch pages, ${vp.name} @chromium-only`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
     for (const url of pagesToVisit(PAGES, '/definitely-missing/')) {
       test(url, async ({ page }) => {
         await page.goto(url);
-        await page.waitForLoadState('networkidle');
+        await expect(page.locator('astro-island[ssr]')).toHaveCount(0); // Astro removes the mark when the component works
         await expectClean(page, `${url} @${vp.name}`);
       });
     }

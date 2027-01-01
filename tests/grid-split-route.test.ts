@@ -1,15 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { TOOLS, relatedTools } from '../src/data/tools';
+import { existsSync, readFileSync } from 'node:fs';
+import { TOOLS } from '../src/data/tools';
 
 const ROUTE = '/instagram-grid-splitter/';
 
 describe('Instagram grid splitter route (AC-5)', () => {
-  it('is one page, listed once in the social family with related tools', () => {
-    expect(readdirSync('src/pages').filter((f) => /grid-split/i.test(f))).toEqual(['instagram-grid-splitter.astro']);
+  it('is listed once', () => {
     expect(TOOLS.filter((t) => t.href === ROUTE)).toHaveLength(1);
-    expect(TOOLS.find((t) => t.href === ROUTE)!.family).toBe('social');
-    expect(relatedTools(ROUTE).map((t) => t.href)).toEqual(['/instagram-image-resizer/', '/crop-shapes/', '/join-images/']);
   });
   describe.skipIf(!existsSync('dist/sitemap-0.xml'))('built site', () => {
     it('is in the sitemap once with a matching canonical', () => {

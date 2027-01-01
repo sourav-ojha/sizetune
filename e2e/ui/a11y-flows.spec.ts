@@ -27,6 +27,7 @@ const focusVisible = (page: Page) => page.evaluate(() => {
 });
 
 test.describe('keyboard only', () => {
+  // GOOD TEST, caught a real bug: the tool ran twice and Download vanished under the keyboard.
   test('pick (file chooser opened from the keyboard) -> size limit (resizes by itself) -> download, without a mouse', async ({ page }) => {
     await page.goto('/');
     await setLimit(page, 100); // hydration barrier only (the mouse is not used afterwards)
@@ -244,6 +245,7 @@ for (const vp of [{ name: '320 px wide (400% zoom reflow)', width: 320, height: 
         if (url === '/') { await page.getByTestId('compare-slider').focus(); await check('compare'); }
       });
     }
+    // GOOD TEST, caught a real bug: the page scrolled to the result between press and release, and the click was lost (WebKit).
     test('long file names and long messages wrap instead of overflowing', async ({ page }) => {
       await openTool(page);
       await pick(page, file(`${'a-very-long-photo-name-'.repeat(8)}.png`, flatPng(200, 100)));

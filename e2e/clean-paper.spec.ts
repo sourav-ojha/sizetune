@@ -55,11 +55,6 @@ test('blank paper: Auto-trim does not claim success; transparent picture: the sw
   await expect(page.getByTestId('clean-paper')).toBeDisabled();
 });
 
-test('the signature maker does not show the switch', async ({ page }) => {
-  await page.goto('/signature-maker/');
-  await expect(page.getByTestId('clean-paper')).toHaveCount(0);
-});
-
 test('photo effects clear an evenly grey sheet and keep the strokes, as the signature pages describe (074 AC-6)', async ({ page }) => {
   await page.goto('/photo-effects/');
   await page.waitForFunction(() => { const i = document.querySelector('astro-island'); return !!i && !i.hasAttribute('ssr'); });

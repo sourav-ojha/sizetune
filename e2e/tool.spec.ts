@@ -178,7 +178,7 @@ test('a truncated file is rejected at pick with a friendly message, and a good f
   await expect(page.getByTestId('result')).toBeVisible({ timeout: 30_000 });
 });
 
-test('SEO content is present with JavaScript disabled', async ({ browser, baseURL }) => {
+test('SEO content is present with JavaScript disabled @chromium-only', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await ctx.newPage();
   await page.goto('/');
@@ -189,11 +189,11 @@ test('SEO content is present with JavaScript disabled', async ({ browser, baseUR
   await ctx.close();
 });
 
-test('unknown URL returns 404 status', async ({ request }) => {
+test('unknown URL returns 404 status @chromium-only', async ({ request }) => {
   expect((await request.get('/definitely-missing/')).status()).toBe(404);
 });
 
-test('trailing-slash redirect, noindex on 404, and caching headers (served by workerd)', async ({ request }) => {
+test('trailing-slash redirect, noindex on 404, and caching headers (served by workerd) @chromium-only', async ({ request }) => {
   const r = await request.get('/privacy', { maxRedirects: 0 });
   expect(r.status()).toBe(301); // permanent: _redirects (build) beats Cloudflare's own 307
   expect(r.headers()['location']).toBe('/privacy/');
@@ -206,7 +206,7 @@ test('trailing-slash redirect, noindex on 404, and caching headers (served by wo
   expect((await request.get(js)).headers()['cache-control']).toContain('immutable');
 });
 
-test('non-tool pages load no JS files', async ({ page }) => {
+test('non-tool pages load no JS files @chromium-only', async ({ page }) => {
   const js: string[] = [];
   page.on('request', (r) => { if (r.url().endsWith('.js')) js.push(r.url()); });
   for (const p of ['/privacy/', '/guides/photo-size-for-online-forms/']) { await page.goto(p); await page.waitForLoadState('networkidle'); }

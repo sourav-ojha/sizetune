@@ -47,7 +47,7 @@ async function save(page: Page, id = 'download') {
   return { name: dl.suggestedFilename(), buf, n: buf.length, ...seen };
 }
 
-test('opens with the starting numbers and the note about the form (AC-5, AC-10)', async ({ page }) => {
+test('opens with the starting numbers and the note about the form (AC-5, AC-10) @chromium-only', async ({ page }) => {
   await open(page);
   for (const [id, v] of [['width', '240'], ['height', '240'], ['minKb', '20'], ['maxKb', '50']]) await expect(page.getByTestId(id)).toHaveValue(v);
   await expect(page.getByTestId('check-notice')).toBeVisible();
@@ -82,6 +82,7 @@ test('a photo becomes a square 240 px JPG of 20 to 50 KB at 200 DPI, with white 
   }
 });
 
+// GOOD TEST, caught a real bug: probably a wrong shape while the tool was built; the fix followed this failure within seconds, without an explanation.
 test('a print with no room for a square gets white beside it and keeps its shape (AC-3)', async ({ page }) => {
   await open(page);
   await choose(page, print(600, 1000, { cx: 300, cy: 500, rx: 270, ry: 470 }));
@@ -132,6 +133,7 @@ test('typed sizes are used, a new shape reshapes the box, and wrong numbers are 
   await expect(page.getByTestId('prepare')).toBeDisabled();
 });
 
+// GOOD TEST, caught a real bug: the print was searched in the preview, which WebKit drew blank.
 test('a size that cannot be reached is a fail with advice, not a ready file (AC-9)', async ({ page }) => {
   await open(page);
   await choose(page);
@@ -144,6 +146,7 @@ test('a size that cannot be reached is a fail with advice, not a ready file (AC-
   await expect(page.getByTestId('download-anyway')).toBeVisible();
 });
 
+// GOOD TEST, caught a real bug: the same blank preview in WebKit.
 test('the box can be moved by keyboard, and the whole job needs no mouse (AC-2, AC-13)', async ({ page }) => {
   await open(page);
   await choose(page);
@@ -164,6 +167,7 @@ test('the box can be moved by keyboard, and the whole job needs no mouse (AC-2, 
   expect(f.ink.w).toBeLessThan(150); // the box now holds only a part of the print
 });
 
+// GOOD TEST, caught a real bug: the same blank preview in WebKit.
 test('works offline after the first file, and nothing is sent (AC-11)', async ({ page, context, baseURL }) => {
   const net = watchNetwork(page, baseURL!);
   await open(page);
@@ -181,6 +185,7 @@ test('works offline after the first file, and nothing is sent (AC-11)', async ({
   expect(net).toEqual({ external: [], nonGet: [] });
 });
 
+// GOOD TEST, caught a real bug: after a second pick, Firefox used the print of the previous picture, and Prepare was enabled too early.
 test('no print, a turned photo, see-through areas, a tiny picture and a wrong file (EC-1, EC-3, EC-4, EC-7, ER-1)', async ({ page }) => {
   await open(page);
   await page.getByTestId('file').setInputFiles(file('blank.png', flatPng(600, 400)));
@@ -244,6 +249,7 @@ test('out of memory: the page suggests a smaller picture, saves nothing and stay
   await make(page);
 });
 
+// GOOD TEST, caught a real bug: the same blank preview in WebKit.
 test('when the paper cannot be cleaned, the original picture is used and the page says so (ER-2)', async ({ page }) => {
   await open(page);
   await choose(page);

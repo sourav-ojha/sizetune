@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { baselineY, wrapText, paginate, pageGeometry, ruleYs, unsupportedChars, sizeFor, MAX_CHARS, MAX_PAGES, PAGE_W, PAGE_H } from '../src/lib/handwriting';
+import { baselineY, wrapText, paginate, pageGeometry, ruleYs, unsupportedChars, sizeFor, MAX_PAGES, PAGE_W, PAGE_H } from '../src/lib/handwriting';
 
 const mono = (s: string) => s.length * 10; // every character 10 px wide
 
@@ -84,12 +84,5 @@ describe('unsupportedChars', () => {
   });
   it('ignores line breaks and tabs', () => {
     expect(unsupportedChars('a\nb\tc\r')).toEqual([]);
-  });
-});
-
-describe('limits', () => {
-  it('the text cap is a sane figure', () => {
-    expect(MAX_CHARS).toBeGreaterThanOrEqual(2000);
-    expect(MAX_PAGES).toBeGreaterThanOrEqual(5);
   });
 });

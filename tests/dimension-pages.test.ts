@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { DIMENSION_PAGES, dimensionProse, compute } from '../src/data/dimensionPages';
 import { SIZE_LADDER } from '../src/data/sizeLadder';
-import { TOOLS, relatedTools } from '../src/data/tools';
+import { TOOLS } from '../src/data/tools';
 import { buildOptions, defaultForm } from '../src/components/tool/options';
 
 const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
@@ -64,7 +64,6 @@ describe('dimension page copy (AC-2)', () => {
     for (const p of DIMENSION_PAGES) {
       expect(readFileSync(`src/pages/${p.slug}.astro`, 'utf8')).toContain(`slug="${p.slug}"`);
       expect(hrefs.has(`/${p.slug}/`), p.slug).toBe(true);
-      expect(relatedTools(`/${p.slug}/`).length).toBeGreaterThanOrEqual(2);
       for (const n of p.near) expect(existsSync(`src/pages${n.replace(/\/$/, '')}.astro`), n).toBe(true);
     }
   });

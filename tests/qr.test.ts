@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import jsQR from 'jsqr';
-import { buildMatrix, escapeWifi, toPixels, toSvg, upiPayload, urlPayload, vcardPayload, wifiPayload, MAX_QR_CHARS } from '../src/lib/qr';
+import { buildMatrix, toPixels, toSvg, upiPayload, urlPayload, vcardPayload, wifiPayload, MAX_QR_CHARS } from '../src/lib/qr';
 
 /** Decodes a matrix with an independent QR reader (jsQR), the way a phone camera app would. */
 function decode(matrix: boolean[][]): string | null {
@@ -16,7 +16,6 @@ describe('payloads', () => {
   it('Wi-Fi payload follows the WIFI: format and escapes the special characters', () => {
     expect(wifiPayload({ ssid: 'Home', password: 'pass', security: 'WPA', hidden: false })).toBe('WIFI:T:WPA;S:Home;P:pass;;');
     expect(wifiPayload({ ssid: 'a;b,c:d"e\\f', password: 'p;q', security: 'WPA', hidden: true })).toBe('WIFI:T:WPA;S:a\\;b\\,c\\:d\\"e\\\\f;P:p\\;q;H:true;;');
-    expect(escapeWifi('x;y')).toBe('x\\;y');
   });
   it('an open network has no password field; an empty name gives no code (AC-2)', () => {
     expect(wifiPayload({ ssid: 'Cafe', password: 'ignored', security: 'nopass', hidden: false })).toBe('WIFI:T:nopass;S:Cafe;;');

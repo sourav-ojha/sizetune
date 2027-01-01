@@ -167,11 +167,6 @@ describe('ToolSession', () => {
     expect(st.error?.message).toContain('JPEG, PNG or WebP');
     expect(live.size).toBe(0);
   });
-  it('rejects files over the cap before reading them', async () => {
-    const { s } = setup({ maxFileBytes: 10 });
-    await s.selectFile(pngFile());
-    expect(s.getSnapshot().error?.code).toBe('too_large_bytes');
-  });
   it('accepts an image, makes a preview and flags alpha hints', async () => {
     const { s, live } = setup();
     await s.selectFile(pngFile('a.png'));

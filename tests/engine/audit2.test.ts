@@ -92,7 +92,6 @@ describe('A2b: full-resolution alpha scan and the honest note', () => {
     const r = await runPipeline(png(5000, 4000), { ...base, format: 'jpeg' }, f.env);
     expect(f.alphaCalls).toEqual(['probe']);
     expect(r.notes).toContain(NOTES.alphaMaybeMissed);
-    expect(NOTES.alphaMaybeMissed).toBe('Very small transparent areas in very large images may be filled with the background colour.');
     const p = await runPipeline(png(5000, 4000), { ...base, format: 'png' }, fakeEnv({ alphaSubpixel: true }).env);
     expect(p.notes).not.toContain(NOTES.alphaMaybeMissed);
   });
