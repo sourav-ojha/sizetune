@@ -106,14 +106,20 @@ export const scriptText = (el) => (el.childNodes ?? []).map((c) => c.value ?? ''
 export const routeOf = (rel) => (rel === '404.html' ? '/404/' : '/' + rel.replace(/index\.html$/, ''));
 
 /** Read and parse every .html in dist. */
+// The last parse of each page: the negative tests check the whole site after changing one page, so the other pages need no new parse.
+const lastParse = new Map();
+const parsed = (rel, html) => {
+  let hit = lastParse.get(rel);
+  if (hit?.html !== html) { const doc = parseDoc(html); lastParse.set(rel, hit = { html, doc, els: [...walkNodes(doc)].filter(isEl) }); }
+  return hit;
+};
 export function loadPages(dist) {
   const all = walk(dist);
   return all.filter((f) => f.endsWith('.html')).map((f) => {
     const html = readFileSync(f, 'utf8');
     const rel = relative(dist, f).split('\\').join('/');
     const route = routeOf(rel);
-    const doc = parseDoc(html);
-    const els = [...walkNodes(doc)].filter(isEl);
+    const { doc, els } = parsed(rel, html);
     const first = (tag) => els.find((e) => isHtmlEl(e, tag));
     const body = first('body');
     const robotsMetas = els.filter((e) => isHtmlEl(e, 'meta') && ['robots', 'googlebot'].includes((getAttr(e, 'name') ?? '').trim().toLowerCase()));

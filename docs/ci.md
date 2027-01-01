@@ -16,6 +16,8 @@ Three workflows start tests; all of them call `.github/workflows/suite.yml`, whi
 
 Type check, unit tests, page checks and ads tests always run in full. Only the browser tests are selected.
 
+Firefox and WebKit jobs run in Playwright's own container image, which has the browsers and their system packages. Its tag follows the installed `@playwright/test`, so an update of that package needs nothing else. Chrome jobs use the Chrome of the GitHub runner.
+
 ## How browser tests are selected
 
 `scripts/ci/select.mjs`, tested by `tests/ci-select.test.ts`:
@@ -40,10 +42,17 @@ Documents and agent files (`*.md` in the root, `docs/`, `QA/`, `AUDIT/`, `.produ
 
 Known limit: Tailwind builds one stylesheet from all files, so a class added in one tool changes a file that every page loads. The selection does not count this; the daily run and the run for `main` cover it.
 
-## Writing browser tests
+## Writing tests
+
+- Before adding a test, name the bug that would make it fail. Leave it out when the type check already finds that bug, when another test does, or when it only repeats a sentence, a list or a constant of the source. Do not test that something never built, or removed, is absent.
+
+Browser tests:
+
 
 - Name the address in the test: `page.goto('/x/')`, a table of addresses, or a helper's argument. Export helpers and tables directly from their file and pass `page` as a plain argument. A test that cannot be read always runs, and `tests/ci-select.test.ts` fails and names it, so that you notice.
+- `// GOOD TEST` marks a test that caught a real bug in the product (pull requests, CI and local runs of December 2026). Do not delete or weaken one without a replacement that fails on the same bug.
 - After a click that opens another page, wait for its address with `toHaveURL`. The selection cannot see where a click, a form or markup set by the test leads, and does not report it.
+- Put `@chromium-only` in the title of a test whose result cannot depend on the browser: a request without a page, static HTML, the text of a list. It then runs in Chrome only. Anything that decodes, draws, downloads, focuses or drags stays in all three: every real bug CI found in December 2026 was in Firefox or WebKit.
 - In a file that imports `e2e/affected.ts`, a test outside the loop needs `affects(...)` with every page it opens. Without it the test always runs.
 
 ## What a push is compared with
@@ -54,15 +63,15 @@ Runs of one branch wait for each other. An older run started again by hand does 
 
 ## Daily run
 
-It starts only from the workflow on `main`, so changes to `daily.yml` need a release. It calls the suite of `dev`, so that workflow and scripts match. A failure opens the issue "Daily full test run failed on dev"; later failures are added to it as comments while it is open. It uses no cache: a scheduled run would save its caches for `main`, where the production deploy restores them, and this run executes code of `dev`. Pull requests and pushes keep the pnpm and browser caches.
+It starts only from the workflow on `main`, so changes to `daily.yml` need a release. It calls the suite of `dev`, so that workflow and scripts match. A failure opens the issue "Daily full test run failed on dev"; later failures are added to it as comments while it is open. It uses no cache: a scheduled run would save its caches for `main`, where the production deploy restores them, and this run executes code of `dev`. Pull requests and pushes keep the pnpm cache.
 
 GitHub switches schedules off after 60 days without activity in the repository.
 
 ## Changing the split
 
-`PER_JOB` in `scripts/ci/plan.mjs` sets how many tests one job gets. The account runs about 20 jobs at once; a full run uses 11 browser jobs plus 3 others. `playwright` in the job log prints the time of each test.
+`PER_JOB` in `scripts/ci/plan.mjs` sets how many tests one job gets. The account runs about 20 jobs at once; a full run uses 15 browser jobs plus 4 others. `playwright` in the job log prints the time of each test.
 
-The unit tests stay at two jobs: they are split by file, and `tests/verify-html.test.ts` alone takes about 220 s on GitHub, so more jobs would not end sooner.
+The unit tests are split by file over two jobs. The longest files (`tests/verify-privacy.test.ts` and the two halves of `tests/verify-html*.test.ts`) check a changed copy of the whole site in every test; when one of them becomes the longest wait again, split that file rather than adding a job.
 
 ## Release branches
 

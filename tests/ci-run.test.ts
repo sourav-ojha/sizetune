@@ -166,7 +166,7 @@ describe('workflows', () => {
   const steps = (w: any) => Object.values<any>(w.jobs).flatMap((j) => j.steps ?? []);
 
   // A scheduled run saves caches in the scope of `main`, which the production deploy restores; the daily run executes code of `dev`.
-  it('the daily run saves no cache, other runs keep both', () => {
+  it('the daily run saves no cache, other runs keep the pnpm cache', () => {
     const [daily, suite] = [read('daily'), read('suite')];
     expect(daily.jobs.suite.with.cache).toBe(false);
     expect(steps(daily).filter((s) => s.with?.cache || s.uses?.startsWith('actions/cache'))).toEqual([]);
@@ -174,9 +174,7 @@ describe('workflows', () => {
     const node = steps(suite).filter((s) => s.with?.cache);
     expect(node.length).toBeGreaterThan(0);
     for (const s of node) expect(s.with.cache).toBe("${{ inputs.cache && 'pnpm' || '' }}");
-    const browsers = steps(suite).filter((s) => s.uses?.startsWith('actions/cache'));
-    expect(browsers).toHaveLength(1);
-    expect(browsers[0].if).toBe("matrix.browser != 'chrome' && inputs.cache");
+    expect(steps(suite).filter((s) => s.uses?.startsWith('actions/cache'))).toEqual([]);
     for (const name of ['ci', 'retarget']) for (const j of Object.values<any>(read(name).jobs)) expect(j.with ?? {}).not.toHaveProperty('cache');
   });
 
