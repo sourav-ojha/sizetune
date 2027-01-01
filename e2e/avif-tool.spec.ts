@@ -85,6 +85,7 @@ test('a converted file that grew is a plain result with a note, not a warning', 
   await expect(page.getByTestId('download')).toContainText('Download PNG');
 });
 
+// GOOD TEST, caught a real bug: the settings jumped while a handed-over picture opened, and a click on PNG was lost (WebKit).
 test('an AVIF can also be saved as a PNG', async ({ page }) => {
   test.skip(!(await canDecodeAvif(page)), 'this browser cannot decode AVIF');
   await input(page).setInputFiles(AVIF);
@@ -94,6 +95,7 @@ test('an AVIF can also be saved as a PNG', async ({ page }) => {
   expect((await sharp(buf).metadata()).format).toBe('png');
 });
 
+// GOOD TEST, caught a real bug: the same jump, seen in Chrome.
 test('the converter under an opened AVIF does not move while the picture loads, so a click lands', async ({ page }) => {
   test.skip(!(await canDecodeAvif(page)), 'this browser cannot decode AVIF');
   const moved = page.evaluate(() => new Promise<number>((done) => {

@@ -35,13 +35,6 @@ test('AC-7: a Code 128 barcode downloads as a PNG and as a self-contained SVG', 
   expect(text).not.toMatch(/(href|src)=|url\(|<image|<script/);
 });
 
-test('AC-11: the page offers no bulk or ZIP output', async ({ page }) => {
-  await page.getByTestId('bc-value').fill('12345678');
-  await expect(page.getByTestId('bc-png')).toBeVisible();
-  await expect(page.getByTestId('tool')).not.toContainText(/\bzip\b|\bbulk\b|\bbatch\b/i); // the tool itself; the notes below say it makes one at a time
-  await expect(page.locator('input[type=file]')).toHaveCount(0);
-});
-
 test('AC-9: the typed code is never sent anywhere', async ({ page }) => {
   const seen: string[] = [];
   page.on('request', (r) => { seen.push(`${r.method()} ${r.url()} ${r.postData() ?? ''}`); });

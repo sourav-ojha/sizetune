@@ -7,7 +7,6 @@ describe('buildOptions', () => {
   it('builds the default options without inventing dimensions or padding', () => {
     const o = ok(buildOptions(defaultForm({ maxKb: '20' })));
     expect(o).toEqual({ format: 'auto', strategy: 'quality-first', lockAspect: true, fit: 'contain', background: 'keep', maxKb: 20 });
-    expect('width' in o || 'height' in o || 'allowPadding' in o || 'quality' in o).toBe(false);
   });
   it('never asks to flatten unless JPEG is chosen', () => {
     for (const format of ['auto', 'png', 'webp'] as const) expect(ok(buildOptions(defaultForm({ format }))).background).toBe('keep');

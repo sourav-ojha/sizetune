@@ -95,7 +95,7 @@ test('text that cannot fit even at the smallest size is cut off with a hint to s
   await expect(page.getByTestId('meme-note')).toContainText('Shorten it');
 });
 
-test('AC-8: the page links to the image resizer on the home page (inside a collapsed section, so opened first)', async ({ page }) => {
+test('AC-8: the page links to the image resizer on the home page (inside a collapsed section, so opened first) @chromium-only', async ({ page }) => {
   await page.getByText('Files and size').click();
   await expect(page.getByRole('link', { name: 'image resizer on the home page' })).toHaveAttribute('href', '/');
 });

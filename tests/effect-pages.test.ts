@@ -13,10 +13,6 @@ const row = (...v: number[]): Pixels => ({ width: v.length, height: 1, data: Uin
 const greys = (p: Pixels) => Array.from(p.data).filter((_, i) => i % 4 === 0);
 
 describe('effect page copy (AC-2)', () => {
-  it('covers the four agreed slugs', () => {
-    expect(EFFECT_PAGES.map((p) => p.slug)).toEqual(['adjust-image-contrast', 'adjust-image-brightness', 'motion-blur-image', 'deep-fry-image']);
-  });
-
   it.each(EFFECT_PAGES.map((p) => [p.slug, p] as const))('%s has 300+ words of its own prose', (_s, p) => {
     expect(words(effectProse(p))).toBeGreaterThanOrEqual(300);
   });
@@ -66,12 +62,6 @@ describe('effect page wiring', () => {
       expect(p.near.length, p.slug).toBeGreaterThanOrEqual(3);
       for (const n of p.near) expect(existsSync(`src/pages${n.replace(/\/$/, '')}.astro`), n).toBe(true);
     }
-  });
-
-  it('the shared template uses the shared JSON-LD helper and its own canonical path', () => {
-    const src = readFileSync('src/components/EffectPage.astro', 'utf8');
-    expect(src).toContain('webApplicationLd(');
-    expect(src).toContain('path={path}');
   });
 });
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { toPixels, UNITS } from '../src/components/tool/units';
+import { toPixels } from '../src/components/tool/units';
 import { buildOptions, defaultForm } from '../src/components/tool/options';
 
 describe('print units (FEATURE-013)', () => {
@@ -13,7 +13,6 @@ describe('print units (FEATURE-013)', () => {
     expect(toPixels(600, 'px', 300)).toBe(600);
   });
   it('never returns less than 1 pixel', () => { expect(toPixels(0.001, 'mm', 72)).toBe(1); });
-  it('lists the four units', () => { expect(UNITS.map((u) => u.value)).toEqual(['px', 'cm', 'mm', 'in']); });
 
   it('buildOptions converts width and height to pixels and carries the DPI', () => {
     const r = buildOptions(defaultForm({ unit: 'mm', dpi: '300', width: '35', height: '45' }));

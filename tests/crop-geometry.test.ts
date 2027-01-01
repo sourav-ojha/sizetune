@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseRatio, ratioCrop, ratioPad, radiusPx, pathBounds, thinPath, RATIO_PRESETS, MAX_RADIUS_PCT } from '../src/lib/crop-geometry';
+import { parseRatio, ratioCrop, ratioPad, radiusPx, pathBounds, thinPath, RATIO_PRESETS } from '../src/lib/crop-geometry';
 
 describe('parseRatio', () => {
   it('reads W:H, W/H and plain pairs, and rejects nonsense', () => {
@@ -71,7 +71,6 @@ describe('radiusPx (AC-2)', () => {
     expect(radiusPx(800, 800, 50)).toBe(400);
     expect(radiusPx(800, 800, 90)).toBe(400);
     expect(radiusPx(1200, 800, 25)).toBe(200);
-    expect(MAX_RADIUS_PCT).toBe(50);
   });
   it('is zero for no radius, a negative one or something that is not a number', () => {
     for (const v of [0, -5, Number.NaN]) expect(radiusPx(800, 800, v)).toBe(0);

@@ -85,6 +85,7 @@ test('error: a wrong, damaged or empty file is explained, and a reader that cann
   await expect(page.getByTestId('compare')).toBeVisible();
 });
 
+// GOOD TEST, caught a real bug: the second image covered the first until after the first paint (WebKit).
 test('AC-1, AC-5: two labelled images, split by pointer and by keyboard; a file that fails is named and the other is kept', async ({ page }) => {
   await page.getByRole('tab', { name: 'Metadata' }).focus();
   await page.keyboard.press('ArrowRight');

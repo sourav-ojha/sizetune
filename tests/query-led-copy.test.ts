@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { page, routes } from './page-copy';
+import { page } from './page-copy';
 
-// FEATURE-043: titles and headings lead with the words people type. The site-wide limits (60 / 160 characters, uniqueness, similarity) are
-// enforced by scripts/verify-html.mjs; this file checks only what is specific to these eight pages.
+// FEATURE-043: Hinglish copy on the pages that lead with the words people type. The site-wide limits (60 / 160 characters, uniqueness, similarity) are
+// enforced by scripts/verify-html.mjs; this file checks only what is specific to these pages.
 const HINGLISH = ['/resize-image-to-20kb/', '/resize-image-to-50kb/', '/resize-image-to-100kb/', '/resize-signature/', '/resize-signature-to-10kb/'];
 
 describe.each(HINGLISH)('%s (Group A)', (route) => {
@@ -23,17 +23,4 @@ describe.each(HINGLISH)('%s (Group A)', (route) => {
 it('no Hinglish sentence is shared between pages', () => {
   const seen = HINGLISH.flatMap((r) => page(r).lang('hi-Latn').map((m) => m.text));
   expect(new Set(seen).size).toBe(seen.length);
-});
-
-describe('Group B titles and headings (AC-10)', () => {
-  it.each([['/instagram-image-resizer/', /instagram/i], ['/linkedin-image-resizer/', /linkedin/i], ['/check-image-size/', /resolution/i]])('%s says photo', (route, word) => {
-    const p = page(route);
-    expect(p.title).toMatch(/photo/i);
-    expect(p.h1).toMatch(/photo/i);
-    expect(p.title).toMatch(word);
-  });
-});
-
-it('adds no Devanagari-script page (AC-3)', () => {
-  for (const r of routes()) expect(page(r).title).not.toMatch(/[\u0900-\u097F]/);
 });

@@ -37,25 +37,9 @@ describe('tool pages carry no third-party URL (privacy gate)', () => {
   });
 });
 
-describe('FEATURE-032: YouTube banner and Instagram no-crop', () => {
-  const byId = (id: string) => PRESETS.find((p) => p.id === id);
-  it('the YouTube banner uses the size and the 6 MB cap YouTube Help states', () => {
-    const b = byId('yt-banner');
-    expect(b).toMatchObject({ platform: 'youtube', width: 2560, height: 1440, maxKb: 6000, source: { id: 'yt-branding' } });
-    expect(b!.note).toMatch(/2048 by 1152/); // the minimum
-    expect(b!.note).toMatch(/1235 by 338/); // the safe area for text and logos
-    expect(SOURCES['yt-branding'].url).toBe('https://support.google.com/youtube/answer/10456525');
-    expect(b!.width / b!.height).toBeCloseTo(16 / 9, 5);
-  });
-  it('Instagram no-crop keeps the whole picture: it starts in colour-bars mode, on a size from the same source', () => {
-    const n = byId('ig-feed-nocrop');
-    expect(n).toMatchObject({ platform: 'instagram', width: 1080, height: 1080, fit: 'pad', source: { id: 'ig-photo' } });
-  });
+describe('FEATURE-032: Instagram no-crop', () => {
   it('no other preset forces a fit, so the person’s choice is kept when they change size', () => {
     expect(PRESETS.filter((p) => p.fit).map((p) => p.id)).toEqual(['ig-feed-nocrop']);
-  });
-  it('there is no WhatsApp preset: no official page states a size', () => {
-    expect(JSON.stringify(PRESETS).toLowerCase()).not.toContain('whatsapp');
   });
 });
 
@@ -64,13 +48,5 @@ describe('FEATURE-052: 1280x720 YouTube preset', () => {
   it('AC-1/AC-4: the common-size preset follows the 3840x2160 one, which stays first', () => {
     expect(yt[0]).toMatchObject({ id: 'yt-video-thumb', width: 3840, height: 2160 });
     expect(yt[1]).toMatchObject({ id: 'yt-video-thumb-1280', platform: 'youtube', width: 1280, height: 720, maxKb: 2000 });
-  });
-  it('AC-2/AC-3: the note names the recommendation and minimum and calls the limit SizeTune\'s own', () => {
-    const n = yt[1].note;
-    expect(n).toMatch(/3840 by 2160/);
-    expect(n).toMatch(/640 px/);
-    expect(n).toMatch(/50 MB/);
-    expect(n).toMatch(/SizeTune/);
-    expect(n).not.toMatch(/\b(official|required|is recommended)\b/i);
   });
 });

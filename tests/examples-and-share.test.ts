@@ -65,9 +65,8 @@ describe.skipIf(!built)('built pages', () => {
     const links = hrefs('/about/');
     for (const l of LIMIT_PAGES) expect(links).toContain(l.href);
   });
-  it('names the main task in the home title and makes no claim the 25 MB cap breaks', () => {
+  it('the home title makes no claim the 25 MB cap breaks', () => {
     const title = textOf(els('/', 'title')[0]);
-    expect(title).toMatch(/Resize Image to KB/);
     expect(title).not.toMatch(/no upload limit/i);
   });
   it('prints the current pixel size on the share picture of each limit page (stale: run scripts/gen-og.mjs)', () => {

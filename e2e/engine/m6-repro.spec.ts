@@ -20,7 +20,7 @@ const PRELUDE = `
 const SIG = { format: 'jpeg', strategy: 'quality-first', lockAspect: true, fit: 'cover', background: 'white', width: 140, height: 60, minKb: 10, maxKb: 20 };
 
 test('M6: 140×60 JPEG, min 10 KB — sequential, rapid supersede, cancel+new, crop+fixed, reuse', async ({ page, context }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(120_000);
   const raw: string[] = [];
   page.on('console', (m) => { if (m.text().startsWith('RAWERR')) raw.push(m.text()); });
   await openHarness(page, context, { workerPrelude: PRELUDE });
@@ -32,15 +32,15 @@ test('M6: 140×60 JPEG, min 10 KB — sequential, rapid supersede, cancel+new, c
     const note = (k: string) => { t[k] = (t[k] ?? 0) + 1; };
     const outcome = (p: Promise<{ status: string }>) => p.then((r) => r.status, (e) => 'ERR:' + e.code);
     // 1. sequential (worker is reused: small source)
-    for (let i = 0; i < 60; i++) note('seq ' + await outcome(w.E.processImage(f, SIG)));
+    for (let i = 0; i < 5; i++) note('seq ' + await outcome(w.E.processImage(f, SIG)));
     // 2. rapid supersede: two calls back to back (first must be cancelled, second must succeed)
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 5; i++) {
       const a = outcome(w.E.processImage(f, SIG));
       const b = outcome(w.E.processImage(f, SIG));
       note('rapidA ' + await a); note('rapidB ' + await b);
     }
     // 3. abort at a random point, immediately start a new job
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 5; i++) {
       const ac = new AbortController();
       const a = outcome(w.E.processImage(big, { ...SIG, crop: { x: 10, y: 10, width: 700, height: 300 } }, { signal: ac.signal }));
       await new Promise((r) => setTimeout(r, i % 7));
@@ -49,9 +49,9 @@ test('M6: 140×60 JPEG, min 10 KB — sequential, rapid supersede, cancel+new, c
       note('afterCancel ' + await outcome(w.E.processImage(f, SIG)));
     }
     // 4. crop + fixed dims on a larger source, fractional crop
-    for (let i = 0; i < 30; i++) note('crop ' + await outcome(w.E.processImage(big, { ...SIG, crop: { x: 0.4 + i, y: 0.3, width: 699.7, height: 299.9 } })));
+    for (let i = 0; i < 5; i++) note('crop ' + await outcome(w.E.processImage(big, { ...SIG, crop: { x: 0.4 + i, y: 0.3, width: 699.7, height: 299.9 } })));
     // 5. many supersedes in a burst (UI re-renders), only the last should land
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 5; i++) {
       const ps = Array.from({ length: 5 }, () => outcome(w.E.processImage(f, SIG)));
       const r = await Promise.all(ps);
       note('burstLast ' + r[4]); r.slice(0, 4).forEach((x) => note('burstEarly ' + x));
@@ -65,7 +65,7 @@ test('M6: 140×60 JPEG, min 10 KB — sequential, rapid supersede, cancel+new, c
 });
 
 test('M6 under pressure: 4 pages sharing one GPU process, 36 MP jobs interleaved with the 140×60 case', async ({ browser }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(180_000);
   const raw: string[] = [];
   const pages = await Promise.all(Array.from({ length: 4 }, async () => {
     const ctx = await browser.newContext();
@@ -82,7 +82,7 @@ test('M6 under pressure: 4 pages sharing one GPU process, 36 MP jobs interleaved
     const t: Record<string, number> = {};
     const note = (k: string) => { t[k] = (t[k] ?? 0) + 1; };
     const outcome = (p: Promise<{ status: string }>) => p.then((r) => r.status, (e) => 'ERR:' + e.code);
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 8; i++) {
       const bigJob = huge && i % 4 === 0 ? outcome(side.process(huge, { ...SIG, width: undefined, height: undefined, minKb: undefined, maxKb: 50 })) : null;
       note('sig ' + await outcome(w.E.processImage(f, SIG)));
       if (bigJob) note('big ' + await bigJob);

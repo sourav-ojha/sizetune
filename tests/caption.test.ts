@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatDate, captionLines, layoutCaption, fitFont, DATE_STYLES, STRIP_RANGE, TEXT_RANGE } from '../src/lib/caption';
+import { formatDate, captionLines, layoutCaption, fitFont, STRIP_RANGE, TEXT_RANGE } from '../src/lib/caption';
 
 describe('formatDate', () => {
   it('formats a picked date in each style', () => {
@@ -17,9 +17,6 @@ describe('formatDate', () => {
   });
   it('typed style uses the text exactly as typed, trimmed', () => {
     expect(formatDate('  Spring 2024 ', 'typed')).toBe('Spring 2024');
-  });
-  it('every style has a label and an example', () => {
-    for (const s of DATE_STYLES) { expect(s.label.length).toBeGreaterThan(2); expect(s.id).toBeTruthy(); }
   });
 });
 

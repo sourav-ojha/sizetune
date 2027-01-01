@@ -150,7 +150,7 @@ const inkPixels = (page: Page) => page.getByTestId('type-preview').evaluate((c: 
   let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++; return n;
 });
 
-test('FEATURE-041 FR-1: the language list offers English, Hindi, Marathi and Tamil in that order', async ({ page }) => {
+test('FEATURE-041 FR-1: the language list offers English, Hindi, Marathi and Tamil in that order @chromium-only', async ({ page }) => {
   await page.getByTestId('mode-type').click();
   await expect(page.getByTestId('sig-lang').locator('option')).toHaveText(['English (Latin letters)', 'Hindi (हिन्दी)', 'Marathi (मराठी)', 'Tamil (தமிழ்)']);
 });

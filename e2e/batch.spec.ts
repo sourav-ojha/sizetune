@@ -94,6 +94,7 @@ test('AC-7: a selection above the cap is limited, explained, and the excess is n
   await allDone(page, 10);
 });
 
+// GOOD TEST, caught a real bug: Cancel moved about 170 px down with every finished file, so a tap missed it.
 test('AC-8: Cancel stays put while files finish, stops the batch and keeps finished files downloadable', async ({ page }) => {
   // The third file never reaches the worker, so the batch cannot finish before Cancel is pressed, however fast the machine is.
   await page.addInitScript(() => {

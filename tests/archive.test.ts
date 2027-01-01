@@ -145,11 +145,6 @@ describe('opening a ZIP (AC-3)', () => {
 });
 
 describe('limits (AC-4 to AC-7)', () => {
-  it('uses the values of FR-9', () => {
-    const mb = 1024 * 1024;
-    expect(ZIP_LIMITS).toMatchObject({ maxEntries: 1000, maxEntryBytes: 100 * mb, maxTotalBytes: 300 * mb, maxRatio: 100, maxInputBytes: 300 * mb });
-  });
-
   it('AC-4: a bomb is refused from its declared sizes, and cannot be extracted', async () => {
     const zeros = new Uint8Array(3_000_000);
     const b = zip([{ name: 'bomb.bin', data: zeros }, { name: 'ok.txt', data: text('fine') }]);

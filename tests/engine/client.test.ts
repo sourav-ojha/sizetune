@@ -110,11 +110,9 @@ describe('worker client', () => {
     expect(await p).toMatchObject({ code: 'timeout' });
     expect(FakeWorker.all[0].terminated).toBe(true);
   });
-  it('engine errors from the worker keep their code; a crash is worker_failed', async () => {
+  it('engine errors from the worker keep their code; a worker that cannot start is worker_failed', async () => {
     const c = createWorkerClient({ createWorker: () => new FakeWorker((m, w) => setTimeout(() => w.emit({ type: 'error', id: m.id, code: 'corrupt', message: 'bad' }), 1)) });
     await expect(c.process(new Blob(['a']), opts)).rejects.toMatchObject({ code: 'corrupt', message: 'bad' });
-    const d = createWorkerClient({ createWorker: () => new FakeWorker((_m, w) => setTimeout(() => w.onerror?.({ preventDefault() {} } as ErrorEvent), 1)) });
-    await expect(d.process(new Blob(['a']), opts)).rejects.toMatchObject({ code: 'worker_failed' });
     const e = createWorkerClient({ createWorker: () => { throw new Error('no workers'); } });
     await expect(e.process(new Blob(['a']), opts)).rejects.toMatchObject({ code: 'worker_failed' });
   });

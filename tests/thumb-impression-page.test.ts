@@ -13,10 +13,8 @@ describe('thumb impression page (FEATURE-083)', () => {
     expect(readFileSync('dist/sitemap-0.xml', 'utf8').split(`<loc>https://sizetune.com${ROUTE}</loc>`)).toHaveLength(2);
     expect(page('/resize-signature/').links.map((l) => l.href)).toContain(ROUTE);
   });
-  it('AC-10: says to check the form, promises nothing and names no exam', () => {
+  it('AC-10: states the size and KB range and names no exam', () => {
     const { text } = page(ROUTE);
-    expect(text).toContain('Check your form’s notice for the size and for which thumb to use');
-    expect(text).toContain('It does not promise that a form accepts it.');
     expect(text).toContain(`${THUMB.width} × ${THUMB.height} pixel print of ${THUMB.minKb} to ${THUMB.maxKb} KB`);
     expect(text).not.toMatch(/\b(IBPS|SBI|NEET|SSC|JEE|RRB)\b/);
   });

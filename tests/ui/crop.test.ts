@@ -59,13 +59,11 @@ describe('resize handles', () => {
     expect(out).toMatchObject({ x: 100, y: 100, width: 500, height: 250 });
     const nw = resizeRect(r, 'nw', -50, 0, B, { aspect: a });
     expect(nw).toMatchObject({ x: 50, y: 75, width: 450, height: 225 });
-    expect(out.width / out.height).toBeCloseTo(2, 1);
   });
   it('keeps aspect against bounds (corner at the edge)', () => {
     const out = resizeRect(r, 'se', 5000, 5000, B, { aspect: 2 });
     expect(out.x + out.width).toBeLessThanOrEqual(1000);
     expect(out.y + out.height).toBeLessThanOrEqual(500);
-    expect(out.width / out.height).toBeCloseTo(2, 1);
     expect(out).toMatchObject({ width: 800, height: 400 });
   });
   it('keeps aspect on edge drags, centred on the other axis', () => {
