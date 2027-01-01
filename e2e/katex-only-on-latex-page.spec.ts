@@ -27,5 +27,5 @@ if (affects(LATEX, ...OTHERS)) test('AC-3: no other page requests the renderer, 
   await expect(page.getByTestId('latex-preview').locator('.katex-html')).toBeVisible();
   expect(seen.some((p) => /LatexTool/.test(p))).toBe(true);
   await expect.poll(() => scriptsWithKatex.length, 'the content check is able to see the renderer').toBeGreaterThan(0);
-  expect(seen.some((p) => /KaTeX_Main/.test(p)), 'the renderer fonts load here').toBe(true);
+  await expect.poll(() => seen.some((p) => /KaTeX_Main/.test(p)), 'the renderer fonts load here').toBe(true); // asked for after the formula is laid out
 });
