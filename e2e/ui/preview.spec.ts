@@ -111,8 +111,7 @@ test.describe('A4: truncated files', () => {
 
   test('the "very large image" note appears only above the preview limit (here 45 MP, header only)', async ({ page }) => {
     await openTool(page);
-    const { bombPng: _unused } = await import('./helpers');
-    const png = Buffer.from(await (async () => (await import('./helpers')).bombPng(7000, 6500))());
+    const png = bombPng(7000, 6500);
     await page.getByTestId('file').setInputFiles(file('wide.png', png));
     await expect.poll(async () => (await page.getByRole('alert').count()) + (await page.getByTestId('no-preview').count())).toBeGreaterThan(0);
     // a header-only fake: the engine may still reject it as corrupt; if accepted, the note must say "very large"
@@ -181,6 +180,26 @@ test.describe('layout, scroll and cold-start robustness (D1, D5-D8)', () => {
     await typeLimitNow(page, 20); // clears the result: the tool must stay where it is on screen
     await expect(page.getByTestId('result')).toHaveCount(0);
     expect(Math.abs((await top()) - t0)).toBeLessThanOrEqual(2);
+  });
+
+  // GOOD TEST, caught a real bug: the kept height was lost while the area was empty, so the page moved 1,100 px when the next run started and a click was lost (Firefox).
+  test('a changed setting keeps the height of the result until the next one is there', async ({ page }) => {
+    await openTool(page);
+    await pick(page, NOISE);
+    await resize(page);
+    // in one go from inside the page: the area is empty only for the 350 ms between the change and the next run
+    const [before, lowest] = await page.evaluate(async () => {
+      const area = document.querySelector<HTMLElement>('[data-testid=result-area]')!;
+      const limit = document.querySelector<HTMLInputElement>('[data-testid=target]')!;
+      const first = area.offsetHeight;
+      let min = first;
+      limit.value = '60';
+      limit.dispatchEvent(new Event('input', { bubbles: true }));
+      while (!area.querySelector('[data-testid=progress]')) { await new Promise(requestAnimationFrame); min = Math.min(min, area.offsetHeight); }
+      return [first, min];
+    });
+    expect(before).toBeGreaterThan(200);
+    expect(lowest).toBe(before);
   });
 
   test('a press that is under way when the first result arrives still counts: the page does not scroll from under it', async ({ page }) => {

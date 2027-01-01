@@ -144,8 +144,9 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
     if (f) setUserFormat(f);
     setForm(rest);
     anchor.hold();
-    // Keep the height of the result until the new one is there, or the page below jumps up and down.
-    if (areaRef.current && session.getSnapshot().file) areaRef.current.style.minHeight = `${areaRef.current.offsetHeight}px`;
+    // Keep the height of the result until the new one is there, or the page below jumps up and down (and Firefox loses a click that is under way).
+    // `display` overrides `empty:hidden`: the area is empty until the next run starts.
+    if (areaRef.current && session.getSnapshot().file) Object.assign(areaRef.current.style, { minHeight: `${areaRef.current.offsetHeight}px`, display: 'block' });
     session.clearResult(null); // the changed settings re-run by themselves, so no "run was cancelled" notice
     session.dismissError();
     ranFor.current = null;
@@ -156,7 +157,7 @@ export default function ImageTool({ defaultMaxKb = 50, defaultFormat, defaultNoL
   // Give the kept height back once there is a result or an error, or when no new run is coming (bad settings, Cancel, no file).
   useLayoutEffect(() => {
     const cancelled = state.phase === 'ready' && ranFor.current !== null;
-    if (areaRef.current && (state.result || state.error || !state.file || settingsKey === null || cancelled)) areaRef.current.style.minHeight = '';
+    if (areaRef.current && (state.result || state.error || !state.file || settingsKey === null || cancelled)) Object.assign(areaRef.current.style, { minHeight: '', display: '' });
   }, [state.result, state.error, state.file, state.phase, settingsKey]);
 
   const run = (override?: Partial<FormState>) => {
